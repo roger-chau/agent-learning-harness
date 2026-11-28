@@ -69,6 +69,12 @@ def config():
             "has_key": bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))}
 
 
+@app.get("/api/migrations")
+def migrations():
+    """Old course slug -> where its items and coding problems went (used to move browser drafts)."""
+    return content.migrations()
+
+
 @app.get("/api/catalog")
 def catalog():
     out = []
@@ -97,6 +103,7 @@ def _course_stats(c: dict) -> dict:
         "papers": sum(1 for i in c["order"] if i["type"] == "paper"),
         "quizzes": sum(1 for i in c["order"] if i["has_quiz"]),
         "problems": sum(len((content.problems(c["slug"], i["id"]) or {"problems": []})["problems"]) for i in c["order"] if i.get("has_problems")),
+        "coding": len({pid for i in c["order"] for pid in i.get("coding", [])}),
     }
 
 
@@ -140,7 +147,7 @@ def get_item(slug: str, item_id: str):
         "qa": agent.transcript(progress.qa(slug, item_id)),
         "writeup": it.get("writeup"),
         "mock": it.get("mock"),
-        "lab": {"dir": it.get("dir"), "targets": it.get("targets", []), "cloud": it.get("cloud", False)} if it["type"] == "lab" else None,
+        "lab": {"dir": it.get("dir"), "targets": it.get("targets", []), "cloud": it.get("cloud", False), "where": it.get("where")} if it["type"] == "lab" else None,
         "lab_record": progress.lab(slug, item_id) if it["type"] == "lab" else None,
         "writeup_text": progress.writeup(slug, item_id),
         "exam": _exam_info(slug, item_id) if it["type"] == "exam" else None,

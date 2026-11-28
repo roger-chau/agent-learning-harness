@@ -1,0 +1,538 @@
+{
+ "title": "Behavioural Interviews & Offers",
+ "tagline": "From résumé to signed offer",
+ "description": "The non-technical half of getting hired, done with the same rigour: a résumé that survives a six-second screen, a pipeline and timeline you control, a six-story bank mapped to every competency, project deep dives three levels down, then offers, compensation maths and negotiation.",
+ "chips": [
+  "Résumé",
+  "STAR stories",
+  "Deep dives",
+  "Competencies",
+  "Comp maths",
+  "Negotiation"
+ ],
+ "companions": [
+  {
+   "title": "The Tech Resume Inside Out",
+   "by": "Orosz"
+  },
+  {
+   "title": "Cracking the Coding Interview, 6th ed. (behavioural chapters)",
+   "by": "McDowell"
+  },
+  {
+   "title": "Never Split the Difference",
+   "by": "Voss & Raz"
+  },
+  {
+   "title": "Getting to Yes",
+   "by": "Fisher, Ury & Patton"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "Story bank",
+   "runs": "Part 1",
+   "summary": "Six STAR stories and a one-page sheet per project, written by you and reviewed by the Ask panel."
+  },
+  {
+   "id": "B",
+   "title": "Offer model",
+   "runs": "Part 2",
+   "summary": "A four-year comparison of real offers: vesting, refreshers, risk and the counter you'll make."
+  },
+  {
+   "id": "Capstone",
+   "title": "The behavioural mock",
+   "runs": "Part 3",
+   "summary": "A scored mock interview that probes ownership, impact and judgement."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "The search",
+   "summary": "A résumé that survives a six-second screen, a pipeline with referrals and a timeline you control, and the recruiter screen.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "A résumé that survives the screen",
+     "summary": "Impact bullets with numbers, ordering, and the six-second test.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-2",
+     "title": "Pipeline, referrals and timelines",
+     "summary": "How many applications, which channels, and how to line up offers.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-3",
+     "title": "Recruiter screens and your pitch",
+     "summary": "Tell me about yourself, why us, and the questions you ask.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "The search: plan it like a project.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Stories",
+   "summary": "A six-story bank, project deep dives three levels down, behavioural rounds by employer type, competencies, and the hardest questions about conflict and failure.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Your story bank",
+     "summary": "Six STAR stories that cover sixty questions; decisions, measurements, numbers.",
+     "writeup": {
+      "min_words": 400,
+      "prompts": [
+       "Story 1, a hard technical problem: Situation, Task, Action (your decisions and measurements), Result (numbers), Reflection.",
+       "Story 2, a failure or mistake and what you changed afterwards.",
+       "Story 3, a disagreement you handled.",
+       "Story 4, something you led or initiated.",
+       "Story 5, a deadline or trade-off under pressure.",
+       "Story 6, learning something hard quickly."
+      ]
+     },
+     "blocks": [
+      [
+       "The signal",
+       "tell me about a time…"
+      ],
+      [
+       "The core idea",
+       "six stories"
+      ],
+      [
+       "The invariant and template",
+       "the STAR card"
+      ],
+      [
+       "A thinking trace",
+       "a GPU story with numbers"
+      ],
+      [
+       "Traps and variations",
+       "we, vagueness, fake failures"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Project deep dives",
+     "summary": "Be ready three levels deep: overview, design, depths; a one-page sheet per project.",
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "One-liner: problem → approach → result with a number.",
+       "Five key numbers (baseline, final, peak, % of roofline, problem size) and how you measured each.",
+       "Three design decisions and the alternatives you rejected.",
+       "Two things that went wrong and how you found and fixed them.",
+       "Limits of your solution and what you'd do next."
+      ]
+     },
+     "blocks": [
+      [
+       "The signal",
+       "walk me through it"
+      ],
+      [
+       "The core idea",
+       "three levels"
+      ],
+      [
+       "The invariant and template",
+       "the project sheet"
+      ],
+      [
+       "A thinking trace",
+       "why that tile size?"
+      ],
+      [
+       "Traps and variations",
+       "over-claiming, baselines"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-3",
+     "title": "Behavioural rounds by employer",
+     "summary": "Same stories, different emphasis; a specific 'why us'; your questions for them.",
+     "blocks": [
+      [
+       "The signal",
+       "what each employer hears"
+      ],
+      [
+       "The core idea",
+       "emphasis by employer"
+      ],
+      [
+       "The invariant and template",
+       "a why-us answer"
+      ],
+      [
+       "A thinking trace",
+       "a time you were wrong"
+      ],
+      [
+       "Traps and variations",
+       "research, rambling, questions"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-4",
+     "title": "Competencies and leadership principles",
+     "summary": "Map your stories to the competencies each employer scores, including Amazon's principles.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-5",
+     "title": "Conflict, failure and influence",
+     "summary": "The hardest questions: disagreement, failure and leading without authority.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Offers",
+   "summary": "Offers and negotiation, compensation maths, and choosing between offers and teams.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Offers and negotiation",
+     "summary": "Components, alternatives, level first, one specific counter; exploding offers.",
+     "blocks": [
+      [
+       "The signal",
+       "an offer arrives"
+      ],
+      [
+       "The core idea",
+       "information and alternatives"
+      ],
+      [
+       "The invariant and template",
+       "the conversation"
+      ],
+      [
+       "A thinking trace",
+       "an exploding offer"
+      ],
+      [
+       "Traps and variations",
+       "anchoring, equity, non-competes"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Compensation maths",
+     "summary": "Base, bonus, RSUs and options: vesting schedules, refreshers, risk and tax-aware comparisons.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Comparing offers and team matching",
+     "summary": "A four-year model, non-monetary factors, team matching and the first 90 days.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Stories and offers checkpoint",
+     "summary": "Behavioural and offers: stories, deep dives and negotiation."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "The behavioural mock",
+   "summary": "A scored mock interview.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "mock-behavioural",
+     "title": "Mock interview: behavioural",
+     "summary": "Open questions probed for ownership, impact and judgement.",
+     "mock": {
+      "kind": "behavioural",
+      "label": "behavioural round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "30 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "8 questions"
+      ],
+      [
+       "After each mock",
+       "improve and repeat"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

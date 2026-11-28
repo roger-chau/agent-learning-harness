@@ -1,0 +1,1660 @@
+{
+ "title": "Quant Interviews",
+ "tagline": "Trading, research and quant-developer rounds",
+ "description": "Probability and expected value done fast and right, mental maths, trading games and market making, statistics and machine learning for noisy data, stochastic calculus and pricing, and the quant developer's toolkit. Then the linear algebra, market microstructure and research discipline that research rounds probe.",
+ "chips": [
+  "Probability",
+  "Mental maths",
+  "Market making",
+  "Pricing",
+  "Microstructure",
+  "Research rounds"
+ ],
+ "companions": [
+  {
+   "title": "A Practical Guide to Quantitative Finance Interviews",
+   "by": "Zhou"
+  },
+  {
+   "title": "Heard on the Street",
+   "by": "Crack"
+  },
+  {
+   "title": "Introduction to Probability, 2nd ed.",
+   "by": "Blitzstein & Hwang"
+  },
+  {
+   "title": "Trades, Quotes and Prices",
+   "by": "Bouchaud, Bonart, Donier & Gould"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "Timed drills",
+   "runs": "Parts 3–4",
+   "summary": "A mental-maths drill and a market-making game you play until your numbers are fast and calibrated."
+  },
+  {
+   "id": "B",
+   "title": "Pricing and simulation code",
+   "runs": "Parts 6–7",
+   "summary": "Black–Scholes, binomial trees, Monte Carlo and streaming statistics, judged against hidden tests."
+  },
+  {
+   "id": "C",
+   "title": "Research notebook",
+   "runs": "Parts 8–10",
+   "summary": "Risk models, execution costs and an honest backtest, each with numbers you can defend."
+  },
+  {
+   "id": "Capstone",
+   "title": "Quant OA and mock",
+   "runs": "Part 11",
+   "summary": "A timed quant assessment, then a mock trading interview."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "The quant loop",
+   "summary": "Trader, researcher and developer loops, the formats firms use, how answers are scored, and how to practise.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "Quant interviews by role",
+     "summary": "What trading, research and quant-developer loops test, firm formats, and a preparation plan.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Probability I",
+   "summary": "Counting with symmetry, conditioning and Bayes in odds form, expectation with indicators, variance and first-step analysis.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Counting and symmetry",
+     "summary": "Count what's easy: complements, symmetry, sequential products, inclusion–exclusion.",
+     "coding": [
+      "dice-sum-probability"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "fast clean answers"
+      ],
+      [
+       "The core idea",
+       "count what's easy"
+      ],
+      [
+       "The invariant and template",
+       "five steps, key numbers"
+      ],
+      [
+       "A thinking trace",
+       "1 and 2 adjacent"
+      ],
+      [
+       "Traps and variations",
+       "non-uniform, ordering"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Conditioning and Bayes",
+     "summary": "Posterior odds = prior odds × likelihood ratio; the protocol is evidence.",
+     "blocks": [
+      [
+       "The signal",
+       "given that…"
+      ],
+      [
+       "The core idea",
+       "odds form"
+      ],
+      [
+       "The invariant and template",
+       "hypotheses, likelihoods, protocol"
+      ],
+      [
+       "A thinking trace",
+       "the Tuesday boy"
+      ],
+      [
+       "Traps and variations",
+       "base rates, Monty Hall"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-3",
+     "title": "Expectation and indicators",
+     "summary": "Linearity with indicators, tail sums, backward induction for games.",
+     "blocks": [
+      [
+       "The signal",
+       "expected number of…"
+      ],
+      [
+       "The core idea",
+       "linearity without independence"
+      ],
+      [
+       "The invariant and template",
+       "count, wait, max, game"
+      ],
+      [
+       "A thinking trace",
+       "re-roll game"
+      ],
+      [
+       "Traps and variations",
+       "Jensen, St Petersburg"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-4",
+     "title": "Variance, distributions and first-step analysis",
+     "summary": "States and one-step equations; √n risk; the distributions to know cold.",
+     "coding": [
+      "expected-tosses-pattern"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "waiting times, risk"
+      ],
+      [
+       "The core idea",
+       "condition on the first step"
+      ],
+      [
+       "The invariant and template",
+       "linear systems, normal approx"
+      ],
+      [
+       "A thinking trace",
+       "two sixes in a row"
+      ],
+      [
+       "Traps and variations",
+       "states, covariances, Penney"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "Probability I: count, condition, expect."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Probability II",
+   "summary": "Markov chains, martingales and gambler's ruin, order statistics and continuous tricks, and geometric probability.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Markov chains",
+     "summary": "First-step systems for absorption; stationary distributions and return times; walks on graphs.",
+     "coding": [
+      "absorbing-markov"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "states and moves"
+      ],
+      [
+       "The core idea",
+       "transient vs long-run"
+      ],
+      [
+       "The invariant and template",
+       "equations, balance, returns"
+      ],
+      [
+       "A thinking trace",
+       "knight's return time"
+      ],
+      [
+       "Traps and variations",
+       "periodicity, symmetry, regimes"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Martingales and gambler's ruin",
+     "summary": "Fair games stay fair under stopping; ruin probabilities and durations in one line.",
+     "blocks": [
+      [
+       "The signal",
+       "random walks, betting systems"
+      ],
+      [
+       "The core idea",
+       "optional stopping"
+      ],
+      [
+       "The invariant and template",
+       "ruin formulas, martingales to try"
+      ],
+      [
+       "A thinking trace",
+       "the doubling strategy"
+      ],
+      [
+       "Traps and variations",
+       "conditions, ballot, Wald"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Order statistics and continuous tricks",
+     "summary": "Spacings symmetry, CDFs of max/min, exponential races, volumes and e.",
+     "blocks": [
+      [
+       "The signal",
+       "max, min, k-th"
+      ],
+      [
+       "The core idea",
+       "spacings and CDFs"
+      ],
+      [
+       "The invariant and template",
+       "formulas to know"
+      ],
+      [
+       "A thinking trace",
+       "uniform sums exceeding 1"
+      ],
+      [
+       "Traps and variations",
+       "inspection paradox, auctions"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-4",
+     "title": "Geometric probability",
+     "summary": "Draw the region; area ratios; canonical disjoint decompositions.",
+     "blocks": [
+      [
+       "The signal",
+       "sticks, circles, needles"
+      ],
+      [
+       "The core idea",
+       "area ratios"
+      ],
+      [
+       "The invariant and template",
+       "draw, cut, measure"
+      ],
+      [
+       "A thinking trace",
+       "points in a semicircle"
+      ],
+      [
+       "Traps and variations",
+       "Bertrand, discs, Monte Carlo"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Probability II: chains, martingales, order statistics, geometry."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Mental maths and estimation",
+   "summary": "Timed mental arithmetic with a drill, Fermi estimation, sequences, and the recurring ideas behind brainteasers.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Mental arithmetic",
+     "summary": "Rewrite hard products into easy ones; a timed drill with per-type feedback.",
+     "blocks": [
+      [
+       "The signal",
+       "80 in 8 minutes"
+      ],
+      [
+       "The core idea",
+       "decompose, compensate, square tricks"
+      ],
+      [
+       "The invariant and template",
+       "the drill"
+      ],
+      [
+       "A thinking trace",
+       "0.35 × 48"
+      ],
+      [
+       "Traps and variations",
+       "accuracy, skipping, fatigue"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Fermi estimation",
+     "summary": "Bounds, geometric means and powers of ten; cross-check from another angle.",
+     "blocks": [
+      [
+       "The signal",
+       "how many…?"
+      ],
+      [
+       "The core idea",
+       "decompose and bound"
+      ],
+      [
+       "The invariant and template",
+       "anchors and logs"
+      ],
+      [
+       "A thinking trace",
+       "GPU electricity per day"
+      ],
+      [
+       "Traps and variations",
+       "units, precision, markets"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-3",
+     "title": "Sequences and numerical reasoning",
+     "summary": "A fixed checklist: differences, ratios, interleaving, recurrences, special sets, digits.",
+     "blocks": [
+      [
+       "The signal",
+       "next number"
+      ],
+      [
+       "The core idea",
+       "the checklist"
+      ],
+      [
+       "The invariant and template",
+       "worked patterns"
+      ],
+      [
+       "A thinking trace",
+       "reversed squares"
+      ],
+      [
+       "Traps and variations",
+       "multiple rules, formats"
+      ],
+      [
+       "Practice and reading",
+       "3 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-4",
+     "title": "Brainteasers",
+     "summary": "Six recurring ideas: information counting, backward induction, invariants, symmetry, encoding, small cases.",
+     "blocks": [
+      [
+       "The signal",
+       "classics"
+      ],
+      [
+       "The core idea",
+       "six ideas"
+      ],
+      [
+       "The invariant and template",
+       "the attack plan"
+      ],
+      [
+       "A thinking trace",
+       "100 prisoners"
+      ],
+      [
+       "Traps and variations",
+       "follow-ups, paradoxes"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Mental maths, estimation and puzzles."
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Trading games",
+   "summary": "Making markets, adverse selection, Kelly sizing and game theory, with an interactive market-making game.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "Making markets",
+     "summary": "Fair value, width from uncertainty, skew with position, update on trades; play the game.",
+     "blocks": [
+      [
+       "The signal",
+       "make me a market"
+      ],
+      [
+       "The core idea",
+       "fair value and width"
+      ],
+      [
+       "The invariant and template",
+       "the market-making game"
+      ],
+      [
+       "A thinking trace",
+       "two dice"
+      ],
+      [
+       "Traps and variations",
+       "crossing, anchoring, composure"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "Adverse selection",
+     "summary": "Every fill is evidence; Glosten–Milgrom spreads; the winner's curse.",
+     "blocks": [
+      [
+       "The signal",
+       "why spreads exist"
+      ],
+      [
+       "The core idea",
+       "condition on the trade"
+      ],
+      [
+       "The invariant and template",
+       "regret-free prices"
+      ],
+      [
+       "A thinking trace",
+       "the large order"
+      ],
+      [
+       "Traps and variations",
+       "toxic flow, Kyle"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-3",
+     "title": "Kelly and position sizing",
+     "summary": "Maximise log growth: f* = edge/odds; over-betting ruins; fractional Kelly.",
+     "blocks": [
+      [
+       "The signal",
+       "how much to bet"
+      ],
+      [
+       "The core idea",
+       "log growth"
+      ],
+      [
+       "The invariant and template",
+       "formulas"
+      ],
+      [
+       "A thinking trace",
+       "the 60% coin"
+      ],
+      [
+       "Traps and variations",
+       "estimation error, drawdowns"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-4",
+     "title": "Game theory for traders",
+     "summary": "Best responses, dominance, mixing by indifference, bluffing ratios, auctions.",
+     "blocks": [
+      [
+       "The signal",
+       "strategic opponents"
+      ],
+      [
+       "The core idea",
+       "best responses"
+      ],
+      [
+       "The invariant and template",
+       "2×2 mixed equilibria"
+      ],
+      [
+       "A thinking trace",
+       "2/3 of the average"
+      ],
+      [
+       "Traps and variations",
+       "auctions, repetition"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Trading games: markets, information, sizing, strategy."
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Statistics and machine learning",
+   "summary": "Estimation with honest error bars, regression, multiple testing and backtest overfitting, and time-series validation.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Estimation and uncertainty",
+     "summary": "MLE, standard errors, the CLT, bias–variance and the bootstrap.",
+     "blocks": [
+      [
+       "The signal",
+       "estimate p"
+      ],
+      [
+       "The core idea",
+       "estimate + SE"
+      ],
+      [
+       "The invariant and template",
+       "model, estimate, interval"
+      ],
+      [
+       "A thinking trace",
+       "60 heads in 100"
+      ],
+      [
+       "Traps and variations",
+       "autocorrelation, tails, tanks"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "Regression",
+     "summary": "OLS as projection; R²; collinearity; omitted variables; ridge and lasso.",
+     "coding": [
+      "ols-fit"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "factor models, hedges"
+      ],
+      [
+       "The core idea",
+       "projection"
+      ],
+      [
+       "The invariant and template",
+       "formulas and assumptions"
+      ],
+      [
+       "A thinking trace",
+       "a coefficient flips sign"
+      ],
+      [
+       "Traps and variations",
+       "spurious, outliers, numerics"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-3",
+     "title": "Testing and overfitting",
+     "summary": "p-values, power, multiple testing, deflated Sharpe, look-ahead and survivorship.",
+     "blocks": [
+      [
+       "The signal",
+       "is it real?"
+      ],
+      [
+       "The core idea",
+       "search inflates luck"
+      ],
+      [
+       "The invariant and template",
+       "pre-register, hold out, adjust"
+      ],
+      [
+       "A thinking trace",
+       "best of 100 backtests"
+      ],
+      [
+       "Traps and variations",
+       "look-ahead, p-hacking"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-4",
+     "title": "Time series and validation",
+     "summary": "Stationarity, AR(1) half-lives, volatility clustering, walk-forward validation.",
+     "coding": [
+      "max-drawdown"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "ordered data"
+      ],
+      [
+       "The core idea",
+       "respect time"
+      ],
+      [
+       "The invariant and template",
+       "AR(1), Sharpe, drawdown"
+      ],
+      [
+       "A thinking trace",
+       "70% in CV, 50% live"
+      ],
+      [
+       "Traps and variations",
+       "√252, overlap, ML"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Statistics for quants: estimates, errors and honesty."
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Stochastic calculus and pricing",
+   "summary": "Brownian motion and Itô, replication and risk-neutral pricing, Black–Scholes and the Greeks, and volatility trading.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "Brownian motion and Itô's lemma",
+     "summary": "(dW)² = dt; Itô as second-order Taylor; GBM and the volatility drag.",
+     "blocks": [
+      [
+       "The signal",
+       "E[W²], Itô, GBM"
+      ],
+      [
+       "The core idea",
+       "quadratic variation"
+      ],
+      [
+       "The invariant and template",
+       "the Itô table"
+      ],
+      [
+       "A thinking trace",
+       "E[W³], ∫W dW"
+      ],
+      [
+       "Traps and variations",
+       "σ²/2, reflection"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Replication and the binomial model",
+     "summary": "No-arbitrage forces the price; risk-neutral q; trees and American exercise.",
+     "coding": [
+      "american-put-binomial"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "price this option"
+      ],
+      [
+       "The core idea",
+       "replication"
+      ],
+      [
+       "The invariant and template",
+       "q, Δ, parity"
+      ],
+      [
+       "A thinking trace",
+       "one-step call"
+      ],
+      [
+       "Traps and variations",
+       "real probabilities, early exercise"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-3",
+     "title": "Black–Scholes and the Greeks",
+     "summary": "The hedging argument, the formula, N(d₂), digitals, and each Greek's meaning.",
+     "coding": [
+      "black-scholes"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "write down BS"
+      ],
+      [
+       "The core idea",
+       "hedge, earn r"
+      ],
+      [
+       "The invariant and template",
+       "ATM rule, parity, theta–gamma"
+      ],
+      [
+       "A thinking trace",
+       "quick ATM call"
+      ],
+      [
+       "Traps and variations",
+       "units, delta ≠ probability"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-4",
+     "title": "Hedging and volatility",
+     "summary": "Delta-hedged options trade realised vs implied vol; smiles; gamma scalping.",
+     "blocks": [
+      [
+       "The signal",
+       "when do you make money?"
+      ],
+      [
+       "The core idea",
+       "realised vs implied"
+      ],
+      [
+       "The invariant and template",
+       "breakevens, rule of 16"
+      ],
+      [
+       "A thinking trace",
+       "gamma scalping"
+      ],
+      [
+       "Traps and variations",
+       "premium, skew dynamics"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Stochastic calculus and pricing."
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Quant developer",
+   "summary": "Low-latency practice, market-data streaming tasks (judged bars, top of book, rolling statistics), randomness in code, and the quant-dev loop.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Low-latency engineering in practice",
+     "summary": "Correct, then a cheap hot path, then the tail; a feed-handler skeleton.",
+     "blocks": [
+      [
+       "The signal",
+       "fast and correct"
+      ],
+      [
+       "The core idea",
+       "correctness, hot path, tail"
+      ],
+      [
+       "The invariant and template",
+       "feed-handler skeleton"
+      ],
+      [
+       "A thinking trace",
+       "a 40 µs tail"
+      ],
+      [
+       "Traps and variations",
+       "ticks, alignment, replay"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "Market-data processing",
+     "summary": "Streaming state machines for bars, VWAP, rolling stats and books; numerical care.",
+     "coding": [
+      "ohlc-bars",
+      "top-of-book",
+      "rolling-zscore"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "take-home tasks"
+      ],
+      [
+       "The core idea",
+       "streaming folds"
+      ],
+      [
+       "The invariant and template",
+       "VWAP window, Welford"
+      ],
+      [
+       "A thinking trace",
+       "top of book from L2"
+      ],
+      [
+       "Traps and variations",
+       "alignment, ordering, adjustments"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-3",
+     "title": "Randomness and simulation in code",
+     "summary": "Fisher–Yates, rejection, reservoirs, correlated normals; prove and test uniformity.",
+     "blocks": [
+      [
+       "The signal",
+       "rand7, shuffle, sample"
+      ],
+      [
+       "The core idea",
+       "count paths, then chi-square"
+      ],
+      [
+       "The invariant and template",
+       "shuffle, reservoir"
+      ],
+      [
+       "A thinking trace",
+       "the naive shuffle"
+      ],
+      [
+       "Traps and variations",
+       "modulo bias, seeds, alias"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-4",
+     "title": "The quant developer loop",
+     "summary": "Rounds mapped to Parts; a 6-week plan; acing the take-home.",
+     "blocks": [
+      [
+       "The signal",
+       "know the loop"
+      ],
+      [
+       "The core idea",
+       "map rounds to Parts"
+      ],
+      [
+       "The invariant and template",
+       "a 6-week plan"
+      ],
+      [
+       "A thinking trace",
+       "the take-home"
+      ],
+      [
+       "Traps and variations",
+       "CV, silence, team fit"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Quant developer: streaming, latency and correctness."
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Linear algebra and optimisation",
+   "summary": "Covariance and PCA, estimation error and shrinkage, mean–variance optimisation with Lagrangians, and the geometry of least squares.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Covariance, PCA and factor models",
+     "summary": "Eigen-decomposition as risk: what the first components of a covariance matrix mean.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "Estimation error and shrinkage",
+     "summary": "Why sample covariances lie, and how Ledoit–Wolf shrinkage helps.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-3",
+     "title": "Portfolio optimisation",
+     "summary": "Mean–variance with Lagrange multipliers, constraints and why optimisers amplify errors.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-4",
+     "title": "Least squares and regularisation, geometrically",
+     "summary": "Projections, the normal equations, conditioning, ridge and lasso.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Linear algebra for quants: compute it and say what it means.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Market microstructure and execution",
+   "summary": "The limit order book and queue position, adverse selection and price impact, optimal execution, and market making with inventory.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "9-1",
+     "title": "The limit order book and queue position",
+     "summary": "Price-time priority, queue dynamics, and what a fill tells you.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-2",
+     "title": "Adverse selection and price impact",
+     "summary": "Glosten–Milgrom, Kyle, and the square-root law of impact.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-3",
+     "title": "Optimal execution",
+     "summary": "TWAP, VWAP and Almgren–Chriss: the trade-off between impact and risk.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-4",
+     "title": "Market making with inventory",
+     "summary": "Avellaneda–Stoikov: skewing quotes to manage inventory risk.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p9-checkpoint",
+     "title": "Part 9 checkpoint",
+     "summary": "Microstructure: model the order flow and the cost.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "n": 10,
+   "title": "Research rounds",
+   "summary": "The research loop, honest backtesting, the statistics of Sharpe ratios and multiple testing, and combining signals.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "10-1",
+     "title": "The research loop",
+     "summary": "From hypothesis to signal to portfolio, and what interviewers probe at each step.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-2",
+     "title": "Backtesting without fooling yourself",
+     "summary": "Look-ahead, survivorship, costs, and walk-forward validation.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-3",
+     "title": "Sharpe ratios and multiple testing",
+     "summary": "Standard errors of Sharpe ratios, deflated Sharpe, and the false-discovery problem.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-4",
+     "title": "Combining signals and capacity",
+     "summary": "Information coefficients, breadth, the fundamental law, and capacity limits.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "what you'll be able to do"
+      ],
+      [
+       "Why it matters",
+       "the real problem"
+      ],
+      [
+       "First principles",
+       "the theory"
+      ],
+      [
+       "Execution",
+       "procedure and worked examples"
+      ],
+      [
+       "Pitfalls",
+       "where it breaks"
+      ],
+      [
+       "Lab",
+       "build it yourself"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p10-checkpoint",
+     "title": "Part 10 checkpoint",
+     "summary": "Research: separate signal from luck.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "n": 11,
+   "title": "The final round",
+   "summary": "A timed quant assessment across the course, then a mock trading interview.",
+   "items": [
+    {
+     "type": "exam",
+     "id": "quant-oa",
+     "title": "Timed quant assessment",
+     "summary": "60 minutes of probability, expected value, statistics and mental maths under time pressure.",
+     "status": "planned"
+    },
+    {
+     "type": "chapter",
+     "id": "mock-quant",
+     "title": "Mock interview: quant",
+     "summary": "Probability, expected value and a live market-making exchange.",
+     "mock": {
+      "kind": "quant",
+      "label": "quant round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "30–45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "10 questions"
+      ],
+      [
+       "After each mock",
+       "improve and repeat"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

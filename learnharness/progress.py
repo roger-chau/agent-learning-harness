@@ -53,6 +53,50 @@ class Progress:
         if self.path.exists():
             self.data = json.loads(self.path.read_text())
             self.data.setdefault("qa", {})
+            if self._migrate():
+                self.save()
+
+    def _migrate(self) -> bool:
+        """Move records of courses that were split or renamed (courses/migrations.json) to their new
+        course slugs and item ids: completion, quiz and problem records, coding submissions, review
+        cards and Ask history. Existing records in the new courses win. The old records are kept
+        under "migrated" in case something needs recovering."""
+        try:
+            table = content.migrations()
+        except (OSError, ValueError):
+            return False
+        courses = self.data.setdefault("courses", {})
+        changed = False
+        for old_slug, m in table.items():
+            old = courses.get(old_slug)
+            if old is None:
+                continue
+            items, coding = m.get("items", {}), m.get("coding", {})
+            for iid, rec in (old.get("items") or {}).items():
+                tgt = items.get(iid)
+                if tgt:
+                    courses.setdefault(tgt[0], {"items": {}}).setdefault("items", {}).setdefault(tgt[1], rec)
+            for cid, card in (old.get("review") or {}).items():
+                dest = None
+                if cid.startswith("q~") and cid.count("~") >= 2:
+                    _, iid, qid = cid.split("~", 2)
+                    tgt = items.get(iid)
+                    dest = (tgt[0], f"q~{tgt[1]}~{qid}") if tgt else None
+                elif cid.startswith("c~"):
+                    owners = coding.get(cid[2:]) or []
+                    dest = (owners[0], cid) if owners else None
+                if dest:
+                    courses.setdefault(dest[0], {"items": {}}).setdefault("review", {}).setdefault(dest[1], card)
+            qa = self.data.setdefault("qa", {})
+            for key in [k for k in qa if k.startswith(old_slug + "/")]:
+                tgt = items.get(key.split("/", 1)[1])
+                if tgt:
+                    qa.setdefault(f"{tgt[0]}/{tgt[1]}", qa[key])
+                del qa[key]
+            self.data.setdefault("migrated", {})[old_slug] = old
+            del courses[old_slug]
+            changed = True
+        return changed
 
     def save(self) -> None:
         with self._lock:
@@ -109,6 +153,7 @@ class Progress:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(self.path, self.path.with_name(f"{self.path.stem}-before-restore.json"))
             self.data = {"courses": data["courses"], "qa": data.get("qa") or {}}
+            self._migrate()
             self.save()
 
     # ---- spaced repetition ---------------------------------------------------
