@@ -1,0 +1,118 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "On a Cortex-M7, UART receive uses DMA. The CPU often sees the previous message's bytes; disabling the data cache makes the bug disappear. What's missing?",
+   "options": [
+    "Invalidating the receive buffer's lines after the DMA completes (and before it starts), so CPU reads come from memory",
+    "Cleaning the buffer after the DMA completes",
+    "A DMB between the DMA's writes",
+    "Making the buffer volatile"
+   ],
+   "answer": 0,
+   "explanation": "The cache still holds lines from the CPU's last read of the buffer. Cleaning would write those stale lines over the new data. volatile affects the compiler, not the cache."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A display driver fills a frame buffer and starts a DMA to the panel, but the panel shows the previous frame in patches. Fix?",
+   "options": [
+    "Clean the frame buffer's lines, execute DSB, then start the DMA",
+    "Invalidate the frame buffer before starting the DMA",
+    "Insert an ISB before starting the DMA",
+    "Lower the DMA priority"
+   ],
+   "answer": 0,
+   "explanation": "The newest pixels are dirty lines in the cache; memory, which the DMA reads, has the old frame. Invalidating would throw the new pixels away."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "A 100-byte DMA buffer starts at 0x2000_0F10. With 32-byte cache lines, how many lines does it touch?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Lines ⌊0xF10/32⌋ = 120 through ⌊0xF73/32⌋ = 123: four lines, the first and last shared with other data."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "After every SPI receive, a global configuration variable occasionally reverts to an older value. The receive buffer isn't line-aligned, and the driver invalidates it after each transfer. Explanation?",
+   "options": [
+    "The variable shares a cache line with the buffer; invalidating that line discards the variable's dirty, newer value",
+    "The DMA writes past the end of the buffer",
+    "The compiler caches the variable in a register",
+    "The invalidate also invalidates the instruction cache"
+   ],
+   "answer": 0,
+   "explanation": "Maintenance acts on whole lines. The fix is to align the buffer to a line and pad it to whole lines, so nothing else lives in its lines."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A status register has write-1-to-clear flags. The code clears the TX flag with <code>USART-&gt;ICR |= TX_FLAG;</code>, and receive-overrun flags go missing. Why?",
+   "options": [
+    "|= reads the register and writes back 1s for every set flag, clearing them all; write the mask alone: ICR = TX_FLAG",
+    "The register is write-only, so reads fault",
+    "volatile prevents the write",
+    "The flags are cleared by hardware anyway"
+   ],
+   "answer": 0,
+   "explanation": "With W1C semantics, writing a 1 clears and writing 0 does nothing, so a direct write of the one bit is both correct and sufficient."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which of these situations need a DSB? Select all that apply.",
+   "options": [
+    "After cleaning a transmit buffer and before writing the register that starts the DMA",
+    "Before WFI, so that outstanding memory accesses complete before sleeping",
+    "After reprogramming the MPU, followed by an ISB",
+    "Between two loads from ordinary Normal memory in a sorting loop",
+    "After the last write that clears an interrupt source, before returning from the handler"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "DSB waits for completion, which matters whenever something outside the instruction stream (a device, the sleep logic, the MPU, the NVIC) must see the effect. Ordinary loads in a computation need no barrier."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why does the receive protocol clean-and-invalidate (or invalidate) the buffer <em>before</em> starting the DMA, when it invalidates again afterwards anyway?",
+   "options": [
+    "A dirty line left in the buffer could be evicted during the transfer and overwrite the data the DMA just wrote",
+    "The DMA engine refuses to write to cached addresses",
+    "Invalidating twice is only for performance",
+    "To make the buffer non-cacheable during the transfer"
+   ],
+   "answer": 0,
+   "explanation": "Evictions happen whenever other accesses need the set, at times you don't control. The invalidate after the transfer can't undo a write-back that already overwrote memory."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Cleaning by address costs about 4 cycles per 32-byte line on a 400 MHz core. Time in µs to clean a 4 KB buffer?",
+   "answer": 1.28,
+   "tolerance": "2%",
+   "explanation": "4,096 / 32 = 128 lines × 4 cycles = 512 cycles; 512 / 400 MHz = 1.28 µs. Negligible for a large transfer; significant per packet for tiny descriptors, which is why those usually go in non-cacheable memory."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "A new board-support package maps the peripheral region as Normal, cacheable memory. What goes wrong?",
+   "options": [
+    "Register reads can return cached or speculatively loaded values and writes can be merged or delayed, so the device and the CPU disagree; map registers as Device memory",
+    "Nothing, as long as every access is volatile",
+    "Only DMA stops working",
+    "The core runs faster with no side effects"
+   ],
+   "answer": 0,
+   "explanation": "volatile constrains the compiler, not the memory system. The memory type tells the hardware not to cache, merge, reorder or speculate the accesses."
+  }
+ ]
+}

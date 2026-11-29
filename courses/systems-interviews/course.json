@@ -1355,36 +1355,42 @@
      "id": "8-1",
      "title": "Interrupts and bare-metal concurrency",
      "summary": "ISRs, shared state, volatile, atomics and critical sections without an OS.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "timing-dependent bugs"
       ],
       [
        "First principles",
-       "the theory"
+       "NVIC, races, the tools"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "volatile, late clears, nesting"
       ],
       [
        "Lab",
-       "build it yourself"
+       "simulate, then budget"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yiu Ch. 7–8, Regehr"
       ]
+     ],
+     "coding": [
+      "nvic-sim"
      ]
     },
     {
@@ -1392,36 +1398,42 @@
      "id": "8-2",
      "title": "DMA, caches and memory-mapped I/O",
      "summary": "Coherence by hand: clean, invalidate, barriers and alignment.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "\"works with the cache off\""
       ],
       [
        "First principles",
-       "the theory"
+       "maintenance, MMIO, barriers"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "alignment, W1C, missing DSB"
       ],
       [
        "Lab",
-       "build it yourself"
+       "simulate, then write the driver"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "AN4839, ARM AN321"
       ]
+     ],
+     "coding": [
+      "dma-coherence"
      ]
     },
     {
@@ -1429,36 +1441,42 @@
      "id": "8-3",
      "title": "Real-time scheduling",
      "summary": "Rate-monotonic and EDF analysis, priority inversion and inheritance.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "late is wrong"
       ],
       [
        "First principles",
-       "the theory"
+       "RM, DM, EDF, ceilings"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "bounds, blocking, WCET"
       ],
       [
        "Lab",
-       "build it yourself"
+       "analyse a flight controller"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Buttazzo, Sha et al. 1990"
       ]
+     ],
+     "coding": [
+      "rta-pcp"
      ]
     },
     {
@@ -1466,44 +1484,49 @@
      "id": "8-4",
      "title": "Boot chains, secure boot and updates",
      "summary": "ROM to kernel, chains of trust, A/B updates and rollback protection.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "updates that never brick"
       ],
       [
        "First principles",
-       "the theory"
+       "chain of trust, rollback, A/B"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "early confirm, early counters"
       ],
       [
        "Lab",
-       "build it yourself"
+       "implement and design"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "MCUboot, Android A/B"
       ]
+     ],
+     "coding": [
+      "ab-boot"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p8-checkpoint",
      "title": "Part 8 checkpoint",
-     "summary": "Embedded: reason about time, memory and trust.",
-     "status": "planned"
+     "summary": "Embedded: reason about time, memory and trust."
     }
    ]
   },

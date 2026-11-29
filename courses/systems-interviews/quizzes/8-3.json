@@ -1,0 +1,110 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "The Liu–Layland utilisation bound for rate-monotonic scheduling of 3 tasks with implicit deadlines?",
+   "answer": 0.78,
+   "tolerance": "1%",
+   "explanation": "3(2^{1/3} − 1) ≈ 0.780. It tends to ln 2 ≈ 0.693 as n grows."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A rate-monotonic task set has U = 0.83, above its Liu–Layland bound. What can you conclude?",
+   "options": [
+    "Nothing yet: the bound is only sufficient, so run response-time analysis",
+    "It is unschedulable under RM",
+    "It is schedulable, because U < 1",
+    "It is schedulable only under EDF"
+   ],
+   "answer": 0,
+   "explanation": "The chapter's first example has U = 0.833 and passes RTA. Under EDF U ≤ 1 would settle it for implicit deadlines, but not under RM."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "RM priorities, implicit deadlines: τ₁ = (C 2, T 5), τ₂ = (2, 8), τ₃ = (3, 20). Worst-case response time of τ₃?",
+   "answer": 13,
+   "tolerance": 0,
+   "explanation": "Start at 7. Then 3 + ⌈7/5⌉·2 + ⌈7/8⌉·2 = 9; 3 + 4 + 4 = 11; 3 + ⌈11/5⌉·2 + ⌈11/8⌉·2 = 13; 3 + ⌈13/5⌉·2 + ⌈13/8⌉·2 = 13: converged, within the deadline of 20."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why did Mars Pathfinder keep resetting in 1997, and what fixed it?",
+   "options": [
+    "A low-priority task held the bus mutex while medium-priority work preempted it, starving the high-priority bus task until a watchdog reset; enabling priority inheritance on the mutex fixed it",
+    "A stack overflow in the meteorological task; the stack was enlarged",
+    "A clock drift between processors; NTP was added",
+    "Radiation flipped bits; the memory was scrubbed"
+   ],
+   "answer": 0,
+   "explanation": "A textbook unbounded priority inversion. The fix was a parameter change uploaded from Earth, turning on the inheritance that VxWorks already supported."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Under the priority ceiling protocol, tasks by decreasing priority: A uses S₁; B uses S₂; C uses S₁ for 4 and S₂ for 1; D uses S₂ for 6. What is B's blocking bound?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "Ceilings: S₁ is A's priority, S₂ is B's. Both are at least B's priority, so any lower-priority section on them can block B: C's 4 and 1, D's 6. Blocked at most once, so the maximum, 6."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "What does the priority ceiling protocol guarantee that plain priority inheritance doesn't?",
+   "options": [
+    "Each job is blocked at most once by one lower-priority critical section, and nested locking can't deadlock",
+    "No blocking at all",
+    "Lower average latency",
+    "That critical sections never need to be short"
+   ],
+   "answer": 0,
+   "explanation": "Under inheritance, a job can be blocked once per lower-priority task or resource, chains form with nesting, and deadlock remains possible. Ceilings trade a little extra blocking on resources a task doesn't use for those guarantees."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "EDF with implicit deadlines: τ₁ = (2, 5), τ₂ = (3, 10), τ₃ = (C, 20). The largest integer C for which every deadline is met?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "EDF schedules implicit-deadline sets exactly when U ≤ 1: 0.4 + 0.3 + C/20 ≤ 1, so C ≤ 6."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "EDF can use 100% of the processor where RM may not. Why do most firmware teams still use fixed priorities?",
+   "options": [
+    "RTOSes and interrupt controllers provide fixed priorities, and under overload fixed priorities fail predictably (the lowest first) while EDF can miss deadlines in a cascade",
+    "EDF can't handle periodic tasks",
+    "Fixed priorities always use less memory and never miss deadlines",
+    "EDF needs a multicore processor"
+   ],
+   "answer": 0,
+   "explanation": "The schedulability advantage is real, but tooling, certification practice and overload behaviour usually decide. EDF is common where those differ, for example in Linux's SCHED_DEADLINE."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "Every task's deadline is shorter than its period. Which fixed-priority assignment is optimal?",
+   "options": [
+    "Deadline-monotonic",
+    "Rate-monotonic",
+    "Shortest WCET first",
+    "Highest utilisation first"
+   ],
+   "answer": 0,
+   "explanation": "Leung and Whitehead (1982): with constrained deadlines, ordering by relative deadline is optimal among fixed-priority assignments. RM is the special case D = T."
+  },
+  {
+   "id": "q10",
+   "type": "numeric",
+   "prompt": "Processor demand: τ₁ = (C 1, T 4, D 2) and τ₂ = (2, 6, 5). What is h(11), the work that must complete by t = 11?",
+   "answer": 7,
+   "tolerance": 0,
+   "explanation": "τ₁ has deadlines at 2, 6 and 10 by then: ⌊(11 − 2)/4⌋ + 1 = 3 jobs, 3 units. τ₂ has deadlines at 5 and 11: 2 jobs, 4 units. Total 7 ≤ 11."
+  }
+ ]
+}

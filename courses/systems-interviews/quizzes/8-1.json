@@ -1,0 +1,108 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Main spins on <code>while (!data_ready) {}</code>, and a UART ISR sets <code>data_ready = 1</code>. It works at -O0 and hangs at -O2. Why, and what's the minimal fix?",
+   "options": [
+    "The optimiser loads data_ready once and spins on a register; declare it volatile (or atomic) so every iteration reloads it",
+    "The ISR never runs at -O2; raise its priority",
+    "The write is stuck in the cache; add a cache flush in the ISR",
+    "The loop is too fast; add a delay"
+   ],
+   "answer": 0,
+   "explanation": "Nothing in the loop body writes data_ready, so the compiler may hoist the load. volatile (or an atomic load) makes each access happen. A Cortex-M without a data cache has no coherence issue here."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Both main and a timer ISR do <code>counter++</code> on a <code>volatile uint32_t counter</code>. Is it safe on a Cortex-M4?",
+   "options": [
+    "No: ++ is a load, add and store, so an ISR between main's load and store loses an update; use a critical section, an LDREX/STREX loop, or one writer",
+    "Yes: volatile makes the increment atomic",
+    "Yes: 32-bit accesses are atomic on a 32-bit core",
+    "No, but only with optimisation enabled"
+   ],
+   "answer": 0,
+   "explanation": "Each individual 32-bit load and store is atomic; the read-modify-write sequence is not. volatile only stops the compiler from removing or merging the accesses."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "An ISR increments a 64-bit counter from 0x1_FFFFFFFF to 0x2_00000000. Main reads the low word before the increment and the high word after it. By how much does main's assembled value exceed the true value after the increment?",
+   "answer": 4294967295,
+   "tolerance": 0,
+   "explanation": "Main assembles 0x2_FFFFFFFF; the truth is 0x2_00000000. The difference is 0xFFFFFFFF = 2³² − 1. A high–low–high retry loop or masking around the two reads prevents it."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "IRQ 0 has priority 1 and IRQ 1 priority 0. Requests (time, IRQ, cycles): (0, 0, 10), (4, 1, 3), (5, 0, 2). When does the third request's handler run finish?",
+   "answer": 15,
+   "tolerance": 0,
+   "explanation": "IRQ 0 runs 0–4, IRQ 1 preempts 4–7, IRQ 0 resumes 7–13. The request at 5 set IRQ 0's pending bit while its handler was active, so it runs again 13–15."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A driver uses <code>__disable_irq(); update(); __enable_irq();</code>. After a refactor, its caller wraps the call in the same pair, and the caller's data is occasionally corrupted. Why?",
+   "options": [
+    "The inner __enable_irq() re-enables interrupts inside the caller's critical section; save PRIMASK on entry and restore it on exit",
+    "Disabling interrupts twice faults",
+    "The compiler reorders the calls",
+    "Interrupts stay disabled forever"
+   ],
+   "answer": 0,
+   "explanation": "Blind enable doesn't nest. Restoring the saved PRIMASK leaves interrupts masked if they were masked on entry."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "A handler takes 5 µs; it can be blocked for 12 µs; more urgent IRQs take 4 µs every 20 µs and 3 µs every 60 µs. Worst-case response time in µs?",
+   "answer": 28,
+   "tolerance": 0,
+   "explanation": "R⁰ = 5 + 12 + 4 + 3 = 24. R¹ = 17 + ⌈24/20⌉·4 + ⌈24/60⌉·3 = 17 + 8 + 3 = 28. R² = 17 + ⌈28/20⌉·4 + 3 = 28: converged."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Every UART interrupt runs the handler twice; on the second run the status register shows nothing to do. The handler clears the flag as its last statement. What's going on?",
+   "options": [
+    "The clearing write is still in a write buffer at exception return, so the IRQ re-pends; clear early and read back (or DSB) before returning",
+    "The UART sends every byte twice",
+    "Tail-chaining always runs a handler twice",
+    "The vector table has a duplicate entry"
+   ],
+   "answer": 0,
+   "explanation": "Peripheral writes are posted. If the interrupt line is still asserted when the handler returns, the NVIC sets the pending bit again. ARM's own guidance is to make sure the clear has taken effect before exception return."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Main's stack peaks at 1,000 bytes. Handlers' deepest stack use: priority 0, 100 bytes; priority 1, 300 bytes; priority 2, 250 and 200 bytes (two handlers). Frames are 32 bytes. Worst-case stack in bytes?",
+   "answer": 1746,
+   "tolerance": 0,
+   "explanation": "One handler per preemption level can be stacked: 1,000 + (100 + 32) + (300 + 32) + (250 + 32) = 1,746. The two priority-2 handlers can't nest, because equal priority never preempts."
+  },
+  {
+   "id": "q9",
+   "type": "multi",
+   "prompt": "On a Cortex-M4, which of these correctly share a 32-bit event count that both main and an ISR increment? Select all that apply.",
+   "options": [
+    "In main, save PRIMASK, disable interrupts, increment, restore PRIMASK",
+    "In main, an LDREX/STREX retry loop",
+    "Declaring the counter volatile",
+    "Giving main and the ISR separate counters and summing them when reading",
+    "C11 atomic_fetch_add on an _Atomic counter"
+   ],
+   "answer": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "explanation": "Masking, exclusive access (which atomic_fetch_add compiles to on ARMv7-M) and single ownership all work. volatile alone doesn't make the increment atomic. On a Cortex-M0 without LDREX/STREX, only masking and ownership remain."
+  }
+ ]
+}

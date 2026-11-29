@@ -1,0 +1,143 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> why a write-back data cache and a DMA engine disagree about memory, and predict exactly what each side reads.</li>
+<li><strong>Apply</strong> the right cache maintenance to transmit and receive buffers: clean, invalidate or both, when, and over which lines.</li>
+<li><strong>Size and align</strong> DMA buffers to cache lines, and diagnose corruption when they share a line with other data.</li>
+<li><strong>Access</strong> memory-mapped registers correctly: memory types, access width, write-1-to-clear bits, and the DMB, DSB and ISB barriers.</li>
+</ul>
+<p><strong>Prerequisites:</strong> interrupts and shared state (8.1), and caches and the memory hierarchy (2.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>DMA (direct memory access) lets a peripheral move data to and from memory without the CPU: ADC samples, Ethernet frames, camera lines, SPI flash pages. As soon as the CPU has a data cache (a Cortex-M7, any Cortex-A, any application SoC) there are two copies of the buffer, and nothing keeps them in step unless the hardware is coherent or the driver does it by hand. The symptoms are notorious: received packets that contain the previous packet, a display showing stale pixels, a variable that changes back by itself, and the tell-tale "it works when I disable the cache". Linux's DMA mapping API exists to do this bookkeeping. Firmware and driver interviews ask you to write the sequence, and to explain the one-line bugs around memory-mapped registers.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Two observers of one memory</h3>
+<p>A <strong>write-back</strong> cache keeps a CPU write in the cache line and marks the line <strong>dirty</strong>; memory sees it only when the line is evicted or explicitly cleaned. With <strong>write-allocate</strong>, a write miss first fills the whole line from memory. A DMA engine is a separate bus master: on a non-coherent system it reads and writes memory directly and never looks in the CPU's cache. So:</p>
+<ul>
+<li>After the CPU writes a buffer, memory may still hold old data, and a DMA <em>read</em> sends the old data.</li>
+<li>After a DMA <em>write</em>, the cache may still hold old lines for those addresses, and CPU reads return them.</li>
+<li>A dirty line evicted at an arbitrary later moment overwrites whatever DMA wrote to that line in the meantime.</li>
+</ul>
+<h3>Maintenance operations</h3>
+<p>Caches offer operations by address, acting on whole lines:</p>
+<ul>
+<li><strong>Clean</strong>: if the line is dirty, write it back; it stays valid. Makes memory up to date.</li>
+<li><strong>Invalidate</strong>: discard the line, dirty or not. The next CPU access refetches from memory. Dirty data in it is lost.</li>
+<li><strong>Clean and invalidate</strong> (often called flush): both.</li>
+</ul>
+<p>Because the unit is the line (32 bytes on Cortex-M7, 64 bytes on most Cortex-A cores), a buffer that shares its first or last line with other data can't be maintained without affecting that data. A buffer at address $a$ of $n$ bytes touches lines $\lfloor a/L \rfloor$ through $\lfloor (a+n-1)/L \rfloor$, that is $\lfloor (a+n-1)/L \rfloor - \lfloor a/L \rfloor + 1$ lines.</p>
+<h3>The two protocols</h3>
+<p><strong>Transmit</strong> (memory → device): fill the buffer, <em>clean</em> its lines, execute DSB so the write-backs have completed, then start the DMA.</p>
+<p><strong>Receive</strong> (device → memory):</p>
+<ol>
+<li>Before starting: <em>invalidate</em> the buffer's lines, or clean and invalidate them if any might be dirty, so no dirty line can be evicted over incoming data during the transfer.</li>
+<li>Start the DMA and leave the buffer alone.</li>
+<li>After completion: <em>invalidate</em> again, because cores that read speculatively (Cortex-A, and Cortex-M7 for Normal memory) may have refilled lines during the transfer. Then read.</li>
+</ol>
+<p>A buffer used in both directions gets clean-and-invalidate before and invalidate after.</p>
+<h3>Alternatives to maintenance</h3>
+<ul>
+<li><strong>Non-cacheable memory</strong>: mark the DMA region non-cacheable with the MPU (Cortex-M7) or allocate it with <code>dma_alloc_coherent</code> (Linux). Simple and right for small, frequently shared structures such as descriptor rings; slow for large buffers the CPU processes.</li>
+<li><strong>Uncached tightly coupled memory</strong> where the DMA controller can reach it.</li>
+<li><strong>Hardware coherence</strong>: on many SoCs the interconnect snoops CPU caches for device accesses (an accelerator coherency port, or I/O-coherent interconnects), and maintenance becomes unnecessary. Drivers still call the DMA API, which does nothing on coherent platforms.</li>
+</ul>
+
+<h3>Memory-mapped I/O</h3>
+<p>Peripheral registers are addresses. Three rules keep accesses meaningful:</p>
+<ul>
+<li><strong>Memory type.</strong> Registers must be mapped as Device (or Strongly-ordered) memory, which the CPU never caches, speculates on, or merges. On ARMv7-M the default memory map does this for the peripheral region. Normal memory may be cached, merged, reordered and read speculatively, so a status read could return an old value and a write might never reach the device.</li>
+<li><strong>Compiler.</strong> Access registers through <code>volatile</code> pointers of the right width. Without <code>volatile</code>, the compiler may delete, merge or reorder the accesses; with the wrong width (a byte store to a word-only register), the peripheral may ignore it or fault.</li>
+<li><strong>Register semantics.</strong> Status bits are often <em>write-1-to-clear</em> (W1C) or clear-on-read. <code>SR |= FLAG_A</code> reads every set flag and writes them back as 1s, clearing all of them. Write the mask alone: <code>SR = FLAG_A</code>. Set/reset registers (such as a GPIO bit set/reset register) change single bits without a read-modify-write.</li>
+</ul>
+<h3>Barriers</h3>
+<ul>
+<li><strong>DMB</strong> (data memory barrier): memory accesses before it are observed before those after it. Use it to order a buffer write before the write that hands the buffer over.</li>
+<li><strong>DSB</strong> (data synchronisation barrier): waits until all earlier memory accesses and cache maintenance have <em>completed</em>. Use it after maintenance and before starting DMA, before WFI, and after the last write that clears an interrupt source before returning.</li>
+<li><strong>ISB</strong> (instruction synchronisation barrier): flushes the pipeline so later instructions see a changed context, for example after reprogramming the MPU or VTOR, usually as DSB then ISB.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the three classic bugs, traced</h3>
+<p>Take 8-word lines, a 4-set direct-mapped write-back cache and word addresses (as in the judged problem <em>dma-coherence</em> below).</p>
+<ul>
+<li><strong>Stale receive.</strong> The CPU earlier read word 16, so line 2 (words 16–23) is cached, holding zeros. DMA writes 1…8 into words 16–23. The CPU reads word 16 and gets 0 from the cache. After invalidating words 16–23 it reads 1, and word 23 reads 8.</li>
+<li><strong>Stale transmit.</strong> The CPU writes 5, 6, 7, 8 to words 32–35; the line is dirty and memory still holds zeros. The DMA reads word 32 and sends 0. After cleaning 32–35 it sends 5.</li>
+<li><strong>Shared line.</strong> A variable at word 6 is set to 42 by the CPU (line 0 dirty). A receive buffer occupies words 7–14, unaligned. DMA fills it with 100…107, and the driver invalidates words 7–14, which covers lines 0 and 1. Line 0's dirty 42 is discarded: the variable reads 0 afterwards. The buffer reads correctly, which is why this bug gets blamed on something else.</li>
+</ul>
+<p>A fourth: the CPU writes word 8 (line 1 dirty), DMA then fills words 8–15, and an unrelated read of word 40 (line 5, the same set) evicts line 1, writing its stale contents back over the DMA data. Cleaning and invalidating before the transfer prevents it.</p>
+
+<h3>Worked example 2: aligning a buffer</h3>
+<p>A 100-byte buffer at 0x2000_0F10 with 32-byte lines starts 16 bytes into the line at 0x2000_0F00 and ends at 0x2000_0F73, inside the line at 0x2000_0F60: it touches $\lfloor \texttt{0xF73}/32 \rfloor - \lfloor \texttt{0xF10}/32 \rfloor + 1 = 123 - 120 + 1 = 4$ lines and shares the first and last with other data. Declare it line-aligned and padded to whole lines:</p>
+<pre><code>#define DCACHE_LINE 32
+__attribute__((aligned(DCACHE_LINE)))
+static uint8_t rx_buf[(100 + DCACHE_LINE - 1) / DCACHE_LINE * DCACHE_LINE];   /* 128 bytes */</code></pre>
+
+<h3>Worked example 3: SPI receive on a Cortex-M7</h3>
+<pre><code>void spi_rx_start(void) {
+    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)rx_buf, sizeof rx_buf);  /* no dirty victims later */
+    __DSB();                                  /* maintenance done before the DMA starts (CMSIS's by-address calls also end with one) */
+    DMA_STREAM-&gt;M0AR = (uint32_t)rx_buf;
+    DMA_STREAM-&gt;NDTR = sizeof rx_buf;
+    DMA_STREAM-&gt;CR |= DMA_SxCR_EN;            /* CR has no W1C bits, so read-modify-write is fine */
+}
+
+void dma_rx_complete_isr(void) {
+    DMA-&gt;LIFCR = DMA_LIFCR_CTCIF0;            /* W1C: write only the bit to clear */
+    SCB_InvalidateDCache_by_Addr((uint32_t *)rx_buf, sizeof rx_buf);       /* drop speculative fills */
+    rx_ready = 1;                             /* consumed by the main loop */
+    __DSB();                                  /* the flag clear reaches the peripheral before return */
+}</code></pre>
+<p>On Linux the same steps are <code>dma_map_single(dev, buf, len, DMA_FROM_DEVICE)</code> before the transfer and <code>dma_unmap_single</code> (or <code>dma_sync_single_for_cpu</code>) after it; the kernel performs the maintenance the platform needs, and nothing on a coherent one.</p>
+
+<h3>Worked example 4: the cost of maintenance</h3>
+<p>Cleaning a 4 KB buffer with 32-byte lines is 128 line operations. At about 4 cycles each on a 400 MHz core that's 512 cycles, 1.28 µs: cheap next to a 4 KB transfer at SPI speeds, but not next to a 64-byte descriptor touched on every packet, which is why descriptor rings usually live in non-cacheable memory.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Unaligned DMA buffers.</strong> Symptom: a neighbouring variable reverts or the buffer's edge bytes are wrong. Diagnose by printing buffer addresses modulo the line size. Fix: align and pad to lines.</li>
+<li><strong>Maintenance in the wrong place.</strong> Invalidating only before receive misses speculative refills; only after misses dirty victims. Do both.</li>
+<li><strong>No DSB between maintenance and the DMA start.</strong> The device can begin reading while write-backs are still in flight. The same applies to writing a descriptor and then the "doorbell" register.</li>
+<li><strong>Read-modify-write on W1C or clear-on-read registers.</strong> Symptom: other interrupt flags vanish. Fix: write the mask directly; read status once into a local variable.</li>
+<li><strong>Registers without volatile or with the wrong width.</strong> Symptom: polling loops hang, writes are merged or dropped. Fix: volatile accessors of the documented width (CMSIS device headers do this).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: simulate, then write the driver</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dma-coherence</em> to its specification. Then write, in C with CMSIS calls, the transmit and receive paths for a UART that uses DMA on a Cortex-M7 with a 32-byte-line data cache: a 256-byte transmit buffer the CPU fills, and a circular 512-byte receive buffer with half-transfer and transfer-complete interrupts.</p>
+<p><strong>Constraints.</strong> Buffers stay cacheable. State which half of the receive buffer each interrupt hands to the CPU and which maintenance you perform on which half.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes all tests. Buffers are 32-byte aligned and sized in whole lines. Transmit cleans before starting, with a DSB. Receive invalidates only the half that just completed, in that half's interrupt, before the CPU reads it, and never touches the half the DMA is filling. Interrupt flags are cleared with direct writes. You can explain what breaks if the receive buffer were moved to a non-aligned address.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A write-back cache holds dirty data memory hasn't seen; non-coherent DMA sees only memory. Transmit: write, clean, DSB, start. Receive: clean-and-invalidate before, invalidate after, then read. Maintenance works on whole lines, so DMA buffers are line-aligned and line-padded; a shared line corrupts its neighbour. Alternatives: non-cacheable regions for small shared structures, hardware coherence where available, and the OS DMA API either way. Registers: Device memory, volatile accessors of the right width, direct writes to W1C bits. DMB orders, DSB waits for completion (after maintenance, before WFI, before returning from a handler that cleared a flag), ISB resynchronises instruction fetch after context changes.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every DMA buffer: direction, alignment, size in lines.</li>
+<li>Maintenance before and after each transfer, with DSB before the start.</li>
+<li>Descriptors and tiny shared structures in non-cacheable memory.</li>
+<li>Registers through volatile, correct width, no read-modify-write of W1C bits.</li>
+<li>Barriers placed and justified, not sprinkled.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> STMicroelectronics, AN4839, "Level 1 cache on STM32F7 Series and STM32H7 Series".</li>
+<li><strong>Required:</strong> ARM, "ARM Cortex-M Programming Guide to Memory Barrier Instructions", Application Note 321.</li>
+<li><strong>Optional:</strong> The Linux kernel documentation, "Dynamic DMA mapping Guide" (Documentation/core-api/dma-api-howto.rst).</li>
+<li><strong>Optional:</strong> V. Nagarajan, D. J. Sorin, M. D. Hill, D. A. Wood, <em>A Primer on Memory Consistency and Cache Coherence</em>, 2nd ed., 2020, Chapters 2 and 6.</li>
+</ul>
+</section>
