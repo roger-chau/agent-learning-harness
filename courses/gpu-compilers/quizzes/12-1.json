@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "BM = BN = 128, BK = 64, 4 warps, 3 stages, FP16 on an SM with 233,472 bytes of shared memory: CTAs per SM allowed by shared memory?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "96 KiB per CTA."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "…and allowed by 65,536 registers, at 160 registers per thread?",
+   "answer": 3,
+   "tolerance": 0,
+   "explanation": "20,480 registers per CTA."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "1,088 tiles on 132 SMs with 2 CTAs per SM: rounds?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "9 tiles on the busiest SM, in rounds of 2."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "In 12.1's model, 64 × 64 tiles on a big GEMM are:",
+   "options": [
+    "Compute-bound",
+    "Bound by operand delivery from L2: 32 FLOPs per byte, under what an SM needs",
+    "Latency-bound",
+    "Infeasible"
+   ],
+   "answer": 1,
+   "explanation": "Intensity 2·BM·BN / ((BM + BN)·2)."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "256 × 256 tiles with 8 warps don't fit because:",
+   "options": [
+    "Shared memory is too small",
+    "Tensor cores can't do 256",
+    "The accumulators alone need 256 registers per thread, plus overhead",
+    "Too many warps"
+   ],
+   "answer": 2,
+   "explanation": "65,536 / 256 threads = 256."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A model's predictions are uniformly 30% too slow. Its usefulness for picking a configuration:",
+   "options": [
+    "Halved",
+    "Depends on the GPU",
+    "Destroyed",
+    "Unaffected: the ranking is what matters"
+   ],
+   "answer": 3,
+   "explanation": "Judge models by rank correlation and the slowdown of their pick."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "M = N = 128 and K = 8,192: what fixes the idle GPU?",
+   "options": [
+    "Bigger tiles",
+    "More stages",
+    "Fewer warps",
+    "Split-K, dividing K among CTAs and reducing the partials"
+   ],
+   "answer": 3,
+   "explanation": "One or a few tiles can't fill 132 SMs."
+  }
+ ]
+}

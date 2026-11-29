@@ -48,7 +48,7 @@
    "id": "C",
    "title": "Layouts and lowering",
    "runs": "Parts 3, 7–8",
-   "summary": "Vectorisation analysis, linear layouts and their conversions, blocked layouts, MMA fragments and pipeline expansion."
+   "summary": "Vectorisation analysis, linear layouts and their conversions, blocked layouts, MMA fragments, and a pipeline hazard checker."
   },
   {
    "id": "Capstone",
@@ -962,7 +962,6 @@
      "id": "9-1",
      "title": "Fusion legality and profitability",
      "summary": "Producer–consumer and horizontal fusion, reductions as roots, epilogues, recomputation and traffic.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1006,7 +1005,6 @@
      "id": "9-2",
      "title": "Generating fused kernels",
      "summary": "Index arithmetic, broadcasting, masks, in-register versus shared reductions, and code size.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1046,8 +1044,7 @@
      "type": "checkpoint",
      "id": "p9-checkpoint",
      "title": "Part 9 checkpoint",
-     "summary": "Fusion: plans and code.",
-     "status": "planned"
+     "summary": "Fusion: plans and code."
     }
    ]
   },
@@ -1062,7 +1059,6 @@
      "id": "10-1",
      "title": "Dialects and progressive lowering",
      "summary": "Operations, regions, attributes; linalg, tensor, memref, scf, vector, gpu, nvgpu, nvvm; bufferization.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1103,7 +1099,6 @@
      "id": "10-2",
      "title": "Pattern rewriting",
      "summary": "Greedy drivers, canonicalisation, folding, worklists, termination and confluence.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1146,8 +1141,7 @@
      "type": "checkpoint",
      "id": "p10-checkpoint",
      "title": "Part 10 checkpoint",
-     "summary": "MLIR: dialects and rewriting.",
-     "status": "planned"
+     "summary": "MLIR: dialects and rewriting."
     }
    ]
   },
@@ -1162,7 +1156,6 @@
      "id": "11-1",
      "title": "Capturing graphs",
      "summary": "Tracing, bytecode capture and guards, FX and HLO, specialisation, dynamic shapes and recompilation.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1203,7 +1196,6 @@
      "id": "11-2",
      "title": "Memory planning",
      "summary": "Tensor lifetimes, in-place reuse, arena planning by size and by time, rematerialisation.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1246,8 +1238,7 @@
      "type": "checkpoint",
      "id": "p11-checkpoint",
      "title": "Part 11 checkpoint",
-     "summary": "Graph capture and memory planning.",
-     "status": "planned"
+     "summary": "Graph capture and memory planning."
     }
    ]
   },
@@ -1262,7 +1253,6 @@
      "id": "12-1",
      "title": "Analytical cost models",
      "summary": "Roofline per tile, wave quantisation, occupancy and reuse: a model that ranks GEMM configurations.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1306,7 +1296,6 @@
      "id": "12-2",
      "title": "Search and learned models",
      "summary": "Grid, random, evolutionary and Bayesian search; sketches and annotations; learned models and transfer; measurement noise.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1346,8 +1335,7 @@
      "type": "checkpoint",
      "id": "p12-checkpoint",
      "title": "Part 12 checkpoint",
-     "summary": "Cost models and search.",
-     "status": "planned"
+     "summary": "Cost models and search."
     }
    ]
   },

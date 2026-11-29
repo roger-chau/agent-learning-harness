@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> a rewrite driver that applies patterns to a fixed point with hash-consing (the judged problem).</li>
+<li><strong>Evaluate</strong> whether a rule set terminates (a decreasing measure) and is confluent (joinable critical pairs).</li>
+<li><strong>Diagnose</strong> results that depend on rewrite order, and rewrites that never stop.</li>
+<li><strong>Explain</strong> how a greedy pattern driver, folding and canonicalisation fit together in MLIR.</li>
+</ul>
+<p><strong>Prerequisites:</strong> SSA and value numbering (Part 1), and MLIR's structure (10.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most of what an MLIR-based compiler does between conversions is pattern rewriting: canonicalisation, folding, peephole optimisation, lowering one operation into several, and the conversions themselves. The infrastructure that applies patterns, the driver, is shared by every pass, and so are its failure modes. A rule set whose result depends on visiting order produces output that changes when an unrelated edit reorders the IR, which shows up as flaky tests and irreproducible performance. Two patterns that undo each other loop until an iteration cap stops them. A pattern that changes an op without telling the driver leaves the op's users unvisited, and a rewrite that should have fired doesn't.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Patterns</h3>
+<p>A <strong>pattern</strong> matches a small DAG rooted at an operation, checks constraints, and rewrites: it replaces the root's results with other values, possibly creating new operations. Each pattern has a <strong>benefit</strong>, used to order patterns that match the same root. A <strong>folder</strong> is a special pattern attached to an operation: it returns a constant or an existing value and never creates operations, as with x + 0 → x or constant folding.</p>
+<h3>The greedy driver</h3>
+<p>MLIR's greedy driver (<code>applyPatternsGreedily</code>, formerly <code>applyPatternsAndFoldGreedily</code>) puts every operation on a worklist. It pops one, tries its folder, then the matching patterns by benefit. When a rewrite changes or replaces an operation, it pushes the affected operations (users of replaced values, newly created ops, operands that became dead) and erases ops that are trivially dead. It repeats until the worklist is empty or an iteration limit is reached, and reports whether it converged. All of this depends on patterns making their changes through the rewriter API: that is how the driver learns what to revisit.</p>
+<h3>Canonicalisation</h3>
+<p>Canonicalisation brings IR to one normal form per meaning, such as constants on the right of commutative ops or subtraction of a constant as addition. It is not an optimisation goal in itself: it shrinks the number of forms every other pattern must match. It only works if the rules agree on one form, which is a question of termination and confluence.</p>
+<h3>Termination and confluence</h3>
+<p>A rule set <strong>terminates</strong> if no infinite sequence of rewrites exists. The standard proof is a measure that every rule decreases in a well-founded order. It is <strong>confluent</strong> if any two rewrite sequences from the same term can be continued to a common term; with termination, that means every term has exactly one normal form, whatever the order. By Newman's lemma, a terminating system is confluent if every <strong>critical pair</strong> is joinable. A critical pair is where two rules overlap on one term and produce two results.</p>
+<p><strong>Hash-consing</strong> (interning every value by its op and operands) makes structural equality a pointer comparison. That makes CSE automatic and non-linear patterns such as x − x → 0 cheap. Structural equality is only sound for pure operations: two loads of one address are not the same value if a store can intervene.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a trace</h3>
+<p>The judged problem's first sample: <code>%a = add x0 0; %b = mul %a 1; %c = sub %b %a; %d = add %b 3; %e = sub %d 5; ret %c %e</code>. Innermost first: %a is x0 (identity), %b is x0 (identity), %c is sub x0 x0 = 0, and %d is add x0 3. %e = sub %d 5 becomes add %d −5, and reassociation gives add x0 (3 + −5) = add x0 −2. The output is <code>%0 = add x0 -2; ret 0 %0</code>: five operations became one.</p>
+<h3>Worked example 2: a termination measure</h3>
+<p>For the judged problem's rules, measure an expression as a tree by the triple (size, number of subs, number of constants left of a commutative op), compared lexicographically. Folding, the identities and reassociation shrink the tree. Subtracting a constant keeps the size and removes a sub. Commuting keeps both and removes a left constant. Every rule decreases the triple, so rewriting stops. Measure trees, not the DAG: a reassociation can leave the inner op alive for other users, so the DAG need not shrink.</p>
+<h3>Worked example 3: confluence lost</h3>
+<p>Add the strength reduction x · 2 → x + x. From (x · 2) · 3, reassociation gives x · 6, while the new rule gives (x + x) · 3, and no rule applies to either. Two normal forms: the system is no longer confluent, and the result depends on which rule fires first. The usual fix is phasing: canonicalise with rules that agree on one form, and strength-reduce later, during lowering, when nothing will try to reassociate.</p>
+<h3>Worked example 4: what the driver costs</h3>
+<p>A chain of 4,000 ops, each foldable once its operand is. An innermost driver normalises each op once, after its operand: 4,000 rewrites. A naive driver that rescans the whole program after every rewrite does up to 4,000 scans of 4,000 ops, about 16 million visits. A worklist driver sits in between: it revisits only what changed, but with an unlucky order it may visit an op before its operands are final and then again later.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Patterns that undo each other.</strong> One canonicalises to A, another to B, and the driver alternates until its limit. Make the driver's convergence a test assertion, and keep one canonical form per meaning.</li>
+<li><strong>Order-dependent results.</strong> A non-confluent set gives output that changes with visiting order. Find the critical pair, then add the missing rule or phase the rules.</li>
+<li><strong>Silent in-place edits.</strong> Changing an op's operands or attributes without the rewriter API means its users aren't revisited and later rewrites are missed.</li>
+<li><strong>Folding semantics.</strong> Constant folding must use the IR's semantics, not the host's: wrap-around width, signedness, and floating-point rules (no folding of x + 0.0 → x for floats, since −0.0 + 0.0 = +0.0).</li>
+<li><strong>Equality of impure values.</strong> Hash-consing reads from memory or calls with side effects merges values that differ.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: drive the rewrites</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>rewrite-driver</em> below. Then: (1) write a second driver that picks a random applicable rewrite anywhere in the program at each step, and check that it agrees with yours on 1,000 random programs; (2) add the rule x · 2 → x + x, find a program on which the two drivers now disagree, and explain why; (3) add a rule that is confluent with the others (for example, x + x → x · 2, kept in that direction), argue its critical pairs, and test it the same way.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) No disagreements, and your random driver uses the same structural equality.</li>
+<li>(2) A program such as (x · 2) · 3, with the two normal forms named.</li>
+<li>(3) The critical pairs with reassociation and with the identities are listed and joined, for example (x + x) · c → (x · 2) · c → x · 2c. The termination measure is extended (for an input x, x + x and x · 2 are the same size, so count adds of equal operands as a fourth component), and the randomised test passes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A pattern matches a rooted DAG and rewrites through the rewriter; folders return existing values or constants. A greedy driver runs a worklist of ops through folders and patterns, revisiting what changed, until a fixed point or an iteration limit. Canonicalisation reduces every meaning to one form so other patterns match less. Termination needs a measure every rule decreases, on trees rather than DAGs. Confluence means one normal form per term; for a terminating system it holds exactly when all critical pairs are joinable. Hash-consing makes structural equality cheap and is sound only for pure ops. Innermost normalisation with hash-consing visits each value once.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>A termination measure for the rule set.</li>
+<li>Critical pairs checked, or confluence tested with randomised orders.</li>
+<li>Driver convergence asserted in tests.</li>
+<li>All IR changes made through the rewriter.</li>
+<li>Folding done with the IR's semantics.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> the MLIR documentation on pattern rewriting, canonicalisation and the greedy driver (mlir.llvm.org).</li>
+<li><strong>Required:</strong> F. Baader, T. Nipkow, <em>Term Rewriting and All That</em>, Cambridge University Press, 1998, chapters 2 and 6 (termination, critical pairs).</li>
+<li><strong>Optional:</strong> M. Willsey et al., "egg: Fast and Extensible Equality Saturation", POPL 2021, for an alternative that keeps all rewrites instead of choosing an order.</li>
+</ul>
+</section>

@@ -1,0 +1,91 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In MLIR, what replaces phi nodes?",
+   "options": [
+    "Memrefs",
+    "Regions",
+    "Block arguments",
+    "Attributes"
+   ],
+   "answer": 2,
+   "explanation": "Branches pass values to the successor's arguments."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A matmul as linalg.generic has iterator types:",
+   "options": [
+    "[parallel, reduction, reduction]",
+    "[parallel, parallel, reduction]",
+    "[parallel, parallel, parallel]",
+    "[reduction, parallel, parallel]"
+   ],
+   "answer": 1,
+   "explanation": "m and n are parallel, k is a reduction."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The indexing map of a bias b[N] in an [M, N] elementwise generic is:",
+   "options": [
+    "(d0, d1) → (d0, d1)",
+    "(d0, d1) → (d1)",
+    "(d0, d1) → (d0)",
+    "(d0, d1) → (d1, d0)"
+   ],
+   "answer": 1,
+   "explanation": "A broadcast over rows."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Tiling a 1,024³ matmul with 128 × 128 output tiles and k steps of 32: how many k steps per tile?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "1,024 / 32."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "One-shot bufferization writes an op's result in place over its destination when:",
+   "options": [
+    "No later operation reads the destination's old value",
+    "The op is a matmul",
+    "The destination is a constant",
+    "Always"
+   ],
+   "answer": 0,
+   "explanation": "Otherwise it allocates and copies."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why keep linalg until tiling and fusion are done?",
+   "options": [
+    "Its indexing maps and iterator types make tiling and fusion map manipulations; loops would need dependence analysis",
+    "LLVM can't express loops",
+    "Bufferization requires it",
+    "linalg is faster to execute"
+   ],
+   "answer": 0,
+   "explanation": "Lowering forgets structure."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Which dialect would hold an ldmatrix or mma.sync operation before conversion to NVVM?",
+   "options": [
+    "linalg",
+    "nvgpu",
+    "scf",
+    "tensor"
+   ],
+   "answer": 1,
+   "explanation": "nvgpu wraps NVIDIA-specific features above nvvm."
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> a configuration's occupancy, waves and per-step roofline from its tile sizes and the GPU's limits.</li>
+<li><strong>Build</strong> an analytical GEMM cost model that predicts and ranks tile configurations (the judged problem).</li>
+<li><strong>Evaluate</strong> a model by how well it ranks, not by how close its numbers are.</li>
+<li><strong>Diagnose</strong> where a model ranks wrongly, and which missing effect is responsible.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the roofline and occupancy (<em>GPUs from First Principles</em> 2.1 and 2.6), tail effects and waves (5.4 there), occupancy cliffs (5.2), and pipelines (8.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A GEMM has hundreds of valid configurations of tile sizes, warps and stages, and a fused kernel has thousands. Timing them all at every shape is too slow for a compiler: each candidate must be compiled and then measured several times. An analytical model predicts from first principles and prunes the space to the few worth timing, or picks one outright when there is no time to tune. It also explains: a model that says a configuration is L2-bound or loses a quarter of its time to a partial wave tells you what to change. The danger is a model that is confidently wrong on a class of shapes, and a model that ranks wrongly prunes the best configuration before anyone times it.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Occupancy</h3>
+<p>Resident CTAs per SM are the minimum over the resources: the hardware CTA limit, warps (⌊warps per SM / warps per CTA⌋), shared memory (⌊shared per SM / stages · (BM·BK + BK·BN) · bytes⌋) and registers (⌊registers per SM / (registers per thread · threads)⌋), where the accumulators alone take BM·BN / threads per thread. A configuration that exceeds 255 registers per thread, or the shared memory of one SM, doesn't fit at all.</p>
+<h3>Waves</h3>
+<p>The output has ⌈M / BM⌉ · ⌈N / BN⌉ tiles. With c CTAs per SM on S SMs, the busiest SM gets ⌈tiles / S⌉ of them and runs them in ⌈⌈tiles / S⌉ / c⌉ rounds. A partial last round costs nearly a full one: this is wave quantisation, and it makes run time a staircase in M and N rather than a line.</p>
+<h3>A roofline per step</h3>
+<p>Each k-step of a round is limited by the slowest of three things: the tensor cores (c · 2·BM·BN·BK FLOPs at the SM's rate), operand delivery (c · (BM + BN)·BK·bytes from L2, at the SM's share of L2 bandwidth), and latency, since with S stages only S − 1 copies are in flight per CTA, so a step can't be shorter than latency / (S − 1). A tile's arithmetic intensity against L2 is 2·BM·BN / ((BM + BN)·bytes) FLOPs per byte, so larger tiles move the bound from operand delivery to compute. A round adds the pipeline fill and the epilogue's stores, and the whole GEMM can never beat moving each byte through DRAM once.</p>
+<h3>What a model is for</h3>
+<p>Judge a model by its ranking: does its top few contain the true best, and how good is its pick compared with the best measured? Useful measures are the rank correlation between predicted and measured times (Spearman's ρ or Kendall's τ) and the measured slowdown of the predicted best against the true best. A model off by a uniform 30% ranks perfectly; one off by 5%, in different directions for different configurations, can rank badly.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<p>All on an H100-like GPU as the judged problem describes it: 132 SMs, 7,500 FLOPs per ns per SM, 3,350 bytes per ns of DRAM, 12,000 bytes per ns of L2 (an assumed figure), 228 KiB of shared memory and 65,536 registers per SM, 64 warps and 32 CTAs per SM, and 600 ns of latency.</p>
+<h3>Worked example 1: occupancy</h3>
+<p>BM = BN = 128, BK = 64, 4 warps, 3 stages: 160 registers per thread (128 accumulators plus 32), 96 KiB of shared memory per CTA. The limits are 32 CTAs, 16 by warps, 2 by shared memory (233,472 / 98,304) and 3 by registers (65,536 / 20,480), so c = 2, limited by shared memory. Cutting to 2 stages would allow 3 by shared memory and 3 by registers.</p>
+<h3>Worked example 2: the staircase</h3>
+<p>That configuration on M = N = K = 4,096 has 1,024 tiles, 8 on the busiest SM, so 4 rounds of 2. The model predicts 197 µs. At M = 4,224 there are 1,056 tiles, still 8 per SM, and the same 197 µs: 3% more work for free. At M = 4,352 there are 1,088 tiles, 9 per SM, 5 rounds: 247 µs, 25% more time for 6% more work.</p>
+<h3>Worked example 3: big tiles on big problems</h3>
+<p>On 4,096³: 128 × 256 tiles with 8 warps and 3 stages give c = 1 and a compute-bound step, predicted at 156 µs. 128 × 128 gives 197 µs (L2-bound), and 64 × 64 gives 382 µs (deeply L2-bound: an intensity of 32 FLOPs per byte against the 82 that one SM needs). 256 × 256 with 8 warps needs 288 registers per thread and doesn't fit. The ranking is 128 × 256, then 128 × 128, then 64 × 64, and intensity is the whole reason: 85, 64 and 32 FLOPs per byte of L2 traffic.</p>
+<h3>Worked example 4: small M and N, long K</h3>
+<p>M = N = 128, K = 8,192. A 128 × 128 tile gives one CTA on one SM, and the model predicts 48 µs. 32 × 32 tiles give 16 CTAs on 16 SMs, each latency-bound, at 26 µs. Neither uses the GPU: 116 SMs are idle. The remedy is outside this model: <strong>split-K</strong>, dividing K among several CTAs per output tile and reducing their partial results, which multiplies the parallelism by the split factor.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Trusting absolute numbers.</strong> A model's times are only as good as its constants. Calibrate the constants (bandwidths, latency, overheads) against a few measurements, and judge the model on ranking.</li>
+<li><strong>Missing effects that change the ranking.</strong> L2 hit rates (this model assumes every operand comes from L2), cluster multicast, split-K and stream-K, the epilogue's cost, and instruction-issue limits each favour different configurations. When the model's pick loses, find which one.</li>
+<li><strong>Averaging away the staircase.</strong> Fitting a smooth model to times measured at round shapes misses quantisation at ragged shapes. Model rounds explicitly.</li>
+<li><strong>Ignoring feasibility.</strong> Configurations that spill or don't fit shared memory must be excluded, not ranked low; a spilling kernel's time isn't modelled at all.</li>
+<li><strong>One shape.</strong> The best configuration changes with the shape. Rank per shape, or per shape bucket.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: rank the configs</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>gemm-cost-model</em> below. Then: (1) sweep M from 3,968 to 4,608 in steps of 128 at N = K = 4,096 for the 128 × 128 configuration and plot the staircase; (2) rank all 144 configurations of the judged problem's last test at 4,096³ and at 1,024 × 1,024 × 16,384, and compare the top five; (3) if you have a GPU, time the top ten by the model at one shape with Triton or CUTLASS, and compute Spearman's ρ between predicted and measured times.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Steps where the per-SM tile count crosses a multiple of the CTAs per SM, and flat stretches between them.</li>
+<li>(2) The long-K shape favours smaller tiles or more stages, and you can say which term of the model caused it.</li>
+<li>(3) ρ and the measured slowdown of the model's pick against the measured best, with one effect the model misses that explains the largest error.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Occupancy c is the minimum over CTA, warp, shared-memory and register limits; accumulators take BM·BN / threads registers. Rounds are ⌈⌈tiles / SMs⌉ / c⌉, and partial rounds cost full ones, which is the staircase. Each k-step is the slowest of compute (c·2·BM·BN·BK / FLOPs), operand delivery from L2 (c·(BM + BN)·BK·bytes / share) and latency / (stages − 1), and DRAM sets a floor for the whole problem. Larger tiles raise intensity, fewer tiles than SMs leave the GPU idle (use split-K), and too few stages expose latency. Judge models by ranking (Spearman, Kendall, slowdown of the pick) and calibrate constants with measurements.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Infeasible configurations excluded first.</li>
+<li>Rounds computed for the actual shape, not an average.</li>
+<li>The binding roof of the step identified for the top picks.</li>
+<li>The model's ranking checked against measurements at a few shapes.</li>
+<li>Split-K considered when tiles &lt; SMs.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Williams, A. Waterman, D. Patterson, "Roofline: An Insightful Visual Performance Model for Multicore Architectures", <em>CACM</em> 52(4), 2009.</li>
+<li><strong>Required:</strong> M. Osama, D. Merrill, C. Cecka, M. Garland, J. D. Owens, "Stream-K: Work-centric Parallel Decomposition for Dense Matrix-Matrix Multiplication on the GPU", PPoPP 2023.</li>
+<li><strong>Optional:</strong> NVIDIA, the CUTLASS documentation on tile configurations and split-K.</li>
+</ul>
+</section>
