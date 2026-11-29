@@ -1,0 +1,89 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which disagreement story scores best?",
+   "options": [
+    "You stated the other view fairly, agreed criteria, ran a benchmark, and committed to the decision even though it went against you",
+    "You proved the other engineer wrong in a meeting",
+    "You escalated to your manager immediately",
+    "You avoided the conflict and did it your way quietly"
+   ],
+   "answer": 0,
+   "explanation": "Understanding, evidence, process and commitment are what interviewers look for; winning isn't."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which is a real failure answer?",
+   "options": [
+    "A change you shipped caused an incident; you name your testing gap, the process you changed and a later project that went right",
+    "You work too hard",
+    "Your team missed a deadline because another team was late",
+    "You've never really failed"
+   ],
+   "answer": 0,
+   "explanation": "A real cost, your own root cause, a change and evidence the change stuck."
+  },
+  {
+   "id": "q3",
+   "type": "multi",
+   "prompt": "Which are levers for influencing people you don't manage? Select all that apply.",
+   "options": [
+    "Framing the proposal in terms of their goals",
+    "Bringing measurements or a prototype",
+    "Lowering the cost of yes with a reversible trial",
+    "Small visible wins that build credibility",
+    "Telling them your manager insists"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Authority by proxy can be necessary occasionally, but on its own it isn't influence."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "How should the other person appear in your conflict story?",
+   "options": [
+    "As a reasonable colleague with a view you can state fairly",
+    "As the obstacle you overcame",
+    "Not at all",
+    "As someone your manager disagreed with too"
+   ],
+   "answer": 0,
+   "explanation": "A villain in your story makes the interviewer wonder about you."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What should every story in this chapter end with?",
+   "options": [
+    "A measured result and a reflection on what you'd do differently",
+    "A statement that it was the other person's fault",
+    "Your job title",
+    "How many hours you worked"
+   ],
+   "answer": 0,
+   "explanation": "Reflection shows learning, which is what failure and conflict questions really probe."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Asked 'tell me about a time you were wrong', your best answer:",
+   "options": [
+    "A technical decision you defended, data that changed your mind, how you said so, and what changed in your process",
+    "You can't think of one",
+    "A time someone else was wrong",
+    "A trivial mistake with no consequences"
+   ],
+   "answer": 0,
+   "explanation": "Changing your mind on evidence is a strength the question is designed to find."
+  }
+ ]
+}

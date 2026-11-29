@@ -1,0 +1,103 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Write</strong> impact bullets in the form action, method, measured result, each one checkable in an interview.</li>
+<li><strong>Order</strong> a one-page résumé so that the first seconds of a skim land on the evidence for the role you want.</li>
+<li><strong>Tailor</strong> a résumé to a role family (software, systems, GPU, quant) without rewriting it from scratch.</li>
+<li><strong>Evaluate</strong> a résumé against a screening checklist and fix what fails.</li>
+</ul>
+<p><strong>Prerequisites:</strong> a list of your projects and roles with whatever numbers you have (latency, throughput, users, money, time saved). The story bank in 1.1 reuses them.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The résumé is screened before any interview, often by a recruiter reading dozens an hour. In Ladders' eye-tracking studies, recruiters' initial screen averaged about 6 seconds in 2012 and 7.4 seconds in 2018, with attention going to titles, employers, dates and the first words of bullets. A strong engineer with a vague résumé loses to a weaker one with specific, measured bullets, and every line you write is also an interview question you must be able to answer three levels deep (1.2).</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>What a screen looks for</h3>
+<p>A screener is matching evidence against a role: relevant skills, the scope and difficulty of past work, results, and the trajectory of titles and employers. They read in an F-pattern: down the left edge and across the start of each line. So the start of each bullet and the top third of the page carry most of the weight.</p>
+<h3>The impact bullet</h3>
+<p>Each bullet is a claim with evidence: <strong>action verb + what you built or changed + how + a measured result</strong>, ideally with the baseline. "Cut p99 inference latency from 180 ms to 45 ms by fusing attention kernels and moving the KV cache to paged memory" tells the reader what you did, at what level, and how to probe it. "Worked on performance of the inference service" tells them nothing.</p>
+<ul>
+<li><strong>Numbers</strong>: latency, throughput, cost, users, revenue, error rates, time saved, scale (QPS, GPUs, data size). If you can't measure the result, measure the scope.</li>
+<li><strong>Ownership</strong>: "I" scope, honestly. "Led", "designed" and "built" invite questions about decisions you made.</li>
+<li><strong>Specific technology</strong> where it is the evidence (CUDA, Triton, Kafka, Raft), not as a keyword list.</li>
+</ul>
+<h3>Structure</h3>
+<ul>
+<li>One page early in a career (two at most with long, relevant experience).</li>
+<li>Header with name, email, links (GitHub with real work, a portfolio if it shows something).</li>
+<li>Experience in reverse chronological order, 3–5 bullets per role, strongest first. Education first only if you're a student or it's your strongest signal.</li>
+<li>A short skills line grouped by area; projects and publications if they carry evidence.</li>
+<li>Plain layout: one column, standard fonts, clear headings. Applicant tracking systems parse simple layouts reliably and multi-column designs badly.</li>
+</ul>
+<h3>Tailoring</h3>
+<p>Keep a master document with every bullet you could use, then select and order for each role family: for GPU roles, kernel and profiling work first; for quant roles, measured results, probability and low-latency evidence; for systems roles, scale and reliability. Mirror the job description's terms where they truthfully describe your work.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>List every project with the problem, your decisions, and every number you have.</li>
+<li>Draft bullets in the impact form; cut words until each fits one or two lines.</li>
+<li>Order roles and bullets so the most relevant evidence is in the top third.</li>
+<li>Run the checklist below; then have someone read it for 10 seconds and tell you what they remember.</li>
+</ol>
+<h3>Worked example 1: rewriting bullets</h3>
+<ul>
+<li>Before: "Responsible for the data pipeline." After: "Rebuilt the nightly ETL in Spark, cutting runtime from 6 hours to 40 minutes and compute cost by 60%."</li>
+<li>Before: "Helped improve model training." After: "Diagnosed a data-loader bottleneck with Nsight Systems and overlapped host-to-device copies, raising GPU utilisation from 45% to 85% on 64-GPU training runs."</li>
+<li>Before: "Implemented features in C++." After: "Implemented a lock-free order-book update path in C++20, reducing median tick-to-quote latency by 1.8 µs."</li>
+</ul>
+<h3>Worked example 2: the screening checklist</h3>
+<ol>
+<li>In 10 seconds, can a reader say what role you're aiming for and your strongest evidence for it?</li>
+<li>Does every bullet start with an action verb and contain a result or a scope?</li>
+<li>Is every claim one you can explain three levels deep?</li>
+<li>No typos, consistent dates and tenses, one column, readable font, no photo or personal details beyond contact (in the US and UK).</li>
+<li>Does the order match the role family?</li>
+</ol>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Duties instead of results.</strong> "Responsible for…" lists a job description. Ask "so what changed?" and write that.</li>
+<li><strong>Inflated or unexplainable claims.</strong> Interviewers probe every line; a number you can't defend costs more than it gains.</li>
+<li><strong>Keyword lists.</strong> A wall of technologies says nothing about depth. Put the technology inside the bullet that proves it.</li>
+<li><strong>Clever layouts.</strong> Columns, graphics and icons break parsers and slow readers.</li>
+<li><strong>One résumé for every role.</strong> Re-order and select from a master document per role family.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: rewrite your résumé</h2>
+<p><strong>Brief.</strong> In the write-up box, paste your five weakest current bullets with rewrites in impact form, then your new ordering for one target role family and why. Ask the Ask panel for a review against the checklist.</p>
+<p><strong>Self-grading rubric.</strong> Every rewritten bullet has an action verb, your specific contribution, a method and a measured result or scope; each could be defended for five minutes; the top third of the page matches the target role; a friend shown it for 10 seconds names the role and one concrete achievement.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Screens are seconds long and read the left edge and top third. Each bullet: action + what + how + measured result (with a baseline). One page, one column, reverse chronological, strongest evidence first, tailored per role family from a master document. Every line is an interview question.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Target role obvious in 10 seconds.</li>
+<li>Every bullet measured or scoped.</li>
+<li>Every claim defensible three levels deep.</li>
+<li>Plain, parseable layout; no typos.</li>
+<li>Ordered for the role family.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> G. Orosz, <em>The Tech Resume Inside Out</em>, the chapters on writing bullets and structure.</li>
+<li><strong>Required:</strong> Ladders, "Eye-Tracking Study" (2018).</li>
+<li><strong>Optional:</strong> G. L. McDowell, <em>Cracking the Coding Interview</em>, 6th ed., the chapter on résumés.</li>
+</ul>
+</section>

@@ -1,0 +1,69 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Your funnel",
+   "statement": "<p>Referred applications get a screen 35% of the time, cold ones 8%. 45% of screens reach a final round and 30% of final rounds give an offer.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability a referred application becomes an offer, in %?",
+     "answer": 4.725,
+     "unit": "%",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Cold applications needed to match the expected offers of 20 referred ones?",
+     "answer": 87.5,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Only the first stage differs."
+   ],
+   "solution": "<p>4.72% per referred application; 20 × 0.35/0.08 = 87.5 cold ones.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Enough final rounds",
+   "statement": "<p>Final rounds convert at 30% each, independently.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability of at least one offer from 5 final rounds?",
+     "answer": 0.83193,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected number of offers from 5?",
+     "answer": 1.5,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Probability of at least two offers from 5?",
+     "answer": 0.47178,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Binomial(5, 0.3)."
+   ],
+   "solution": "<p>1 − 0.7⁵ = 0.8319; 1.5; 1 − 0.7⁵ − 5·0.3·0.7⁴ = 0.4718.</p>"
+  }
+ ]
+}

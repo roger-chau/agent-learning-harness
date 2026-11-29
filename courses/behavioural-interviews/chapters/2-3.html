@@ -1,0 +1,97 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> a decision model that combines a four-year compensation comparison with weighted non-monetary factors.</li>
+<li><strong>Evaluate</strong> a team before accepting: manager, scope, growth, and how impact is measured.</li>
+<li><strong>Navigate</strong> team matching after an offer, and the questions that reveal a good team.</li>
+<li><strong>Plan</strong> your first 90 days so the choice pays off.</li>
+</ul>
+<p><strong>Prerequisites:</strong> compensation maths (2.2) and negotiation (2.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The highest-paying offer isn't always the best one: early-career growth compounds, and the team you join decides what you learn, how fast you're promoted, and what your next offer will look like. People commonly regret decisions made on first-year compensation alone, or on a company's brand when the actual team was a poor fit. A simple, explicit model forces the trade-offs into the open and makes the conversation with yourself (and with recruiters) concrete.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Expected value over a horizon</h3>
+<p>Compare offers over the period you expect to stay (four years is a common default) with the model from 2.2, under several share-price paths. Then add what the job is worth after you leave it: a role that teaches scarce skills (GPU kernels, compilers, low-latency systems) or carries a stronger title raises your next offer, which can outweigh a gap in the current one.</p>
+<h3>Non-monetary factors</h3>
+<p>List the factors that matter to you (the work itself, the manager, learning, team quality, scope and ownership, location and flexibility, stability, mission), weight them before you look at the offers, score each offer 1–5 on each, and compute the weighted total. The value of the exercise is less the final number than the discovery of which factor decides it, and whether you believe your scores.</p>
+<h3>Evaluating the team</h3>
+<ul>
+<li><strong>Manager:</strong> how they give feedback, how their reports have grown, how they handle disagreement.</li>
+<li><strong>Scope:</strong> what you'd own in six months; who decides priorities.</li>
+<li><strong>Health:</strong> turnover, on-call load, how incidents are handled, how much time goes to maintenance versus new work.</li>
+<li><strong>Impact:</strong> how success is measured and rewarded; recent promotions on the team.</li>
+</ul>
+<h3>Team matching</h3>
+<p>Some large employers hire into the company first and match you to a team afterwards, through conversations with several managers. Treat each one as a two-way interview: prepare questions, take notes, and say clearly which team you prefer. Others hire for a specific team, so the team questions belong before you accept.</p>
+<h3>The first 90 days</h3>
+<p>Learn the system and the people, ship something small early, find out how impact is judged, and agree on expectations with your manager. A first-month plan with a concrete deliverable and a 90-day goal makes the start deliberate.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a weighted decision matrix</h3>
+<p>Weights (summing to 1): compensation 0.30, the work 0.25, manager 0.20, learning 0.15, location 0.10. Scores out of 5:</p>
+<table>
+<tr><th>Factor</th><th>Weight</th><th>Offer A</th><th>Offer B</th></tr>
+<tr><td>Compensation (4-year)</td><td>0.30</td><td>4</td><td>5</td></tr>
+<tr><td>The work</td><td>0.25</td><td>5</td><td>3</td></tr>
+<tr><td>Manager</td><td>0.20</td><td>4</td><td>3</td></tr>
+<tr><td>Learning</td><td>0.15</td><td>5</td><td>3</td></tr>
+<tr><td>Location</td><td>0.10</td><td>3</td><td>4</td></tr>
+<tr><td>Weighted total</td><td></td><td>4.30</td><td>3.70</td></tr>
+</table>
+<p>Offer B pays more, but A wins unless compensation's weight rises above about 0.56 (with the other weights scaled down in proportion). If that feels wrong, either the weights or the scores don't reflect what you believe; fix them before deciding, not after.</p>
+<h3>Worked example 2: the value of what you learn</h3>
+<p>Offer B pays $80k more over four years. If offer A's work makes your next offer $40k a year higher for the following four years, A is ahead by about $80k over eight years, before counting anything else. Make the assumption explicit and ask whether it's realistic, for example by looking at what people with that experience are offered.</p>
+<h3>Worked example 3: questions for a team-matching call</h3>
+<ol>
+<li>What would I own after six months, and what did the last person in this role ship?</li>
+<li>How do you decide priorities, and how much of the team's time goes to maintenance and on-call?</li>
+<li>Who on the team was promoted recently, and why?</li>
+<li>How do you give feedback, and how often?</li>
+</ol>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Deciding on year-one compensation.</strong> Model four years and the effect on your next role.</li>
+<li><strong>Weights chosen after the scores.</strong> That's rationalising a decision already made. Weight first.</li>
+<li><strong>Brand over team.</strong> The same company contains excellent and poor teams. Ask the team questions.</li>
+<li><strong>Accepting without meeting the manager.</strong> Ask to speak with them, and if possible with someone on the team.</li>
+<li><strong>Reneging.</strong> Withdrawing after accepting damages your reputation, especially in small industries. Decide before you sign.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a decision memo</h2>
+<p><strong>Brief.</strong> In the write-up box, write a one-page decision memo for two offers (real or realistic): the four-year model from 2.2 under three price paths, a weighted matrix with weights fixed first, the team questions and answers, the decision, and what would change it.</p>
+<p><strong>Self-grading rubric.</strong> Compensation is modelled over four years with refreshers and price paths; weights were set before scoring and sum to 1; you identify the deciding factor and the threshold at which the decision flips; the team evidence comes from conversations, not impressions; there's a 90-day plan for the chosen role.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Compare offers on four-year compensation under several price paths plus the value of what you'll learn for your next role. Weight non-monetary factors before scoring; find the deciding factor and its flip point. Judge the team (manager, scope, health, impact), use team-matching calls as interviews, and never renege. Plan the first 90 days.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Four-year model done; price paths run.</li>
+<li>Weights fixed before scores; flip point known.</li>
+<li>Manager and team met; questions answered.</li>
+<li>A 90-day plan.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Watkins, <em>The First 90 Days</em>, updated ed., 2013, Chapters 1–3.</li>
+<li><strong>Optional:</strong> C. Fournier, <em>The Manager's Path</em>, 2017, the chapters on what good management looks like from the report's side.</li>
+</ul>
+</section>

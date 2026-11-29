@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "An RSU grant worth $400,000 vests 5/15/40/40 with a flat share price. Value vesting in year 3?",
+   "answer": 160000,
+   "tolerance": "0.5%",
+   "explanation": "0.40 × $400,000. Back-loaded schedules are usually offset by sign-on cash in years 1–2."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A $300,000 grant vests 25% a year; the share price rises 10% a year from the grant date. Value vesting in year 2?",
+   "answer": 90750.0,
+   "tolerance": "0.5%",
+   "explanation": "The grant fixed the shares; year 2's quarter is worth 0.25 × 300,000 × 1.1² = $90,750."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "A refresher worth $80,000 is granted at the end of year 1 and vests 25% a year from year 2. With a flat price, how much of it vests within the first four years?",
+   "answer": 60000,
+   "tolerance": "0.5%",
+   "explanation": "Years 2, 3 and 4: three quarters."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Two offers both quote '$350k first-year total'. What should you compare?",
+   "options": [
+    "Four-year totals by year, including refreshers, sign-on timing and several share-price paths",
+    "Only base salary",
+    "Only the first-year number",
+    "The company's market capitalisation"
+   ],
+   "answer": 0,
+   "explanation": "Schedules and refreshers can make equal first years very different over four."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Startup options: 10,000 at a $3 strike. Scenarios: 70% worth nothing, 25% common at $6, 5% common at $50. Expected value in $?",
+   "answer": 31000.0,
+   "tolerance": "0.5%",
+   "explanation": "10,000 × (0.25 × 3 + 0.05 × 47) = $31,000, with a 70% chance of zero."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why is a startup's latest preferred share price usually too high a value for employees' common stock?",
+   "options": [
+    "Investors' liquidation preferences are paid first and future rounds dilute common holders",
+    "Preferred shares have lower volatility",
+    "Common stock pays dividends",
+    "It's always the right value"
+   ],
+   "answer": 0,
+   "explanation": "Value common by scenarios, net of preferences, dilution and the strike."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "$50,000 of RSUs vest; federal withholding is 22% but your marginal federal rate is 32%. Approximate additional federal tax due at filing?",
+   "answer": 5000,
+   "tolerance": "1%",
+   "explanation": "(0.32 − 0.22) × $50,000. US rules, in outline; not tax advice."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Under US rules, how are RSUs taxed?",
+   "options": [
+    "As ordinary income on the vest-date value, when they vest",
+    "Only when you sell them, as capital gains",
+    "When granted, at the grant value",
+    "They aren't taxed"
+   ],
+   "answer": 0,
+   "explanation": "Later gains or losses after vesting are capital gains or losses when you sell."
+  }
+ ]
+}

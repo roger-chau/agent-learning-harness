@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Your résumé gets a 3% screen rate from cold applications. Which change is likely to help most?",
+   "options": [
+    "Rewrite bullets as measured impact, order for the role family, and shift towards referrals",
+    "Apply to three times as many roles with the same résumé",
+    "Add a longer skills list",
+    "Use a more colourful template"
+   ],
+   "answer": 0,
+   "explanation": "Fix the evidence and the channel before adding volume."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Final rounds convert at 35%. Probability of at least one offer from 4 final rounds?",
+   "answer": 0.821494,
+   "tolerance": "0.5%",
+   "explanation": "1 − 0.65⁴ ≈ 0.82."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A trading firm makes an offer with a 3-day deadline while a tech process is a week from an offer. First step?",
+   "options": [
+    "Ask the trading firm for a short extension and tell the tech company about the deadline",
+    "Accept immediately and keep interviewing",
+    "Decline the trading offer",
+    "Ignore the deadline"
+   ],
+   "answer": 0,
+   "explanation": "Extensions and accelerations are common requests; reneging on an accepted offer is not acceptable."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Your pitch runs three minutes and covers every job since university. What do you cut?",
+   "options": [
+    "Everything except the current role's best result, two formative steps, and why this role",
+    "Your current role",
+    "The 'why this role' ending",
+    "Nothing; detail shows depth"
+   ],
+   "answer": 0,
+   "explanation": "Depth comes later, in the deep dives (1.2)."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "Which belong in a job-search tracker? Select all that apply.",
+   "options": [
+    "Company, role and channel",
+    "Current stage and dates",
+    "Next action and contact",
+    "Stage-by-stage conversion counts",
+    "Your interviewers' personal social media"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Track the process, not people's private lives."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Which résumé line will an interviewer most likely ask about?",
+   "options": [
+    "Every specific claim with a number or a named technique",
+    "Only the education section",
+    "Only the skills list",
+    "Nothing on it"
+   ],
+   "answer": 0,
+   "explanation": "Treat every line as a question you'll be asked, three levels deep."
+  }
+ ]
+}

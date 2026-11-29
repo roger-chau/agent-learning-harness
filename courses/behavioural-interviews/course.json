@@ -60,118 +60,151 @@
      "id": "0-1",
      "title": "A résumé that survives the screen",
      "summary": "Impact bullets with numbers, ordering, and the six-second test.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "seconds per page"
       ],
       [
        "First principles",
-       "the theory"
+       "impact bullets, structure"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "rewrites and a checklist"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "duties, inflation, layouts"
       ],
       [
        "Lab",
-       "build it yourself"
+       "rewrite your résumé"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Orosz, Ladders 2018"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your five weakest current bullets, each followed by a rewrite: action, what, how, measured result.",
+       "Your target role family and the new order of roles and bullets, with the reason for each move.",
+       "One line from your résumé an interviewer will probe, and the three levels of detail you'd give."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "0-2",
      "title": "Pipeline, referrals and timelines",
      "summary": "How many applications, which channels, and how to line up offers.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "volume, channel, timing"
       ],
       [
        "First principles",
-       "the theory"
+       "funnels, channels, timing"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "serial searching, spraying"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your pipeline plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "McDowell, Orosz"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your target list: 15–25 roles with channel, expected timeline and the next action for each.",
+       "Your assumed conversion rates and the expected number of offers, with the arithmetic.",
+       "A calendar that brings offers into a three-week window, and the weekly review you'll run."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "0-3",
      "title": "Recruiter screens and your pitch",
      "summary": "Tell me about yourself, why us, and the questions you ask.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the first gate"
       ],
       [
        "First principles",
-       "the theory"
+       "pitch, why us, logistics"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "life stories, anchoring"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your screen kit"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "McDowell, McKenzie"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your 60–90-second pitch, written out (then timed aloud).",
+       "A specific 'why us' for two target employers.",
+       "Your answers to 'why are you leaving?' and 'what are your expectations?'.",
+       "Five questions you'll ask, and what each answer would change for you."
+      ]
+     }
     },
     {
      "type": "checkpoint",
      "id": "p0-checkpoint",
      "title": "Part 0 checkpoint",
-     "summary": "The search: plan it like a project.",
-     "status": "planned"
+     "summary": "The search: plan it like a project."
     }
    ]
   },
@@ -303,74 +336,97 @@
      "id": "1-4",
      "title": "Competencies and leadership principles",
      "summary": "Map your stories to the competencies each employer scores, including Amazon's principles.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "evidence, not stories"
       ],
       [
        "First principles",
-       "the theory"
+       "rubrics, principles, re-angling"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "the matrix and two examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "repeats, 'we', slogans"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your competency matrix"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Amazon LPs, Schmidt & Hunter"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Your competency matrix for one target employer: competencies as columns, stories as rows, scored 0/1/2.",
+       "The gaps, and one new story (situation, decisions, measured result, reflection) for the biggest gap.",
+       "One existing story re-angled for two different competencies: the opening decision of each version."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "1-5",
      "title": "Conflict, failure and influence",
      "summary": "The hardest questions: disagreement, failure and leading without authority.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "how you behave when it's hard"
       ],
       [
        "First principles",
-       "the theory"
+       "disagree, fail, influence"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "villains, humble-brags"
       ],
       [
        "Lab",
-       "build it yourself"
+       "the three hardest stories"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Crucial Conversations, Getting to Yes"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 400,
+      "prompts": [
+       "A disagreement: both views stated fairly, the criteria, your evidence, how it was decided, and how you committed.",
+       "A failure: the cost, your own root cause, the change you made, and later evidence it stuck.",
+       "Influence without authority: the people, their goals, the levers you used, and the measured result.",
+       "For each: a reflection on what you'd do differently."
+      ]
+     }
     }
    ]
   },
@@ -417,36 +473,42 @@
      "id": "2-2",
      "title": "Compensation maths",
      "summary": "Base, bonus, RSUs and options: vesting schedules, refreshers, risk and tax-aware comparisons.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "same headline, different money"
       ],
       [
        "First principles",
-       "the theory"
+       "components, vesting, options, tax"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "year one, paper value"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your offer model"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "levels.fyi, IRS Pub. 525"
       ]
+     ],
+     "coding": [
+      "offer-comp"
      ]
     },
     {
@@ -454,37 +516,49 @@
      "id": "2-3",
      "title": "Comparing offers and team matching",
      "summary": "A four-year model, non-monetary factors, team matching and the first 90 days.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the team decides the growth"
       ],
       [
        "First principles",
-       "the theory"
+       "value, factors, teams"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "year one, brand, reneging"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a decision memo"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Watkins, Fournier"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "The four-year model for both offers under flat, +20% and −20% share-price paths.",
+       "Your weighted matrix (weights fixed first), the deciding factor and the threshold at which the decision flips.",
+       "The team questions you asked and what you learned.",
+       "Your decision, what would change it, and a 90-day plan."
+      ]
+     }
     },
     {
      "type": "checkpoint",

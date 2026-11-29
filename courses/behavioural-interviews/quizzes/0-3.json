@@ -1,0 +1,89 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which structure works best for 'tell me about yourself'?",
+   "options": [
+    "Present role and a key result, two or three earlier steps, then why this role, in under 90 seconds",
+    "A full chronology from university onwards",
+    "Your hobbies first, then work",
+    "Reading your résumé aloud"
+   ],
+   "answer": 0,
+   "explanation": "It answers the real question, which is why you're a fit for this role, in the time a listener will give it."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which 'why us' is strongest for a GPU inference team?",
+   "options": [
+    "Naming their long-context serving work and linking it to your two years optimising attention kernels",
+    "Saying the company is innovative and has a great culture",
+    "Saying you want to work at a big company",
+    "Saying you heard the pay is good"
+   ],
+   "answer": 0,
+   "explanation": "Specific to the employer and anchored in your own evidence."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In the first recruiter call you're asked for your salary expectations. Best response?",
+   "options": [
+    "Ask about the role's level and band first, or give a researched range for that level, without anchoring low",
+    "Give your current salary",
+    "Name the lowest number you'd accept",
+    "Refuse to discuss compensation at all"
+   ],
+   "answer": 0,
+   "explanation": "The first number tends to frame the offer. Some jurisdictions also restrict salary-history questions."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "'Why are you leaving your current job?' The best answer is:",
+   "options": [
+    "Forward-looking: what you want to do next that your current role can't offer",
+    "A list of problems with your manager",
+    "Saying you were bored",
+    "Saying it's only about money"
+   ],
+   "answer": 0,
+   "explanation": "Criticising a current employer makes interviewers wonder what you'll say about them."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "Which are good questions to ask a recruiter or hiring manager? Select all that apply.",
+   "options": [
+    "What would success look like after six months?",
+    "What is the team's hardest technical problem right now?",
+    "How is the interview loop structured and how should I prepare?",
+    "What does your company do?",
+    "How are projects chosen and impact measured?"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Asking what the company does signals no preparation; the others inform your decision."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "You have no competing offers yet, but a recruiter asks whether you're interviewing elsewhere. You are in two other processes. What do you say?",
+   "options": [
+    "The truth: you're in two other processes at a similar stage, and roughly when you expect them to conclude",
+    "That you have two competing offers",
+    "That you're not interviewing anywhere else",
+    "Refuse to answer"
+   ],
+   "answer": 0,
+   "explanation": "Honest timelines help you; invented offers are unethical and easy to discover."
+  }
+ ]
+}
