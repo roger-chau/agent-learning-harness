@@ -1,0 +1,87 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Design</strong> a payment flow that charges exactly once despite retries, timeouts and crashes.</li>
+<li><strong>Implement</strong> idempotency keys correctly, including concurrent duplicates and changed request bodies.</li>
+<li><strong>Model</strong> money with a double-entry ledger and explain why balances are derived, not stored.</li>
+<li><strong>Use</strong> the transactional outbox and reconciliation to keep internal state and external providers consistent.</li>
+</ul>
+<p><strong>Prerequisites:</strong> transactions and isolation (5.4), durability (6.2), retries and timeouts (6.4).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A timeout is the hardest case in distributed systems: the request may have failed, or succeeded with the response lost. For most data a retry is harmless; for money, a naive retry double-charges a customer, and a naive give-up loses a payment that actually went through. Payment systems are therefore built around one property: <em>every operation can be safely repeated</em>. Interviewers at fintechs and marketplaces ask about it directly, and everyone else asks about it disguised as "what if the request times out?".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Exactly-once effects.</strong> Networks give at-most-once or at-least-once delivery. Exactly-once <em>effects</em> come from at-least-once delivery plus idempotent processing: the receiver recognises a repeat and returns the original result without repeating the side effect.</p>
+<p><strong>Idempotency keys.</strong> The client generates a unique key per logical operation (a UUID created when the user clicks "pay", reused on every retry). The server stores (key → request fingerprint, status, response). On a request:</p>
+<ol>
+<li>Insert the key with status "in progress" under a uniqueness constraint before doing any work. If the insert conflicts, the key exists: if completed, return the stored response; if in progress, return a "retry later" (409) so concurrent duplicates don't both run. When the operation is purely local, do the work in the same transaction as the insert, so the key and its effect commit or vanish together.</li>
+<li>If the stored fingerprint differs from this request's (same key, different amount), reject: it's a client bug.</li>
+<li>Perform the operation, store the response, mark completed. Keys expire after a retention window (e.g. 24 hours to a week). Give "in progress" a lease (a <code>locked_at</code> time) so that a key orphaned by a crash can be resumed by a later retry or the recovery job instead of blocking forever.</li>
+</ol>
+<p><strong>Double-entry ledger.</strong> Every movement of money is a transaction of two or more entries that sum to zero (debit one account, credit another). Entries are append-only; corrections are new entries, never edits. A balance is the sum of an account's entries (cached and verified), which makes the books auditable: the sum of all entries is always zero, and any account's history explains its balance.</p>
+<p><strong>The external call problem.</strong> Charging a card means calling a payment provider, which can't join your database transaction. The pattern: record intent first ("charge pending", with an idempotency key you also send to the provider), call the provider, record the outcome. If you crash in between, a recovery job finds pending charges and queries the provider by that key to learn what happened. Providers like Stripe accept idempotency keys for exactly this reason.</p>
+<p><strong>Transactional outbox.</strong> To publish an event ("payment succeeded") reliably with a database change, write the event to an outbox table in the same transaction; a relay process publishes outbox rows to the message bus and marks them sent. Consumers must deduplicate by event id, because the relay is at-least-once.</p>
+<p><strong>Reconciliation.</strong> Daily (or continuous) comparison of your ledger with the provider's settlement reports catches everything else: missed webhooks, provider-side reversals, bugs. Every mismatch becomes a ticket or an automated correcting entry.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: the worked design</h2>
+<p><strong>Requirements.</strong> A marketplace processes 2,000 checkouts/s peak; no double charges; no lost payments; buyer charged, seller credited minus fees, refunds supported; full audit trail; p99 checkout latency &lt; 2 s (dominated by the provider).</p>
+<p><strong>Flow.</strong></p>
+<ol>
+<li>Client creates key K and sends <code>POST /checkout</code> with K.</li>
+<li>Checkout service: transaction inserting idempotency row (K, fingerprint, in progress) and a payment row (pending, provider_key = K).</li>
+<li>Call the provider with idempotency key K. On success: transaction writing ledger entries (debit buyer funding, credit seller pending, credit platform fees), marking the payment succeeded, storing the response for K, and writing an outbox event.</li>
+<li>On timeout: return "processing"; the recovery job (and any client retry, which hits K) queries the provider by K and completes step 3 exactly once.</li>
+</ol>
+<p><strong>Data model.</strong> <code>idempotency(key PK, fingerprint, status, response, expires_at)</code>; <code>payments(id, status, provider_key UNIQUE, amount, currency)</code>; <code>ledger_entries(id, txn_id, account, amount, created_at)</code> with a check that each txn sums to zero.</p>
+<p><strong>Scale.</strong> 2,000 checkouts/s × ~4 ledger entries = 8,000 inserts/s: one well-provisioned relational primary handles it; shard by merchant if it grows. Strong consistency (serialisable or carefully locked transactions) is worth it here.</p>
+<p><strong>Failure modes.</strong> Crash after the provider charged but before recording: recovery queries by key. Provider webhook arrives before our own response: both paths converge on the same idempotent completion. Duplicate client submits: same key → same response.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Check-then-insert for keys.</strong> Two concurrent duplicates both see "no key" and both charge. Use a unique constraint and insert first.</li>
+<li><strong>Generating the key on the server.</strong> A retry from the client gets a new key and a second charge. The key must come from the client, per logical operation.</li>
+<li><strong>Floating-point money.</strong> 0.1 + 0.2 ≠ 0.3 in binary floating point. Store integer minor units with the currency code, and take the exponent from ISO 4217 rather than assuming cents: JPY has no minor unit, KWD and BHD have three decimal places.</li>
+<li><strong>Editing ledger rows.</strong> Destroys the audit trail. Append reversing entries.</li>
+<li><strong>Publishing events outside the transaction.</strong> A crash between commit and publish loses the event; publishing before commit announces things that didn't happen. Use the outbox.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your design doc</h2>
+<p><strong>Brief.</strong> Design payouts: the marketplace pays 2 million sellers weekly via bank transfers through a provider that confirms asynchronously (hours to days) and occasionally returns transfers after confirming. Cover idempotency for payout requests, ledger entries through each state (requested, sent, confirmed, returned), reconciliation with bank reports, and what a seller sees at each step.</p>
+<p><strong>Self-grading rubric.</strong> Idempotency keys per payout; ledger entries sum to zero in every state transition; returns handled by reversing entries; reconciliation process with a mismatch workflow; failure modes at every external call.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Exactly-once effects = at-least-once delivery + idempotent processing. Idempotency keys come from the client, are inserted first under a unique constraint, store a fingerprint and the response, and make concurrent duplicates wait. Money lives in an append-only double-entry ledger in integer minor units; balances are sums. External calls: record intent, call with the same key, record outcome, recover pending operations by querying the provider. Events: transactional outbox, deduplicating consumers. Reconciliation catches the rest.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Client-generated keys, unique constraint, fingerprint check.</li>
+<li>Ledger entries sum to zero; no edits.</li>
+<li>Intent recorded before every external call; recovery job.</li>
+<li>Outbox for events; consumer deduplication.</li>
+<li>Reconciliation against provider reports.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Stripe Engineering, "Designing robust and predictable APIs with idempotency".</li>
+<li><strong>Required:</strong> A. Xu, S. Lam, <em>System Design Interview</em>, Vol. 2, Chapter 11 (Payment system).</li>
+<li><strong>Optional:</strong> C. Richardson, <em>Microservices Patterns</em>, Chapter 3 (transactional outbox) and Chapter 4 (sagas).</li>
+<li><strong>Optional:</strong> B. Leach, "Implementing Stripe-like idempotency keys in Postgres" (2017), a complete implementation with recovery points.</li>
+<li><strong>Optional:</strong> M. Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 12, "The end-to-end argument for databases".</li>
+</ul>
+</section>

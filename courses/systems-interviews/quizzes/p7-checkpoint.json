@@ -1,0 +1,107 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A rate limiter serves 2 million requests/s. Gateways lease tokens from Redis in batches of 25, one Redis operation per lease. A shard does 100,000 ops/s and you run shards at 50% utilisation. How many shards?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "2×10⁶ / 25 = 80,000 lease operations/s; at 50,000 ops/s per shard that's 1.6, so 2 shards. Without leasing it would be 40. Batching is what makes a central limiter affordable."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A shopping cart must accept writes on both sides of a partition between zones, and items added concurrently from two devices must both survive. Which design fits?",
+   "options": [
+    "Leaderless replication with sloppy quorums and version vectors; concurrent siblings merged as a set union with observed removes",
+    "A Raft-replicated key-value store",
+    "Leaderless replication with last-writer-wins timestamps",
+    "One primary with asynchronous replicas"
+   ],
+   "answer": 0,
+   "explanation": "Raft and a single primary refuse writes on the minority side. LWW keeps one of two concurrent carts and silently drops the other's items. Only detecting concurrency and merging satisfies both requirements."
+  },
+  {
+   "id": "q3",
+   "type": "multi",
+   "prompt": "With N = 3 home replicas and strict (not sloppy) quorums, which (R, W) settings guarantee that every read quorum overlaps the latest write quorum? Select all that apply.",
+   "options": [
+    "R = 1, W = 3",
+    "R = 2, W = 2",
+    "R = 3, W = 1",
+    "R = 1, W = 2",
+    "R = 2, W = 1"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Overlap needs R + W > N, so R + W ≥ 4. The trade is where the latency goes: W = 3 makes every write wait for the slowest replica; R = 3 does that to every read."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Fan-out on write: an account with 50 million followers posts, and the fan-out workers insert 1 million feed entries per second in total. Seconds until the last follower's feed has the post?",
+   "answer": 50,
+   "tolerance": "1%",
+   "explanation": "5×10⁷ / 10⁶ = 50 s, during which the workers do nothing else. Pulling such accounts' posts at read time makes the post visible immediately at the cost of a merge per feed read."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "One messaging product has group chats of up to 500 members and broadcast channels with up to 5 million subscribers. Delivery models?",
+   "options": [
+    "Push to every member's devices for groups; for channels, store once and let subscribers pull (with caching), notifying them lazily",
+    "Push for both",
+    "Pull for both",
+    "Push for channels, pull for groups"
+   ],
+   "answer": 0,
+   "explanation": "A 500-way fan-out per message is fine. A 5-million-way fan-out per post is the celebrity problem again, so channels are read-side merges with a cache for the hot ones."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "The provider's 'charge succeeded' webhook and the synchronous API response arrive at the same moment, and both handlers try to mark the payment succeeded and write ledger entries. How do you get exactly one set of entries?",
+   "options": [
+    "In the ledger transaction, transition the state conditionally (UPDATE … SET status = 'succeeded' WHERE id = ? AND status = 'pending'); only the handler that updates a row writes the entries",
+    "Ignore webhooks",
+    "Add a sleep to the webhook handler",
+    "Check the status first, then update it in a second statement"
+   ],
+   "answer": 0,
+   "explanation": "The conditional update is an atomic compare-and-set: the loser updates zero rows and does nothing. Ignoring webhooks loses payments whose response was lost; sleeping and check-then-update both still race."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "A team wants a latency histogram labelled by customer (40,000 customers) and instance (50), with 12 buckets plus _sum and _count. Active series, in millions?",
+   "answer": 28,
+   "tolerance": "1%",
+   "explanation": "40,000 × 50 × 14 = 2.8×10⁷ series. Dropping the instance label at aggregation time gives 560,000; per-customer detail beyond that belongs in logs or exemplars."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Ledger entries arrive at 8,000 inserts/s; a committed entry must never be lost; queries are by account and time range. Which store?",
+   "options": [
+    "A relational database with synchronous replication, append-only entries and an (account, time) index",
+    "A leaderless store with W = 1 for low latency",
+    "Redis with snapshots every minute",
+    "Kafka alone, with a 7-day retention"
+   ],
+   "answer": 0,
+   "explanation": "8,000 inserts/s fits one well-provisioned primary, and the requirements are durability, transactions (entries must sum to zero together) and indexed reads. W = 1 and minute snapshots can lose acknowledged writes; Kafka with retention deletes the books."
+  },
+  {
+   "id": "q9",
+   "type": "numeric",
+   "prompt": "A Dynamo-style store holds 50 TB of user data with N = 3, 30% storage-engine overhead, and 4 TB usable per node. Minimum number of nodes for capacity alone?",
+   "answer": 49,
+   "tolerance": 0,
+   "explanation": "50 × 3 × 1.3 = 195 TB; 195 / 4 = 48.75, so 49 nodes. Load and headroom then push the real number higher, as in 7.2."
+  }
+ ]
+}

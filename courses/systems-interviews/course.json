@@ -1087,192 +1087,260 @@
      "id": "7-1",
      "title": "Rate limiter and API gateway",
      "summary": "Token buckets at fleet scale: where the counters live and what happens when they're wrong.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "easy locally, hard globally"
       ],
       [
        "First principles",
-       "the theory"
+       "algorithms, placement, atomicity"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "the worked design"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "boundaries, races, fallbacks"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your design doc"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Xu Ch. 4, Stripe"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Requirements: what is limited (tokens per minute), for whom, accuracy target, latency budget.",
+       "Estimates: keys, requests/s, state size, store load.",
+       "Algorithm when cost is known only at completion (reserve, then reconcile), and how streaming affects it.",
+       "Where counters live, atomicity, and the failure policy.",
+       "Two alternatives you rejected and why."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "7-2",
      "title": "A Dynamo-style key-value store",
      "summary": "Partitioning, replication, quorums, hinted handoff and anti-entropy.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "fundamentals with nothing to hide behind"
       ],
       [
        "First principles",
-       "the theory"
+       "quorums, hints, versions, repair"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "the worked design"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "false guarantees, LWW"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your design doc"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Dynamo 2007"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Requirements and estimates: concurrent sessions, write rate, storage, latency.",
+       "N, W, R and what they guarantee for this workload.",
+       "TTL handling and its effect on the storage engine and compaction.",
+       "Conflict policy and why it suits session data.",
+       "Failure modes (node, zone, partition) and one rejected alternative."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "7-3",
      "title": "Chat, feeds and fan-out",
      "summary": "Push vs pull, the celebrity problem, ordering and delivery guarantees.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "recipients per write"
       ],
       [
        "First principles",
-       "the theory"
+       "push, pull, ordering, delivery"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "the worked design"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "celebrities, client clocks"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your design doc"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Xu Ch. 11–12"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Estimates: posts/s, feed reads/s, follower distribution, and the push and pull costs.",
+       "The hybrid threshold and why.",
+       "Ranking on the read path, with a latency budget.",
+       "Cache sizing for precomputed feeds.",
+       "Celebrity, inactive-user and new-user cases; failure modes."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "7-4",
      "title": "Payments and idempotency",
      "summary": "Exactly-once effects from at-least-once delivery: keys, ledgers and reconciliation.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "timeouts and money"
       ],
       [
        "First principles",
-       "the theory"
+       "keys, ledgers, outbox"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "the worked design"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "races, floats, edits"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your design doc"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Stripe, Xu Vol. 2 Ch. 11"
       ]
-     ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Idempotency for payout requests: where the keys come from and how duplicates are detected.",
+       "Ledger entries for each state (requested, sent, confirmed, returned); show that each transaction sums to zero.",
+       "Reconciliation against bank reports and the mismatch workflow.",
+       "Failure modes at each external call and how recovery resolves them.",
+       "What the seller sees at each step."
+      ]
+     }
     },
     {
      "type": "chapter",
      "id": "7-5",
      "title": "Metrics and logging pipelines",
      "summary": "High-cardinality time series, sampling, aggregation and retention.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "cardinality and false numbers"
       ],
       [
        "First principles",
-       "the theory"
+       "series, Gorilla, mergeable quantiles"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples and the design"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "labels, averaged p99s"
       ],
       [
        "Lab",
-       "build it yourself"
+       "two judged problems and a design"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Gorilla, Xu Vol. 2 Ch. 5"
       ]
-     ]
+     ],
+     "coding": [
+      "gorilla-bits",
+      "histogram-quantile"
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Estimates: ingest bandwidth, daily volume before and after compression, and index size.",
+       "The pipeline from agent to store, and where buffering and backpressure happen.",
+       "The index choice (full text or labels) and the latency of an incident query.",
+       "Sampling, PII redaction and retention tiers, with monthly storage.",
+       "Failure modes: a log storm from one service, a slow store, a lost agent."
+      ]
+     }
     },
     {
      "type": "checkpoint",
      "id": "p7-checkpoint",
      "title": "Part 7 checkpoint",
-     "summary": "The casebook: choose components from the numbers.",
-     "status": "planned"
+     "summary": "The casebook: choose components from the numbers."
     }
    ]
   },

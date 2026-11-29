@@ -1,0 +1,79 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Design</strong> a distributed rate limiter for an API gateway, end to end, with estimates.</li>
+<li><strong>Compare</strong> token bucket, leaky bucket, fixed window, sliding log and sliding window counter by accuracy, memory and burst behaviour.</li>
+<li><strong>Decide</strong> where the counters live (local, central store, hybrid) and what happens when that store is slow or down.</li>
+<li><strong>Write</strong> a design doc that states requirements, numbers, alternatives and failure modes.</li>
+</ul>
+<p><strong>Prerequisites:</strong> classic designs and the token-bucket coding problem (3.3), caching (6.3), networking and retries (6.4), partitioning (5.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Rate limiting protects services from abuse, noisy neighbours and retry storms, and it enforces paid quotas. It's a favourite interview prompt because a one-machine version is easy and the distributed version is not: counters must be shared across hundreds of gateway instances, checked on every request in well under a millisecond, and the limiter must not itself become the outage when its store fails.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<table>
+<tr><th>Algorithm</th><th>State per key</th><th>Behaviour</th></tr>
+<tr><td>Token bucket (rate $r$, capacity $b$)</td><td>tokens, last refill time</td><td>Allows bursts up to $b$, long-run rate $r$. Refill lazily: tokens += $r\cdot\Delta t$, capped at $b$.</td></tr>
+<tr><td>Leaky bucket (queue)</td><td>queue</td><td>Smooths output to exactly $r$; adds queueing delay.</td></tr>
+<tr><td>Fixed window counter</td><td>count, window id</td><td>Cheap; allows up to 2× the limit across a window boundary.</td></tr>
+<tr><td>Sliding log</td><td>timestamps of recent requests</td><td>Exact; memory grows with the limit.</td></tr>
+<tr><td>Sliding window counter</td><td>current and previous window counts</td><td>Estimates the count as $c_{cur} + c_{prev}\cdot(1-\text{elapsed fraction})$; small error, O(1) memory.</td></tr>
+</table>
+<p><strong>Where the counters live.</strong> Local in-memory limiters are fastest but each of $G$ gateway instances sees only its share of a client's traffic; a global limit of $L$ becomes $L/G$ per instance, unfair when traffic is uneven. A central store (Redis, sharded by key) gives exact global counts at the cost of a network round trip per check. A hybrid keeps local token buckets that periodically sync with the central store (or lease batches of tokens from it), trading a little accuracy for far fewer remote calls.</p>
+<p><strong>Atomicity.</strong> Check-and-decrement must be atomic, or concurrent requests on different gateways both see "1 token left". With Redis, a Lua script or a single <code>INCR</code> with expiry does the read-modify-write server-side.</p>
+<p><strong>Failure policy.</strong> If the limiter store is unreachable, <em>fail open</em> (allow requests, risking overload) or <em>fail closed</em> (reject, causing an outage). Most public APIs fail open with a local fallback limiter, because the limiter exists to protect availability.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: the worked design</h2>
+<p><strong>Requirements.</strong> Per-API-key limits (e.g. 1,000 requests/minute with bursts of 100), per-IP abuse limits, 2 million requests/s peak across 200 gateway instances in 3 regions, added latency &lt; 1 ms p99, limits accurate within ~5%, informative responses (HTTP 429 with <code>Retry-After</code> and remaining-quota headers).</p>
+<p><strong>Estimates.</strong> 10 million active API keys. State per key for a token bucket: ~32 bytes plus key overhead, say 100 bytes in Redis: 1 GB, trivially shardable. 2 million checks/s at ~100,000 ops/s per Redis shard: 20 shards (40 with headroom) if every request goes to Redis.</p>
+<p><strong>Design.</strong> Each gateway runs a local token bucket per hot key, which <em>leases</em> tokens from the central store in batches (e.g. 10% of the key's per-second rate). Only lease requests hit Redis, cutting central load by about the batch size. Keys are sharded by consistent hashing; each region has its own store with limits split by expected regional share, plus asynchronous reconciliation for global quotas.</p>
+<p><strong>Data model.</strong> <code>rl:{key}</code> → {tokens, last_refill_ms}; refill and lease in one Lua script.</p>
+<p><strong>Failure modes.</strong> Redis shard down: gateways fall back to local-only limits at $L/G$ (fail open but bounded). Clock differences: use the store's time inside the script, not the gateway's. Hot key: one shard handles it; its lease batches keep the load at roughly (rate ÷ batch) calls/s.</p>
+<p><strong>Alternatives rejected.</strong> Sliding log (memory proportional to the limit, too big for high limits); pure local limiting (unfair with uneven traffic across gateways); a synchronous global counter across regions (a cross-region round trip per request breaks the 1 ms budget).</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Non-atomic check-then-decrement.</strong> Over-admission under concurrency. Do it server-side in one operation.</li>
+<li><strong>Fixed windows at the boundary.</strong> A client can send the full limit at 0:59 and again at 1:00. Use a token bucket or a sliding window counter.</li>
+<li><strong>Limiter on the critical path with no fallback.</strong> The limiter store fails and takes the whole API down. Decide the failure policy explicitly.</li>
+<li><strong>Retry-After missing.</strong> Clients retry immediately, turning a limit into a storm. Always return when to retry.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your design doc</h2>
+<p><strong>Brief.</strong> Write a design doc for a variant: a rate limiter for an LLM inference API where limits are on <em>tokens generated per minute</em> (not requests), the cost of a request is only known after it completes, and requests can stream for 60 seconds. Use the write-up box below; ask the Ask panel for a design review when you're done.</p>
+<p><strong>Self-grading rubric.</strong> Requirements and numbers stated; an algorithm that handles cost known only at completion (e.g. reserve an estimate, then reconcile); counter placement and atomicity; failure policy; at least two alternatives with reasons for rejecting them.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Token bucket (rate plus burst) is the default; sliding window counters are a cheap accurate alternative; fixed windows double-admit at boundaries; sliding logs cost memory. Counters: local (fast, unfair), central (exact, a round trip), or leased batches (the usual compromise). Check-and-decrement must be atomic on the store. Decide fail-open versus fail-closed. Return 429 with Retry-After.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Limit dimensions (key, IP, endpoint) and burst sizes.</li>
+<li>State size and store load computed.</li>
+<li>Atomic updates using the store's clock.</li>
+<li>Failure policy and fallback.</li>
+<li>Client-facing headers.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> A. Xu, <em>System Design Interview</em>, Vol. 1, Chapter 4 (Design a rate limiter).</li>
+<li><strong>Required:</strong> Stripe Engineering, "Scaling your API with rate limiters" (token buckets, concurrency limiters and load shedding).</li>
+<li><strong>Optional:</strong> Cloudflare Blog, "How we built rate limiting capable of scaling to millions of domains" (sliding window counters).</li>
+</ul>
+</section>

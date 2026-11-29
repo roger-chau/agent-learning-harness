@@ -1,0 +1,108 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A latency histogram has 10 buckets plus +Inf, _sum and _count. It's labelled by service (30), endpoint (20 per service), status class (5) and instance (40 per service). Active series, in millions?",
+   "answer": 1.56,
+   "tolerance": "1%",
+   "explanation": "Label sets: 30 × 20 × 5 × 40 = 120,000. Each costs 11 bucket series (10 + +Inf) plus _sum and _count = 13, so 1.56 million series for one metric."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "After a deploy, ingester memory doubles overnight with no change in traffic, and dashboards time out. The deploy added a label to the request counter. The likeliest cause and fix?",
+   "options": [
+    "The label has unbounded values (an id or raw path), multiplying series; drop it at the gateway and record the id in logs or exemplars",
+    "Scrapes got slower; raise the scrape interval",
+    "Compression broke for counters; switch them to gauges",
+    "The query cache is too small; double it"
+   ],
+   "answer": 0,
+   "explanation": "Memory in a TSDB scales with active series, not with samples. A per-request or per-user label creates a new series per value. Per-tenant series limits and a top-cardinality report are how you catch it before it ships."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "10 million active series scraped every 10 s, stored at 1.37 bytes per sample for 15 days with replication factor 3. Storage in TB?",
+   "answer": 5.33,
+   "tolerance": "2%",
+   "explanation": "10⁷ / 10 = 10⁶ samples/s × 1.37 B = 1.37 MB/s × 86,400 s ≈ 118 GB/day; × 15 ≈ 1.78 TB; × 3 ≈ 5.33 TB."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Under Gorilla's encoding, a gauge is scraped exactly every 15 s, its first sample 15 s after the block header, and its value never changes. Bits for a 480-sample block, excluding the header?",
+   "answer": 1036,
+   "tolerance": 0,
+   "explanation": "The first sample costs 14 + 64 = 78 bits. Every later one has D = 0 (1 bit) and an unchanged value (1 bit): 479 × 2 = 958. Total 1,036 bits, about 0.27 bytes per sample."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Under Gorilla's encoding, a sample arrives 16 s after the previous one, which arrived 15 s after its predecessor. How many bits does its timestamp cost?",
+   "options": [
+    "9",
+    "1",
+    "7",
+    "16"
+   ],
+   "answer": 0,
+   "explanation": "D = 16 − 15 = 1, inside [−63, 64]: control bits 10 plus a 7-bit value. Jitter is expensive relative to perfectly periodic scrapes, which cost 1 bit."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "A merged latency histogram has non-cumulative counts ≤50 ms: 900, ≤100 ms: 60, ≤250 ms: 30, ≤500 ms: 10, overflow: 0. Estimate p95 in ms by linear interpolation within the bucket.",
+   "answer": 91.67,
+   "tolerance": "0.5%",
+   "explanation": "N = 1,000, rank 950. Cumulative counts are 900, 960, … so the rank is in the 50–100 ms bucket, 50 of its 60 observations in: 50 + 50 × 50/60 ≈ 91.67 ms."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A dashboard shows the fleet's p99 as the average of per-host p99s. Host A served 100,000 requests (p99 50 ms) and host B served 1,000 (p99 975 ms). What's wrong, and what should it do instead?",
+   "options": [
+    "Quantiles don't combine by averaging; export histograms, sum bucket counts across hosts, then estimate the quantile",
+    "It should weight the average by request count",
+    "It should report the maximum p99",
+    "Nothing; the average of p99s is the fleet p99"
+   ],
+   "answer": 0,
+   "explanation": "The average says 512.5 ms. Merging gives 99.5 ms for the chapter's histograms. Weighting by count gives about 59 ms, also wrong: no function of the parts' quantiles alone recovers the merged quantile."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which aggregates should a 5-minute rollup of a gauge keep so that later queries stay correct? Select all that apply.",
+   "options": [
+    "Sum",
+    "Count",
+    "Minimum",
+    "Maximum",
+    "The window's p99"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Sum and count give correctly weighted averages at any coarser level; min and max keep spikes. A per-window p99 can't be combined into an hourly p99 later, for the same reason per-host p99s can't."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "Traces are head-sampled at 1% at the root span, and the rare checkout errors almost never appear in the trace store. Best fix?",
+   "options": [
+    "Tail-based sampling: route spans by trace id to collectors, decide once the trace completes, keep all errors and slow traces plus a baseline sample",
+    "Raise head sampling to 10%",
+    "Sample each span independently at 1%",
+    "Log every error and drop tracing"
+   ],
+   "answer": 0,
+   "explanation": "At the root nobody knows yet whether the request will fail, so head sampling keeps errors at the base rate. Independent span sampling breaks traces apart. Tail sampling pays for buffering to keep exactly the traces you need."
+  }
+ ]
+}

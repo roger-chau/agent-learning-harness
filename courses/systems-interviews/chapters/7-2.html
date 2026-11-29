@@ -1,0 +1,74 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Design</strong> a highly available, partitioned, replicated key-value store with tunable consistency.</li>
+<li><strong>Explain</strong> hinted handoff, read repair and Merkle-tree anti-entropy, and what each repairs.</li>
+<li><strong>Choose</strong> a conflict-resolution strategy (version vectors with siblings, last-writer-wins, CRDTs) for a given data type.</li>
+<li><strong>Estimate</strong> cluster size, replication traffic and repair costs from the workload.</li>
+</ul>
+<p><strong>Prerequisites:</strong> replication and quorums (5.1), consistent hashing (5.3), vector clocks (5.5), LSM storage (6.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Design a key-value store" is the purest test of distributed-systems fundamentals: it has no business logic to hide behind. Amazon's Dynamo paper (2007) turned a shopping-cart requirement ("customers must always be able to add to the cart, even during failures") into a set of mechanisms that Cassandra, Riak and DynamoDB's lineage still use. Interviewers expect you to derive those mechanisms from the requirements rather than list them.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Partitioning and replication.</strong> Consistent hashing with virtual nodes assigns each key a <em>preference list</em>: the first $N$ distinct physical nodes clockwise (typically $N=3$, spread across zones). Any node can coordinate a request.</p>
+<p><strong>Quorums.</strong> Writes wait for $W$ acknowledgements and reads for $R$ responses out of $N$. $W+R&gt;N$ makes quorums overlap; $W=1$ maximises write availability; $R=1$ minimises read latency. Each request's latency is the $W$-th or $R$-th fastest replica's.</p>
+<p><strong>Sloppy quorums and hinted handoff.</strong> When a preferred replica is down, the coordinator writes to the next healthy node with a <em>hint</em> naming the intended owner; when the owner returns, the hint is delivered. This keeps writes available during failures, at the price that $W+R&gt;N$ no longer guarantees overlap with the <em>home</em> replicas.</p>
+<p><strong>Versioning and conflicts.</strong> Each value carries a version vector. On read, the coordinator collects versions: if one dominates the others, it wins; if some are concurrent, the store returns all of them (siblings) for the application to merge, then the merged value is written back with a vector that dominates both. For carts, merging is a union of additions (with an observed-remove set so deletions survive). Last-writer-wins by timestamp is simpler and silently drops concurrent writes; it's acceptable only when overwrites are truly idempotent.</p>
+<p><strong>Repair.</strong> <em>Read repair</em>: when a read sees a stale replica, the coordinator writes the newest version back. <em>Anti-entropy</em>: replicas periodically compare Merkle trees (hash trees over key ranges) and exchange only the ranges whose hashes differ, so finding $d$ differing keys among $n$ costs about $O(d\log n)$ hash comparisons rather than $O(n)$ transfer.</p>
+<p><strong>Membership and failure detection.</strong> A gossip protocol spreads membership and liveness; an accrual failure detector (φ-accrual, used by Cassandra) outputs a suspicion level rather than a binary up/down.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: the worked design</h2>
+<p><strong>Requirements.</strong> 50 TB of values averaging 2 KB (2.5×10¹⁰ keys); 300,000 reads/s and 100,000 writes/s peak; p99 &lt; 10 ms in-region; writes always accepted if any replica is reachable; durability of 3 copies across 3 zones.</p>
+<p><strong>Estimates.</strong> Stored data with $N=3$: 150 TB plus ~30% LSM overhead ≈ 200 TB. At 4 TB usable per node: 50 nodes; for per-node load (≈ 6,000 reads/s and 6,000 replica writes/s each) and headroom, 60–80 nodes. Replication bandwidth: 100,000 × 2 KB × 3 ≈ 600 MB/s across the cluster.</p>
+<p><strong>Request path.</strong> Client → any node (or a token-aware client library that picks a replica directly) → coordinator sends to all $N$ preference-list replicas, returns after $W$ (writes) or $R$ (reads). Default $N=3$, $W=2$, $R=2$; per-request overrides for workloads that prefer availability ($W=1$) or fresher reads ($R=3$).</p>
+<p><strong>Storage engine.</strong> An LSM-tree per node (writes dominate replication), with Bloom filters for point reads.</p>
+<p><strong>Failure handling.</strong> One node down: sloppy quorum with hints; repairs via hinted handoff when it returns, anti-entropy otherwise. A zone down: each key still has 2 replicas; $W=R=2$ keeps working. Network partition: both sides accept writes (sloppy quorums); conflicts reconcile via version vectors after it heals.</p>
+<p><strong>Alternatives rejected.</strong> A single-leader-per-partition design (Raft groups, like CockroachDB or TiKV) gives linearisable reads and no siblings, but writes stall during leader elections and aren't available on the minority side of a partition: the wrong trade for "always writable".</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Claiming linearisability from W + R &gt; N.</strong> Sloppy quorums, concurrent writes and LWW break it. Say exactly what's guaranteed.</li>
+<li><strong>LWW for data that merges.</strong> Concurrent cart additions get lost. Use siblings and a merge, or a CRDT.</li>
+<li><strong>Unbounded hints.</strong> A node down for days accumulates huge hint backlogs. Cap hint storage and fall back to anti-entropy.</li>
+<li><strong>Replicas in one zone.</strong> Placement must skip nodes in zones already used.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your design doc</h2>
+<p><strong>Brief.</strong> Adapt the design to a <em>session store</em> for a game: 20 million concurrent players, values of 500 bytes rewritten every 2 seconds, sessions expire after 30 minutes idle, and losing the last few seconds of a session on failure is acceptable but serving another player's session never is. Write the design doc below.</p>
+<p><strong>Self-grading rubric.</strong> Write rate and storage computed; N, W, R chosen for the stated tolerance; TTL handling in the storage engine (and its effect on compaction); conflict policy justified; failure modes covered; one alternative rejected with a reason.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Consistent hashing with virtual nodes gives each key N replicas across zones. Tunable quorums trade latency, availability and freshness. Sloppy quorums plus hinted handoff keep writes available; read repair and Merkle-tree anti-entropy restore convergence. Version vectors detect concurrent writes; merge them (siblings or CRDTs) rather than dropping one. Estimate storage with replication and engine overhead, then size nodes by both bytes and requests.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>N, W, R, and what they guarantee (and don't).</li>
+<li>Replica placement across failure domains.</li>
+<li>Conflict detection and merge per data type.</li>
+<li>Repair: hints, read repair, anti-entropy.</li>
+<li>Node count from storage and from load.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> G. DeCandia et al., "Dynamo: Amazon's highly available key-value store", <em>SOSP</em> 2007.</li>
+<li><strong>Optional:</strong> A. Lakshman, P. Malik, "Cassandra: a decentralized structured storage system", <em>ACM SIGOPS OSR</em> 44(2), 2010.</li>
+<li><strong>Optional:</strong> M. Shapiro et al., "Conflict-free replicated data types", <em>SSS</em> 2011.</li>
+</ul>
+</section>
