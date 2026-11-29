@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Who issues a tcgen05.mma on Blackwell?",
+   "options": [
+    "One thread, for the whole CTA (or CTA pair)",
+    "Every thread of a warpgroup together",
+    "Each warp for its own rows",
+    "The TMA unit"
+   ],
+   "answer": 0,
+   "explanation": "Completion is reported through tcgen05.commit to an mbarrier."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "How many tensor-memory columns does a 128 × 128 FP32 accumulator occupy?",
+   "answer": 128,
+   "tolerance": 0,
+   "explanation": "One 32-bit column per accumulator column, across all 128 lanes."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "A block's largest magnitude is 1,000. What is its MXFP8 (E4M3) scale exponent under the OCP rule?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "⌊log₂ 1000⌋ = 9, minus E4M3's largest exponent 8."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Bits per element of NVFP4, including the block scales (ignore the per-tensor scale)?",
+   "answer": 4.5,
+   "tolerance": 0,
+   "explanation": "4 bits plus an 8-bit scale per 16 elements."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why can the OCP rule for MXFP8 scales clip a block's maximum?",
+   "options": [
+    "It puts the scaled maximum in [256, 512), but E4M3's largest value is 448",
+    "UE8M0 scales can't represent small values",
+    "E4M3 has no subnormals",
+    "Blocks of 32 are too large"
+   ],
+   "answer": 0,
+   "explanation": "Rounding the scale up instead keeps the scaled maximum at or below 448."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which are true of NVFP4? Select all that apply.",
+   "options": [
+    "Blocks of 16 elements",
+    "E4M3 block scales",
+    "An FP32 scale per tensor",
+    "Power-of-two block scales",
+    "Blocks of 32 elements"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Power-of-two scales on 32-element blocks describe MXFP4."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A kernel using tcgen05 won't compile for an RTX 5090. Why?",
+   "options": [
+    "sm_120 has neither tcgen05 nor tensor memory; its tensor cores use warp-level mma",
+    "It needs a newer driver",
+    "It needs the 128-byte swizzle",
+    "RTX cards don't support FP4"
+   ],
+   "answer": 0,
+   "explanation": "Consumer Blackwell needs a different kernel."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Weight bytes of an 8-billion-parameter model in NVFP4, in GB (ignore the per-tensor scales)?",
+   "answer": 4.5,
+   "tolerance": "0.5%",
+   "explanation": "8 × 10⁹ × 4.5 / 8 bytes."
+  }
+ ]
+}

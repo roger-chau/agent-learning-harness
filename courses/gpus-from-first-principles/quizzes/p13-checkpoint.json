@@ -1,0 +1,85 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Lanes read 8-byte elements down a column of a tile with 128-byte rows stored with the 128-byte swizzle. Total wavefronts for the warp?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Two phases of 16 lanes; rows l and l + 8 share a physical chunk, so each phase needs 2 wavefronts, twice the minimum: the swizzle is built for 16-byte accesses."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "What does TMA multicast save?",
+   "options": [
+    "L2-to-SM reads: one read fills the same tile in several CTAs' shared memory",
+    "Shared-memory capacity",
+    "Tensor-core cycles",
+    "Registers in the producer"
+   ],
+   "answer": 0,
+   "explanation": "Each CTA still holds its own copy; the L2 reads it once."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Load latency 2,000 cycles and 600 cycles of MMA per stage. Smallest number of stages that hides the latency?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "(S − 1) × 600 ≥ 2,000 needs S − 1 = 4."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "An inference GEMM has small K, so each tile's main loop is about as long as its epilogue. Which schedule should you expect to win?",
+   "options": [
+    "Ping-pong: one warpgroup's epilogue overlaps the other's main loop",
+    "Cooperative: two warpgroups share each tile",
+    "Neither: the epilogue can't be overlapped",
+    "Whichever uses more stages"
+   ],
+   "answer": 0,
+   "explanation": "A cooperative schedule's tensor cores idle for every epilogue: KC/(KC + E) is about 50% here."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Bits per element of MXFP4, including its block scales?",
+   "answer": 4.25,
+   "tolerance": 0,
+   "explanation": "4 bits plus an 8-bit scale per 32 elements."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "On Blackwell, what moved out of the register file into tensor memory?",
+   "options": [
+    "The MMA accumulator",
+    "The B operand",
+    "The scale-factor computation",
+    "The mbarriers"
+   ],
+   "answer": 0,
+   "explanation": "A comes from shared memory or TMEM and B from shared memory; D always lives in TMEM."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which of these give silently wrong results rather than a hang? Select all that apply.",
+   "options": [
+    "A 128-byte-swizzled buffer that isn't 1,024-byte aligned",
+    "Releasing a stage when its MMAs are issued rather than completed",
+    "Block scale factors in the wrong layout",
+    "expect_tx larger than the bytes delivered"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "A barrier expecting more bytes than arrive never completes: that one hangs."
+  }
+ ]
+}

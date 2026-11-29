@@ -4096,6 +4096,151 @@
      "summary": "Inside the SM: predict cycles, sectors and latencies."
     }
    ]
+  },
+  {
+   "id": "p13",
+   "n": 13,
+   "title": "Hopper and Blackwell",
+   "summary": "How current GPUs are fed: thread block clusters, the Tensor Memory Accelerator and swizzled layouts; warpgroup MMA and warp-specialised pipelines; and Blackwell's tcgen05, tensor memory and block-scaled FP8 and FP4.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "13-1",
+     "title": "Clusters, TMA and swizzled shared memory",
+     "summary": "Distributed shared memory, tensor maps and transaction barriers, multicast, and the XOR layouts that keep banks conflict-free.",
+     "coding": [
+      "smem-swizzle"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "feeding the tensor cores"
+      ],
+      [
+       "First principles",
+       "clusters, TMA, swizzles"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "alignment, lifetimes"
+      ],
+      [
+       "Lab",
+       "count the wavefronts"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Programming Guide, PTX ISA"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "13-2",
+     "title": "Warpgroup MMA and warp-specialised pipelines",
+     "summary": "wgmma, full and empty barriers, register rebalancing, persistent kernels, and cooperative versus ping-pong schedules.",
+     "coding": [
+      "tma-pipeline"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "three engines to overlap"
+      ],
+      [
+       "First principles",
+       "wgmma, barriers, schedules"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "early release, parity"
+      ],
+      [
+       "Lab",
+       "pipeline it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PTX ISA, CUTLASS, FlashAttention-3"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "13-3",
+     "title": "Blackwell: tensor memory and block-scaled formats",
+     "summary": "tcgen05 and TMEM, CTA-pair MMA, and MXFP8 and NVFP4 down to the bit, with the rounding rules that decide accuracy.",
+     "coding": [
+      "mx-quantize"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the format is the contract"
+      ],
+      [
+       "First principles",
+       "tcgen05, TMEM, MX, NVFP4"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "clipped scales, layouts"
+      ],
+      [
+       "Lab",
+       "quantise and measure"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "OCP MX, NVFP4, Mishra et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p13-checkpoint",
+     "title": "Part 13 checkpoint",
+     "summary": "Hopper and Blackwell: layouts, pipelines and formats."
+    }
+   ]
   }
  ]
 }

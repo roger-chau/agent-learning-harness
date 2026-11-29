@@ -1,0 +1,92 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What does a thread block cluster guarantee about its CTAs?",
+   "options": [
+    "They run at the same time, on SMs of one GPC",
+    "They run on one SM",
+    "They run one after another in rank order",
+    "They share one register file"
+   ],
+   "answer": 0,
+   "explanation": "Co-scheduling within a GPC is what makes distributed shared memory and cluster barriers possible."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A warp reads one column of a 32 × 32 FP32 tile stored row-major with no swizzle (lane l reads row l). How many shared-memory wavefronts?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "Every 128-byte row starts in bank 0, so all 32 lanes hit the same bank with different words."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Lanes read 16-byte elements down a column of a tile with 128-byte rows, stored with the 128-byte swizzle. Total wavefronts for the warp?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Four phases of 8 lanes; within a phase, 8 rows map one logical chunk to 8 distinct physical chunks: 1 wavefront each, the minimum for 512 bytes."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why is a buffer written with the 128-byte swizzle placed on a 1,024-byte boundary?",
+   "options": [
+    "The XOR uses absolute address bits 7–9, so the pattern's phase depends on where the buffer starts",
+    "TMA can only address 1 KB pages",
+    "Bank conflicts depend on the buffer's alignment even without swizzling",
+    "Shared memory is allocated in 1 KB units"
+   ],
+   "answer": 0,
+   "explanation": "Writers and readers must agree on the pattern; wgmma descriptors have a base-offset field for buffers that aren't aligned."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "A stage loads a 64 × 128 BF16 box of A and a 64 × 128 BF16 box of B. What byte count should the stage's barrier expect?",
+   "answer": 32768,
+   "tolerance": 0,
+   "explanation": "Each box is 64 × 128 × 2 = 16,384 bytes; the barrier expects the total of every copy in the stage."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which of these can make a TMA pipeline hang? Select all that apply.",
+   "options": [
+    "expect_tx set larger than the bytes the stage's copies deliver",
+    "Consumers waiting on a parity whose phase never completes",
+    "A box that overhangs the tensor's edge",
+    "Using the 64-byte swizzle where the readers expect the 128-byte one"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "Overhanging boxes still deliver all their bytes (filled); a swizzle mismatch gives wrong data, not a hang."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Two CTAs in a 2 × 1 cluster each need their own 16 KB A tile and the same 32 KB B tile per K slice. With B multicast (each CTA loads half and sends it to both), how many KB does each CTA read from L2 per slice?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "16 KB of A plus its 16 KB half of B, against 48 KB without multicast."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Which layout makes 4-byte column reads of a 32-column FP32 tile conflict-free?",
+   "options": [
+    "Pad each row by one 4-byte word",
+    "The 128-byte swizzle",
+    "Pad each row by 16 bytes",
+    "None: column reads always conflict"
+   ],
+   "answer": 0,
+   "explanation": "Word 33l + c is in bank (l + c) mod 32. The 128-byte swizzle and 16-byte padding both leave a 4-way conflict for 4-byte reads."
+  }
+ ]
+}
