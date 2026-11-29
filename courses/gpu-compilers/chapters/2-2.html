@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Apply</strong> if-conversion: replace a branch with selects or predicated instructions, and decide when that is legal.</li>
+<li><strong>Calculate</strong> the expected cost per warp of a branch and of its predicated form, from the arms' lengths and the probability of divergence.</li>
+<li><strong>Explain</strong> why some GPU back ends require structured control flow and how a structuriser produces it.</li>
+<li><strong>Decide</strong> when to keep a branch: uniform conditions, long or rare arms, memory operations and barriers.</li>
+</ul>
+<p><strong>Prerequisites:</strong> divergence analysis (1.1), reconvergence (2.1), and PTX's predicates and <code>selp</code>.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A divergent branch on a SIMT machine executes both arms anyway, one after the other, plus the bookkeeping to split and rejoin the warp. Turning it into straight-line code that computes both arms and selects the result can be faster, and it removes a reconvergence point. But on a uniform branch the same transformation doubles the work, and on an arm with a load it can fault or waste bandwidth. Compilers make this choice constantly (ptxas and LLVM both if-convert small diamonds), and AMD's back end must also turn arbitrary control flow into structured regions before it can generate code at all. Knowing the cost model lets you predict, and when necessary override, what the compiler does.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>If-conversion</h3>
+<p>If-conversion (Allen, Kennedy, Porterfield and Warren, 1983) converts control dependence into data dependence. A diamond <code>if (c) x = f(); else x = g();</code> becomes <code>t = f(); u = g(); x = c ? t : u;</code>, where the arms are computed unconditionally and a <strong>select</strong> (PTX <code>selp</code>) picks the result. Instructions with side effects can't run unconditionally; they become <strong>predicated</strong> (PTX <code>@p st.global …</code>), issued for every lane but performed only where the predicate is true. A load can be speculated, executed unconditionally, only if its address is valid for every thread that would not otherwise have executed it; otherwise it must be predicated too.</p>
+<h3>The cost model</h3>
+<p>Count issue cycles per warp. Let the arms cost a and b, the branch's own overhead (compare, branch, convergence bookkeeping) h, and the selects of the predicated form s. If each of 32 lanes takes the first arm independently with probability p:</p>
+<ul>
+<li>the warp is uniform toward the first arm with probability $p^{32}$, toward the second with $(1-p)^{32}$, and divergent otherwise;</li>
+<li>the branch costs $h + p^{32} a + (1-p)^{32} b + (1 - p^{32} - (1-p)^{32})(a + b)$ on average;</li>
+<li>the predicated form costs $a + b + s$ always.</li>
+</ul>
+<p>Independent lanes make divergence almost certain unless p is close to 0 or 1, so for short arms predication wins. Conditions that are uniform, or strongly correlated across a warp (they depend on <code>ctaid</code>, or on data sorted by thread), make the branch nearly free, and predication then wastes the arm not taken.</p>
+<h3>Structurisation</h3>
+<p>AMD GPUs implement divergence by manipulating an execution mask around structured regions, so LLVM's AMDGPU back end runs <strong>StructurizeCFG</strong>, which rewrites any CFG into nested single-entry single-exit regions by adding "flow" blocks and predicate values that remember which path each thread took. NVIDIA hardware runs unstructured CFGs directly, with convergence barriers placed by the compiler, but structured code still reconverges earlier (2.1). Structurisation can duplicate code or add branches, so it trades code size and instructions for a control flow the hardware can mask.</p>
+<h3>When to keep the branch</h3>
+<ul>
+<li>The condition is uniform or well correlated across a warp.</li>
+<li>One arm is long and rarely taken: predicating it makes every warp pay for it.</li>
+<li>The arms contain memory operations: predicated-off loads and stores still take issue slots, and speculated loads may fault.</li>
+<li>An arm contains a barrier or another convergent operation (1.2).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a short diamond</h3>
+<p>a = 10, b = 6, h = 4, s = 2, p = 0.5. A uniform warp has probability $2 \times 0.5^{32} \approx 5 \times 10^{-10}$, so the branch costs about 4 + 16 = 20 cycles; predicated, 10 + 6 + 2 = 18. Predicate it.</p>
+<h3>Worked example 2: a rare, long arm</h3>
+<p>a = 40 (an error path), b = 2, p = 0.01. The warp avoids the first arm entirely with probability $0.99^{32} = 0.725$. The branch costs 4 + 0.725 × 2 + 0.275 × 42 = 17.0 cycles; predicated, 40 + 2 + 2 = 44. Keep the branch, even though warps diverge 27.5% of the time.</p>
+<h3>Worked example 3: a uniform condition</h3>
+<p>Worked example 1's arms, but the condition depends only on <code>ctaid</code>: the warp never diverges. The branch costs 4 + 0.5 × 10 + 0.5 × 6 = 12 cycles against 18 predicated. The divergence analysis, not the arm lengths, decides here.</p>
+<h3>Worked example 4: speculation safety</h3>
+<p><code>if (i &lt; n) x = a[i];</code> can't become <code>x = select(i &lt; n, a[i], x0)</code> with an unconditional load: threads with i ≥ n would read past the end of the array and may fault. The legal forms are a predicated load (<code>@p ld.global</code>) or a load from a clamped address, <code>a[min(i, n - 1)]</code>, followed by the select.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Speculating unsafe loads.</strong> A load that may fault must be predicated or have its address made safe. Compilers check dereferenceability; hand-written selects often don't.</li>
+<li><strong>Predicating on uniform conditions.</strong> It always costs both arms. Check uniformity first.</li>
+<li><strong>Ignoring correlation between lanes.</strong> The independent-lane formula overstates divergence for data that is sorted or tiled; measure the real divergence rate (2.1's trace) when it matters.</li>
+<li><strong>Predicating arms with barriers.</strong> A barrier under a predicate is still executed by every thread that reaches the instruction, which changes its meaning; keep such arms as branches, and only on block-uniform conditions.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: price the choice</h2>
+<p><strong>Brief.</strong> For three branches from your own kernels (or the course's GIR programs), estimate a, b, h and s in instructions, the probability p per lane, and whether the condition is uniform. Compute both costs, choose, and say what would change your decision. Then if-convert one diamond in GIR by hand (both arms computed, the phi replaced by a <code>select</code>) and check with your interpreter that memory is unchanged.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Each decision follows from the cost formula or from uniformity, and states the break-even condition.</li>
+<li>Your if-converted program passes the interpreter comparison, and any load you speculated is safe.</li>
+</ul>
+<p>The checkable parts are this chapter's problem set.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> If-conversion turns a branch into unconditional arms plus selects, with predication for side effects and speculation only for safe loads. Per warp, a branch costs $h + p^{32}a + (1-p)^{32}b + (1 - p^{32} - (1-p)^{32})(a + b)$ with independent lanes, the predicated form $a + b + s$: predicate short, likely-divergent diamonds; keep uniform, rare-and-long, memory-heavy or barrier-containing branches. AMD back ends structurise arbitrary CFGs (StructurizeCFG adds flow blocks and predicates); NVIDIA's run them directly with convergence barriers.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Uniformity checked before predicating.</li>
+<li>Costs compared with realistic divergence probabilities.</li>
+<li>Every speculated load proven safe.</li>
+<li>No barriers under predicates.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. R. Allen, K. Kennedy, C. Porterfield, J. Warren, "Conversion of Control Dependence to Data Dependence", POPL 1983.</li>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>, predicated execution, <code>setp</code> and <code>selp</code>.</li>
+<li><strong>Optional:</strong> LLVM source, <code>StructurizeCFG.cpp</code> and the AMDGPU back end's control-flow lowering.</li>
+<li><strong>Optional:</strong> K. Cooper, L. Torczon, <em>Engineering a Compiler</em>, 3rd ed., Morgan Kaufmann, 2022, the sections on predication and if-conversion.</li>
+</ul>
+</section>

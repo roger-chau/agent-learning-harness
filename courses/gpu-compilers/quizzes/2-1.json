@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "CFG: A → B or C; B → D; C → D; D → E (exits). What is ipdom(A)?",
+   "options": [
+    "D",
+    "E",
+    "B",
+    "A"
+   ],
+   "answer": 0,
+   "explanation": "Every path from A passes through D first."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A 32-lane diamond splits 16/16: entry, the two arms, the join. SIMD efficiency over the four block executions?",
+   "answer": 0.75,
+   "tolerance": "0.5%",
+   "explanation": "96 active lane-blocks of 128."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Eight lanes run a loop 0, 1, …, 7 times (lane l iterates l times): entry, head, body, exit. How many block executions does the reconvergence stack perform?",
+   "answer": 17,
+   "tolerance": 0,
+   "explanation": "Entry, eight head executions, seven body executions, the exit."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "…and the SIMD efficiency of that trace?",
+   "answer": 0.588235,
+   "tolerance": "0.5%",
+   "explanation": "80 active lane-blocks of 136."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does block E run twice in the unstructured example of 2.1?",
+   "options": [
+    "Reconvergence happens at the branch's ipdom, later than where the paths first meet",
+    "Two lanes took E",
+    "E is in a loop",
+    "The stack overflowed"
+   ],
+   "answer": 0,
+   "explanation": "Thread frontiers would merge them at E."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "What can go wrong with an intra-warp spin lock on the reconvergence-stack model?",
+   "options": [
+    "Deadlock: the spinning path may never yield to the lane holding the lock",
+    "The lock is acquired twice",
+    "Nothing",
+    "The warp exits early"
+   ],
+   "answer": 0,
+   "explanation": "Independent thread scheduling fixes it."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "What do Volta's BSSY and BSYNC do?",
+   "options": [
+    "Record a convergence mask and wait until those threads arrive",
+    "Synchronise the whole block",
+    "Swap register banks",
+    "Start and stop the scoreboard"
+   ],
+   "answer": 0,
+   "explanation": "Explicit reconvergence points placed by the compiler."
+  }
+ ]
+}

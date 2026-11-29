@@ -1,0 +1,90 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Classify</strong> every value and branch of a SIMT program as uniform or divergent, by hand and by algorithm.</li>
+<li><strong>Compute</strong> the join points of a divergent branch, including the loop exits where temporal divergence appears.</li>
+<li><strong>Build</strong> a divergence analysis as a fixed point of data and sync dependence.</li>
+<li><strong>Diagnose</strong> miscompiles caused by an analysis that misses a source or a join.</li>
+</ul>
+<p><strong>Prerequisites:</strong> GIR and its interpreter (0.2), dominance and post-dominance, and the SIMT model of warps and masks.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A warp executes one instruction for 32 threads. If an instruction's result is the same in every thread, a <strong>uniform</strong> value, the hardware can compute it once, keep it in one scalar register instead of 32 lanes of a vector register, and branch on it without splitting the warp. Every SIMT compiler (LLVM's AMDGPU and NVPTX back ends, ptxas, Triton, ISPC for CPUs) therefore asks the same question first: which values are uniform? The answer must be <em>sound</em>. A value wrongly called uniform is computed once and broadcast, and threads that should have seen different values silently share one, a miscompile that appears only when the data makes threads disagree. An analysis that is sound but too conservative leaves performance on the table. This chapter builds the precise version.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Definitions</h3>
+<p>A value is <strong>uniform</strong> if every thread of a warp that executes its definition at the same dynamic point computes the same result, and <strong>divergent</strong> otherwise. A conditional branch is divergent if threads executing it together may go different ways. Divergence analysis computes a sound over-approximation: anything it calls uniform must be uniform.</p>
+<h3>Three ways a value becomes divergent</h3>
+<ul>
+<li><strong>Sources.</strong> Thread indices (<code>tid</code>, <code>laneid</code>) and results that depend on the order threads run in, such as atomics' return values. Block indices, block sizes, kernel parameters and constants are uniform within a warp.</li>
+<li><strong>Data dependence.</strong> An operation with a divergent operand is divergent. A load from a uniform address is uniform in this analysis; turning it into a scalar load needs the further fact that memory doesn't change during the kernel.</li>
+<li><strong>Sync dependence.</strong> After a divergent branch, threads reach a later block along different paths, so a phi there selects different incoming values even if every incoming value is uniform. The blocks where this happens are the branch's <strong>join points</strong>: blocks J reachable from two different successors of the branch by paths that share no block except J. Every phi in a join point is divergent.</li>
+</ul>
+<h3>Temporal divergence</h3>
+<p>Loops add a twist. If a loop's exit branch is divergent, threads leave in different iterations. Inside the loop, the header's phis stay uniform among the threads still iterating, but a value carried out of the loop is the value from each thread's last iteration, which differs between threads. In LCSSA form, every such value leaves through a phi in an exit block, and the exit block is a join point of the exit branch in the disjoint-path sense (one path is the exit edge itself, the other goes around the loop and back to the branch), so the same rule covers it.</p>
+<h3>The fixed point</h3>
+<p>The rules feed each other: a phi made divergent by a join can make a branch condition divergent, which creates new joins. The analysis starts with everything uniform except the sources, applies data dependence until nothing changes, marks every newly divergent branch's join points, and repeats. It is monotone (values only ever become divergent) over a finite set, so it terminates at the least fixed point. Join points can be found with a two-path test (a maximum flow of 2 through blocks of capacity 1, as the judged problem's solution does) or, as LLVM does, with one propagation over each branch's post-dominance region.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a diamond</h3>
+<p><code>%c = lt %t 16</code> branches to blocks a and b, which compute <code>ctaid + 1</code> and <code>ctaid + 2</code>; the join j has <code>%p = phi %x a %y b</code>. The incoming values are uniform, but j is a join point of a divergent branch (a →* j and b →* j share only j), so %p is divergent. Result: divergent {%c, %p, %t}, divergent branch in entry.</p>
+<h3>Worked example 2: a divergent trip count</h3>
+<p>A loop runs <code>tid &amp; 3</code> times, accumulating <code>%s1 = add %s 2</code>. %n and the exit condition %c are divergent; the header's %i and %s stay uniform. The exit block x is a join point (x itself, and body → head → x), so the LCSSA phi <code>%r = phi %s h</code> is divergent: threads leave with sums of 0, 2, 4 or 6. Result: {%c, %n, %r, %t}.</p>
+<h3>Worked example 3: a cascade</h3>
+<p>In a uniform loop over <code>%i</code>, odd threads take a branch that adds 2 to %i and goes straight back to the header, while even threads add 1 through the latch. The header is now a join point of that branch (skip → head and latch → head share nothing), so the header phi %i is divergent; so is the loop condition %c, so the loop's exit branch becomes divergent, and the exit phi is divergent by temporal divergence. One divergent branch made every loop value divergent, and the analysis needed two rounds to see it.</p>
+<h3>Worked example 4: a uniform branch</h3>
+<p><code>%c = lt %k 4</code> with %k a kernel parameter: the branch is uniform, both arms load from uniform addresses, and the join's phi is uniform. Only the final <code>add %t %p</code> is divergent. A compiler can keep %p in a scalar register and branch without masks.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Data dependence only.</strong> Forgetting sync dependence calls worked example 1's phi uniform, and a scalarised phi gives every thread one of the two values. Test with phis whose incoming values are all uniform.</li>
+<li><strong>Missing temporal divergence.</strong> Values that leave a loop with a divergent exit are divergent even when they were uniform inside. Without LCSSA, mark the uses outside the loop instead.</li>
+<li><strong>Treating loads as uniform without checking memory.</strong> Equal addresses give equal values only if no thread writes in between. The analysis may call the value uniform; the scalar-load optimisation must also check that memory is invariant.</li>
+<li><strong>Forgetting atomics and other order-dependent sources.</strong> An atomic's return value differs per thread even with a uniform address.</li>
+<li><strong>Irreducible control flow.</strong> Loops with several entries break the simple loop-exit reasoning; production analyses use generalised cycle information there.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: analyse it</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>divergence</em> below. Then (1) run it on worked example 3 and record how many rounds of the fixed point were needed, (2) write a program in which a phi with two uniform incoming values is uniform because its block is not a join point of any divergent branch, and (3) count, for each test program you write, the fraction of instructions a back end could execute on a scalar datapath.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) shows at least two rounds, and you explain what the second round added.</li>
+<li>(2) has a phi after a uniform branch (or after a divergent branch's join has already been passed through a uniform one) that your analysis calls uniform, and running the interpreter for 32 threads confirms all threads agree.</li>
+<li>(3) states which instructions are uniform and why.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Divergence analysis is a sound over-approximation: tid, laneid and atomics are sources; ctaid, ntid, params and constants are uniform; operations with a divergent operand are divergent (data dependence); a branch on a divergent condition with distinct targets is divergent; every phi in a join point of a divergent branch (a block reachable from two successors by paths sharing only that block) is divergent (sync dependence); with LCSSA, loop exits of a divergently exiting loop are join points, which is temporal divergence. Iterate to the least fixed point.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>All sources listed, including atomics.</li>
+<li>Join points computed for every divergent branch, repeatedly to a fixed point.</li>
+<li>Loop exits handled through LCSSA or by marking outside uses.</li>
+<li>Scalar loads only from invariant memory.</li>
+<li>Tests with uniform incoming values at joins.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Karrenberg, S. Hack, "Whole-Function Vectorization", CGO 2011.</li>
+<li><strong>Required:</strong> LLVM documentation, "Convergence And Uniformity".</li>
+<li><strong>Optional:</strong> J. Rosemann, S. Moll, S. Hack, "An Abstract Interpretation for SPMD Divergence on Reducible Control Flow Graphs", POPL 2021.</li>
+<li><strong>Optional:</strong> B. Coutinho, D. Sampaio, F. M. Q. Pereira, W. Meira Jr., "Divergence Analysis and Optimizations", PACT 2011.</li>
+</ul>
+</section>

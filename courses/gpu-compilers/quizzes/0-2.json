@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "How do a block's phis execute?",
+   "options": [
+    "Together, as one parallel copy on the incoming edge: all read, then all write",
+    "One at a time, top to bottom",
+    "At the end of the predecessor block, in order",
+    "Lazily, when first used"
+   ],
+   "answer": 0,
+   "explanation": "Sequential evaluation breaks phis that read each other."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "In the swap loop of 0.2 (a and b start at 1 and 2 and swap each time the loop is entered again), what is a at the exit if the loop is entered 5 times?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "(1,2), (2,1), (1,2), (2,1), (1,2)."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "In GIR, what is div −7 2?",
+   "answer": -3,
+   "tolerance": 0,
+   "explanation": "Truncation toward zero, as in C."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "In GIR, what is rem −7 2?",
+   "answer": -1,
+   "tolerance": 0,
+   "explanation": "The remainder takes the dividend's sign."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why may the reference interpreter run threads one at a time, to completion?",
+   "options": [
+    "For race-free programs, every interleaving leaves the same memory",
+    "GPUs really do that",
+    "It's faster",
+    "Atomics require it"
+   ],
+   "answer": 0,
+   "explanation": "The contract lets threads communicate only through synchronised memory."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which make a GIR program malformed? Select all that apply.",
+   "options": [
+    "A phi with no entry for one of its block's predecessors",
+    "A use not dominated by its value's definition",
+    "Two definitions of the same value",
+    "A block with no terminator"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "All four violate SSA or the block structure."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Every thread runs %k = atomic_add 0 1 once. With 3 CTAs of 4 threads and memory[0] starting at 0, what is memory[0] at the end?",
+   "answer": 12,
+   "tolerance": 0,
+   "explanation": "One increment per thread."
+  }
+ ]
+}

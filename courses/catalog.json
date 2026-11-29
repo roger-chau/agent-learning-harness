@@ -9,11 +9,11 @@
  },
  {
   "slug": "gpu-compilers",
-  "status": "planned",
+  "status": "available",
   "track": "GPU & compilers",
   "title": "GPU Compilers from First Principles",
-  "summary": "How CUDA, Triton and tile languages become SASS: SIMT control flow, memory and layouts, register allocation against occupancy, scheduling for latency, tensor-core lowering, MLIR and ML graph compilers.",
-  "card": [["The GPU compilation stack", "Part 0"], ["SIMT control flow", "Parts 1–2"], ["Memory and layouts", "Part 3"], ["Back end for occupancy", "Parts 4–6"], ["Tile compilers", "Parts 7–9"]]
+  "summary": "How CUDA, Triton and tile languages become SASS: divergence and reconvergence, memory and layouts, instruction selection, register allocation against occupancy, scheduling and software pipelining, tensor-core lowering, fusion, MLIR, ML graph compilers and autotuning.",
+  "card": [["The compilation stack", "Part 0"], ["Divergence and reconvergence", "Parts 1–2"], ["Layouts and instruction selection", "Parts 3–4"], ["Registers and scheduling", "Parts 5–6"], ["Tiles, tensor cores, MLIR", "Parts 7–12"]]
  },
  {
   "slug": "optimizing-compilers",

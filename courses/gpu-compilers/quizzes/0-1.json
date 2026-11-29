@@ -1,0 +1,112 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which layer first decides how many registers a CUDA kernel uses?",
+   "options": [
+    "ptxas",
+    "NVVM's middle end",
+    "the NVPTX back end",
+    "the driver's loader"
+   ],
+   "answer": 0,
+   "explanation": "PTX has unlimited virtual registers; ptxas allocates the real ones."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A fat binary holds SASS for sm_80 only. Does it run on a compute capability 8.6 GPU?",
+   "options": [
+    "Yes: SASS runs on later minor versions of the same major",
+    "No: SASS must match exactly",
+    "Only after a JIT compile",
+    "Only with -arch=sm_86"
+   ],
+   "answer": 0,
+   "explanation": "Binary compatibility is forward within a major version."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A fat binary holds only PTX for compute_90. What happens on a 10.0 GPU?",
+   "options": [
+    "The driver JIT-compiles the PTX for 10.0",
+    "It fails: no kernel image",
+    "It runs the 9.0 SASS",
+    "It runs in an emulation mode"
+   ],
+   "answer": 0,
+   "explanation": "PTX is forward-compatible through the JIT."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A library ships only sm_90a SASS. Where does it run?",
+   "options": [
+    "Only on compute capability 9.0",
+    "On 9.0 and later",
+    "On every 9.x",
+    "Anywhere, after a JIT compile"
+   ],
+   "answer": 0,
+   "explanation": "Architecture-specific code isn't forward-compatible."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "What does Triton's TTGIR carry that TTIR doesn't? Select all that apply.",
+   "options": [
+    "Layouts saying which thread holds which tensor element",
+    "Layout conversions between those layouts",
+    "The Python AST",
+    "PTX instructions"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "TTGIR is TTIR plus the distribution of tiles over threads."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Images: sm_75, sm_86 and compute_80. Which does an 8.9 GPU load?",
+   "options": [
+    "sm_86",
+    "compute_80, after a JIT compile",
+    "sm_75",
+    "none"
+   ],
+   "answer": 0,
+   "explanation": "sm_86 is compatible (8.6 ≤ 8.9, same major) and preferred over PTX."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "\"no kernel image is available for execution on the device\" means:",
+   "options": [
+    "No compatible SASS and no compatible PTX were embedded",
+    "The kernel has a bug",
+    "The GPU is out of memory",
+    "The driver's JIT cache is full"
+   ],
+   "answer": 0,
+   "explanation": "Ship PTX for the newest generic target to avoid it on future GPUs."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Where do you find out whether a kernel spills registers?",
+   "options": [
+    "ptxas's report (-Xptxas -v) or the SASS",
+    "The PTX's .reg declarations",
+    "The TTIR",
+    "The host code"
+   ],
+   "answer": 0,
+   "explanation": "Spills are decided in ptxas."
+  }
+ ]
+}

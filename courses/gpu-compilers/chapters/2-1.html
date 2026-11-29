@@ -1,0 +1,90 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Compute</strong> immediate post-dominators and explain why they are where a divergent warp can reconverge.</li>
+<li><strong>Simulate</strong> a warp through any CFG with a reconvergence stack, and measure SIMD efficiency from the trace.</li>
+<li><strong>Diagnose</strong> late reconvergence in unstructured control flow, and the intra-warp deadlocks of the stack model.</li>
+<li><strong>Explain</strong> what independent thread scheduling changed for compilers: explicit convergence points and <code>__syncwarp</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> divergence analysis (1.1), post-dominance, and the SIMT model of an active mask.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>When a warp's threads disagree at a branch, the hardware runs the paths one after the other, each with only its own lanes active, and the warp runs at full width again only when the paths meet. Where they meet is a compiler-visible fact of the CFG, and it decides the cost of divergence: reconverge early and the warp is fully active again; reconverge late and blocks run twice, each time with half the lanes. It also decides correctness for code that assumes threads move together, a spin lock or a warp-level reduction. Every GPU compiler has to know, and since Volta has to emit, where reconvergence happens.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Post-dominators</h3>
+<p>Add a virtual exit node after every block that returns. Block P <strong>post-dominates</strong> B if every path from B to the exit passes through P. Post-dominator sets satisfy $\text{pdom}(B) = \{B\} \cup \bigcap_{S \in \text{succ}(B)} \text{pdom}(S)$, computed by iterating backwards to a fixed point; they form a chain, and the closest proper element is B's <strong>immediate post-dominator</strong>, ipdom(B). After a divergent branch in B, every thread will eventually execute ipdom(B), so it is the earliest block where all the warp's threads are guaranteed to meet.</p>
+<h3>The reconvergence stack</h3>
+<p>Pre-Volta NVIDIA GPUs (and the classic academic model, Fung et al., 2007) keep a per-warp stack of entries (pc, reconvergence pc, active mask). The top entry runs; at a divergent branch in block P, the top entry is turned into a waiting entry at r = ipdom(P), and one entry per taken successor is pushed with reconvergence pc r. An entry whose pc reaches its reconvergence pc pops, handing its lanes back to the waiting entry beneath. Threads that finish are removed from every mask. The judged problem below specifies this machine exactly.</p>
+<h3>Loops, early exits and unstructured flow</h3>
+<ul>
+<li>A loop whose trip count differs per thread diverges at its exit test on every iteration: the threads that leave wait at the loop's exit (the test's ipdom) while a shrinking mask keeps iterating.</li>
+<li>An early <code>return</code> removes threads; the rest continue with a smaller mask until the end.</li>
+<li>In <strong>unstructured</strong> CFGs, the ipdom can be later than the first place paths actually meet. If a branch's two arms both reach block E but E isn't the ipdom, E runs once per arm. Schemes such as thread frontiers (Diamos et al., 2011) reconverge earlier, at the cost of more complex hardware or compiler support.</li>
+</ul>
+<h3>SIMD efficiency</h3>
+<p>The trace of executed blocks and masks gives the cost: SIMD efficiency is the average number of active lanes per executed block divided by the warp width. 100% means no divergence; a two-way split of 32 lanes into halves gives 50% for the split blocks.</p>
+<h3>Independent thread scheduling</h3>
+<p>Since Volta, each thread has its own program counter, and the scheduler may interleave diverged paths. This makes spin locks within a warp work (a thread waiting on a lock no longer blocks the thread that holds it), but there is no longer an implicit stack: the compiler inserts convergence barriers (<code>BSSY</code> to save the mask, <code>BSYNC</code> to wait for it) at reconvergence points, and code that relied on lockstep execution must say so with <code>__syncwarp()</code> or the <code>_sync</code> intrinsics.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a diamond</h3>
+<p>Lanes 0–15 go left, 16–31 right. Trace: entry with 0xFFFFFFFF, a with 0x0000FFFF, b with 0xFFFF0000, j with 0xFFFFFFFF. Four block executions; the two arms run at 50% efficiency.</p>
+<h3>Worked example 2: divergent trip counts</h3>
+<p>Four lanes iterate a loop 0, 1, 2 and 3 times. Trace: entry (all 4), head (4), body (3), head (3), body (2), head (2), body (1), head (1), exit (4). Nine block executions with 24 lane-blocks of work out of 36 lane slots: 67% efficiency. The last lane's iterations run with three lanes idle.</p>
+<h3>Worked example 3: late reconvergence</h3>
+<p>CFG: A branches to B or C; B branches to D or E; C goes to E; D and E go to F. Three lanes take A B D F, A B E F and A C E F. ipdom(A) = F, so the B-side and C-side run separately, and E runs twice: trace A (lanes 0–2), B (0–1), D (0), E (1), C (2), E (2), F (all). Reconverging at E, which lanes 1 and 2 both reach, would have saved one execution of E.</p>
+<h3>Worked example 4: an early return</h3>
+<p>Odd lanes return immediately; even lanes run b and c. Trace: entry (all), the return block (odd lanes), b (even), c (even). The ipdom of the branch is the virtual exit, so nothing waits: the odd lanes simply leave.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Assuming reconvergence at the end of an <code>if</code>.</strong> With <code>break</code>, <code>continue</code> or <code>return</code> in an arm, the ipdom can be much later than the syntactic end.</li>
+<li><strong>Intra-warp spin locks on the stack model.</strong> If one path spins waiting for a lock held by a thread on the other path, and the spinning path is on top of the stack, the holder never runs: a deadlock. Independent thread scheduling fixes this; code for older GPUs must avoid it.</li>
+<li><strong>Warp-synchronous code after Volta.</strong> Without the implicit stack, lanes needn't be together after a branch. Use <code>__syncwarp()</code> or the <code>_sync</code> intrinsics with explicit masks.</li>
+<li><strong>Counting divergence per branch.</strong> Nested divergence compounds: the inner branch splits an already partial mask. Measure from a trace, not from branch counts.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: simulate the stack</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>simt-stack</em> below. Then (1) reproduce worked examples 1–4 and compute each one's SIMD efficiency; (2) build a CFG of your own in which ipdom reconvergence executes some block three times, and compute the lane-blocks wasted compared with reconverging where the paths first meet; (3) generate lane paths for a GIR program with your interpreter (record the block sequence of each thread) and run the stack on them.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) gives 100% outside the arms in example 1, 67% for example 2, and shows E twice in example 3.</li>
+<li>(2) has a block executed three times, with a correct count of the waste.</li>
+<li>(3) connects your two tools: the stack's trace matches the paths your interpreter recorded.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Post-dominator sets: pdom(B) = {B} ∪ ⋂ pdom(succ), with a virtual exit; ipdom(B) is the closest proper post-dominator and the earliest guaranteed meeting point after a divergent branch in B. The reconvergence stack holds (pc, rpc, mask): on divergence, the top waits at ipdom and one entry per successor is pushed; entries pop when pc reaches rpc; finished threads leave every mask. Loops with divergent trip counts iterate with shrinking masks; unstructured flow can reconverge late and run blocks twice. SIMD efficiency = average active lanes ÷ warp width. Since Volta, threads have their own PCs, the compiler emits convergence barriers, and lockstep must be requested with <code>__syncwarp</code>.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Reconvergence points computed from post-dominators, not syntax.</li>
+<li>Divergence cost measured as SIMD efficiency over a trace.</li>
+<li>Unstructured joins before the ipdom identified.</li>
+<li>No lockstep assumptions without <code>_sync</code> primitives.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. W. L. Fung, I. Sham, G. Yuan, T. M. Aamodt, "Dynamic Warp Formation and Scheduling for Efficient GPU Control Flow", MICRO 2007.</li>
+<li><strong>Required:</strong> NVIDIA, <em>Volta Architecture</em> whitepaper, the section on independent thread scheduling.</li>
+<li><strong>Optional:</strong> G. Diamos, B. Ashbaugh, S. Maiyuran, A. Kerr, H. Wu, S. Yalamanchili, "SIMD Re-Convergence at Thread Frontiers", MICRO 2011.</li>
+<li><strong>Optional:</strong> S. Collange, "Stack-less SIMT Reconvergence at Low Cost", technical report, 2011.</li>
+</ul>
+</section>

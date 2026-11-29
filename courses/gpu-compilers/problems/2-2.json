@@ -1,0 +1,97 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "A short diamond",
+   "statement": "<p>Arms of 10 and 6 cycles, branch overhead 4, selects 2, 32 independent lanes each taking the first arm with probability 0.5.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected cycles per warp as a branch?",
+     "answer": 19.99999999627471,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Predicated?",
+     "answer": 18,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Uniform warps are vanishingly rare at p = 0.5."
+   ],
+   "solution": "<p>About 20 against 18: predicate it.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "A rare, long arm",
+   "statement": "<p>An error path of 40 cycles taken with probability 0.01 per lane, the common arm 2 cycles, overhead 4, selects 2.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability no lane in a warp takes the error path?",
+     "answer": 0.7249803359578534,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected cycles per warp as a branch?",
+     "answer": 17.000786561685864,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Predicated?",
+     "answer": 44,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Divergent warps run both arms."
+   ],
+   "solution": "<p>0.725; 4 + 0.725 × 2 + 0.275 × 42 = 17.0 cycles against 44: keep the branch.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Break-even",
+   "statement": "<p>Both arms cost 5 cycles and the selects 1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "With lanes that always diverge, the smallest whole number of overhead cycles h at which predication is strictly cheaper?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With a uniform condition, the smallest h at which predication is strictly cheaper?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Divergent: h + 10 against 11. Uniform: h + 5 against 11."
+   ],
+   "solution": "<p>Predication wins at h ≥ 2 when the warp always diverges, but only at h ≥ 7 when the condition is uniform.</p>"
+  }
+ ]
+}
