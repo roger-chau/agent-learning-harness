@@ -1,0 +1,129 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>State and prove</strong> the max-flow min-cut theorem from the residual graph.</li>
+<li><strong>Implement</strong> Dinic's algorithm and know its bounds: $O(V^2E)$ in general, $O(E\sqrt V)$ for unit-capacity bipartite matching.</li>
+<li><strong>Reduce</strong> assignment, disjoint-paths and "choose projects with prerequisites" problems to flow or min cut.</li>
+<li><strong>Diagnose</strong> missing reverse edges, wrong vertex splitting and overflowing capacities.</li>
+</ul>
+<p><strong>Prerequisites:</strong> BFS and DFS (4.1), shortest paths (4.3) for intuition about level graphs, and the idea of a reduction (0.3's "transformation" move).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Flow is the most general polynomial tool for "assign, route or separate under capacities". Matching interns to teams, scheduling jobs on machines, routing traffic through a network, choosing a set of projects whose prerequisites are included, image segmentation: all are flow or min cut. Greedy assignment fails these quietly. Matching each worker to the first free job they like can leave a worker unassigned who could have been placed by moving someone else; the repair is exactly an <em>augmenting path</em>. Quant firms and HFT shops ask flow-flavoured questions in OAs more than big-tech loops do, and the reductions are a favourite "can you model it" probe.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Flow network.</strong> A directed graph with capacities $c(u,v)\ge0$, a source $s$ and sink $t$. A <em>flow</em> $f$ satisfies $0\le f(u,v)\le c(u,v)$ (capacity) and, for every $v\ne s,t$, inflow = outflow (conservation). Its value $|f|$ is the net flow out of $s$.</p>
+<p><strong>Residual graph.</strong> For each edge with flow $f$, the residual graph has a forward edge with capacity $c-f$ (room to push more) and a <em>reverse</em> edge with capacity $f$ (room to cancel flow already sent). An <strong>augmenting path</strong> is an $s\to t$ path in the residual graph; pushing its bottleneck along it increases $|f|$. The reverse edges are what let a later path "reroute" an earlier decision, which is why greedy without them is wrong.</p>
+<p><strong>Cuts.</strong> An $s$–$t$ cut $(S,T)$ splits the vertices with $s\in S$, $t\in T$; its capacity is the total capacity of edges from $S$ to $T$. For any flow and any cut, $|f| \le c(S,T)$: everything leaving $s$ must cross the cut.</p>
+<div class="callout key"><b>Max-flow min-cut theorem</b>The following are equivalent: (1) $f$ is a maximum flow; (2) the residual graph has no augmenting path; (3) $|f| = c(S,T)$ for some cut. In particular, max flow = min cut.</div>
+<p><em>Proof of (2) ⇒ (3).</em> Let $S$ be the vertices reachable from $s$ in the residual graph; $t\notin S$ by (2). Every original edge $S\to T$ must be saturated (else its forward residual edge would reach into $T$), and every edge $T\to S$ must carry zero flow (else its reverse residual edge would). So the net flow across the cut equals its capacity. (3) ⇒ (1) is the weak-duality bound above, and (1) ⇒ (2) holds because an augmenting path would increase the flow. The reachable set $S$ is also how you <em>output</em> a min cut.</p>
+<p><strong>Integrality.</strong> With integer capacities, augmenting paths push integer amounts, so a maximum flow exists with every $f(u,v)$ an integer. This is what makes reductions to matching legal: a 0/1 flow is a set of chosen edges.</p>
+<p><strong>Algorithms.</strong> Ford–Fulkerson (any augmenting path) terminates for integers but can take $|f^*|$ iterations. Edmonds–Karp (shortest augmenting path by BFS) is $O(VE^2)$. <strong>Dinic</strong> repeats: BFS to build the <em>level graph</em> (edges from level $i$ to $i+1$ only), then send a <em>blocking flow</em> with DFS and per-vertex edge pointers. The $s$–$t$ distance strictly increases each phase, so there are at most $V$ phases, each $O(VE)$: $O(V^2E)$. On unit-capacity networks the number of phases is $O(\sqrt V)$, giving $O(E\sqrt V)$ for bipartite matching, the same bound as Hopcroft–Karp.</p>
+<p><strong>Three reductions to know cold.</strong></p>
+<ul>
+<li><strong>Bipartite matching:</strong> $s\to$ each left vertex (cap 1), left $\to$ right for each allowed pair (cap 1), each right $\to t$ (cap 1). Max flow = maximum matching. By König's theorem, it also equals the minimum vertex cover in a bipartite graph.</li>
+<li><strong>Vertex capacities and disjoint paths:</strong> split $v$ into $v_{in}\to v_{out}$ with the vertex's capacity; edges go into $v_{in}$ and out of $v_{out}$. Max flow with unit capacities = the maximum number of vertex-disjoint paths (Menger).</li>
+<li><strong>Project selection (maximum closure):</strong> projects with profits $p_i$ (possibly negative) and "$i$ requires $j$". Add $s\to i$ with capacity $p_i$ if $p_i&gt;0$, $i\to t$ with capacity $-p_i$ if $p_i&lt;0$, and $i\to j$ with capacity $\infty$ for each requirement. Then best profit $=\sum_{p_i&gt;0}p_i - \text{min cut}$. The infinite edges make it impossible to cut "take $i$, skip $j$": the source side of any finite cut is a closed set of projects.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li><strong>Model:</strong> what flows (people, packets, units of choice)? What limits it (capacities)? Where does it start and end? For "choose a subset subject to implications", think min cut.</li>
+<li><strong>Bound the size:</strong> vertices and edges after the reduction, and the algorithm's bound. Check that the answer can't overflow 32 bits.</li>
+<li><strong>Implement Dinic</strong> once with an edge list where edge <code>e</code> and its reverse are <code>e</code> and <code>e ^ 1</code>.</li>
+<li><strong>Read the answer</strong>: the flow value, the saturated edges (the matching), or the source side of the residual graph (the cut).</li>
+</ol>
+<pre><code>class Dinic:
+    def __init__(self, n):
+        self.n = n; self.head = [[] for _ in range(n)]
+        self.to = []; self.cap = []
+    def add(self, u, v, c):
+        self.head[u].append(len(self.to)); self.to.append(v); self.cap.append(c)
+        self.head[v].append(len(self.to)); self.to.append(u); self.cap.append(0)
+    def maxflow(self, s, t):
+        flow = 0
+        while True:
+            level = [-1] * self.n; level[s] = 0; q = [s]
+            for u in q:                                   # BFS: build the level graph
+                for e in self.head[u]:
+                    if self.cap[e] &gt; 0 and level[self.to[e]] &lt; 0:
+                        level[self.to[e]] = level[u] + 1; q.append(self.to[e])
+            if level[t] &lt; 0: return flow
+            it = [0] * self.n
+            def dfs(u, f):                                # one augmenting path in the level graph
+                if u == t: return f
+                while it[u] &lt; len(self.head[u]):
+                    e = self.head[u][it[u]]; v = self.to[e]
+                    if self.cap[e] &gt; 0 and level[v] == level[u] + 1:
+                        d = dfs(v, min(f, self.cap[e]))
+                        if d: self.cap[e] -= d; self.cap[e ^ 1] += d; return d
+                    it[u] += 1                            # this edge is useless for the rest of the phase
+                return 0
+            while True:
+                f = dfs(s, float("inf"))
+                if not f: break
+                flow += f</code></pre>
+<p>The recursion depth is at most the $s$–$t$ distance in the level graph, which is small in typical reductions; for long chains, write the DFS iteratively.</p>
+<h3>Worked example 1: why reverse edges matter</h3>
+<p>Workers A, B; jobs 1, 2. A can do 1 or 2; B can do only 1. Greedy assigns A→1 first, then B has nothing. In the residual graph, B→1 is open, 1 has a reverse edge to A (A currently holds it), and A→2 is open: the augmenting path $s\to B\to 1\to A\to 2\to t$ moves A to job 2 and gives job 1 to B. Matching size 2.</p>
+<h3>Worked example 2: a min cut by hand</h3>
+<p>Edges s→a (3), s→b (2), a→b (1), a→t (2), b→t (3). Augment s→a→t by 2, s→b→t by 2, then s→a→b→t by 1: total 5. Residual: s→a has 0 left, s→b has 0 left, so $S=\{s\}$ and the cut $\{s\}$ vs rest has capacity 3 + 2 = 5 = max flow. ✓</p>
+<h3>Worked example 3: project selection</h3>
+<p>Profits: A = +8, B = −3 (a library everybody needs), C = +4, D = −10. A requires B; C requires B and D. Positive total 12. Network: s→A (8), s→C (4), B→t (3), D→t (10), A→B (∞), C→B (∞), C→D (∞). Max flow: s→A→B→t carries 3 (B's capacity); s→C can't reach t except through B (full) or D (capacity 10): it sends 4 through D. Flow 7, so the best profit is 12 − 7 = 5: take A and B (8 − 3), skip C and D (C's +4 doesn't pay for D's −10). The source side of the residual graph is {s, A, B}: exactly the chosen set.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>No reverse edges.</strong> Symptom: answers below the true maximum on inputs where an early choice must be undone (worked example 1). Every <code>add</code> must create the reverse edge with capacity 0, paired as <code>e ^ 1</code>.</li>
+<li><strong>Undirected edges.</strong> An undirected edge of capacity $c$ is two directed edges each of capacity $c$ (or one edge whose reverse also has capacity $c$). Using a 0-capacity reverse halves the network.</li>
+<li><strong>Vertex limits applied to edges.</strong> "Each server can relay at most 2 streams" is a vertex capacity: split the vertex. Symptom: flows exceeding a node's limit by coming in on several edges.</li>
+<li><strong>Infinity and overflow.</strong> Use a value larger than the sum of all finite capacities, in 64-bit; a cut through an "infinite" edge then can't be minimal. Totals of $10^5$ edges × $10^9$ overflow 32-bit.</li>
+<li><strong>Dinic without edge pointers.</strong> Restarting each DFS at the first edge makes a phase quadratic. Symptom: TLE on dense graphs. The pointer <code>it[u]</code> advances past edges that can't carry more flow this phase.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: an allocation service</h2>
+<p><strong>Brief.</strong> An internal platform team wants one solver for three requests: the maximum throughput of a capacity-limited network; how many interns can be placed given who accepts whom; and which feature projects to fund when some depend on unprofitable shared infrastructure.</p>
+<p><strong>Constraints.</strong> One Dinic implementation reused by all three; 64-bit capacities; $O(E\sqrt V)$ for matching.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including 2,000 + 2,000 vertex matchings and negative-profit projects.</td></tr>
+<tr><td>Proof</td><td>You can prove max-flow = min-cut from the residual reachable set in under three minutes.</td></tr>
+<tr><td>Modelling</td><td>For project selection, you can explain why infinite edges force closure and why the answer is positive total − min cut.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A flow respects capacities and conservation; the residual graph has forward room $c-f$ and reverse room $f$; an augmenting path in it increases the flow. No augmenting path ⇔ maximum ⇔ equals some cut's capacity; the residual-reachable set is a min cut. Integer capacities give integer flows, so 0/1 flows are selections. Dinic: BFS levels, blocking flow with edge pointers; $O(V^2E)$, $O(E\sqrt V)$ for unit-capacity bipartite. Reductions: matching (unit caps through a bipartite graph), vertex capacities (split $v_{in}\to v_{out}$), project selection (profit edges from $s$, cost edges to $t$, infinite requirement edges; answer = positive total − min cut).</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>What flows, what limits it, where are $s$ and $t$?</li>
+<li>Reverse edge for every edge, paired by <code>^ 1</code>.</li>
+<li>Vertex limits → split vertices. Undirected → both directions.</li>
+<li>64-bit capacities; a safe infinity.</li>
+<li>Read the right output: value, saturated edges, or reachable set.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> CLRS (4th ed.), Chapter 24 (Maximum Flow), §24.1–24.3, and Chapter 25 (Matchings in Bipartite Graphs), §25.1.</li>
+<li><strong>Required:</strong> Kleinberg &amp; Tardos, <em>Algorithm Design</em>, Chapter 7, §7.1–7.3, 7.5 and 7.11 (project selection).</li>
+<li><strong>Optional:</strong> E. A. Dinitz, "Dinitz' algorithm: the original version and Even's version", in <em>Theoretical Computer Science: Essays in Memory of Shimon Even</em>, Springer, 2006.</li>
+<li><strong>Practice:</strong> CSES: Download Speed, Police Chase (min cut), School Dance (matching), Distinct Routes. LeetCode 1349 and 1820 (matching).</li>
+</ul>
+</section>

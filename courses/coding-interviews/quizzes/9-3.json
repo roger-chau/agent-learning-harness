@@ -1,0 +1,52 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "\"Arrange 300 dominoes in a line so touching ends match\" has a fast exact algorithm, but \"visit each of 300 cities exactly once\" doesn't. Why?",
+   "options": ["Dominoes are edges (use each edge once: Euler, linear time); cities are vertices (Hamiltonian, NP-hard)", "Dominoes have only six values", "Cities need a metric", "Both are NP-hard; dominoes are just smaller"],
+   "answer": 0,
+   "explanation": "Make each domino an edge between its two pip values. Arranging them is an Euler path, decided by degree parity and built in O(E). Visiting every vertex once is the Hamiltonian path problem, NP-complete. The modelling choice (items as edges) is the whole trick."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A directed multigraph has out − in = +1 at A, −1 at B, +1 at C, −1 at D, and 0 elsewhere. Does an Euler path exist?",
+   "options": ["No: a path allows at most one vertex with surplus out-degree", "Yes, from A to B", "Yes, from A to D or C to B", "Only if the graph is strongly connected"],
+   "answer": 0,
+   "explanation": "Every interior visit uses one in-edge and one out-edge, so only the path's start can have out − in = 1 and only its end in − out = 1. Two surplus vertices make it impossible; you'd need at least two paths, one more edge from D to C, or similar."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A teammate's itinerary code appends each airport to the answer when it is first reached, always taking the alphabetically smallest ticket. On tickets JFK→KUL, JFK→NRT, NRT→JFK it returns [JFK, KUL]. What's the principled fix?",
+   "options": ["Emit vertices in post-order (when they run out of edges) and reverse at the end: Hierholzer", "Try every order with backtracking", "Take the largest ticket first", "Start from KUL"],
+   "answer": 0,
+   "explanation": "Greedy walks into the dead end KUL first. In Hierholzer's post-order, KUL is emitted first and so ends up last after reversal, and the remaining circuit JFK→NRT→JFK is spliced in before it: JFK, NRT, JFK, KUL. Backtracking also works but is exponential in the worst case; taking the largest first gives a different, non-smallest answer."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "What's the length of the shortest string that contains every 3-digit decimal code (000 to 999) as a contiguous substring?",
+   "answer": 1002,
+   "explanation": "A de Bruijn sequence: k^n + n − 1 = 10³ + 2 = 1002. There are 1000 windows to cover; the first window needs 3 characters and each additional character creates at most one new window, so 1000 + 2 is a lower bound, and the Euler circuit on 2-digit vertices achieves it."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Your Hierholzer implementation runs in 12 seconds on 10⁵ edges. Profiling shows the time inside adj[v].pop(0). What's going on?",
+   "options": ["pop(0) shifts the whole list: O(deg) per edge, quadratic on high-degree vertices; use a pointer per vertex or pop from the end", "The recursion depth is too large", "Sorting the adjacency lists is O(E²)", "Python dictionaries are slow"],
+   "answer": 0,
+   "explanation": "Removing from the front of a Python list moves every remaining element. A hub with 10⁵ edges costs ~10¹⁰/2 element moves. Keep an index per vertex (or sort in reverse and pop from the end) for O(1) per edge."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "An undirected graph has every vertex of even degree, but your Euler circuit routine returns a walk with fewer than E + 1 vertices. Most likely?",
+   "options": ["The edges form more than one connected component", "Even degree guarantees a circuit, so the code has a bug in the degree check", "There are self-loops", "There are parallel edges"],
+   "answer": 0,
+   "explanation": "Even degrees are necessary but not sufficient: two disjoint triangles have all degrees even but no single circuit uses all six edges. The walk exhausts one component and stops. Self-loops (degree +2) and parallel edges are fine for Euler circuits."
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Greedy matching (each worker takes the first free job they can do) can return fewer matches than possible. Which part of a max-flow algorithm repairs this?",
+   "options": ["Reverse residual edges, which let an augmenting path reassign an earlier match", "Processing workers in BFS order", "Unit capacities on the sink edges", "The level graph in Dinic"],
+   "answer": 0,
+   "explanation": "An augmenting path like s→B→job1→A→job2→t uses the reverse edge job1→A to undo A's earlier match and move A to job2. Without reverse edges you're back to greedy. Level graphs speed things up but don't add correctness; unit capacities only encode 'one job each'."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "After a max-flow run, you BFS from s in the residual graph and reach the set S. What's guaranteed about the original edges from S to the rest?",
+   "options": ["Every one is saturated, and edges from the rest into S carry zero flow, so the cut's capacity equals the flow", "They all carry zero flow", "At least one has spare capacity", "Nothing: S depends on the BFS order"],
+   "answer": 0,
+   "explanation": "An unsaturated S→T edge would leave a forward residual edge into T, and a T→S edge carrying flow would leave a reverse residual edge into T; either way BFS would have reached T. So the net flow across (S, T) equals c(S, T): that's the max-flow min-cut proof, and it also tells you how to output a min cut. S is the same whatever the BFS order."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Projects with profits +7, +5, −4, −6. Project 1 requires project 3; project 2 requires projects 3 and 4. What's the maximum total profit of a set that includes every requirement of every chosen project?",
+   "answer": 3,
+   "explanation": "Options: {1, 3} = 7 − 4 = 3; {2, 3, 4} = 5 − 4 − 6 = −5; all four = 2; nothing = 0. Best 3. Via min cut: positive total 12; the min cut is 9 (cut 3→t at 4 and s→2 at 5), and 12 − 9 = 3."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "\"Each relay server can forward at most 3 streams in total\" in a routing problem. How do you encode it?",
+   "options": ["Split each server v into v_in → v_out with capacity 3; incoming edges go to v_in, outgoing edges leave v_out", "Give each edge out of v capacity 3", "Give each edge into v capacity 3", "Add an edge v → t with capacity 3"],
+   "answer": 0,
+   "explanation": "A vertex capacity limits the total through the vertex. Capping each edge at 3 still lets several edges each carry 3. Splitting turns the vertex limit into one edge capacity, which max flow understands."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does Dinic's algorithm terminate after at most V phases?",
+   "options": ["Each phase saturates a blocking flow in the level graph, so the s–t shortest-path distance in the residual graph strictly increases", "Each phase saturates at least one edge out of s", "Each phase adds one unit of flow", "BFS can only run V times"],
+   "answer": 0,
+   "explanation": "After a blocking flow, every shortest path in the current level graph has a saturated edge, and new residual edges only point backward a level, so no path of the old length survives. Distances are between 1 and V − 1, giving at most V phases. With unit capacities a finer argument bounds the phases by O(√V)."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Your max-flow solution gives wrong answers only on tests with undirected links. What's the likely bug?",
+   "options": ["Each undirected link needs capacity in both directions, not one edge with a zero-capacity reverse", "Undirected graphs need BFS instead of DFS", "The source and sink must be adjacent", "Flow can't be computed on undirected graphs"],
+   "answer": 0,
+   "explanation": "An undirected link of capacity c can carry up to c either way. Model it as two directed edges of capacity c, or one edge whose paired reverse also starts with capacity c. With a zero-capacity reverse, flow can only cross the link in the direction you happened to add it."
+  }
+ ]
+}

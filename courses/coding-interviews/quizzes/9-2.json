@@ -1,0 +1,52 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why can bridges and articulation points be found with a single number (low) per vertex in an undirected graph, when directed graphs need SCC machinery?",
+   "options": ["Undirected DFS has no cross edges: every non-tree edge joins a vertex to an ancestor", "Undirected graphs have fewer edges", "Low-links are only defined for trees", "Undirected DFS visits each edge once"],
+   "answer": 0,
+   "explanation": "If u is discovered first and u–v is an edge, v must be discovered inside u's subtree, so every non-tree edge is ancestor–descendant. The only way out of a subtree is upward, and low[v] measures exactly how far up it reaches. Directed DFS has cross edges into other subtrees, which is why it needs the on-stack test and SCCs."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Tree edge p–v has low[v] = idx[p]. What can you conclude?",
+   "options": ["p–v is not a bridge, and p is an articulation point unless p is the root", "p–v is a bridge", "p–v is a bridge and p is an articulation point", "Nothing without knowing low[p]"],
+   "answer": 0,
+   "explanation": "low[v] = idx[p] means a back edge from v's subtree reaches p exactly: there's a cycle through p–v, so the edge isn't a bridge (bridges need low[v] > idx[p]). But nothing reaches above p, so removing p cuts v's subtree off from p's ancestors: a cut vertex if p isn't the root (the root's rule is two or more children)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Your bridge finder skips any neighbour equal to the parent vertex. On edges 0–1, 0–1, 1–2 it reports two bridges. Which fix is right?",
+   "options": ["Skip only the edge id you arrived by, so the second 0–1 edge counts as a back edge", "Deduplicate edges before running", "Use ≥ instead of > in the bridge test", "Start the DFS from vertex 2"],
+   "answer": 0,
+   "explanation": "Two parallel edges form a cycle, so neither is a bridge; only 1–2 is. Skipping by parent vertex hides the second copy. Deduplicating is wrong too: it turns a non-bridge into a bridge. Changing the inequality breaks the criterion for every cycle."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A connected graph: two triangles {0,1,2} and {3,4,5} joined by the single edge 2–3, plus a pendant vertex 6 attached to 5. How many articulation points does it have?",
+   "answer": 3,
+   "explanation": "Vertex 2 (removing it separates {0,1}), vertex 3 (separates {4,5,6}) and vertex 5 (separates 6). Vertices 0, 1, 4 and 6 aren't cut vertices. The bridges are 2–3 and 5–6."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "In a DFS from root r, r has exactly one child. Every other vertex is fine. Is r an articulation point?",
+   "options": ["No: with one child, everything else is in one subtree and stays connected without r", "Yes: low[child] ≥ idx[r] always holds for the root", "Only if r has degree 1", "Only if there are bridges"],
+   "answer": 0,
+   "explanation": "low[child] ≥ idx[r] = 0 is always true, which is exactly why the root needs its own rule. With a single child, removing r leaves that whole subtree, which is connected through tree edges. With two or more children, the subtrees can only connect through r (no cross edges), so r is a cut vertex."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "You may add one edge anywhere to minimise the number of bridges. What's the best you can do?",
+   "options": ["bridges − (diameter of the bridge tree)", "bridges − 1", "0, always", "bridges − (number of leaves in the bridge tree)"],
+   "answer": 0,
+   "explanation": "Adding edge a–b puts every bridge on the bridge-tree path between a's and b's components onto a cycle, so those stop being bridges and no others change. To remove the most, pick the longest path in the bridge tree: its diameter."
+  }
+ ]
+}

@@ -1549,36 +1549,44 @@
      "id": "9-1",
      "title": "Strongly connected components and 2-SAT",
      "summary": "Tarjan and Kosaraju, the condensation DAG, and satisfiability of two-literal clauses.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "cycles in dependency graphs"
       ],
       [
        "First principles",
-       "the theory"
+       "low-links, condensation, 2-SAT"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "iterative Tarjan, four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "finished components, depth, encoding"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a dependency analyser"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS §20.5, Tarjan 1972"
       ]
+     ],
+     "coding": [
+      "count-scc",
+      "scc-max-coins",
+      "two-sat"
      ]
     },
     {
@@ -1586,36 +1594,44 @@
      "id": "9-2",
      "title": "Bridges, articulation points and biconnectivity",
      "summary": "Low-link values: which edges and vertices disconnect a network.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "single points of failure"
       ],
       [
        "First principles",
-       "the theory"
+       "no cross edges, two criteria"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "one DFS, three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "parallel edges, the root, > vs ≥"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a network fragility report"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Problem 20-2"
       ]
+     ],
+     "coding": [
+      "critical-connections",
+      "articulation-points",
+      "max-bosses"
      ]
     },
     {
@@ -1623,36 +1639,44 @@
      "id": "9-3",
      "title": "Euler paths and circuits",
      "summary": "Degree conditions and Hierholzer's algorithm; itineraries and de Bruijn sequences.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "edges, not vertices"
       ],
       [
        "First principles",
-       "the theory"
+       "degree conditions, Hierholzer, de Bruijn"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "iterative Hierholzer, three traces"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "post-order, start vertex, pop(0)"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a sequencing engine"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Problem 20-3"
       ]
+     ],
+     "coding": [
+      "reconstruct-itinerary",
+      "valid-arrangement-pairs",
+      "crack-the-safe"
      ]
     },
     {
@@ -1660,44 +1684,51 @@
      "id": "9-4",
      "title": "Matching and maximum flow",
      "summary": "Augmenting paths, max-flow min-cut, Dinic, and the problems that reduce to them.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "assign, route, separate"
       ],
       [
        "First principles",
-       "the theory"
+       "residuals, cuts, Dinic, reductions"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "Dinic, three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "reverse edges, splitting, infinity"
       ],
       [
        "Lab",
-       "build it yourself"
+       "an allocation service"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Ch. 24–25, K&T Ch. 7"
       ]
+     ],
+     "coding": [
+      "max-flow",
+      "max-bipartite-matching",
+      "project-selection"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p9-checkpoint",
      "title": "Part 9 checkpoint",
-     "summary": "Advanced graphs: recognise the structure and prove the algorithm.",
-     "status": "planned"
+     "summary": "Advanced graphs: recognise the structure and prove the algorithm."
     }
    ]
   },
