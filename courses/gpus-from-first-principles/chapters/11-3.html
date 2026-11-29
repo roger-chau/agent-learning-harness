@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Structure</strong> an MPI program with one rank per GPU: device selection, domain decomposition and halo exchange.</li>
+<li><strong>Overlap</strong> communication with computation by splitting each rank's work into boundary and interior.</li>
+<li><strong>Calculate</strong> per-iteration time, speedup and efficiency from compute rate, halo size, bandwidth and latency, and predict where strong scaling stops.</li>
+<li><strong>Compare</strong> slab, pencil and block decompositions by communication per rank.</li>
+</ul>
+<p><strong>Prerequisites:</strong> stencils (10.2), streams and overlap (7.3), and Amdahl's law.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Problems that don't fit in one GPU's memory or time budget (climate and fluid simulations, seismic imaging, large training jobs) run on clusters of GPUs connected by NVLink inside a node and InfiniBand or Ethernet between nodes. PMPP's Chapter 20 builds such a program with MPI around a 3D stencil, and the same structure (decompose, exchange halos, overlap) underlies most scientific codes on supercomputers. The performance question is always the same: how much of each iteration is communication, and can it be hidden?</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>MPI in one paragraph</h3>
+<p>An MPI program runs as P processes (<strong>ranks</strong>), each with its own memory, typically one per GPU; a rank picks its GPU from its local rank on the node (<code>cudaSetDevice(local_rank % ngpus)</code>). Ranks communicate by explicit messages: point-to-point (<code>MPI_Send</code>/<code>MPI_Recv</code>, the non-blocking <code>MPI_Isend</code>/<code>MPI_Irecv</code> plus <code>MPI_Wait</code>, or the paired <code>MPI_Sendrecv</code>) and collectives (barriers, broadcasts, reductions; 11.4).</p>
+<h3>Domain decomposition and halos</h3>
+<p>For a stencil on an $n^3$ grid, split the grid among ranks; each rank updates its own cells and needs, from each neighbour, a <strong>halo</strong> of $h$ planes (the stencil's radius) every iteration. With slabs along $z$, each rank owns $n^2 \cdot n/P$ cells and exchanges $n^2 h$ cells per shared face. Computation per rank falls as $1/P$; communication per rank stays constant: the surface-to-volume ratio grows with $P$, and that is what ends strong scaling.</p>
+<h3>Overlap</h3>
+<p>PMPP's two-stage scheme: first compute the boundary cells (those within $h$ of a shared face) and copy them to send buffers; start the exchange (non-blocking sends and receives, ideally directly from GPU memory); compute the interior while the messages are in flight; wait; then swap buffers. If $T_b$, $T_i$ and $T_x$ are the boundary, interior and exchange times, an iteration takes</p>
+<p>$$T = T_b + \max(T_i, T_x) \quad\text{instead of}\quad T_b + T_i + T_x.$$</p>
+<p>Overlap hides communication completely while $T_x \le T_i$. Use separate CUDA streams for the boundary and interior kernels so the copies to and from send buffers can proceed alongside the interior computation.</p>
+<h3>CUDA-aware MPI and GPUDirect</h3>
+<p>A CUDA-aware MPI accepts device pointers directly, and with GPUDirect RDMA the network card reads and writes GPU memory without staging through the host. Without it, each message costs a device-to-host copy, the network transfer and a host-to-device copy, and pinned staging buffers become essential.</p>
+<h3>Scaling laws</h3>
+<ul>
+<li><strong>Strong scaling</strong> (fixed problem): Amdahl's law, $S(P) = 1/((1-f) + f/P)$ for a parallel fraction $f$; here the "serial" part is the communication that can't be hidden, and it grows with $P$.</li>
+<li><strong>Weak scaling</strong> (fixed work per rank): Gustafson's view; per-rank communication is constant, so efficiency can stay high.</li>
+<li><strong>Decomposition shape:</strong> slabs exchange $2n^2h$ cells per rank regardless of $P$; cubes of side $n/q$ (with $P = q^3$) exchange $6(n/q)^2h$, which falls with $P$, at the price of six neighbours and smaller messages.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a 512³ stencil on up to 16 GPUs</h3>
+<p>One halo plane ($h = 1$) of 4-byte cells, $2\times10^{10}$ cells/s per GPU, links of 25 GB/s with 5 µs latency. One GPU takes $512^3/(2\times10^{10}) = 6.71$ ms per iteration. On 16 GPUs each rank computes 0.419 ms, and each exchange moves $512^2 \times 4 = 1$ MB in $5\ \mu\text{s} + 1\text{ MB}/25\text{ GB/s} = 47\ \mu$s. Without overlap: 0.466 ms (90% efficiency). With overlap the 47 µs hides behind the interior and efficiency stays at 100%.</p>
+<h3>Worked example 2: where it stops</h3>
+<p>Same grid on 128 GPUs: compute 52 µs per rank, boundary (two faces) 26 µs, exchange 47 µs. With overlap, $T = 26 + \max(26, 47) = 73\ \mu$s against the ideal 52: 72% efficiency, now limited by the exchange. A slab of 512/128 = 4 planes with 2 halo planes on each side means half the data on each rank is halo. The judged problem <em>halo-model</em> below computes these numbers for any configuration.</p>
+<h3>Worked example 3: a better decomposition</h3>
+<p>On 64 GPUs, slabs exchange $2 \times 512^2 = 524{,}288$ cells per rank per iteration. Cubes of side $512/4 = 128$ exchange $6 \times 128^2 = 98{,}304$: 5.3 times less, in six messages instead of two. At high rank counts, the smaller surface wins as long as each message stays large enough to be bandwidth-bound rather than latency-bound.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Deadlock from blocking sends.</strong> Every rank calling <code>MPI_Send</code> to its right before receiving can deadlock. Use <code>MPI_Sendrecv</code> or non-blocking calls.</li>
+<li><strong>Several ranks on one GPU by accident.</strong> Forgetting <code>cudaSetDevice</code> by local rank puts every rank on GPU 0. Check the mapping at start-up.</li>
+<li><strong>No overlap in practice.</strong> Symptom: the timeline shows the interior kernel waiting for the exchange. The interior must be in another stream, and the MPI progress must not depend on the host calling into MPI during the kernel.</li>
+<li><strong>Measuring strong scaling at one problem size.</strong> Efficiency depends on the size; report both strong and weak scaling.</li>
+<li><strong>Load imbalance at the edges.</strong> End ranks have one neighbour, middle ranks two; uneven partitions or boundary conditions make the slowest rank set the pace.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a scaling study on paper</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>halo-model</em> below. Then, for a 1024³ grid with a radius-4 stencil, 8-byte cells, $5\times10^{10}$ cells/s per GPU, and links of 20 GB/s with 10 µs latency, tabulate time and efficiency with and without overlap for 1 to 128 slabs, find the rank count beyond which efficiency with overlap drops below 80%, and say what you would change first.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your table shows the exchange (about 1.7 ms per face: 32 MiB at 20 GB/s) dominating long before 128 ranks, and efficiency with overlap at 100% up to 8 ranks but 72% at 16, once the exchange outlasts the interior, and a concrete proposal (a block decomposition, a wider halo exchanged less often, or a faster interconnect) with its effect estimated.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> One MPI rank per GPU, chosen by local rank. Decompose the grid; exchange halos of the stencil's radius each iteration. Compute per rank ∝ 1/P, communication per face constant, so strong scaling ends when exchanges outgrow the interior. Overlap: boundary first, start the exchange, interior, wait: $T = T_b + \max(T_i, T_x)$. Use CUDA-aware MPI with GPUDirect to avoid staging. Blocks beat slabs at high rank counts by cutting surface per rank.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Device-to-rank mapping verified.</li>
+<li>Halo sizes, message sizes and exchange times estimated.</li>
+<li>Boundary and interior in separate streams; non-blocking MPI.</li>
+<li>Strong and weak scaling both measured.</li>
+<li>Decomposition chosen from the surface-to-volume ratio.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Hwu, D. Kirk, I. El Hajj, <em>Programming Massively Parallel Processors</em>, 4th ed., Chapter 20 (programming a heterogeneous computing cluster).</li>
+<li><strong>Required:</strong> NVIDIA Technical Blog, "An Introduction to CUDA-Aware MPI" (J. Kraus, 2013).</li>
+<li><strong>Optional:</strong> W. Gropp, E. Lusk, A. Skjellum, <em>Using MPI</em>, 3rd ed., MIT Press, 2014, Chapters 4–5.</li>
+</ul>
+</section>

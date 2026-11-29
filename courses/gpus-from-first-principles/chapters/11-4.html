@@ -1,0 +1,99 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the time of all-reduce, reduce-scatter and all-gather with the α–β model, for ring and tree algorithms.</li>
+<li><strong>Trace</strong> the ring all-reduce schedule step by step and explain why it is bandwidth-optimal.</li>
+<li><strong>Estimate</strong> the communication of data, tensor, pipeline and expert parallelism, and of sharded data parallelism (ZeRO/FSDP).</li>
+<li><strong>Interpret</strong> collective benchmarks: algorithm bandwidth versus bus bandwidth, and the topology underneath.</li>
+</ul>
+<p><strong>Prerequisites:</strong> reduction (3.1), programming a GPU cluster (11.3), and the structure of a transformer layer (7.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Training a large model on thousands of GPUs is a communication problem as much as a computation problem: every step all-reduces gradients, sharded training gathers parameters on demand, tensor parallelism all-reduces activations inside every layer, and mixture-of-experts layers shuffle tokens all-to-all. When communication isn't overlapped or is sent over the wrong links, scaling collapses, and the largest jobs are designed around their interconnect. GPU performance and systems interviews increasingly ask candidates to estimate these costs.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Collectives</h3>
+<ul>
+<li><strong>Broadcast</strong> and <strong>reduce</strong>: one-to-all and all-to-one.</li>
+<li><strong>All-reduce</strong>: every rank ends with the elementwise reduction (usually the sum) of all ranks' buffers.</li>
+<li><strong>Reduce-scatter</strong>: every rank ends with one $1/P$ chunk of the reduction; <strong>all-gather</strong>: every rank ends with the concatenation of all ranks' chunks. All-reduce = reduce-scatter + all-gather.</li>
+<li><strong>All-to-all</strong>: every rank sends a different chunk to every other rank.</li>
+</ul>
+<h3>The α–β model</h3>
+<p>Sending $m$ bytes over one link costs $\alpha + m\beta$: a latency $\alpha$ (microseconds) and a time per byte $\beta = 1/\text{bandwidth}$. For $n$ bytes on $P$ ranks:</p>
+<ul>
+<li><strong>Ring all-reduce:</strong> $2(P-1)$ steps, each sending $n/P$ bytes per rank: $T = 2(P-1)\alpha + 2\frac{P-1}{P}n\beta$. The bandwidth term approaches $2n\beta$ independent of $P$, the lower bound for any algorithm, but the latency term grows linearly.</li>
+<li><strong>Reduce-scatter</strong> or <strong>all-gather</strong> alone: half of that, $(P-1)\alpha + \frac{P-1}{P}n\beta$.</li>
+<li><strong>Tree</strong> algorithms (binomial trees, or the double binary trees NCCL uses) take $O(\log P)$ steps: much lower latency for small messages, and with pipelining over two trees they approach the ring's bandwidth.</li>
+</ul>
+<h3>The ring schedule</h3>
+<p>Split each buffer into $P$ chunks. In reduce-scatter step $s$, rank $r$ sends chunk $(r - s) \bmod P$ to rank $r + 1$, which adds it to its copy; each chunk travels round the ring gathering one contribution per hop, and after $P - 1$ steps rank $r$ holds the full sum of chunk $(r+1) \bmod P$. The all-gather then circulates the finished chunks for $P - 1$ more steps. Every link is busy every step, which is why the ring achieves the bandwidth bound.</p>
+<h3>Benchmarks and topology</h3>
+<p>Benchmarks report <strong>algorithm bandwidth</strong> (bytes / time) and <strong>bus bandwidth</strong>, which for all-reduce is algorithm bandwidth × $2(P-1)/P$: the per-link rate actually achieved, comparable with the hardware's link speed. Inside a node, GPUs connect over NVLink and NVSwitch (on H100, 900 GB/s of total NVLink bandwidth per GPU); between nodes, over InfiniBand or RoCE NICs (an NDR InfiniBand port is 400 Gb/s, 50 GB/s). Hierarchical collectives reduce within each node first, then across nodes, so that the slow links carry as little as possible.</p>
+<h3>Parallelism strategies and their communication</h3>
+<ul>
+<li><strong>Data parallelism:</strong> each rank holds the full model; gradients ($\Psi$ parameters) are all-reduced each step. Frameworks bucket gradients and start all-reducing a bucket while the backward pass computes the next, hiding most of the cost.</li>
+<li><strong>Sharded data parallelism</strong> (ZeRO, FSDP): optimizer states, gradients and parameters are partitioned across ranks. Fully sharded, a step all-gathers parameters for the forward and again for the backward pass and reduce-scatters gradients: about 1.5 times data parallelism's traffic, in exchange for dividing memory per rank by $P$.</li>
+<li><strong>Tensor parallelism</strong> (Megatron-LM): each layer's matrices are split across ranks, which all-reduce activations twice per transformer layer in the forward pass (after attention and after the MLP) and twice in the backward pass. The traffic is large and frequent, so it stays inside a node.</li>
+<li><strong>Pipeline parallelism:</strong> layers are split into $p$ stages; microbatches flow through them. With $m$ microbatches, the idle "bubble" is a fraction $(p-1)/(m + p - 1)$ of the time in a simple (GPipe-style) schedule.</li>
+<li><strong>Expert parallelism:</strong> mixture-of-experts layers send each token to the ranks holding its chosen experts: an all-to-all before and after the experts.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: gradient all-reduce</h3>
+<p>1 GB of fp32 gradients. On 8 GPUs in a node with 100 GB/s per ring link: $2 \times 7/8 \times 1\text{ GB}/100\text{ GB/s} = 17.5$ ms, plus $14\alpha$. Across 64 GPUs over 50 GB/s network links: $2 \times 63/64 / 50 = 39.4$ ms. If the backward pass takes 120 ms and bucketing overlaps 80% of the all-reduce, the exposed communication is about 8 ms per step.</p>
+<h3>Worked example 2: small messages</h3>
+<p>A 64 KB all-reduce on 64 GPUs with $\alpha = 5\ \mu$s: the ring's latency term alone is $2 \times 63 \times 5 = 630\ \mu$s, while a tree's is about $2 \log_2 64 \times 5 = 60\ \mu$s. Libraries switch algorithms by message size for exactly this reason.</p>
+<h3>Worked example 3: tracing the ring</h3>
+<p>Three ranks with buffers (1, 2, 3), (10, 20, 30), (100, 200, 300). Step 0: rank 0 sends chunk 0 (value 1) to rank 1, rank 1 sends chunk 1 (20) to rank 2, rank 2 sends chunk 2 (300) to rank 0. Step 1: each forwards what it just accumulated. After two steps the buffers are (1, 222, 303), (11, 20, 333), (111, 220, 300): rank 0 holds the full sum of chunk 1, rank 1 of chunk 2, rank 2 of chunk 0. Two all-gather steps later, every rank has (111, 222, 333). The judged problem <em>ring-allreduce</em> below asks you to produce any intermediate state.</p>
+<h3>Worked example 4: pipeline bubbles and tensor parallelism</h3>
+<p>Eight pipeline stages and 32 microbatches: a bubble of $7/39 = 18\%$. With 64 microbatches it falls to 10%. A tensor-parallel layer on 8 GPUs with 8,192 tokens of hidden size 8,192 in bf16 all-reduces $8192 \times 8192 \times 2 = 128$ MB twice per forward pass: at 450 GB/s per direction, about $2 \times 7/8 \times 128\text{ MB}/450\text{ GB/s} \approx 0.5$ ms each.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Comparing algorithm bandwidth with link speed.</strong> For all-reduce, multiply by $2(P-1)/P$ first (bus bandwidth), or a healthy system looks half as fast as it is.</li>
+<li><strong>Tensor parallelism across nodes.</strong> Its per-layer all-reduces are too frequent for network links. Keep it within NVLink domains; use data or pipeline parallelism across nodes.</li>
+<li><strong>Too few microbatches.</strong> The pipeline bubble dominates. Increase microbatches or use interleaved schedules.</li>
+<li><strong>Unbucketed gradients.</strong> One all-reduce per tensor pays latency thousands of times. Bucket them.</li>
+<li><strong>Stragglers.</strong> A collective finishes when its slowest rank arrives: one slow GPU, a thermally throttled node or an imbalanced expert slows the whole job. Measure per-rank arrival times.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: collectives by hand</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>ring-allreduce</em> below. Then estimate, for a 7-billion-parameter model trained in bf16 with fp32 gradients on 128 GPUs (16 nodes of 8, 450 GB/s NVLink per direction inside a node, one 50 GB/s NIC per GPU between nodes): the time of a flat ring all-reduce of the gradients over the network links, the time of a hierarchical version (reduce-scatter in the node, all-reduce across nodes on 1/8 of the data, all-gather in the node), and the exposed time if the backward pass takes 400 ms with 80% overlap.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. The gradients are 28 GB; the flat ring takes about $2 \times 127/128 \times 28/50 \approx 1.1$ s; the hierarchical version takes about 2 × 7/8 × 28/450 ≈ 0.11 s inside the nodes plus 2 × 15/16 × 3.5/50 ≈ 0.13 s across them (each GPU's NIC carries its eighth), about 0.24 s in total; you state your assumptions about which links run in parallel, and the exposed time follows from your overlap figure.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> All-reduce = reduce-scatter + all-gather. α–β model: ring all-reduce $2(P-1)\alpha + 2\frac{P-1}{P}n\beta$ (bandwidth-optimal, latency linear in P); trees $O(\log P)$ latency for small messages. Bus bandwidth = algorithm bandwidth × $2(P-1)/P$. Data parallelism all-reduces gradients, overlapped by bucketing; fully sharded training costs about 1.5× that traffic for 1/P of the memory; tensor parallelism all-reduces activations twice per layer each way and stays on NVLink; pipelines lose $(p-1)/(m+p-1)$ to bubbles; experts need all-to-all. Hierarchical collectives keep slow links lightly loaded.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Message sizes and counts per step written down, by parallelism type.</li>
+<li>α–β estimates for each collective on its actual links.</li>
+<li>Overlap measured, not assumed.</li>
+<li>Tensor parallelism within NVLink domains.</li>
+<li>Per-rank timings to catch stragglers.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Thakur, R. Rabenseifner, W. Gropp, "Optimization of Collective Communication Operations in MPICH", <em>International Journal of High Performance Computing Applications</em>, 2005.</li>
+<li><strong>Required:</strong> M. Shoeybi et al., "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism", 2019.</li>
+<li><strong>Optional:</strong> S. Rajbhandari, J. Rasley, O. Ruwase, Y. He, "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models", SC 2020.</li>
+<li><strong>Optional:</strong> Y. Huang et al., "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism", NeurIPS 2019.</li>
+<li><strong>Optional:</strong> NVIDIA, NCCL Tests documentation, "Performance" (algorithm and bus bandwidth).</li>
+</ul>
+</section>

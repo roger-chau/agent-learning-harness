@@ -1,0 +1,69 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Launch budget",
+   "statement": "<p>A quadtree over uniform points splits every node down to depth 8; non-leaf nodes launch a four-block child grid.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Number of device launches?",
+     "answer": 21845,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Number of leaves?",
+     "answer": 65536,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Internal nodes are at depths 0–7."
+   ],
+   "solution": "<p>Σ 4^d for d = 0…7 = 21,845; 4⁸ = 65,536 leaves.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Count, scan, fill",
+   "statement": "<p>Five curves need 3, 0, 5, 2 and 4 segments.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Exclusive-scan offset of curve 4 (0-based index 3)?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Total number of segment threads?",
+     "answer": 14,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Which curve does segment 9 belong to (0-based)?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Offsets: 0, 3, 3, 8, 10."
+   ],
+   "solution": "<p>Offsets 0, 3, 3, 8, 10; total 14; segment 9 falls in [8, 10), curve 3.</p>"
+  }
+ ]
+}

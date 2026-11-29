@@ -3720,6 +3720,237 @@
      ]
     }
    ]
+  },
+  {
+   "id": "p11",
+   "n": 11,
+   "title": "Beyond one kernel: the host, many GPUs and the numbers",
+   "summary": "Unified memory and host–device interaction, dynamic parallelism, programming a GPU cluster with MPI, collectives for distributed training, and floating point from the bits up: the rest of PMPP.",
+   "hp": "",
+   "pmpp": "Ch 20, 21, 22, App. A",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "11-1",
+     "title": "Unified memory and the host",
+     "summary": "Pinned, zero-copy and managed memory; page faults, prefetching and oversubscription; graphs for launch overhead.",
+     "coding": [
+      "um-paging"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the boundary decides"
+      ],
+      [
+       "First principles",
+       "pinned, zero-copy, managed, graphs"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "pageable async, ping-pong"
+      ],
+      [
+       "Lab",
+       "model the paging"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 22, CUDA guide"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-2",
+     "title": "Dynamic parallelism",
+     "summary": "Device-side launches, their semantics and costs, and when a two-pass or queue-based design is better.",
+     "coding": [
+      "quadtree-partition"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "work you can't predict"
+      ],
+      [
+       "First principles",
+       "semantics, CDP2, costs"
+      ],
+      [
+       "Execution",
+       "quadtree, budget, Bezier"
+      ],
+      [
+       "Pitfalls",
+       "shared memory, tiny grids"
+      ],
+      [
+       "Lab",
+       "trees and launch budgets"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 21"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-3",
+     "title": "Programming a GPU cluster",
+     "summary": "A rank per GPU, halo exchange, overlap, and the surface-to-volume limit on strong scaling.",
+     "coding": [
+      "halo-model"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bigger than one GPU"
+      ],
+      [
+       "First principles",
+       "MPI, halos, overlap, scaling"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "deadlock, no overlap"
+      ],
+      [
+       "Lab",
+       "a scaling study on paper"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 20"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-4",
+     "title": "Collectives and distributed training",
+     "summary": "The α–β model, ring and tree all-reduce, and data, tensor, pipeline and expert parallelism.",
+     "coding": [
+      "ring-allreduce"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "training is communication"
+      ],
+      [
+       "First principles",
+       "α–β, ring, topology, parallelisms"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "busbw, TP across nodes"
+      ],
+      [
+       "Lab",
+       "collectives by hand"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Thakur et al., Megatron-LM"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-5",
+     "title": "Floating point from the bits up",
+     "summary": "IEEE formats down to FP8 and FP4, rounding, error bounds and block scaling.",
+     "coding": [
+      "fp-encode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "narrow formats are the speed"
+      ],
+      [
+       "First principles",
+       "formats, rounding, errors, scaling"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "overflow, narrow accumulators"
+      ],
+      [
+       "Lab",
+       "formats, bit by bit"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP App. A, Goldberg"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p11-checkpoint",
+     "title": "Part 11 checkpoint",
+     "summary": "Beyond one kernel: memory, launches, many GPUs and numbers."
+    }
+   ]
   }
  ]
 }

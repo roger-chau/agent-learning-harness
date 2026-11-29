@@ -1,0 +1,82 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Every rank calls MPI_Send to its right neighbour, then MPI_Recv from its left. What can happen?",
+   "options": [
+    "Deadlock, if sends block until a matching receive is posted; use MPI_Sendrecv or non-blocking calls",
+    "Nothing; MPI buffers everything",
+    "Data arrives out of order",
+    "Only rank 0 deadlocks"
+   ],
+   "answer": 0,
+   "explanation": "Large messages commonly use rendezvous protocols that block in MPI_Send."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A 1024³ grid split into 16 z-slabs. Cells per rank, in millions (2²⁰)?",
+   "answer": 64,
+   "tolerance": "0.5%",
+   "explanation": "1024³/16 = 2²⁶ cells = 64 Mi."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Halo of 2 planes of a 1024 × 1024 face, 4-byte cells, over 20 GB/s. Transfer time in ms (ignore latency)?",
+   "answer": 0.4194,
+   "tolerance": "1%",
+   "explanation": "8 MiB / 20 GB/s ≈ 0.42 ms."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "With overlap: boundary 0.1 ms, interior 0.9 ms, exchange 0.5 ms. Iteration time in ms?",
+   "answer": 1.0,
+   "tolerance": "0.5%",
+   "explanation": "0.1 + max(0.9, 0.5) = 1.0 ms; without overlap it would be 1.5 ms."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does strong scaling of a stencil eventually stop?",
+   "options": [
+    "Compute per rank falls as 1/P but each halo exchange doesn't, so communication outgrows the interior and can't be hidden",
+    "MPI limits the number of ranks",
+    "GPUs slow down when there are many",
+    "The stencil becomes unstable"
+   ],
+   "answer": 0,
+   "explanation": "Surface-to-volume: the exchange per face is n²h regardless of P for slabs."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "512³ grid on 64 GPUs: cells exchanged per rank per iteration with radius-1 slabs (two faces), divided by cells exchanged with 4×4×4 cubes (six faces)?",
+   "answer": 5.3333,
+   "tolerance": "0.5%",
+   "explanation": "Slabs: 2·512² = 524,288; cubes: 6·128² = 98,304; ratio ≈ 5.3."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which help hide halo exchanges? Select all that apply.",
+   "options": [
+    "Computing boundary cells first, then starting non-blocking exchanges",
+    "Running the interior kernel in a different stream",
+    "CUDA-aware MPI with GPUDirect RDMA",
+    "Calling MPI_Barrier before every exchange",
+    "Pinned staging buffers when MPI isn't CUDA-aware"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Barriers add synchronization without moving any data."
+  }
+ ]
+}

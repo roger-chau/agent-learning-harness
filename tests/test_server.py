@@ -24,7 +24,8 @@ def quiz_answers(item_id):
 def test_catalog_and_course(client):
     cat = client.get("/api/catalog").json()
     gpu = next(c for c in cat if c["slug"] == SLUG)
-    assert gpu["status"] == "available" and gpu["stats"]["chapters"] == 50
+    n_chapters = sum(1 for i in content.course(SLUG)["order"] if i["type"] == "chapter")
+    assert gpu["status"] == "available" and gpu["stats"]["chapters"] == n_chapters >= 50
     c = client.get(f"/api/courses/{SLUG}").json()
     states = {i["id"]: i["state"] for p in c["parts"] for i in p["items"]}
     assert states["0-1"] == "open"
