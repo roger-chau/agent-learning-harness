@@ -363,7 +363,6 @@
      "id": "3-1",
      "title": "Address spaces, aliasing and vectorisation",
      "summary": "Generic and specific address spaces, alias analysis, alignment and stride analysis, and 128-bit accesses.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -407,7 +406,6 @@
      "id": "3-2",
      "title": "Layouts as functions",
      "summary": "Shape and stride, composition and swizzles, and linear layouts over F₂ with conversions between them.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -450,8 +448,7 @@
      "type": "checkpoint",
      "id": "p3-checkpoint",
      "title": "Part 3 checkpoint",
-     "summary": "Memory, vectorisation and layouts.",
-     "status": "planned"
+     "summary": "Memory, vectorisation and layouts."
     }
    ]
   },
@@ -466,7 +463,6 @@
      "id": "4-1",
      "title": "Tree-pattern instruction selection",
      "summary": "Maximal munch versus optimal tiling by dynamic programming, with GPU patterns and their legality.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -510,7 +506,6 @@
      "id": "4-2",
      "title": "PTX, SASS and LOP3",
      "summary": "PTX as a virtual ISA, ptxas as the real back end, reading SASS, and three-input logic as truth tables.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -553,8 +548,7 @@
      "type": "checkpoint",
      "id": "p4-checkpoint",
      "title": "Part 4 checkpoint",
-     "summary": "Instruction selection, PTX and SASS.",
-     "status": "planned"
+     "summary": "Instruction selection, PTX and SASS."
     }
    ]
   },

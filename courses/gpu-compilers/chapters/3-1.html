@@ -1,0 +1,89 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> PTX's address spaces, why generic pointers cost, and how address-space inference recovers specific spaces.</li>
+<li><strong>Calculate</strong> the alignment a compiler can prove for an address from known pointer alignment and the offset's trailing zero bits.</li>
+<li><strong>Build</strong> a load vectoriser that forms chains of contiguous accesses and splits them at alignment boundaries.</li>
+<li><strong>Diagnose</strong> kernels that move the right bytes with too many instructions because aliasing or alignment couldn't be proved.</li>
+</ul>
+<p><strong>Prerequisites:</strong> coalescing and sectors (<em>GPUs from First Principles</em>, Part 2), PTX basics (0.1), and GIR (0.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Two kernels can read exactly the same bytes, with the same coalescing, and differ by a factor of two in speed because one issues four 4-byte loads per thread and the other a single 16-byte load. Wider loads mean fewer instructions, fewer memory requests in flight to track, and fewer issue slots spent on addressing. But a compiler may widen a load only if it can <em>prove</em> two things: that the address is aligned to the vector width (a misaligned vector load faults), and that no store in between could change the data (aliasing). When it can't prove them, it emits scalar code that is correct and slow. Most "why didn't the compiler vectorise this?" questions come down to a missing alignment or aliasing fact the programmer knew and never said.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Address spaces</h3>
+<p>PTX names the memory an access touches: <code>.global</code>, <code>.shared</code>, <code>.local</code>, <code>.const</code> and <code>.param</code>. A <strong>generic</strong> address can point into any of them, and the hardware decides at run time which window it falls in. Generic accesses are legal everywhere but cost a little at run time and a lot in analysis: the compiler can't use shared-memory-specific instructions, and must assume a generic store might alias anything. LLVM's address-space inference pass propagates specific spaces from where pointers originate (a kernel parameter is global, <code>__shared__</code> arrays are shared) through arithmetic and phis, rewriting generic accesses as specific ones.</p>
+<h3>Aliasing</h3>
+<p>Two accesses <strong>alias</strong> if they may touch the same bytes. Reordering a load above a store, hoisting a load out of a loop, or combining loads separated by a store all need the fact that they don't. CUDA's <code>__restrict__</code> on pointer parameters promises no overlap; combined with <code>const</code>, it also lets the compiler use the read-only, non-coherent path (<code>ld.global.nc</code>), since no thread writes that data during the kernel.</p>
+<h3>Proving alignment</h3>
+<p>An address is <strong>a-aligned</strong> if it is a multiple of a. The compiler tracks, for each integer value, how many low bits are known to be zero (a known-bits analysis), and derives the largest power of two it can prove divides the address:</p>
+<ul>
+<li>a pointer parameter: whatever the compiler is told (an alignment attribute, a vector type such as <code>float4</code>, <code>__builtin_assume_aligned</code>), often only the element size by default;</li>
+<li>base + c for a constant c: the smaller of the base's alignment and the largest power of two dividing c (c &amp; −c);</li>
+<li>base + 4·tid·k: the multiplication contributes its known factors of two; tid alone contributes none.</li>
+</ul>
+<p>Memory from <code>cudaMalloc</code> is in practice aligned to at least 256 bytes, but a kernel compiled separately from the allocation doesn't know that unless told.</p>
+<h3>Vectorising loads</h3>
+<p>A load–store vectoriser (LLVM's LoadStoreVectorizer for NVPTX and AMDGPU) works within a basic block. It groups accesses by base pointer, sorts them by offset, forms <strong>chains</strong> of contiguous accesses of one size, and cuts each chain into vectors of 2 or 4 elements, at most 16 bytes (PTX's <code>.v2</code> and <code>.v4</code>), wherever the provable alignment allows. The judged problem below specifies exactly that procedure. The effect on memory traffic is nil (the same sectors are read); the effect on instructions is up to fourfold.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a 16-byte-aligned chain</h3>
+<p>Four 4-byte loads from p at offsets 0, 4, 8 and 12, with p known to be 16-aligned: one chain, and the address p + 0 is 16-aligned, so one <code>ld.global.v4.b32</code>. Output [[0, 4, 16]].</p>
+<h3>Worked example 2: the same loads, alignment unknown</h3>
+<p>If all the compiler knows is that p is 4-aligned (it holds 4-byte floats), no 8- or 16-byte access can be proved aligned: four scalar loads. The fix in CUDA is to load through <code>float4</code>, or to state the alignment; the bytes moved are identical.</p>
+<h3>Worked example 3: two bases, out of order</h3>
+<p>Loads from p at offsets 12, 4, 8, 0 (16-aligned) and from q at 0 and 8 (8-aligned, 8-byte elements). Sorting p's loads gives one chain of four from offset 0: one 16-byte vector, starting with load 5 (the one at offset 0). q's two 8-byte loads form a chain, but a 16-byte pair needs 16-byte alignment and q is only known to be 8-aligned: two scalar 8-byte loads. Output [[5, 4, 16], [1, 1, 8], [4, 1, 8]].</p>
+<h3>Worked example 4: alignment from the index</h3>
+<p>Thread t reads <code>p[4t + 2]</code> and <code>p[4t + 3]</code> (floats), with p 16-aligned. The byte offset is 16t + 8: the 16t part has four trailing zeros, the 8 has three, so the address is provably 8-aligned: one <code>.v2</code> load. Reading <code>p[4t]</code> to <code>p[4t + 3]</code> instead gives offset 16t, 16-aligned: one <code>.v4</code>.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Pointers that stay generic.</strong> Pointers passed through structs, selected at run time or cast through integers may defeat address-space inference. Check the PTX for <code>ld</code> without a state space.</li>
+<li><strong>No <code>__restrict__</code>.</strong> Without it, a store through one pointer forces reloads through another, and blocks combining loads across it.</li>
+<li><strong>Alignment the compiler can't see.</strong> A scalar-pointer parameter is assumed aligned only to its element size. Use vector types, alignment attributes or assumptions, and make sure they are true: a misaligned vector access is a "misaligned address" fault at run time.</li>
+<li><strong>Array-of-structures layouts.</strong> Strided accesses to one field can't form contiguous chains. Structure-of-arrays layouts vectorise; so do structures read whole with one vector load.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: vectorise it</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>vectorize-access</em> below. Then (1) for the addresses p + 16t + 8, p + 12t, p + 32t + 48 and p + 4t (p 16-aligned, t the thread index) give the provable alignment and the widest legal vector of 4-byte elements; (2) take a kernel of yours that reads <code>float</code> arrays and rewrite one access pattern so that it vectorises; (3) if you have a GPU, compare the instruction counts in the SASS before and after.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) gives 8, 4, 16 and 4 bytes of alignment: a v2, a scalar, a v4 and a scalar.</li>
+<li>(2) states which fact (alignment, contiguity or aliasing) was missing and how you supplied it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> PTX spaces: global, shared, local, const, param, and generic, which costs at run time and blocks analysis; address-space inference recovers specific spaces. <code>__restrict__</code> (with <code>const</code>, the read-only path) supplies no-alias facts. Provable alignment = known trailing zeros: the pointer's known alignment combined with the offset's (c &amp; −c for constants, the factors of two of multiplied indices). The vectoriser groups by base, sorts, forms contiguous same-size chains, and cuts them into .v2/.v4 accesses of at most 16 bytes at provably aligned addresses. Same bytes, up to four times fewer instructions.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>No generic loads or stores in hot loops.</li>
+<li><code>__restrict__</code> and <code>const</code> where they are true.</li>
+<li>Alignment stated (vector types or assumptions) and actually guaranteed.</li>
+<li>Structure-of-arrays or whole-structure loads for fields read together.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>, the chapters on state spaces, generic addressing and the <code>ld</code>/<code>st</code> vector forms.</li>
+<li><strong>Required:</strong> LLVM source and documentation, <code>LoadStoreVectorizer</code> and <code>InferAddressSpaces</code>.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>CUDA C++ Best Practices Guide</em>, the sections on memory access and the read-only data path.</li>
+<li><strong>Optional:</strong> K. Cooper, L. Torczon, <em>Engineering a Compiler</em>, 3rd ed., the chapter on data-flow analysis (for known-bits style analyses).</li>
+</ul>
+</section>
