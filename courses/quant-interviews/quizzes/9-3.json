@@ -1,0 +1,100 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Under Almgren–Chriss with linear temporary impact, how does a risk-neutral trader (λ = 0) schedule a sale?",
+   "options": [
+    "Evenly over the horizon (TWAP), which minimises expected impact cost",
+    "All at once at the start",
+    "All at the end",
+    "Following the volume curve"
+   ],
+   "answer": 0,
+   "explanation": "Expected temporary cost is (η̃/τ)Σnⱼ², minimised for fixed Σnⱼ by equal slices."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "What does increasing risk aversion λ do to the optimal schedule?",
+   "options": [
+    "Front-loads it: more is sold early, raising expected cost and lowering variance",
+    "Back-loads it",
+    "Leaves it unchanged",
+    "Makes it random"
+   ],
+   "answer": 0,
+   "explanation": "κ grows with λ, and xⱼ = X sinh(κ(T − tⱼ))/sinh(κT) falls faster."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Continuous-time approximation: λ = 2×10⁻⁶, σ = 1.2 ($/share/√day), η = 3×10⁻⁶. κ per day?",
+   "answer": 0.9798,
+   "tolerance": "1%",
+   "explanation": "κ ≈ √(λσ²/η) = √0.96 ≈ 0.98 per day, so the characteristic time is about one day."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Decision price $40.00 for a 50,000-share buy. Fills: 30,000 at $40.08 and 15,000 at $40.20; 5,000 unfilled, closing at $40.50. Implementation shortfall in dollars?",
+   "answer": 7900.0,
+   "tolerance": "0.5%",
+   "explanation": "30,000·0.08 + 15,000·0.20 = $5,400 of execution cost plus 5,000·0.50 = $2,500 of opportunity cost: $7,900."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Does the permanent impact coefficient γ change the Almgren–Chriss optimal schedule?",
+   "options": [
+    "No: it adds ½γX² to expected cost whatever the schedule (apart from a small τ correction through η̃)",
+    "Yes, it front-loads the schedule",
+    "Yes, it back-loads it",
+    "It makes the schedule random"
+   ],
+   "answer": 0,
+   "explanation": "Permanent impact accumulates to the same total however you slice the order."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "An algorithm beats VWAP by 5 bp on a large buy, yet the portfolio manager complains about execution. Why might both be true?",
+   "options": [
+    "The order's own buying pushed the day's VWAP up; implementation shortfall against the decision price may be large",
+    "VWAP is always the right benchmark",
+    "Beating VWAP means the cost was negative",
+    "The manager doesn't understand VWAP"
+   ],
+   "answer": 0,
+   "explanation": "A large order moves its own benchmark. Shortfall against the decision price captures what the portfolio actually paid."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Sell 500,000 shares over 2 days in 2 daily slices: σ = 1, η = 10⁻⁶, γ = 0, ε = 0, λ = 2×10⁻⁶. Shares left after day 1 (x₁)?",
+   "answer": 125000.0,
+   "tolerance": "0.5%",
+   "explanation": "cosh(κ) = 1 + λσ²/(2η) = 2, κ = 1.317; x₁ = X·sinh(κ)/sinh(2κ) = X/(2cosh κ) = X/4 = 125,000."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which push toward a shorter execution horizon? Select all that apply.",
+   "options": [
+    "Faster-decaying alpha",
+    "Higher risk aversion",
+    "Higher volatility",
+    "Lower temporary impact η",
+    "A larger order relative to daily volume"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "κ ≈ √(λσ²/η) rises with λ and σ and falls with η. A larger order raises impact cost, which pushes towards a longer horizon (or a smaller order)."
+  }
+ ]
+}

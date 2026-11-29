@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> how a limit order book matches orders under price-time priority, and what level-1, level-2 and level-3 data show.</li>
+<li><strong>Estimate</strong> your queue position from aggregated (level-2) data, with pessimistic, pro-rata and optimistic assumptions about cancellations.</li>
+<li><strong>Calculate</strong> the microprice and queue imbalance, and the expected time for your order to reach the front.</li>
+<li><strong>Evaluate</strong> why fills at the back of a queue are worse than fills at the front.</li>
+</ul>
+<p><strong>Prerequisites:</strong> conditional expectation (1.2), Poisson processes (2.3), and adverse selection (4.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most electronic markets are limit order books, and in assets where the spread is usually one tick, almost all of the competition between market makers is about queue position: the same price, earlier in line. A passive order that reaches the front gets filled by small, mostly uninformed orders; one stuck at the back gets filled mainly when a large order sweeps the level, which is exactly when the price is about to move against it. Interviews at market-making and high-frequency firms ask how matching works, how you'd know where you are in the queue, and what the book's imbalance tells you about the next price move. Simulations that assume you're filled whenever the price trades at your level overstate profits badly.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The book and matching</h3>
+<p>A <strong>limit order</strong> rests in the book at a price; a <strong>marketable</strong> order (a market order, or a limit order that crosses the spread) trades immediately against resting orders. The best bid and ask define the spread; the sizes at each price are the depth. Under <strong>price-time priority</strong>, the best price trades first, and among orders at one price the earliest trades first (FIFO). Some interest-rate futures use <strong>pro-rata</strong> matching instead, splitting fills by size, which rewards large orders rather than early ones. Modifying an order's size downward usually keeps its place; increasing it or changing its price sends it to the back.</p>
+<h3>What the data show</h3>
+<ul>
+<li><strong>Level 1:</strong> best bid and ask with their sizes, and trades.</li>
+<li><strong>Level 2</strong> (market by price): aggregate size at each price level.</li>
+<li><strong>Level 3</strong> (market by order): every order's arrival, modification, cancellation and execution, so queue position is observable.</li>
+</ul>
+<h3>Queue position from level-2 data</h3>
+<p>Join a level behind $A_0$ displayed shares and track $A$ (ahead of you) and $B$ (behind you). A trade at your level fills from the front: first $A$, then you, then $B$. When the displayed size grows without a trade, the new shares joined behind you. When it shrinks without a trade, shares were cancelled, and level-2 data can't say whether they were ahead of you or behind. Three conventions bracket the answer: <em>pessimistic</em> (cancels come from behind you), <em>optimistic</em> (from ahead), and <em>pro rata</em> ($A$ and $B$ shrink in proportion). Empirical models make the cancellation probability depend on position; with level-3 data the question disappears.</p>
+<h3>Reaching the front</h3>
+<p>If trades at your level arrive at $\theta$ shares per second and the orders ahead cancel at $c$ shares per second, the expected time to the front is roughly $A/(\theta + c)$, provided the level survives that long. A level that empties moves the price, and if it's yours the price moves through you only after you've been filled.</p>
+<h3>Imbalance and the microprice</h3>
+<p>The <strong>queue imbalance</strong> $I = Q_b/(Q_b + Q_a)$ predicts the next mid-price move: a thin ask queue is likely to be depleted first. The <strong>microprice</strong> weights each side by the <em>other</em> side's size,</p>
+<p>$$p_{\text{micro}} = \frac{p_b Q_a + p_a Q_b}{Q_a + Q_b} = p_b + I\,(p_a - p_b),$$</p>
+<p>a better short-term fair value than the mid when the spread is one tick (Stoikov, 2018, refines it into a martingale estimator).</p>
+<h3>Why the back of the queue is worse</h3>
+<p>Your fill is evidence. An order at the front is filled by the first small market order, informed or not. An order at the back is filled only when cumulative selling exceeds everything ahead of it, which is more likely when sellers know something. So the average price move after your fill (the <em>markout</em>) is worse for back-of-queue fills, and a strategy's edge depends on where its fills come from, not just on the spread it quotes.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: tracking a queue</h3>
+<p>You join a bid behind 500 shares with 100 of your own. Events: the size grows to 900 (including you), a 200-share trade, the size drops to 600, then to 400, then trades of 250 and 100.</p>
+<ul>
+<li>Growth of 300 joins behind you: $A = 500$, $B = 300$. The trade takes 200 from the front: $A = 300$.</li>
+<li>Drop to 600: 100 shares cancelled. Pro rata: $A = 250$, $B = 250$. Drop to 400: 200 more cancelled: $A = 150$, $B = 150$.</li>
+<li>The 250-share trade takes 150 ahead of you, then fills all 100 of yours.</li>
+</ul>
+<p>Pessimistically (all cancels from behind), $A$ stays 300 until the trades: the 250 leaves 50 ahead, and the last 100 fills only half of you. Optimistically you're at the front after the second drop. The judged problem <em>queue-position</em> below implements all three conventions.</p>
+<h3>Worked example 2: the microprice</h3>
+<p>Bid 100.00 for 300 shares, ask 100.01 for 100. $I = 300/400 = 0.75$ and $p_{\text{micro}} = 100.00 + 0.75 \times 0.01 = 100.0075$: much closer to the ask than the mid of 100.005, because the ask is likely to be taken out first.</p>
+<h3>Worked example 3: time to the front</h3>
+<p>2,000 shares ahead, trades at the level averaging 200 shares a second and cancellations ahead of you at 50: about $2000/250 = 8$ seconds, if the price doesn't move away first. If the level usually lasts 5 seconds before the price ticks up, you'll usually not be filled, and the times you are filled will be the times it ticked down.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Assuming you're filled when the price trades at your level.</strong> Backtests that do this overstate fills and understate adverse selection. Model the queue.</li>
+<li><strong>Ignoring cancellations.</strong> Queues shrink more from cancellations than from trades in many markets. Bracket them with the pessimistic and optimistic conventions.</li>
+<li><strong>Treating level-2 updates as single orders.</strong> One update can net many orders. Only level-3 data identify individual orders.</li>
+<li><strong>Using the mid as fair value in a one-tick market.</strong> Use the microprice or another imbalance-aware estimate.</li>
+<li><strong>Forgetting your own latency.</strong> The book you see is already old. A queue estimate must account for orders that arrived while your order was in flight.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: queue tracking</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>queue-position</em> below. Then explain, with numbers from worked example 1, how far apart the pessimistic and optimistic fill times are, and what level-3 data would let you do instead.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes, including the long streams. You report that pro rata and optimistic fill you completely on the 250-share trade, while pessimistic leaves 50 shares unfilled after the final trade. You explain that order-by-order data identify exactly which orders were cancelled, so your position becomes exact.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Limit orders rest; marketable orders take. Price-time priority fills the best price, then the earliest order; pro-rata matching splits by size. Level 2 shows sizes per price, level 3 every order. From level-2 data, track shares ahead and behind: trades drain from the front, growth joins behind, cancellations are ambiguous (pessimistic, pro rata, optimistic). Time to the front ≈ ahead ÷ (trade rate + cancel rate ahead). Imbalance $I = Q_b/(Q_b + Q_a)$; microprice $p_b + I(p_a - p_b)$. Back-of-queue fills are adversely selected: measure markouts by fill position.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Know the matching rule of each venue you trade.</li>
+<li>Queue position modelled, with cancellation assumptions stated.</li>
+<li>Fair value from the microprice in one-tick markets.</li>
+<li>Markouts measured by queue position and fill size.</li>
+<li>Latency accounted for in every estimate.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J.-P. Bouchaud, J. Bonart, J. Donier, M. Gould, <em>Trades, Quotes and Prices</em>, Chapters 3–4 (limit order books and their statistics).</li>
+<li><strong>Required:</strong> S. Stoikov, "The Micro-Price: A High-Frequency Estimator of Future Prices", <em>Quantitative Finance</em>, 2018.</li>
+<li><strong>Optional:</strong> C. Moallemi, K. Yuan, "A Model for Queue Position Valuation in a Limit Order Book", working paper, 2017.</li>
+<li><strong>Optional:</strong> R. Cont, A. de Larrard, "Price Dynamics in a Markovian Limit Order Market", <em>SIAM Journal on Financial Mathematics</em>, 2013.</li>
+</ul>
+</section>

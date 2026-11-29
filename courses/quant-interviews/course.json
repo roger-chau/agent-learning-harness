@@ -1320,36 +1320,42 @@
      "id": "9-1",
      "title": "The limit order book and queue position",
      "summary": "Price-time priority, queue dynamics, and what a fill tells you.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the same price, earlier"
       ],
       [
        "First principles",
-       "the theory"
+       "matching, data, queues, microprice"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "phantom fills, latency"
       ],
       [
        "Lab",
-       "build it yourself"
+       "queue tracking"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Bouchaud et al. Ch. 3–4, Stoikov 2018"
       ]
+     ],
+     "coding": [
+      "queue-position"
      ]
     },
     {
@@ -1357,36 +1363,42 @@
      "id": "9-2",
      "title": "Adverse selection and price impact",
      "summary": "Glosten–Milgrom, Kyle, and the square-root law of impact.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "spreads and impact"
       ],
       [
        "First principles",
-       "the theory"
+       "Glosten–Milgrom, Kyle, square root"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "linear impact, alpha"
       ],
       [
        "Lab",
-       "build it yourself"
+       "quotes and costs"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Glosten–Milgrom, Kyle 1985"
       ]
+     ],
+     "coding": [
+      "glosten-milgrom"
      ]
     },
     {
@@ -1394,36 +1406,42 @@
      "id": "9-3",
      "title": "Optimal execution",
      "summary": "TWAP, VWAP and Almgren–Chriss: the trade-off between impact and risk.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "impact versus risk"
       ],
       [
        "First principles",
-       "the theory"
+       "shortfall, benchmarks, Almgren–Chriss"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "VWAP, decay, units"
       ],
       [
        "Lab",
-       "build it yourself"
+       "an execution schedule"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Almgren & Chriss, Perold"
       ]
+     ],
+     "coding": [
+      "almgren-chriss"
      ]
     },
     {
@@ -1431,44 +1449,49 @@
      "id": "9-4",
      "title": "Market making with inventory",
      "summary": "Avellaneda–Stoikov: skewing quotes to manage inventory risk.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "fills come unpaired"
       ],
       [
        "First principles",
-       "the theory"
+       "reservation price, spread, P&L"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "toxic flow, horizons, ticks"
       ],
       [
        "Lab",
-       "build it yourself"
+       "simulate the strategy"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Avellaneda & Stoikov, GLFT 2013"
       ]
+     ],
+     "coding": [
+      "avellaneda-stoikov"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p9-checkpoint",
      "title": "Part 9 checkpoint",
-     "summary": "Microstructure: model the order flow and the cost.",
-     "status": "planned"
+     "summary": "Microstructure: model the order flow and the cost."
     }
    ]
   },

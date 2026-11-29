@@ -1,0 +1,90 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Bid 10.00 × 100, ask 10.01 × 900. Microprice?",
+   "answer": 10.001,
+   "tolerance": "0.0001%",
+   "explanation": "I = 100/1,000 = 0.1: 10.00 + 0.001. The thin bid is likely to go first, so fair value sits near the bid."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Your passive sells are mostly filled by large aggressive buys at the back of long queues, and your 1-minute markouts are poor. Best first step?",
+   "options": [
+    "Measure markouts by queue position and fill size, then reduce displayed size or widen at the back of long queues",
+    "Quote more size",
+    "Ignore it; the spread pays for it",
+    "Switch to market orders"
+   ],
+   "answer": 0,
+   "explanation": "Find where the toxicity comes from before changing the quoting rule."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Glosten–Milgrom: V ∈ {48, 52}, p = 0.5, μ = 0.1. Spread?",
+   "answer": 0.4,
+   "tolerance": "0.5%",
+   "explanation": "μ(V_H − V_L) = 0.1 × 4."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Kyle: doubling noise-trader volatility σ_u multiplies the insider's expected profit by?",
+   "answer": 2,
+   "tolerance": "0.5%",
+   "explanation": "Profit σ_uσ_v/2 is linear in σ_u."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Square-root law, Y = 1, 3% daily volatility, an order of 16% of daily volume. Impact in bp?",
+   "answer": 120,
+   "tolerance": "1%",
+   "explanation": "0.03 × 0.4 = 1.2% = 120 bp."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A risk-averse trader with Almgren–Chriss costs gets a new estimate showing temporary impact η is twice as large. What happens to the schedule?",
+   "options": [
+    "It becomes more even (less front-loaded), because fast trading is now more expensive relative to risk",
+    "More front-loaded",
+    "Unchanged",
+    "It sells everything at once"
+   ],
+   "answer": 0,
+   "explanation": "κ ≈ √(λσ²/η) falls by √2."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Avellaneda–Stoikov: γ = 0.05, σ = 3, T − t = 2, q = 5. How far below the mid is the reservation price?",
+   "answer": 4.5,
+   "tolerance": "0.5%",
+   "explanation": "qγσ²(T − t) = 5·0.05·9·2 = 4.5."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which statements about execution and market making are true? Select all that apply.",
+   "options": [
+    "Implementation shortfall includes the opportunity cost of unfilled shares",
+    "Under the square-root law, impact grows less than linearly with size",
+    "Permanent impact changes the Almgren–Chriss schedule",
+    "Inventory skew lowers P&L variance at a small cost in mean",
+    "Back-of-queue fills tend to be more adversely selected"
+   ],
+   "answer": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "explanation": "Permanent impact adds the same ½γX² to every schedule."
+  }
+ ]
+}
