@@ -765,7 +765,6 @@
      "id": "7-1",
      "title": "The tile programming model",
      "summary": "Programs, blocks, masks and dot; what the compiler owns; Triton's TTIR to TTGIR to LLVM pipeline.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -806,7 +805,6 @@
      "id": "7-2",
      "title": "Distributed layouts",
      "summary": "Blocked layouts, their element-to-thread maps, broadcast and repetition, and conversions through shared memory.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -849,8 +847,7 @@
      "type": "checkpoint",
      "id": "p7-checkpoint",
      "title": "Part 7 checkpoint",
-     "summary": "Tile languages and distributed layouts.",
-     "status": "planned"
+     "summary": "Tile languages and distributed layouts."
     }
    ]
   },
@@ -865,7 +862,6 @@
      "id": "8-1",
      "title": "MMA fragments and ldmatrix",
      "summary": "The m16n8k16 fragment layouts, ldmatrix's address and data mapping, and the shared layouts that feed them.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -909,7 +905,6 @@
      "id": "8-2",
      "title": "Async pipelines and warp specialisation",
      "summary": "Multi-buffering, commit groups and waits, barrier insertion, and splitting producers from consumers.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -933,7 +928,7 @@
       ],
       [
        "Lab",
-       "expand the pipeline"
+       "check the pipeline"
       ],
       [
        "Summary",
@@ -945,15 +940,14 @@
       ]
      ],
      "coding": [
-      "pipeline-expand"
+      "pipeline-check"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p8-checkpoint",
      "title": "Part 8 checkpoint",
-     "summary": "Tensor-core lowering and pipelines.",
-     "status": "planned"
+     "summary": "Tensor-core lowering and pipelines."
     }
    ]
   },

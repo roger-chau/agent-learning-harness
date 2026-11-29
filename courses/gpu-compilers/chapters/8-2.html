@@ -1,0 +1,105 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> an S-stage cp.async pipeline (prologue, steady state, drain) with correct commit groups, waits and barriers.</li>
+<li><strong>Diagnose</strong> read-after-write, write-after-read and wait-count hazards in a pipelined loop (the judged problem).</li>
+<li><strong>Calculate</strong> the mbarrier phase parities of a TMA producer–consumer ring.</li>
+<li><strong>Evaluate</strong> how many stages to use, and when warp specialisation pays for itself.</li>
+</ul>
+<p><strong>Prerequisites:</strong> modulo scheduling (6.2), TMA and mbarriers (<em>GPUs from First Principles</em> 13.1), warp-specialised wgmma pipelines (13.2 there), and barriers and the memory model (3.4 there).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A GEMM main loop on Ampere and later is limited by how well it keeps the tensor cores fed, and the only way to feed them is to have the next tiles' copies in flight while computing on the current one. The compiler's pipeliner writes that code: it picks the stages and the buffers, orders the copies, waits and barriers, and writes the drain. Each of those is a place for a bug that tests can miss. A missing barrier or a wait off by one is a race that appears only under some timings. They are also places to lose speed: one stage too few exposes the copy latency, and one too many takes shared memory that would have held a second CTA. Warp specialisation then changes the structure: producer warps copy, consumer warps compute, and the synchronisation moves into mbarriers.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Asynchronous copies on Ampere</h3>
+<p><code>cp.async</code> starts a global-to-shared copy that bypasses registers. <code>cp.async.commit_group</code> closes the thread's pending copies into a group. <code>cp.async.wait_group n</code> waits until at most the n most recent groups are pending, so every older group is complete. All three are per thread: after a wait, the thread's own copies have landed and are visible to it. A tile is copied by many threads, so reading it also takes a CTA barrier after the wait.</p>
+<h3>The S-stage pipeline</h3>
+<p>This is the modulo schedule of 6.2 with one iteration per stage: tile j's copy is issued S − 1 iterations before its compute, and the tile lives in buffer j mod S.</p>
+<pre><code>for s in 0 .. S-2:                 # prologue
+    load tile s into buf[s]; commit
+for i in 0 .. N-1:                 # steady state, then drain
+    wait_group(S - 2)              # tile i's group is complete (this thread)
+    barrier                        # ...for every thread, and all are done with tile i-1
+    if i + S - 1 &lt; N:
+        load tile i+S-1 into buf[(i+S-1) mod S]
+    commit                         # even when nothing was loaded
+    compute tile i from buf[i mod S]</code></pre>
+<ul>
+<li><strong>Why S − 2.</strong> At iteration i, S − 1 + i groups have been committed. Leaving at most S − 2 pending completes the oldest i + 1, groups 0 to i, and tile i is in group i.</li>
+<li><strong>Why the barrier comes before the load.</strong> The buffer being refilled, (i + S − 1) mod S = (i − 1) mod S, was read by compute(i − 1), and every thread must be past that read. The same barrier makes tile i visible to all threads, so one barrier per iteration covers both edges.</li>
+<li><strong>Why commit an empty group.</strong> Without it the last S − 2 iterations commit nothing, the arithmetic above stops holding, and <code>wait_group(S − 2)</code> leaves the last tiles pending.</li>
+</ul>
+<h3>The hazards</h3>
+<p>Read after write: computing on a tile before its copy is complete and visible. Write after read: copying into a buffer that some thread may still be reading. Write after write: two copies into one buffer in flight, which may land in either order. Wait arithmetic: wait counts that don't match the groups actually committed. The judged problem checks a sequence for all four.</p>
+<h3>TMA and mbarriers</h3>
+<p>On Hopper one thread issues a TMA copy (<code>cp.async.bulk.tensor</code>), which completes onto an mbarrier as transaction bytes. A ring of S stages uses two barriers per stage. On full[s], the producer arrives with the expected byte count and the TMA unit completes the bytes. On empty[s], consumers arrive when they have finished reading. A phase completes when its arrivals and bytes are all in, and the barrier moves to the next phase. Waits test parity: <code>mbarrier.try_wait.parity</code> with parity P returns once the phase of parity P has completed. The phase before the current one counts as complete, so a fresh barrier passes a wait on parity 1 immediately.</p>
+<p>For tile i, let s = i mod S and the round r = ⌊i / S⌋. Consumers wait on full[s] with parity r mod 2. The producer, before refilling, waits on empty[s] with parity (r mod 2) ⊕ 1. In round 0 that is the phase before initialisation, so the first S copies don't wait. No CTA-wide barrier is needed in the loop, because the mbarriers carry both the read-after-write and the write-after-read edges.</p>
+<h3>Warp specialisation</h3>
+<p>Instead of every warp running copy, wait and compute, the CTA splits into roles. A producer warp (one elected thread, in practice) issues the TMA copies, and one or two consumer warpgroups run wgmma. Copies never queue behind compute in an instruction stream. The producer needs few registers, so <code>setmaxnreg</code> moves registers to the consumers: with one producer and two consumer warpgroups, for example, 128 × 40 + 256 × 232 = 64,512 of 65,536. And with two consumer groups (ping-pong), one group's epilogue overlaps the other's MMAs. The costs are more synchronisation state and a compiler that must partition the loop into roles. CUTLASS builds kernels this way by construction, and recent Triton versions can partition a loop on request. The idea goes back to the DMA warps of CudaDMA (2011).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: expanding S = 3, N = 5</h3>
+<p>Prologue: <code>load 0 0, commit, load 1 1, commit</code>. Then each iteration runs <code>wait 1, barrier</code>, a load when there is one, <code>commit</code> and the compute: (load 2 2, compute 0 0), (load 3 0, compute 1 1), (load 4 1, compute 2 2), (no load, compute 3 0), (no load, compute 4 1). That is 27 operations and 7 commits. Check the reuse: tile 3 goes into buffer 0 in iteration 1, after the barrier that follows compute 0 in iteration 0.</p>
+<h3>Worked example 2: off by one</h3>
+<p>Replace <code>wait 1</code> with <code>wait 2</code>. At iteration 0 two groups are committed, and wait 2 completes none of them, so compute 0 may read data in flight. Now keep wait 1 but drop the two empty commits. At iteration 4 only 5 groups exist (tiles 0 to 4), wait 1 completes groups 0 to 3, and tile 4, in group 4, is still pending when compute 4 runs. Both bugs usually pass on real hardware, because the copies are often done anyway. They show up under contention, which is why a checker beats testing.</p>
+<h3>Worked example 3: mbarrier parities</h3>
+<p>S = 4, tile 9: stage 1, round 2. Consumers wait on full[1] with parity 0, the third completion of full[1] (rounds 0, 1, 2). The producer waits on empty[1] with parity (2 mod 2) ⊕ 1 = 1, which is phase 1, the second completion of empty[1]: the release after the consumers finished tile 5, the buffer's previous occupant. Tiles 0 to 3 are round 0, where the producer waits on parity 1 of fresh barriers and passes at once.</p>
+<h3>Worked example 4: how many stages</h3>
+<p>BM = BN = 128, BK = 64 in FP16: (128 · 64 + 64 · 128) · 2 B = 32 KiB per stage. Suppose a stage's MMAs take C = 280 ns and a copy's latency under load is L = 900 ns. The pipeline hides L when (S − 1) · C ≥ L (6.2), so S − 1 ≥ ⌈900 / 280⌉ = 4 and S = 5: 160 KiB. One CTA fits in 227 KB, but two would need 320 KiB, so occupancy is one CTA per SM. Each extra stage then buys nothing but the margin against slower copies.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Waits off by one.</strong> S − 1 instead of S − 2 is a read-after-write race that usually passes. Check the arithmetic, or run the checker below on the emitted sequence.</li>
+<li><strong>No barrier after the wait.</strong> A wait completes only the thread's own copies, and other threads' parts of the tile are not yet visible to it.</li>
+<li><strong>Loads before the barrier.</strong> Refilling a buffer before the iteration's barrier races with threads still computing on its previous tile.</li>
+<li><strong>Skipped empty commits.</strong> The drain's wait counts then stop matching, and the last tiles are read in flight.</li>
+<li><strong>Parity mistakes.</strong> A producer that starts by waiting for parity 0 on the empty barriers hangs at its first copy, since nobody has released anything yet. A consumer waiting on the wrong parity passes early and reads stale data. A hang at the start means the initial parity is wrong; wrong results mean a wait passed early.</li>
+<li><strong>Too many stages.</strong> Shared memory beyond what latency needs costs occupancy. Stop once (S − 1) · C comfortably exceeds L.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: check the pipeline</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>pipeline-check</em> below. Then: (1) write the S = 4, N = 6 expansion and run it through your checker; (2) make three mutants of it that are each reported with a different kind; (3) for a TMA ring with S = 3, tabulate the parities that consumers and the producer wait on for tiles 0 to 8; (4) find the largest S for BM = 128, BN = 256, BK = 64 in FP16 within 227 KB, leaving 32 KB for the epilogue.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) The expansion has 3 prologue loads, uses wait 2, contains 9 commits, and the checker returns [−1, 0].</li>
+<li>(2) The mutants cover at least three of kinds 1 to 4, and you can name the bug behind each.</li>
+<li>(3) Consumers wait on 0, 0, 0, 1, 1, 1, 0, 0, 0 and the producer on 1, 1, 1, 0, 0, 0, 1, 1, 1.</li>
+<li>(4) 48 KiB per stage; (227 − 32) KB = 199,680 bytes holds 4 stages.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> An S-stage pipeline issues tile j's copy S − 1 iterations early into buffer j mod S. Each iteration runs wait_group(S − 2), a barrier, the next load, a commit (empty if need be) and the compute. The wait gives tile i to this thread, the barrier gives it to all threads and frees the buffer about to be refilled, and the empty commits keep one group per iteration. The hazards are read after write, write after read, write after write and wait arithmetic. On Hopper, full and empty mbarriers per stage replace waits and barriers. Consumers wait for parity ⌊i / S⌋ mod 2 and the producer for its complement, which lets the first round pass. Warp specialisation splits copy and compute into roles and rebalances registers with setmaxnreg. Choose S from (S − 1) · C ≥ L, then check shared memory against occupancy.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Wait counts derived from the groups committed, empty groups included.</li>
+<li>A barrier between each wait and the first read of other threads' data, and before each buffer refill.</li>
+<li>mbarrier parities tabulated for the first two rounds.</li>
+<li>Stage count justified by latency and checked against shared memory.</li>
+<li>The emitted sequence checked mechanically.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>: cp.async, cp.async.bulk.tensor and mbarrier.</li>
+<li><strong>Required:</strong> J. Shah, G. Bikshandi, Y. Zhang, V. Thakkar, P. Ramani, T. Dao, "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision", NeurIPS 2024.</li>
+<li><strong>Optional:</strong> M. Bauer, H. Cook, B. Khailany, "CudaDMA: Optimizing GPU Memory Bandwidth via Warp Specialization", SC 2011.</li>
+<li><strong>Optional:</strong> the CUTLASS documentation on its pipeline classes and on efficient GEMM.</li>
+</ul>
+</section>

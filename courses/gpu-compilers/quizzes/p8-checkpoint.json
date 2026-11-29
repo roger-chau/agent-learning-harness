@@ -1,0 +1,71 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "mma.m16n8k16: B elements per lane?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "128 elements over 32 lanes."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A 64 × 64 output tile on 4 warps arranged 2 × 2, with m16n8k16: accumulator registers per thread?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "8 instruction tiles of 4 floats per warp."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Row stride 128 bytes, no swizzle: the conflict degree of an ldmatrix phase?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "Every row starts at the same chunk."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "With chunk′ = chunk ⊕ (row mod 8), the 8 rows of a phase, all at chunk 0, land in:",
+   "options": [
+    "8 distinct bank groups",
+    "One group",
+    "Four groups",
+    "Two groups"
+   ],
+   "answer": 0,
+   "explanation": "Rows 0 to 7 go to chunks 0 to 7."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "The S = 3, N = 5 pipeline: how many commits in all?",
+   "answer": 7,
+   "tolerance": 0,
+   "explanation": "2 in the prologue and one per iteration."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A Hopper pipeline hangs before its first MMA. The likely bug:",
+   "options": [
+    "The producer waits for parity 0 on the empty barriers before any consumer has arrived",
+    "A missing commit",
+    "A bank conflict",
+    "Too many stages"
+   ],
+   "answer": 0,
+   "explanation": "Fresh barriers pass parity 1, not parity 0."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Copy latency 900 ns and MMA time 280 ns per stage: the fewest stages that hide the latency?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "(S − 1) · C ≥ L."
+  }
+ ]
+}

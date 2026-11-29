@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Grid and masks",
+   "statement": "<p>An elementwise kernel processes n = 3,000,000 elements with BLOCK = 4,096.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many programs?",
+     "answer": 733,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Masked-off lanes in the last program?",
+     "answer": 2368,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Masked-off lanes as a percentage of all lanes launched?",
+     "answer": 0.07887107776261937,
+     "unit": "%",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "The grid is a ceiling division; the waste is all in the last program."
+   ],
+   "solution": "<p>⌈3,000,000 / 4,096⌉ = 733 programs covering 3,002,368 lanes, so 2,368 are masked: 0.079%. Masking is cheap for big n; it matters for small or ragged tiles such as the row softmax of 7.1.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Footprints",
+   "statement": "<p>A matmul uses BM = 128, BN = 256, BK = 64, FP16 inputs, an FP32 accumulator, num_warps = 8 and num_stages = 3. Assume the pipeliner keeps num_stages buffers of each operand tile, and a limit of 227 KB (232,448 bytes) of shared memory per CTA.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Accumulator registers per thread?",
+     "answer": 128,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Shared memory for the pipeline, in KiB?",
+     "answer": 144.0,
+     "unit": "KiB",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The largest num_stages that fits?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Each stage holds one BM × BK tile of A and one BK × BN tile of B."
+   ],
+   "solution": "<p>32,768 elements over 256 threads is 128 registers. A stage is (8,192 + 16,384) × 2 B = 48 KiB, so 3 stages take 144 KiB and ⌊232,448 / 49,152⌋ = 4 is the most that fits, before any epilogue buffer.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Program order and L2",
+   "statement": "<p>C = A·B with M = N = 8,192 and K = 8,192 in FP16, 128 × 128 output tiles, and 128 programs resident at once. A panel is the 128 × 8,192 strip of A (or 8,192 × 128 strip of B) that one tile row (or column) needs.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Panels touched by the first 128 programs in row-major order?",
+     "answer": 66,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With GROUP_M = 8 (column by column within groups of 8 tile rows)?",
+     "answer": 24,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "MiB per panel?",
+     "answer": 2.0,
+     "unit": "MiB",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "In row-major order, 128 programs are two full rows of 64 tiles."
+   ],
+   "solution": "<p>Row-major: 2 A panels and all 64 B panels, 66 panels or 132 MiB, which can't stay in a 50 MB L2. Grouped: an 8 × 16 block of tiles, 8 + 16 = 24 panels or 48 MiB, which nearly can. Grouping divides the working set by 2.75 here without changing a single tile computation.</p>"
+  }
+ ]
+}

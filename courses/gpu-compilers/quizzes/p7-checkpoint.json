@@ -1,0 +1,76 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "n = 1,000,000 and BLOCK = 512: how many programs?",
+   "answer": 1954,
+   "tolerance": 0,
+   "explanation": "⌈1,953.125⌉."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "BM = BN = 128, BK = 64, FP16, num_stages = 4, with num_stages buffers per operand: KiB of shared memory?",
+   "answer": 128.0,
+   "tolerance": 0,
+   "explanation": "4 × (16 KiB + 16 KiB)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Grouping program ids (GROUP_M) improves:",
+   "options": [
+    "Shared-memory bank conflicts",
+    "The tensor cores' utilisation directly",
+    "L2 reuse of the A and B panels",
+    "Register pressure"
+   ],
+   "answer": 2,
+   "explanation": "Concurrent programs share more panels."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A 32 × 32 grid of output tiles with 64 programs resident: panels touched in row-major order?",
+   "answer": 34,
+   "tolerance": 0,
+   "explanation": "Two rows: 2 A panels and all 32 B panels."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "…with GROUP_M = 8?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "An 8 × 8 square of tiles."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A [32, 32] tensor with spt [1, 1], tpw [4, 8], wpc [4, 1], order [1, 0] is:",
+   "options": [
+    "Broadcast: several threads hold each element",
+    "Repeated: each thread holds 8 elements",
+    "An exact cover",
+    "Invalid: tpw must match the shape"
+   ],
+   "answer": 1,
+   "explanation": "The tile is [16, 8], so it repeats 2 × 4 times."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Beyond the reduction itself, x - tl.max(x, axis=1)[:, None] costs:",
+   "options": [
+    "Nothing: broadcasting a slice back to its parent moves no data",
+    "A second reduction",
+    "A shared-memory round trip",
+    "A shuffle per element"
+   ],
+   "answer": 0,
+   "explanation": "Each thread already holds the maximum for each of its rows."
+  }
+ ]
+}

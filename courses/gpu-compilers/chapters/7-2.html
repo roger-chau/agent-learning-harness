@@ -1,0 +1,95 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> which elements each thread holds under a blocked layout, including repetition and broadcast.</li>
+<li><strong>Build</strong> the linear-layout basis of a blocked layout (the judged problem).</li>
+<li><strong>Derive</strong> the slice layout a reduction produces, and explain why broadcasting its result back is free.</li>
+<li><strong>Evaluate</strong> the cost class of a layout conversion, and how layout propagation removes conversions.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the tile programming model (7.1), linear layouts over F₂ and their conversion classes (3.2), coalescing and bank conflicts.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every tensor in TTGIR lives in registers spread over the CTA's threads, and how it is spread decides what follows: whether a load is one 16-byte access or four 4-byte ones, whether a reduction needs shuffles or shared memory, how many registers a tile costs, and whether two operations can pass a value without a round trip through shared memory. When two operations want different distributions, the compiler inserts a conversion, and a conversion through shared memory is a store, a barrier and a load, possibly in the inner loop. Layout assignment is to a tile compiler what register allocation is to a scalar one: invisible in the source and decisive for speed.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Distributed layouts</h3>
+<p>A <strong>distributed layout</strong> maps each hardware index (register r, lane l, warp w) to a tensor element. It must cover every element, and it may map several indices to the same element, which is a <strong>broadcast</strong>: those threads hold copies. For power-of-two shapes it is a linear map over F₂ (3.2): the element at (r, l, w) is the XOR of the bases selected by the set bits of r, l and w, so the layout is its list of bases.</p>
+<h3>Blocked layouts</h3>
+<p>A blocked layout has four parameters per dimension: <code>sizePerThread</code> (a contiguous block per thread), <code>threadsPerWarp</code> (product 32), <code>warpsPerCTA</code> (product num_warps) and <code>order</code>, the dimensions from fastest-varying to slowest. Its <strong>tile</strong> along dimension d is spt[d] · tpw[d] · wpc[d]. Register bases come first, walking the dimensions in order; then lane bases, each a step of spt[d] times a power of two; then warp bases, steps of spt[d] · tpw[d]. Two cases need care:</p>
+<ul>
+<li><strong>Tensor larger than the tile:</strong> the tile repeats, and each doubling adds a register basis (a step of tile[d] · 2ᵏ). Registers per thread double with it.</li>
+<li><strong>Tensor smaller than the tile:</strong> a step past the end wraps to offset 0. Those bases are zero, and the threads they distinguish hold the same elements.</li>
+</ul>
+<p>A thread holds 2^(number of register bases) elements, and each element is held by 2^(number of zero bases) threads.</p>
+<h3>Slice layouts</h3>
+<p>Reducing an [M, N] tensor along dimension 1 gives an [M] tensor in the layout <code>#ttg.slice&lt;{dim = 1, parent = #blocked}&gt;</code>: the parent's bases with their dimension-1 component dropped. Bases that only moved along dimension 1 become zero, so the threads that shared a row now hold copies of that row's result. That makes the way back free: <code>expand_dims</code> to [M, 1] and broadcasting to [M, N] in the parent layout move no data, because every thread already holds the value for each of its rows. This is why <code>x - tl.max(x, axis=1)[:, None]</code> costs nothing beyond the reduction.</p>
+<h3>The other encodings</h3>
+<p>The MMA encoding (<code>#ttg.nvidia_mma</code>, version 2 for mma.sync and 3 for Hopper's wgmma) is the accumulator layout the tensor cores produce, and the dot-operand encoding (<code>#ttg.dot_op</code>, with an operand index and a parent MMA layout) is the register layout of an MMA input (8.1). Shared encodings aren't distributed: they describe a tile's arrangement in shared memory, a swizzle (3.2) or the NVMMA layouts that TMA and wgmma use. Recent Triton converts all of these to linear layouts internally, which is how it computes conversions between any pair.</p>
+<h3>Assigning layouts</h3>
+<ul>
+<li><strong>Anchors.</strong> Global loads and stores get a blocked layout chosen for coalescing from the alignment and contiguity analysis; dots get MMA and dot-operand layouts; reductions produce slices.</li>
+<li><strong>Propagation.</strong> Elementwise operations take their operands' layout, and where two anchors disagree a <code>ttg.convert_layout</code> appears. The conversion-removal pass pushes conversions forward and backward through elementwise operations, rematerialising cheap ones in the other layout, so that conversions cancel or leave the loop.</li>
+<li><strong>Lowering what remains.</strong> With C = B⁻¹ ∘ A (3.2): if C fixes lane and warp bits it is a register renaming; if it fixes warp bits it is a set of warp shuffles; otherwise the data goes through shared memory.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: an exact cover</h3>
+<p>A [16, 16] tensor with spt [1, 4], tpw [8, 4], wpc [2, 1] and order [1, 0]. The tile is [1 · 8 · 2, 4 · 4 · 1] = [16, 16], exactly the tensor. Offsets are row · 16 + column. Register bases are columns 1 and 2: offsets 1, 2. Lane bases are columns 4 and 8, then rows 1, 2 and 4: offsets 4, 8, 16, 32, 64. The one warp basis is row 8: offset 128. Lane 13 = 0b01101 selects 4, 16 and 32; register 3 selects 1 and 2; warp 1 selects 128. The XOR is 128 + 52 + 3 = 183: row 11, column 7. The direct formula (row = lane / 4 + 8 · warp, column = 4 · (lane mod 4) + register) agrees.</p>
+<h3>Worked example 2: a larger tensor repeats</h3>
+<p>The same layout on [64, 64] (offsets are now row · 64 + column). The tile [16, 16] repeats 4 × 4 times, which adds register bases at columns 16 and 32 and rows 16 and 32. The bases are registers (1, 2, 16, 32, 1024, 2048), lanes (4, 8, 64, 128, 256) and warp (512). Each thread holds 2⁶ = 64 elements, sixteen strips of 4 columns, which is 64 registers in FP32.</p>
+<h3>Worked example 3: a smaller tensor broadcasts</h3>
+<p>The same layout on [8, 8]: the lane basis for column 8 and the warp basis for row 8 wrap to 0. The bases are registers (1, 2), lanes (4, 0, 8, 16, 32) and warp (0). Two zero bases mean each element is held by 4 threads: lanes l and l XOR 2, in both warps. A store from this layout must write each element once, so the compiler masks off the redundant threads. A layout sized for 2 warps and a [16, 16] tile wastes three quarters of its registers here.</p>
+<h3>Worked example 4: classifying conversions</h3>
+<p>From worked example 1's layout to spt [4, 1], tpw [4, 8], wpc [1, 2], order [0, 1] on the same [16, 16] tensor. The target's bases are registers (16, 32), lanes (64, 128, 1, 2, 4) and warp (8). The source's warp basis is row 8 (128) and the target's is column 8 (8), so some elements change warps: shared memory, a store, a barrier and a load. By contrast, on [8, 64] the layouts spt [2, 2], tpw [1, 32], wpc [4, 1] with order [1, 0] and with order [0, 1] have register bases (1, 64) and (64, 1), and identical lane and warp bases. Converting between them only renames registers, which costs nothing.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Reading order backwards.</strong> order lists the fastest dimension first: [1, 0] makes columns fastest, which is row-major. Read backwards, every basis swaps meaning.</li>
+<li><strong>Replication.</strong> A layout whose tile exceeds the tensor duplicates registers and loads (worked example 3). For small tiles use fewer warps, or let the compiler pick a layout sized to the tensor.</li>
+<li><strong>Repetition and pressure.</strong> Each register basis doubles the registers a tensor costs: a [128, 128] FP32 tensor on 4 warps is 128 registers per thread, whatever the layout.</li>
+<li><strong>Conversions in loops.</strong> A convert_layout in a loop body pays a shared-memory round trip and barriers every iteration. Find them in the TTGIR; restructure so producer and consumer agree, for instance by transposing in a load's pointer arithmetic rather than transposing the loaded value.</li>
+<li><strong>Non-power-of-two shapes.</strong> Triton's tensor shapes are powers of two; pad and mask rather than fighting it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: map the layout</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>blocked-layout</em> below. Then by hand, for a [32, 64] FP16 tensor with spt [1, 8], tpw [4, 8], wpc [4, 1] and order [1, 0]: (1) list the bases, the registers per thread and the elements held by lane 5 of warp 2; (2) for the row sums (a reduction along dimension 1), say which lanes hold copies of row 9's sum; (3) classify the conversion to spt [8, 1], tpw [8, 4], wpc [1, 4], order [0, 1].</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Registers (1, 2, 4, 1024), lanes (8, 16, 32, 64, 128), warps (256, 512): 16 elements per thread. Lane 5 of warp 2 holds columns 40 to 47 of rows 8 and 24.</li>
+<li>(2) Lanes 8 to 15 of warp 2, which also hold row 25's sum through the repetition basis.</li>
+<li>(3) The target's warp bases are columns 4 and 8 and the source's are rows 4 and 8: shared memory. The target also has a zero lane basis (a broadcast), because its tile is 64 rows tall.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A distributed layout maps (register, lane, warp) to elements; for power-of-two shapes it is a list of bases combined by XOR. A blocked layout's bases are registers (spt), lanes (spt · 2ᵏ), warps (spt · tpw · 2ᵏ), each walked in order (fastest first), then repetition bases in registers when the tensor exceeds the tile; steps past a smaller tensor wrap to 0 and broadcast. A thread holds 2^(register bases) elements, and each element has 2^(zero bases) copies. Reductions give slice layouts, and broadcasting back from a slice is free. Conversions: C = B⁻¹ ∘ A fixing lane and warp bits is free, fixing warp bits is shuffles, anything else is shared memory. Anchors (loads, stores, dots) choose layouts and propagation removes the conversions between them.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Each layout's tile compared with the tensor shape: exact, repeated or broadcast.</li>
+<li>Registers per thread computed for the big tensors.</li>
+<li>Every convert_layout in a loop accounted for and classified.</li>
+<li>Stores from broadcast layouts checked for deduplication.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> K. Zhou, M. Lezcano-Casado et al., "Linear Layouts: Robust Code Generation of Efficient Tensor Computation Using F₂", ASPLOS 2026 (arXiv:2505.23819).</li>
+<li><strong>Required:</strong> the layout definitions in Triton's TritonGPU dialect (<code>TritonGPUAttrDefs.td</code>), whose comments document each encoding.</li>
+<li><strong>Optional:</strong> Triton's layout-conversion removal pass (<code>RemoveLayoutConversions.cpp</code>), the propagation described above.</li>
+</ul>
+</section>
