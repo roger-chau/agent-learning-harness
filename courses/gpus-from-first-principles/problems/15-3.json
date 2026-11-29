@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "U by hand",
+   "statement": "<p>Baseline (5, 7, 9) and candidate (6, 8).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "U?",
+     "answer": 3.0,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "z (with the continuity correction)?",
+     "answer": 0.0,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The Hodges–Lehmann shift?",
+     "answer": 0.0,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Ranks 1 to 5 with no ties.",
+    "μ = 3, σ² = 6 × 6/12 = 3."
+   ],
+   "solution": "<p>The baseline's ranks are 1, 3 and 5, so U = 9 − 6 = 3 = μ, and z = 0: no evidence either way. The differences are −1, −3, 1, −1, 3, 1, with median 0.0.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Planning",
+   "statement": "<p>Timing noise of 3%, a 1% speed-up to detect, α = 0.05 two-sided, power 90% (z_β = 1.2816).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Runs per kernel by the t-test formula?",
+     "answer": 189.13366760860796,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "For Mann–Whitney, multiplying by π/3?",
+     "answer": 198.06031356856553,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "2(z_{α/2} + z_β)²(s/δ)²."
+   ],
+   "solution": "<p>2 × (1.96 + 1.28)² × 9 ≈ 189, and about 198 for Mann–Whitney. Reducing the noise (locked clocks, longer batches) is cheaper than running 200 times.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Ties",
+   "statement": "<p>Quantised timer readings: baseline (1, 1, 2, 2) and candidate (1, 2, 2, 3).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "U?",
+     "answer": 5.0,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "z?",
+     "answer": -0.790569415,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "p?",
+     "answer": 0.4291953,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Three 1s share ranks 1–3 (average 2); four 2s share ranks 4–7 (average 5.5).",
+    "Tie groups of sizes 3, 4 and 1 enter the variance."
+   ],
+   "solution": "<p>R₁ = 2 + 2 + 5.5 + 5.5 = 15, so U = 15 − 10 = 5.0; with the tie-corrected variance, z = -0.791 and p = 0.429. Coarse timers create ties; measure longer batches to break them.</p>"
+  }
+ ]
+}

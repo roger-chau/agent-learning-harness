@@ -1,0 +1,104 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Design</strong> a benchmark that controls warm-up, cache state, clocks and drift.</li>
+<li><strong>Compare</strong> two kernels with the Mann–Whitney U test and the Hodges–Lehmann shift, and interpret the p-value and the effect size correctly.</li>
+<li><strong>Calculate</strong> how many runs are needed to detect a given speed-up against measured noise.</li>
+<li><strong>Correct</strong> for multiple comparisons when tuning many configurations.</li>
+</ul>
+<p><strong>Prerequisites:</strong> timing correctly (5.1), power, clocks and thermals (9.3), and microbenchmarking (12.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Performance claims decide what gets merged, which configuration an autotuner ships, and what a paper reports. GPU timings are noisy (boost clocks, temperature, other processes, the state of the L2), skewed (rare long outliers from interrupts and clock changes) and they drift as the card heats up. A 2% "improvement" from five runs each is usually noise. An autotuner that tries 200 configurations against noisy measurements will find winners that are merely lucky draws, and ship them. A little statistics turns "it looked faster" into a claim you can defend, and tells you how many runs you need before you start.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Measuring</h3>
+<ul>
+<li><strong>Time on the device</strong> with CUDA events around many back-to-back launches; an event's resolution is around half a microsecond, so batch short kernels.</li>
+<li><strong>Warm up.</strong> The first launch pays for module loading (lazily, in recent CUDA versions), cold TLBs and cold caches.</li>
+<li><strong>Choose the cache state deliberately.</strong> If the real workload sees cold data, write a buffer larger than the L2 between iterations, or rotate inputs over a footprint larger than the L2.</li>
+<li><strong>Control clocks.</strong> For comparing code, lock the GPU's clocks (<code>nvidia-smi --lock-gpu-clocks</code>) or at least record them (9.3).</li>
+<li><strong>Interleave.</strong> Alternate the candidates (A, B, A, B, …, or a random order) so that drift affects both equally. Running all of A and then all of B confounds the comparison with whatever changed in between.</li>
+</ul>
+<h3>Comparing two samples</h3>
+<p>Timings aren't normal, so a t-test on means is fragile. The <strong>Mann–Whitney U test</strong> asks only whether one sample tends to be larger: rank all $n = n_1 + n_2$ timings together (average ranks for ties), and let $U = R_1 - n_1(n_1 + 1)/2$, where $R_1$ is the baseline's rank sum. $U$ counts the pairs in which the baseline is slower, plus half the ties. If the two kernels were the same, $U$ would have mean $\mu = n_1 n_2 / 2$ and variance</p>
+<p>$$\sigma^2 = \frac{n_1 n_2}{12}\left((n + 1) - \frac{\sum_g (t_g^3 - t_g)}{n(n-1)}\right),$$</p>
+<p>with $t_g$ the sizes of the groups of tied values. The statistic $z = (U - \mu - \tfrac12 \operatorname{sign}(U - \mu))/\sigma$ (with a continuity correction) is approximately standard normal, and the two-sided p-value is $\operatorname{erfc}(|z|/\sqrt{2})$. The matching estimate of <em>how much</em> faster is the <strong>Hodges–Lehmann shift</strong>, the median of all $n_1 n_2$ differences $a_i - b_j$. Both are robust: a handful of huge outliers move them very little.</p>
+<p>A p-value is the probability of a difference at least this extreme if the kernels were identical. It is not the probability that the candidate is faster, and with enough runs, differences far too small to matter become significant. Report the shift (as a percentage of the baseline's median) with the p-value, and decide with a practical threshold as well as a statistical one.</p>
+<h3>How many runs</h3>
+<p>To detect a relative speed-up $\delta$ against relative noise $s$ at significance $\alpha$ with power $1 - \beta$, a two-sample t-test needs about</p>
+<p>$$n \approx 2\,(z_{\alpha/2} + z_\beta)^2 \left(\frac{s}{\delta}\right)^2$$</p>
+<p>runs per kernel; the Mann–Whitney test needs about $\pi/3 \approx 1.05$ times as many for normal data, and often fewer for heavy-tailed data. Decide $n$ before measuring: running until the p-value dips below 0.05 ("peeking") inflates the false-positive rate far above 5%.</p>
+<h3>Many comparisons</h3>
+<p>Testing $m$ configurations at $\alpha = 0.05$ each, the chance of at least one false winner is $1 - 0.95^m$ if they are independent: 64% for $m = 20$. The Bonferroni correction tests each at $\alpha/m$; the Benjamini–Hochberg procedure controls the expected fraction of false discoveries and keeps more power. For autotuning, the robust habit is to re-measure the top few candidates in fresh, interleaved runs before choosing, so that the winner isn't just the luckiest draw.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: U by hand</h3>
+<p>Baseline (10, 11, 12, 13) and candidate (9, 10, 10.5), in microseconds. Pooled ranks: 9 → 1, the two 10s → 2.5 each, 10.5 → 4, 11 → 5, 12 → 6, 13 → 7. The baseline's rank sum is 2.5 + 5 + 6 + 7 = 20.5, so U = 20.5 − 10 = 10.5 against μ = 6. With one tied pair, σ² = (12/12)(8 − 6/42) = 7.86, so z = (10.5 − 6 − 0.5)/2.80 = 1.43 and p = 0.15. The twelve differences have median 1.75 µs. The candidate may well be faster, but seven runs can't show it.</p>
+<h3>Worked example 2: the drift trap</h3>
+<p>Two identical kernels, 50 runs each, 2% noise, and a clock that drifts 2% slower over the session. In a simulation of 400 sessions, running all of A then all of B gave p &lt; 0.05 in 66% of sessions, a "significant" difference that doesn't exist; interleaving the runs gave 4.5%, the rate the test promises.</p>
+<h3>Worked example 3: planning the sample</h3>
+<p>Noise 2%, a 1% speed-up to detect, α = 0.05 and 80% power: $2 \times (1.96 + 0.84)^2 \times 2^2 = 63$ runs per kernel for a t-test, about 66 for Mann–Whitney. Simulation agrees: 77% power at 60 runs and 82% at 70. With five runs each, the same simulation detects it in about 7% of sessions, barely above the 5% false-positive rate.</p>
+<h3>Worked example 4: twenty configurations</h3>
+<p>An autotuner compares 20 tile shapes with the baseline, each at α = 0.05. Even if none is better, the chance that at least one looks significant is $1 - 0.95^{20} = 64\%$. With Bonferroni, each comparison must reach p &lt; 0.0025; alternatively, re-measure the top three in a fresh interleaved session and keep only a winner that holds up.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Timing the first launch.</strong> It includes loading and cold caches. Warm up, then measure.</li>
+<li><strong>Host timers without synchronisation.</strong> Launches are asynchronous, so a host timer around a launch measures the launch, not the kernel (5.1).</li>
+<li><strong>The wrong cache state.</strong> Repeating a small kernel on the same inputs measures warm-L2 performance that a streaming workload never sees.</li>
+<li><strong>Blocked ordering.</strong> Drift becomes a fake difference. Interleave or randomise.</li>
+<li><strong>Peeking.</strong> Stopping when the result looks significant guarantees false positives. Fix n in advance.</li>
+<li><strong>Means, standard deviations and hand-removed outliers.</strong> Report medians, quantiles and robust shifts, and keep every run.</li>
+<li><strong>Comparing across machines, drivers or clock settings.</strong> Record them, and compare only like with like.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: is it really faster?</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>bench-compare</em> below. Then:</p>
+<ol>
+<li>Simulate two identical kernels (50 runs each, base time 100, Gaussian noise of 2%, and a drift that slows the clock linearly by 2% over the session) and measure, over 400 sessions, how often your test gives p &lt; 0.05 with blocked and with interleaved ordering.</li>
+<li>Simulate a 1% real speed-up with 2% noise and no drift, and find the number of runs per kernel that gives 80% power at α = 0.05.</li>
+<li>If you have a GPU: compare two of your GEMM variants with 50 interleaved runs each, locked clocks and a stated cache state, and write a one-paragraph result.</li>
+</ol>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) gives roughly 60–70% false positives with blocked ordering and about 5% with interleaving.</li>
+<li>(2) finds about 60–70 runs, consistent with the formula.</li>
+<li>(3) reports the GPU, driver, clocks, cache state, n, medians and interquartile ranges, the shift as a percentage, and the p-value.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Measure on the device with events around batched launches, after warm-up, with a deliberate cache state and locked or recorded clocks, interleaving the candidates. Compare with Mann–Whitney: $U = R_1 - n_1(n_1+1)/2$, $\mu = n_1n_2/2$, tie-corrected $\sigma^2$, $z$ with a continuity correction, $p = \operatorname{erfc}(|z|/\sqrt2)$; estimate the size with the Hodges–Lehmann shift, the median pairwise difference. A p-value is not the probability of being faster; report the shift too. Plan $n \approx 2(z_{\alpha/2} + z_\beta)^2 (s/\delta)^2$ (about 66 runs per kernel for 1% against 2% noise), don't peek, and correct for many comparisons (Bonferroni, Benjamini–Hochberg, or a fresh re-measurement of the finalists).</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Warm-up, cache state and clocks controlled and recorded.</li>
+<li>Interleaved or randomised order.</li>
+<li>Sample size chosen in advance from measured noise.</li>
+<li>Median, spread, shift and p-value reported together.</li>
+<li>Multiple comparisons corrected, finalists re-measured.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Hoefler, R. Belli, "Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses when Reporting Performance Results", SC 2015.</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Best Practices Guide</em>, the chapter on performance metrics and timing.</li>
+<li><strong>Optional:</strong> M. Hollander, D. A. Wolfe, E. Chicken, <em>Nonparametric Statistical Methods</em>, 3rd ed., Wiley, 2013, the chapter on the two-sample location problem.</li>
+<li><strong>Optional:</strong> A. Georges, D. Buytaert, L. Eeckhout, "Statistically Rigorous Java Performance Evaluation", OOPSLA 2007.</li>
+</ul>
+</section>

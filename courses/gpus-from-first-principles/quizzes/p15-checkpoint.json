@@ -1,0 +1,85 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which hazards does compute-sanitizer's racecheck look for?",
+   "options": [
+    "Shared-memory hazards between threads of a block",
+    "Global-memory races between blocks",
+    "Host–device races",
+    "All data races"
+   ],
+   "answer": 0,
+   "explanation": "Ordering through global memory needs the memory model."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Hazardous words in a 16 × 16 shared-memory transpose with no barrier between writes and reads?",
+   "answer": 240,
+   "tolerance": 0,
+   "explanation": "256 − 16 off-diagonal words."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "ULP distance between 0x3F800000 (1.0) and 0x3F7FFFFF?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "0x3F7FFFFF is the float just below 1.0."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Which test data makes an indexing bug show up as an exact mismatch, independent of summation order?",
+   "options": [
+    "Small integers whose partial sums stay below 2²⁴",
+    "Standard normal values",
+    "Values near the largest float",
+    "Random subnormals"
+   ],
+   "answer": 0,
+   "explanation": "Exact data takes rounding out of the comparison."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Fifty independent comparisons at α = 0.05 with no real differences. Probability of at least one false positive?",
+   "answer": 0.9230550247232868,
+   "tolerance": "0.5%",
+   "explanation": "1 − 0.95⁵⁰."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Two identical kernels are timed all-A-then-all-B while the GPU warms up. What happens to a Mann–Whitney test?",
+   "options": [
+    "It often reports a significant difference that doesn't exist",
+    "Nothing: the test is robust to drift",
+    "It always returns p = 1",
+    "It becomes more powerful"
+   ],
+   "answer": 0,
+   "explanation": "Rank tests are robust to outliers, not to confounding; interleave."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which pairings of compute-sanitizer tool and finding are right? Select all that apply.",
+   "options": [
+    "memcheck: out-of-bounds accesses",
+    "initcheck: reads of uninitialised global memory",
+    "synccheck: barriers not reached by every thread of the block",
+    "racecheck: races through global memory between blocks"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "racecheck checks shared memory only."
+  }
+ ]
+}

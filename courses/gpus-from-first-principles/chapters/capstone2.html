@@ -1,0 +1,27 @@
+<div class="paper-ref">
+<div class="k">Capstone II · Paged decode attention</div>
+The kernel that sets every LLM server's speed per token, as a specification you must meet exactly: paged caches and split-KV merges (14.1), grouped-query heads, sliding windows and soft-capping, tested and measured the way Part 15 teaches.
+</div>
+
+<h2>Build</h2>
+<p>Implement <code>paged_decode</code>, specified in full in the judged problem below. For each sequence in a batch, each query head attends to that sequence's keys and values, which live in a paged cache: flat arrays of physical blocks, reached through a per-sequence block table whose unused entries are −1. Query heads share KV heads in groups (grouped-query attention); a sliding window can restrict attention to the last tokens; scores can be soft-capped with tanh; and the attended range is divided into splits whose log-sum-exp values you return alongside the merged result, exactly as a split-KV kernel's first pass would write them for its second.</p>
+<p>It runs on the CPU in Python or C++, in double precision, because the goal is the specification: every index, mask and merge right on inputs you haven't seen. A real kernel that matches this reference within the tolerances of 15.2 is then a performance problem only.</p>
+
+<h2>How it's checked</h2>
+<ul>
+<li><strong>Hidden inputs</strong>: batches of up to 8 sequences with physical blocks shared between sequences, padded block tables, slots past each sequence's length filled with unrelated data, windows from 1 token to longer than the sequence, soft caps on and off, and split counts from 1 to more than the attended tokens.</li>
+<li><strong>Exact</strong>: every per-split log-sum-exp, the merged log-sum-exp and every output element within 10⁻⁶ relative of the reference.</li>
+<li><strong>Complete</strong>: every hidden test must pass (not just most of them), in Python or C++.</li>
+</ul>
+
+<h2>The report (the write-up)</h2>
+<p>Write it as the design document for the CUDA kernel you would build from your reference. Cover:</p>
+<ol>
+<li><strong>Mapping</strong>: which CTA computes what, how query heads are grouped by KV head, and how the split count is chosen from the batch, the sequence lengths and the SM count (14.1).</li>
+<li><strong>Traffic</strong>: the bytes read per decoding step for one realistic shape (for example Llama-3-70B at an 8,192-token context and batch 16), and the time that implies at your GPU's bandwidth.</li>
+<li><strong>The spec's traps</strong>: which details your first attempt got wrong (padding, length masking, the window's first token, the soft cap, the split ranges), and which hidden test exposed each.</li>
+<li><strong>Verification and measurement</strong>: how you would test the CUDA kernel against this reference (oracle, tolerance and input suite, 15.2) and benchmark it against a library kernel (protocol and statistics, 15.3).</li>
+</ol>
+
+<h2>Going further</h2>
+<p>Build the CUDA version on your own GPU: one CTA per (sequence, KV head, split), the group's query heads processed together, vectorised 16-byte loads of every key and value row, a second kernel for the merge, and a bandwidth target of 70% of your card's measured peak at long contexts. Check it against your reference with the tolerances of 15.2, then compare it with a production paged-attention kernel (vLLM's or FlashInfer's) using the protocol of 15.3.</p>

@@ -1,0 +1,90 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Baseline times (3, 4), candidate times (1, 2). What is U?",
+   "answer": 4.0,
+   "tolerance": 0,
+   "explanation": "All four pairs have the baseline slower."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Ten independent comparisons, each at α = 0.05, none with a real difference. Probability of at least one 'significant' result?",
+   "answer": 0.4012630607616213,
+   "tolerance": "0.5%",
+   "explanation": "1 − 0.95¹⁰."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Bonferroni threshold for 25 comparisons at a family-wise α of 0.05?",
+   "answer": 0.002,
+   "tolerance": 0,
+   "explanation": "α / m."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A comparison gives p = 0.03. What does that mean?",
+   "options": [
+    "If the kernels were identical, a difference at least this extreme would occur about 3% of the time",
+    "There's a 97% chance the candidate is faster",
+    "The candidate is 3% faster",
+    "The result will replicate 97% of the time"
+   ],
+   "answer": 0,
+   "explanation": "Report the shift as well: significance isn't size."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why interleave the candidates' runs rather than running all of A and then all of B?",
+   "options": [
+    "So drift during the session (clocks, temperature) affects both equally",
+    "It's faster",
+    "It warms the cache",
+    "The U test requires alternating samples"
+   ],
+   "answer": 0,
+   "explanation": "Blocked order turns drift into a fake difference."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Runs per kernel to detect a 0.5% speed-up against 1% noise at α = 0.05 with 80% power, using 2(z_{α/2} + z_β)²(s/δ)²?",
+   "answer": 62.79102809780001,
+   "tolerance": "2%",
+   "explanation": "2 × (1.96 + 0.84)² × 4 ≈ 63."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Baseline (10, 12), candidate (9, 10). The Hodges–Lehmann shift?",
+   "answer": 1.5,
+   "tolerance": 0,
+   "explanation": "Differences 1, 0, 3, 2; the median is 1.5."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which belong in a benchmark report? Select all that apply.",
+   "options": [
+    "The GPU, driver and clock settings",
+    "The cache state and how it was set",
+    "The number of runs and their order",
+    "The median, spread, shift and p-value",
+    "Only the fastest run"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "The fastest run alone says nothing about typical performance or noise."
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "title": "GPUs from First Principles",
  "tagline": "For future GPU performance and GPU compiler engineers.",
- "description": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain.",
+ "description": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain, then on through all of PMPP, the SM's microarchitecture, Hopper and Blackwell, inference kernels, and the testing and statistics that make results trustworthy.",
  "chips": [
   "SIMT",
   "Coalescing",
@@ -10,7 +10,10 @@
   "Roofline",
   "GEMM",
   "Tensor cores",
-  "PTX/SASS"
+  "PTX/SASS",
+  "TMA & wgmma",
+  "FP8/FP4",
+  "Inference kernels"
  ],
  "companions": [
   {
@@ -52,6 +55,12 @@
    "title": "Fused attention",
    "runs": "Part 8",
    "summary": "FlashAttention-style kernel on your own GEMM tiles and reductions."
+  },
+  {
+   "id": "Capstone II",
+   "title": "Paged decode attention",
+   "runs": "Parts 13–16",
+   "summary": "A serving engine's decode attention, specification-exact on hidden inputs: paged caches, GQA, windows, soft caps and split-KV merges."
   }
  ],
  "parts": [
@@ -4385,6 +4394,181 @@
      "id": "p14-checkpoint",
      "title": "Part 14 checkpoint",
      "summary": "Inference kernels: caches, quantised weights, experts and drafts."
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "n": 15,
+   "title": "Correctness and measurement",
+   "summary": "How to know a kernel is right and how to know it is faster: races and the memory model with compute-sanitizer, numerical testing with oracles, ULPs and error bounds, and benchmarking with real statistics.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "15-1",
+     "title": "Races, the memory model and compute-sanitizer",
+     "summary": "Hazards and happens-before, barrier epochs, warp-synchronous code, message passing between blocks, and what each sanitizer tool can see.",
+     "coding": [
+      "race-detect"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bugs that pass a thousand tests"
+      ],
+      [
+       "First principles",
+       "happens-before, epochs, the tools, fences"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "lucky tests, divergent barriers"
+      ],
+      [
+       "Lab",
+       "find the races"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Compute Sanitizer, Lustig et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "15-2",
+     "title": "Testing numerical kernels",
+     "summary": "Oracles, ULPs and mixed tolerances, worst-case and probabilistic error bounds, exact and metamorphic tests, and an input suite.",
+     "coding": [
+      "ulp-diff"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "rounding versus bugs"
+      ],
+      [
+       "First principles",
+       "oracles, metrics, bounds, suites"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "fixed tolerances, shared rounding"
+      ],
+      [
+       "Lab",
+       "test a kernel properly"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Higham, Higham and Mary"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "15-3",
+     "title": "Benchmarking with statistics",
+     "summary": "Controlling warm-up, caches, clocks and drift; Mann–Whitney and Hodges–Lehmann; sample sizes; and multiple comparisons in autotuning.",
+     "coding": [
+      "bench-compare"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "it looked faster"
+      ],
+      [
+       "First principles",
+       "measuring, U test, power, many tests"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "peeking, blocked order"
+      ],
+      [
+       "Lab",
+       "is it really faster?"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Hoefler and Belli, Georges et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p15-checkpoint",
+     "title": "Part 15 checkpoint",
+     "summary": "Correctness and measurement: races, tolerances and statistics."
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "n": 16,
+   "title": "Capstone II: serving attention",
+   "summary": "The decode-attention kernel of an LLM server as an exact specification: paged caches, grouped-query heads, sliding windows, soft-capping and split-KV merges, verified on hidden inputs, with a design document for the CUDA kernel.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "milestone",
+     "id": "capstone2",
+     "title": "Capstone II: Paged decode attention",
+     "summary": "Meet a serving engine's decode-attention specification exactly on hidden inputs, then write the design document for the CUDA kernel: mapping, traffic, traps, verification and measurement.",
+     "project": "Capstone II",
+     "coding": [
+      "paged-decode"
+     ],
+     "coding_pass": 1.0,
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Mapping: which CTA computes what, how query heads are grouped by KV head, and how you choose the split count from the batch, the sequence lengths and the SM count.",
+       "Traffic: bytes read per decoding step for one realistic shape, and the time that implies at your GPU's bandwidth.",
+       "The spec's traps: which details your first attempt got wrong, and which hidden test exposed each.",
+       "Verification and measurement: the oracle, tolerance and input suite you would use for the CUDA kernel, and the benchmark protocol against a library kernel."
+      ]
+     }
     }
    ]
   }

@@ -1,0 +1,99 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Classify",
+   "statement": "<p>Trace (thread, operation, word): (0, W, 4), (1, R, 4), (2, W, 4), then all three threads pass a barrier, then (2, R, 4).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many distinct hazards are there on word 4?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "If the barrier is moved to just after thread 0's write (and thread 2's final read follows a second barrier), how many?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Thread 1's read follows thread 0's write in the same epoch.",
+    "Thread 2's write follows both a read and a write by other threads."
+   ],
+   "solution": "<p>(a) RAW, WAR and WAW: [[4, 0], [4, 1], [4, 2]]. (b) Thread 0's write is now ordered before everything else, leaving only thread 2's write after thread 1's read: [[4, 1]].</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Transposes",
+   "statement": "<p>An n × n tile is transposed through shared memory by n² threads: thread t writes word t, then reads word n·(t mod n) + ⌊t/n⌋.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Hazardous words for n = 8 without a barrier?",
+     "answer": 56,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With a barrier between the phases?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Hazardous words for n = 32 without a barrier?",
+     "answer": 992,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "A word is safe only if the thread that writes it also reads it."
+   ],
+   "solution": "<p>n² − n off-diagonal words: 56 for n = 8 and 992 for n = 32; the barrier removes them all.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A warp-synchronous tail",
+   "statement": "<p>A one-warp block finishes a reduction with s[l] += s[l + off] for lanes l &lt; off, for off = 16, 8, 4, 2, 1, with no synchronisation (each step's lanes read s[l], read s[l + off], then write s[l], step after step).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "On how many words does the detector report a hazard?",
+     "answer": 15,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With __syncwarp() (a barrier for this block) after every step?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Step 1 is safe: s[16..31] aren't written in it.",
+    "Each later step reads words written by other lanes in an earlier step of the same epoch."
+   ],
+   "solution": "<p>Words [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]: 8 + 4 + 2 + 1 = 15. With a barrier between steps, each step's reads are ordered after the previous step's writes, and there are no hazards.</p>"
+  }
+ ]
+}

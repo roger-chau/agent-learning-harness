@@ -1,0 +1,93 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "ULP distance between the FP32 patterns 0x3F800000 (1.0) and 0x3F800005?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "Consecutive patterns of one sign are consecutive floats."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "ULP distance between −1.0 and +1.0 in FP32?",
+   "answer": 2130706432,
+   "tolerance": 0,
+   "explanation": "Both are 0x3F800000 steps from zero."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why is a ULP tolerance a poor test for a sum whose exact value is 0?",
+   "options": [
+    "Errors that are tiny relative to the inputs are enormous in ULPs near zero",
+    "ULPs aren't defined at zero",
+    "Zero has two encodings",
+    "Sums are always exact"
+   ],
+   "answer": 0,
+   "explanation": "Scale a reduction's tolerance by the magnitudes summed."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Worst-case error bound for recursive FP32 summation of 1,024 terms with Σ|x| = 100?",
+   "answer": 0.006097555160522461,
+   "tolerance": "1%",
+   "explanation": "(n − 1)·u·Σ|x| with u = 2⁻²⁴."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A and B hold integers in {−2, …, 2} with K = 4,096 and FP32 accumulation. Why is every element of C exact?",
+   "options": [
+    "Every partial sum is an integer of magnitude at most 16,384, below 2²⁴, so no addition rounds",
+    "FP32 is exact for small numbers",
+    "Tensor cores round to nearest",
+    "Errors cancel"
+   ],
+   "answer": 0,
+   "explanation": "Any difference from an integer reference is a bug."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which relations hold exactly for C = AB computed in floating point, whatever the summation order inside the kernel? Select all that apply.",
+   "options": [
+    "Scaling A by 2ᵏ scales C by 2ᵏ, barring overflow and underflow",
+    "Permuting the rows of A permutes the rows of C",
+    "Appending zero columns to A and zero rows to B leaves every value of C unchanged",
+    "Reversing the K loop leaves C bitwise unchanged"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Reordering a sum changes its rounding."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Unit roundoff u of BF16 (8 significant bits)?",
+   "answer": 0.00390625,
+   "tolerance": 0,
+   "explanation": "u = 2⁻⁸."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "A kernel that reduces with floating-point atomics fails a bitwise comparison now and then. What's the right response?",
+   "options": [
+    "Compare against a rounding-error bound, or make the reduction deterministic",
+    "Loosen the tolerance until it passes",
+    "Run the test until it passes",
+    "Switch the reference to FP32"
+   ],
+   "answer": 0,
+   "explanation": "Atomic reductions reorder sums from run to run."
+  }
+ ]
+}
