@@ -121,24 +121,24 @@
      "type": "single",
      "prompt": "After those steps, which lanes hold the full sum?",
      "options": [
-      "all lanes",
       "lane 0 only",
+      "even lanes",
       "lane 31 only",
-      "even lanes"
+      "all lanes"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "To leave the sum in every lane instead, use…",
      "options": [
-      "__shfl_up_sync",
       "__shfl_xor_sync (a butterfly)",
-      "__ballot_sync",
-      "__syncwarp"
+      "__shfl_up_sync",
+      "__syncwarp",
+      "__ballot_sync"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -251,13 +251,13 @@
      "prompt": "Which of these give bit-identical float results on every run?",
      "options": [
       "A second kernel summing the partials in a fixed order",
+      "Each block atomicAdd-ing into one of 8 accumulators chosen by blockIdx % 8, then summing the 8",
       "Each block atomicAdd-ing its partial into the result",
-      "The last-block-done pattern, where the last block sums the partials in index order",
-      "Each block atomicAdd-ing into one of 8 accumulators chosen by blockIdx % 8, then summing the 8"
+      "The last-block-done pattern, where the last block sums the partials in index order"
      ],
      "answer": [
       0,
-      2
+      3
      ]
     }
    ],

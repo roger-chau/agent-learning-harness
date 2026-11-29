@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "A pointer chase shows a step at 2 MB that doesn't match any documented cache size. One plausible explanation?",
    "options": [
+    "Warp divergence",
     "TLB reach: page-walk latency appears once the footprint spans more pages than the TLB maps",
     "Shared memory bank conflicts",
-    "Warp divergence",
     "Instruction-cache misses"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Separate it by changing the page size or the stride across pages."
   },
   {
@@ -57,16 +57,16 @@
    "prompt": "Which are true of NVIDIA's L1 data cache on recent GPUs? Select all that apply.",
    "options": [
     "Lines are 128 bytes with 32-byte sectors",
-    "Misses fetch only the missing sectors",
     "Global stores write through to L2",
+    "It's separate from the read-only data path since Volta",
     "It shares SRAM with shared memory",
-    "It's separate from the read-only data path since Volta"
+    "Misses fetch only the missing sectors"
    ],
    "answer": [
     0,
     1,
-    2,
-    3
+    3,
+    4
    ],
    "explanation": "Since Volta, the L1 and the texture/read-only path are unified."
   }

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "First test for a sequence:",
    "options": [
-    "differences",
+    "primes",
     "digit reversal",
-    "primes"
+    "differences"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Constant second differences mean…",
    "options": [
-    "a quadratic",
+    "Fibonacci",
     "geometric",
-    "Fibonacci"
+    "a quadratic"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "1, 1, 2, 3, 5, 8 is…",
    "options": [
+    "squares",
     "Fibonacci",
-    "primes",
-    "squares"
+    "primes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "When arithmetic tests fail, look at…",
    "options": [
     "the digits",
-    "nothing",
-    "ratios again"
+    "ratios again",
+    "nothing"
    ],
    "answer": 0,
    "explanation": ""
@@ -55,8 +55,8 @@
    "prompt": "Time per sequence question:",
    "options": [
     "≤ 30 s, then guess",
-    "unlimited",
-    "5 minutes"
+    "5 minutes",
+    "unlimited"
    ],
    "answer": 0,
    "explanation": ""

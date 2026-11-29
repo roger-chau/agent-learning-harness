@@ -14,8 +14,8 @@
      "options": [
       "INT_MAX + 1 (int)",
       "UINT_MAX + 1u (unsigned)",
-      "1 << 40 with a 32-bit int",
-      "reading a float's bits via *(int*)&f"
+      "reading a float's bits via *(int*)&f",
+      "1 << 40 with a 32-bit int"
      ],
      "answer": [
       0,
@@ -52,8 +52,8 @@
      "prompt": "Ordered keys with range queries (all keys between a and b):",
      "options": [
       "map",
-      "unordered_map",
-      "vector unsorted"
+      "vector unsorted",
+      "unordered_map"
      ],
      "answer": 0
     }
@@ -74,22 +74,22 @@
      "type": "single",
      "prompt": "Why can Clang at -O2 return false for add_overflows(INT_MAX, 1)?",
      "options": [
-      "signed overflow is UB, so the compiler may assume a + b can't wrap and fold the comparisons",
       "a compiler bug",
+      "signed overflow is UB, so the compiler may assume a + b can't wrap and fold the comparisons",
       "integer promotion"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Correct check?",
      "options": [
-      "__builtin_add_overflow or test against INT_MAX − b before adding",
       "use long",
-      "compare s with 0"
+      "compare s with 0",
+      "__builtin_add_overflow or test against INT_MAX − b before adding"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -108,22 +108,22 @@
      "type": "single",
      "prompt": "What can happen at -O2?",
      "options": [
+      "compile error",
       "the loop never ends: the load is hoisted (data race = UB)",
-      "works always",
-      "compile error"
+      "works always"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "std::atomic<bool> with acquire/release",
+      "a sleep",
       "volatile",
-      "a sleep"
+      "std::atomic<bool> with acquire/release"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -221,14 +221,14 @@
      "type": "multi",
      "prompt": "Problems?",
      "options": [
-      "i >= 0 is always true for size_t: the loop never ends",
-      "v.size() − 1 underflows to SIZE_MAX if v is empty",
+      "nothing",
       "it skips v[0]",
-      "nothing"
+      "v.size() − 1 underflows to SIZE_MAX if v is empty",
+      "i >= 0 is always true for size_t: the loop never ends"
      ],
      "answer": [
-      0,
-      1
+      2,
+      3
      ]
     }
    ],

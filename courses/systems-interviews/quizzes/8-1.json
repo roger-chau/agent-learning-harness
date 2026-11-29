@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Main spins on <code>while (!data_ready) {}</code>, and a UART ISR sets <code>data_ready = 1</code>. It works at -O0 and hangs at -O2. Why, and what's the minimal fix?",
    "options": [
-    "The optimiser loads data_ready once and spins on a register; declare it volatile (or atomic) so every iteration reloads it",
     "The ISR never runs at -O2; raise its priority",
-    "The write is stuck in the cache; add a cache flush in the ISR",
-    "The loop is too fast; add a delay"
+    "The loop is too fast; add a delay",
+    "The optimiser loads data_ready once and spins on a register; declare it volatile (or atomic) so every iteration reloads it",
+    "The write is stuck in the cache; add a cache flush in the ISR"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Nothing in the loop body writes data_ready, so the compiler may hoist the load. volatile (or an atomic load) makes each access happen. A Cortex-M without a data cache has no coherence issue here."
   },
   {
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "A driver uses <code>__disable_irq(); update(); __enable_irq();</code>. After a refactor, its caller wraps the call in the same pair, and the caller's data is occasionally corrupted. Why?",
    "options": [
-    "The inner __enable_irq() re-enables interrupts inside the caller's critical section; save PRIMASK on entry and restore it on exit",
-    "Disabling interrupts twice faults",
+    "Interrupts stay disabled forever",
     "The compiler reorders the calls",
-    "Interrupts stay disabled forever"
+    "The inner __enable_irq() re-enables interrupts inside the caller's critical section; save PRIMASK on entry and restore it on exit",
+    "Disabling interrupts twice faults"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Blind enable doesn't nest. Restoring the saved PRIMASK leaves interrupts masked if they were masked on entry."
   },
   {
@@ -69,12 +69,12 @@
    "type": "single",
    "prompt": "Every UART interrupt runs the handler twice; on the second run the status register shows nothing to do. The handler clears the flag as its last statement. What's going on?",
    "options": [
-    "The clearing write is still in a write buffer at exception return, so the IRQ re-pends; clear early and read back (or DSB) before returning",
+    "The vector table has a duplicate entry",
     "The UART sends every byte twice",
-    "Tail-chaining always runs a handler twice",
-    "The vector table has a duplicate entry"
+    "The clearing write is still in a write buffer at exception return, so the IRQ re-pends; clear early and read back (or DSB) before returning",
+    "Tail-chaining always runs a handler twice"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Peripheral writes are posted. If the interrupt line is still asserted when the handler returns, the NVIC sets the pending bit again. ARM's own guidance is to make sure the clear has taken effect before exception return."
   },
   {
@@ -90,15 +90,15 @@
    "type": "multi",
    "prompt": "On a Cortex-M4, which of these correctly share a 32-bit event count that both main and an ISR increment? Select all that apply.",
    "options": [
-    "In main, save PRIMASK, disable interrupts, increment, restore PRIMASK",
     "In main, an LDREX/STREX retry loop",
     "Declaring the counter volatile",
-    "Giving main and the ISR separate counters and summing them when reading",
-    "C11 atomic_fetch_add on an _Atomic counter"
+    "In main, save PRIMASK, disable interrupts, increment, restore PRIMASK",
+    "C11 atomic_fetch_add on an _Atomic counter",
+    "Giving main and the ISR separate counters and summing them when reading"
    ],
    "answer": [
     0,
-    1,
+    2,
     3,
     4
    ],

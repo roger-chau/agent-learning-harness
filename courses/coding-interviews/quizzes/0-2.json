@@ -6,9 +6,9 @@
    "type": "single",
    "prompt": "n ≤ 10⁵ suggests…",
    "options": [
-    "O(n²)",
+    "O(2ⁿ)",
     "O(n log n) or better",
-    "O(2ⁿ)"
+    "O(n²)"
    ],
    "answer": 1,
    "explanation": "10¹⁰ operations is too many."
@@ -31,10 +31,10 @@
    "prompt": "x in some_list in Python costs…",
    "options": [
     "O(1)",
-    "O(n)",
-    "O(log n)"
+    "O(log n)",
+    "O(n)"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "Linear scan; use a set."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "The space complexity of recursion includes…",
    "options": [
+    "nothing",
     "only heap allocations",
-    "the call stack depth times the frame size",
-    "nothing"
+    "the call stack depth times the frame size"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "Deep recursion uses stack."
   },
   {
@@ -55,10 +55,10 @@
    "prompt": "You reach O(n) for a problem that must read every element. You should…",
    "options": [
     "keep optimising the asymptotics",
-    "say it's optimal, then discuss constants or space if asked",
-    "switch languages"
+    "switch languages",
+    "say it's optimal, then discuss constants or space if asked"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "Know when you're done."
   }
  ]

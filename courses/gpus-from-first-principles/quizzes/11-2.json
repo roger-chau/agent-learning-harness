@@ -7,8 +7,8 @@
    "prompt": "A parent kernel writes results to global memory and then launches a child grid that reads them. Is that safe?",
    "options": [
     "Yes: global writes made before the launch are visible to the child",
-    "No: children can't read the parent's global memory",
     "Only with a device-side cudaDeviceSynchronize",
+    "No: children can't read the parent's global memory",
     "Only for shared memory"
    ],
    "answer": 0,
@@ -20,9 +20,9 @@
    "prompt": "Under CUDA 12's dynamic-parallelism model, how should a parent run work that needs its children's results?",
    "options": [
     "Put that work in a tail launch (or a later kernel), which runs after the parent grid and all its work complete",
+    "Use __syncthreads()",
     "Call cudaDeviceSynchronize in device code",
-    "Spin-wait on a flag in global memory",
-    "Use __syncthreads()"
+    "Spin-wait on a flag in global memory"
    ],
    "answer": 0,
    "explanation": "Device-side synchronization was removed; tail launches express the continuation."
@@ -32,12 +32,12 @@
    "type": "single",
    "prompt": "Each of 100,000 threads launches a one-block child grid. What's the likely result?",
    "options": [
+    "The same speed as one big launch",
     "Huge launch overhead, possibly exhausting the pending-launch buffer, and an under-filled GPU",
-    "Optimal load balance",
     "A compile error",
-    "The same speed as one big launch"
+    "Optimal load balance"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Launch once per block from one thread, with enough work per child grid, or avoid device launches."
   },
   {

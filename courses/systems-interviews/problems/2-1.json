@@ -148,11 +148,11 @@
      "type": "single",
      "prompt": "Why does malloc itself return fast?",
      "options": [
+      "it uses the stack",
       "pages are mapped lazily on first touch",
-      "memory is pre-zeroed",
-      "it uses the stack"
+      "memory is pre-zeroed"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -171,22 +171,22 @@
      "type": "single",
      "prompt": "Where do the pages live?",
      "options": [
-      "on socket 1's memory (first-touch policy)",
       "on socket 0's memory",
-      "split evenly"
+      "split evenly",
+      "on socket 1's memory (first-touch policy)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "initialise on the node that will use it, or bind with numactl / mbind",
       "use more threads",
-      "huge pages alone"
+      "huge pages alone",
+      "initialise on the node that will use it, or bind with numactl / mbind"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

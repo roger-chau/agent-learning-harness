@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Stable rolling variance:",
    "options": [
-    "centre / Welford",
+    "doubles always fine",
     "E[x²] − E[x]²",
-    "doubles always fine"
+    "centre / Welford"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Top of book in Python:",
    "options": [
+    "list scan",
     "dict + lazy heap",
-    "sort every update",
-    "list scan"
+    "sort every update"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "L2 updates usually carry…",
    "options": [
-    "new level totals (check the spec)",
+    "trades",
     "always deltas",
-    "trades"
+    "new level totals (check the spec)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "pi[i] is…",
    "options": [
-    "the longest proper prefix of s[:i+1] that is also its suffix",
     "the count of matches",
-    "the next index"
+    "the next index",
+    "the longest proper prefix of s[:i+1] that is also its suffix"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Rolling hash makes each window's hash…",
    "options": [
     "O(1) from the previous one",
-    "O(L)",
-    "O(log L)"
+    "O(log L)",
+    "O(L)"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "The separator '#' in s + '#' + t…",
    "options": [
-    "stops matches crossing the boundary",
     "speeds up hashing",
-    "is decoration"
+    "is decoration",
+    "stops matches crossing the boundary"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Longest repeated substring:",
    "options": [
     "binary search on length + rolling hash",
-    "KMP once",
-    "DP over pairs only"
+    "DP over pairs only",
+    "KMP once"
    ],
    "answer": 0,
    "explanation": ""

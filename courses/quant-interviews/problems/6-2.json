@@ -174,11 +174,11 @@
      "type": "single",
      "prompt": "Optimal to exercise early?",
      "options": [
-      "Never",
       "When deep in the money",
-      "At expiry minus one day"
+      "At expiry minus one day",
+      "Never"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

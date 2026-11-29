@@ -12,14 +12,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
+      "Find many dictionary words in a letter grid",
       "Autocomplete: all words starting with a typed prefix",
       "Is this exact word in a fixed set? (single lookups)",
-      "Find many dictionary words in a letter grid",
       "Maximum XOR of two numbers in an array"
      ],
      "answer": [
       0,
-      2,
+      1,
       3
      ]
     }
@@ -68,10 +68,10 @@
      "type": "single",
      "prompt": "search(\"app\")?",
      "options": [
-      "False",
-      "True"
+      "True",
+      "False"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -109,8 +109,8 @@
      "prompt": "How does this depend on the number of stored words?",
      "options": [
       "Not at all",
-      "Linearly",
-      "Logarithmically"
+      "Logarithmically",
+      "Linearly"
      ],
      "answer": 0
     }
@@ -151,11 +151,11 @@
      "type": "single",
      "prompt": "At a '.', the search…",
      "options": [
-      "branches into every child (DFS)",
       "fails",
-      "skips the character"
+      "skips the character",
+      "branches into every child (DFS)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -190,11 +190,11 @@
      "type": "single",
      "prompt": "Per query, at each bit the walk…",
      "options": [
-      "prefers the child with the opposite bit",
       "prefers the same bit",
+      "prefers the child with the opposite bit",
       "goes left"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -213,26 +213,26 @@
      "type": "single",
      "prompt": "What makes the per-word DFS slow?",
      "options": [
-      "Shared prefixes are explored again for every word",
       "The grid is too large to read",
-      "Hashing cost"
+      "Hashing cost",
+      "Shared prefixes are explored again for every word"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "multi",
      "prompt": "Which refinements help the trie solution?",
      "options": [
-      "Store the word at its end node",
       "Remove a word once found",
-      "Prune trie branches that become empty",
-      "Sort the grid"
+      "Store the word at its end node",
+      "Sort the grid",
+      "Prune trie branches that become empty"
      ],
      "answer": [
       0,
       1,
-      2
+      3
      ]
     }
    ],

@@ -19,8 +19,8 @@
    "prompt": "Take-home order:",
    "options": [
     "correct + tested → fast + measured → documented",
-    "fast first",
-    "docs first"
+    "docs first",
+    "fast first"
    ],
    "answer": 0,
    "explanation": ""
@@ -31,8 +31,8 @@
    "prompt": "A strong CV bullet has…",
    "options": [
     "numbers, method, verification",
-    "adjectives",
-    "buzzwords"
+    "buzzwords",
+    "adjectives"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Your differentiator:",
    "options": [
+    "certifications",
     "measured performance-engineering stories",
-    "breadth only",
-    "certifications"
+    "breadth only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "During coding rounds…",
    "options": [
-    "narrate your reasoning",
     "stay silent",
-    "type fast"
+    "type fast",
+    "narrate your reasoning"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

@@ -12,10 +12,10 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
+      "Minimum cost to merge adjacent stones",
       "Burst balloons",
-      "Matrix-chain multiplication order",
       "Longest increasing subsequence",
-      "Minimum cost to merge adjacent stones"
+      "Matrix-chain multiplication order"
      ],
      "answer": [
       0,
@@ -48,12 +48,12 @@
      "type": "single",
      "prompt": "Which balloon is burst last in the optimal order?",
      "options": [
-      "8",
-      "3",
       "1",
-      "5"
+      "3",
+      "5",
+      "8"
      ],
-     "answer": 0
+     "answer": 3
     }
    ],
    "hints": [
@@ -123,14 +123,14 @@
      "type": "multi",
      "prompt": "Which orders are valid?",
      "options": [
+      "i ascending, j ascending",
       "by increasing length",
       "i descending, j ascending",
-      "i ascending, j ascending",
       "any order"
      ],
      "answer": [
-      0,
-      1
+      1,
+      2
      ]
     }
    ],
@@ -207,8 +207,8 @@
      "prompt": "Recurrence?",
      "options": [
       "max(p[i] − dp[i+1][j], p[j] − dp[i][j−1])",
-      "p[i] + p[j]",
-      "max(dp[i+1][j], dp[i][j−1])"
+      "max(dp[i+1][j], dp[i][j−1])",
+      "p[i] + p[j]"
      ],
      "answer": 0
     }

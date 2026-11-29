@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "A vector holding Circles, Squares and Triangles drawn by a loop:",
      "options": [
-      "virtual functions (or variant)",
       "CRTP",
+      "virtual functions (or variant)",
       "templates only"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "A tick handler whose strategy type is fixed per binary, in the hot path:",
      "options": [
-      "templates / CRTP",
+      "std::function",
       "virtual",
-      "std::function"
+      "templates / CRTP"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -96,10 +96,10 @@
      "type": "single",
      "prompt": "Can the compiler devirtualise x.f()?",
      "options": [
-      "Yes: no class can derive from Fast",
-      "No"
+      "No",
+      "Yes: no class can derive from Fast"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -118,11 +118,11 @@
      "type": "single",
      "prompt": "Result?",
      "options": [
-      "link error: undefined reference (never instantiated for that type)",
+      "compile error in the header",
       "works",
-      "compile error in the header"
+      "link error: undefined reference (never instantiated for that type)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -130,8 +130,8 @@
      "prompt": "Fixes?",
      "options": [
       "define it in the header, or explicitly instantiate the needed types in the .cpp",
-      "mark it inline only",
-      "use virtual"
+      "use virtual",
+      "mark it inline only"
      ],
      "answer": 0
     }
@@ -152,10 +152,10 @@
      "type": "single",
      "prompt": "Does constructing it allocate?",
      "options": [
-      "Yes: the capture exceeds the small buffer",
-      "No"
+      "No",
+      "Yes: the capture exceeds the small buffer"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",

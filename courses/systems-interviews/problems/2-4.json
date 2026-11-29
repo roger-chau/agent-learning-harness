@@ -79,19 +79,19 @@
      "type": "single",
      "prompt": "Why not find-and-erase in a heap?",
      "options": [
-      "O(n) search per cancel",
+      "it's fine",
       "heaps can't store ints",
-      "it's fine"
+      "O(n) search per cancel"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "multi",
      "prompt": "O(1)/O(log n) designs?",
      "options": [
-      "lazy deletion with an id→order map",
       "price levels with intrusive lists + id map",
+      "lazy deletion with an id→order map",
       "re-sort the book on every cancel"
      ],
      "answer": [
@@ -125,8 +125,8 @@
      "prompt": "Advantage over a std::map?",
      "options": [
       "O(1) level access, contiguous memory, no tree rebalancing",
-      "smaller always",
-      "sorted iteration"
+      "sorted iteration",
+      "smaller always"
      ],
      "answer": 0
     }
@@ -175,10 +175,10 @@
      "type": "single",
      "prompt": "Can the kernel path meet the budget?",
      "options": [
-      "No: it alone exceeds it",
-      "Yes"
+      "Yes",
+      "No: it alone exceeds it"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -205,13 +205,13 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "pre-allocated object pools",
       "std::string concatenation for logging",
       "throwing exceptions for rejected orders",
-      "binary records into an SPSC log ring"
+      "binary records into an SPSC log ring",
+      "pre-allocated object pools"
      ],
      "answer": [
-      0,
+      2,
       3
      ]
     }
@@ -232,11 +232,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
+      "exchanges require it",
       "exact equality and ordering at price levels; 0.1 + 0.2 != 0.3 in floating point",
-      "speed only",
-      "exchanges require it"
+      "speed only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

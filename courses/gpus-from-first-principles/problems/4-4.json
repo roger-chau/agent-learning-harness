@@ -40,10 +40,10 @@
      "type": "multi",
      "prompt": "For which K is every float4 aligned?",
      "options": [
-      "K = 1000",
+      "K = 1024",
       "K = 1001",
       "K = 1002",
-      "K = 1024"
+      "K = 1000"
      ],
      "answer": [
       0,
@@ -272,11 +272,11 @@
      "prompt": "When is <code>ilp: 2</code> honest?",
      "options": [
       "Whenever the kernel uses shared memory",
-      "When the loop issues the next stage's loads before the current stage's math",
       "When the kernel has two loops",
-      "Always: it's a hint"
+      "Always: it's a hint",
+      "When the loop issues the next stage's loads before the current stage's math"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [

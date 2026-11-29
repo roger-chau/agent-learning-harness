@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "A Fenwick tree needs the operation to be…",
    "options": [
-    "invertible (for range queries)",
     "commutative only",
+    "invertible (for range queries)",
     "idempotent"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Segment tree lazy tags let range updates cost…",
    "options": [
+    "O(1)",
     "O(log n)",
-    "O(n)",
-    "O(1)"
+    "O(n)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Coordinate compression maps values to…",
    "options": [
-    "ranks 1..m",
     "hashes",
+    "ranks 1..m",
     "bits"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "BIT prefix walk: i -=…",
    "options": [
+    "i // 2",
     "i & −i",
-    "1",
-    "i // 2"
+    "1"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Static range minimum with O(1) queries:",
    "options": [
+    "prefix sums",
     "sparse table",
-    "BIT",
-    "prefix sums"
+    "BIT"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

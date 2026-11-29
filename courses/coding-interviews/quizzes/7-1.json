@@ -31,8 +31,8 @@
    "prompt": "Index stick cutting by…",
    "options": [
     "cut points (plus the ends)",
-    "every position 0..n",
-    "cut costs"
+    "cut costs",
+    "every position 0..n"
    ],
    "answer": 0,
    "explanation": ""

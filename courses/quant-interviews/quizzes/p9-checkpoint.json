@@ -14,12 +14,12 @@
    "type": "single",
    "prompt": "Your passive sells are mostly filled by large aggressive buys at the back of long queues, and your 1-minute markouts are poor. Best first step?",
    "options": [
-    "Measure markouts by queue position and fill size, then reduce displayed size or widen at the back of long queues",
     "Quote more size",
     "Ignore it; the spread pays for it",
-    "Switch to market orders"
+    "Switch to market orders",
+    "Measure markouts by queue position and fill size, then reduce displayed size or widen at the back of long queues"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Find where the toxicity comes from before changing the quoting rule."
   },
   {
@@ -52,9 +52,9 @@
    "prompt": "A risk-averse trader with Almgren–Chriss costs gets a new estimate showing temporary impact η is twice as large. What happens to the schedule?",
    "options": [
     "It becomes more even (less front-loaded), because fast trading is now more expensive relative to risk",
-    "More front-loaded",
     "Unchanged",
-    "It sells everything at once"
+    "It sells everything at once",
+    "More front-loaded"
    ],
    "answer": 0,
    "explanation": "κ ≈ √(λσ²/η) falls by √2."
@@ -72,15 +72,15 @@
    "type": "multi",
    "prompt": "Which statements about execution and market making are true? Select all that apply.",
    "options": [
-    "Implementation shortfall includes the opportunity cost of unfilled shares",
-    "Under the square-root law, impact grows less than linearly with size",
+    "Back-of-queue fills tend to be more adversely selected",
     "Permanent impact changes the Almgren–Chriss schedule",
+    "Under the square-root law, impact grows less than linearly with size",
     "Inventory skew lowers P&L variance at a small cost in mean",
-    "Back-of-queue fills tend to be more adversely selected"
+    "Implementation shortfall includes the opportunity cost of unfilled shares"
    ],
    "answer": [
     0,
-    1,
+    2,
     3,
     4
    ],

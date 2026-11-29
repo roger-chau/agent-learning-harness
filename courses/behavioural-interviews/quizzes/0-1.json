@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Which bullet is strongest?",
    "options": [
-    "Cut nightly ETL runtime from 6 h to 40 min by rewriting it in Spark, saving 60% of compute cost",
+    "Helped the team improve data pipeline performance significantly",
     "Responsible for the nightly ETL pipeline",
-    "Worked with Spark, Kafka, Airflow, Python, SQL",
-    "Helped the team improve data pipeline performance significantly"
+    "Cut nightly ETL runtime from 6 h to 40 min by rewriting it in Spark, saving 60% of compute cost",
+    "Worked with Spark, Kafka, Airflow, Python, SQL"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Action, method and a measured result with a baseline; and every part of it invites a probing question you can answer."
   },
   {
@@ -20,9 +20,9 @@
    "prompt": "Where should your strongest evidence for the target role go?",
    "options": [
     "In the top third of the page, at the start of bullets",
-    "In a skills list at the bottom",
     "In a cover letter",
-    "Spread evenly so nothing stands out"
+    "Spread evenly so nothing stands out",
+    "In a skills list at the bottom"
    ],
    "answer": 0,
    "explanation": "Screens are seconds long and readers scan the left edge and the top of the page."
@@ -46,15 +46,15 @@
    "prompt": "Which formatting choices help a résumé get through screens and parsers? Select all that apply.",
    "options": [
     "One column with clear section headings",
-    "Standard fonts",
-    "Reverse chronological experience",
+    "A photo in the header (US and UK roles)",
     "Two columns with icons for each skill",
-    "A photo in the header (US and UK roles)"
+    "Standard fonts",
+    "Reverse chronological experience"
    ],
    "answer": [
     0,
-    1,
-    2
+    3,
+    4
    ],
    "explanation": "Multi-column layouts and graphics parse badly; photos are unusual and unhelpful in US and UK tech hiring."
   },
@@ -64,9 +64,9 @@
    "prompt": "You apply to both GPU kernel roles and backend roles. Best approach?",
    "options": [
     "A master document of bullets, from which you select and order a version per role family",
-    "One generic résumé for everything",
+    "List every technology you know to cover both",
     "Two completely different résumés written from scratch each time",
-    "List every technology you know to cover both"
+    "One generic résumé for everything"
    ],
    "answer": 0,
    "explanation": "Tailoring is selection and ordering, not rewriting."

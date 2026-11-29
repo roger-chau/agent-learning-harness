@@ -16,7 +16,7 @@
    "hints": ["1 − (1 − q)⁴⁰."], "solution": "<p>(a) 1 − 0.98⁴⁰ ≈ 0.554. (b) q = 0.0004; 1 − 0.9996⁴⁰ ≈ 0.0159. (c) About 5% of requests pass their p95 and get a hedge.</p>"},
   {"id": "p4", "level": 3, "title": "Retry budget", "statement": "<p>A frontend serves 30,000 requests/s to a backend at 60% of capacity. A deploy makes 20% of backend calls fail. The frontend retries each failure up to 3 times immediately.</p>",
    "parts": [{"id": "a", "type": "numeric", "prompt": "Backend calls/s with retries (assume each attempt fails independently with 20%)?", "answer": 37440, "tolerance": "2%"},
-             {"id": "b", "type": "single", "prompt": "A 10% retry budget would cap backend calls at…", "options": ["33,000/s", "30,000/s", "37,440/s", "120,000/s"], "answer": 0}],
+             {"id": "b", "type": "single", "prompt": "A 10% retry budget would cap backend calls at…", "options": ["30,000/s", "33,000/s", "37,440/s", "120,000/s"], "answer": 1}],
    "hints": ["Expected attempts = 1 + 0.2 + 0.04 + 0.008."], "solution": "<p>(a) 30,000 × 1.248 = 37,440/s, pushing the backend from 60% to about 75% of capacity while it's unhealthy. (b) Retries ≤ 10% of requests: 33,000/s at most.</p>"}
  ]
 }

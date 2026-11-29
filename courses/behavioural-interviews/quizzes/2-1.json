@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Negotiation is…",
    "options": [
-    "expected at most firms",
+    "only for seniors",
     "rude",
-    "only for seniors"
+    "expected at most firms"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Never…",
    "options": [
+    "counter",
     "invent offers or renege",
-    "ask questions",
-    "counter"
+    "ask questions"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Negotiate ___ before numbers when justified:",
    "options": [
+    "title wording",
     "level",
-    "start date",
-    "title wording"
+    "start date"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Private equity should be valued…",
    "options": [
+    "at zero",
     "conservatively",
-    "at face value",
-    "at zero"
+    "at face value"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

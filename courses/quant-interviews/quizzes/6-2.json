@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "q =",
    "options": [
-    "(e^{rΔt} − d)/(u − d)",
+    "(u − 1)/(u − d)",
     "1/2",
-    "(u − 1)/(u − d)"
+    "(e^{rΔt} − d)/(u − d)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Put–call parity:",
    "options": [
+    "C + P = S",
     "C − P = S − Ke^{−rT}",
-    "C = P",
-    "C + P = S"
+    "C = P"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "American put vs European:",
    "options": [
-    "≥",
     "≤",
-    "="
+    "=",
+    "≥"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Non-dividend American call early exercise:",
    "options": [
-    "never optimal",
     "sometimes",
+    "never optimal",
     "always"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

@@ -40,11 +40,11 @@
      "type": "single",
      "prompt": "A canonical key?",
      "options": [
-      "The sorted letters",
       "The lexicographically smallest rotation",
-      "The length"
+      "The length",
+      "The sorted letters"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -94,9 +94,9 @@
      "type": "single",
      "prompt": "Best data structure?",
      "options": [
-      "A hash map of counts",
+      "Sorting both",
       "An array of 26 counters",
-      "Sorting both"
+      "A hash map of counts"
      ],
      "answer": 1
     },
@@ -105,11 +105,11 @@
      "type": "single",
      "prompt": "Complexity with it?",
      "options": [
+      "O(n²)",
       "O(n log n)",
-      "O(n)",
-      "O(n²)"
+      "O(n)"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -156,11 +156,11 @@
      "type": "single",
      "prompt": "After counting, which is cheapest?",
      "options": [
-      "Sort all 10⁶ (value, count) pairs",
       "A size-10 min-heap over the counts",
+      "Sort all 10⁶ (value, count) pairs",
       "Bucket by count (counts up to 10⁷)"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -179,9 +179,9 @@
      "type": "single",
      "prompt": "Which works exactly?",
      "options": [
-      "A hash set of all IDs (8 GB+)",
+      "Count IDs",
       "External sort, then compare neighbours",
-      "Count IDs"
+      "A hash set of all IDs (8 GB+)"
      ],
      "answer": 1
     },
@@ -190,11 +190,11 @@
      "type": "single",
      "prompt": "If a small false-positive rate is acceptable?",
      "options": [
-      "A Bloom filter",
       "A linked list",
+      "A Bloom filter",
       "A heap"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

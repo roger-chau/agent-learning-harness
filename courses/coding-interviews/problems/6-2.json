@@ -12,10 +12,10 @@
      "type": "single",
      "prompt": "Minimum path sum, moves right/down:",
      "options": [
-      "DP in row-major order",
-      "Dijkstra required"
+      "Dijkstra required",
+      "DP in row-major order"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -100,11 +100,11 @@
      "type": "single",
      "prompt": "dp[i][j] means…",
      "options": [
-      "the side of the largest square with its bottom-right corner at (i, j)",
       "the count of 1s",
+      "the side of the largest square with its bottom-right corner at (i, j)",
       "the area so far"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -132,8 +132,8 @@
      "prompt": "Why does a forward max-health DP fail?",
      "options": [
       "It ignores the lowest point reached earlier on the path",
-      "It's too slow",
-      "Negative numbers"
+      "Negative numbers",
+      "It's too slow"
      ],
      "answer": 0
     }
@@ -165,11 +165,11 @@
      "type": "single",
      "prompt": "dp[j−1] holds…",
      "options": [
-      "the value for the cell to the left (already this row)",
       "the cell above-left",
-      "the cell above"
+      "the cell above",
+      "the value for the cell to the left (already this row)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -196,10 +196,10 @@
      "type": "single",
      "prompt": "Fits in 32-bit signed?",
      "options": [
-      "No",
-      "Yes"
+      "Yes",
+      "No"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

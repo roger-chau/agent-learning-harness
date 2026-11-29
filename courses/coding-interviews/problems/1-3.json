@@ -20,9 +20,9 @@
      "type": "single",
      "prompt": "Matched pair?",
      "options": [
-      "(1, 8)",
+      "(3, 8)",
       "(4, 6)",
-      "(3, 8)"
+      "(1, 8)"
      ],
      "answer": 1
     }
@@ -43,22 +43,22 @@
      "type": "single",
      "prompt": "Which pointer moves?",
      "options": [
+      "either",
       "i",
-      "j",
-      "either"
+      "j"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Why?",
      "options": [
-      "Any pair (i, j') with j' &lt; j is narrower and no taller than 3",
       "Because 3 &lt; 7 is smaller",
-      "Random"
+      "Random",
+      "Any pair (i, j') with j' &lt; j is narrower and no taller than 3"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -161,11 +161,11 @@
      "type": "single",
      "prompt": "Invariant for the slow pointer w?",
      "options": [
+      "a is sorted descending",
       "a[0..w) are the distinct values seen so far, in order",
-      "w counts duplicates",
-      "a is sorted descending"
+      "w counts duplicates"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -192,22 +192,22 @@
      "type": "single",
      "prompt": "To use two pointers anyway…",
      "options": [
+      "impossible",
       "sort (value, index) pairs",
-      "sort values only",
-      "impossible"
+      "sort values only"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Its complexity?",
      "options": [
-      "O(n)",
       "O(n log n)",
-      "O(n²)"
+      "O(n²)",
+      "O(n)"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -226,11 +226,11 @@
      "type": "single",
      "prompt": "Pointers needed?",
      "options": [
-      "one",
       "three: low, mid, high",
-      "two only, from the ends"
+      "two only, from the ends",
+      "one"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",

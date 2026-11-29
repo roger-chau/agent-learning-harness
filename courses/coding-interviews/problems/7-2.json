@@ -12,14 +12,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "n ≤ 16 tasks to assign to n workers",
       "n ≤ 10⁵ intervals",
-      "visit all of n ≤ 12 nodes",
-      "string of length 10⁴"
+      "string of length 10⁴",
+      "n ≤ 16 tasks to assign to n workers",
+      "visit all of n ≤ 12 nodes"
      ],
      "answer": [
-      0,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -147,11 +147,11 @@
      "type": "single",
      "prompt": "Why 3ⁿ?",
      "options": [
-      "each item is in s, in m but not s, or outside m",
       "2ⁿ squared",
-      "n!"
+      "n!",
+      "each item is in s, in m but not s, or outside m"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -178,10 +178,10 @@
      "type": "single",
      "prompt": "Possible?",
      "options": [
-      "Yes",
-      "No"
+      "No",
+      "Yes"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -200,11 +200,11 @@
      "type": "single",
      "prompt": "How does it parse?",
      "options": [
+      "a compile error",
       "m >> i & (1 == 0), which is always 0",
-      "((m >> i) & 1) == 0",
-      "a compile error"
+      "((m >> i) & 1) == 0"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -223,11 +223,11 @@
      "type": "single",
      "prompt": "Why no worker index in the state?",
      "options": [
-      "The next worker is determined by popcount(mask)",
+      "It's greedy",
       "Workers are identical",
-      "It's greedy"
+      "The next worker is determined by popcount(mask)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",

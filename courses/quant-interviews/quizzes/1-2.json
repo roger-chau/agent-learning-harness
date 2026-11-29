@@ -7,8 +7,8 @@
    "prompt": "Posterior odds =",
    "options": [
     "prior odds × likelihood ratio",
-    "prior + likelihood",
-    "likelihood only"
+    "likelihood only",
+    "prior + likelihood"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Monty Hall switching wins 2/3 because…",
    "options": [
-    "the host knowingly avoids the car",
     "doors are random",
+    "the host knowingly avoids the car",
     "symmetry"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Independent tests combine by…",
    "options": [
     "multiplying likelihood ratios",
-    "adding probabilities",
-    "averaging"
+    "averaging",
+    "adding probabilities"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "The way information was revealed is…",
    "options": [
-    "part of the evidence",
     "irrelevant",
-    "a trick"
+    "a trick",
+    "part of the evidence"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

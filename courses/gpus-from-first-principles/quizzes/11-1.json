@@ -7,9 +7,9 @@
    "prompt": "A program calls cudaMemcpyAsync from a malloc'd host buffer in a stream, expecting the copy to overlap host work. The timeline shows no overlap. Why?",
    "options": [
     "Pageable memory must be staged through a pinned buffer, so the copy behaves synchronously; pin the buffer",
-    "Streams never overlap with the host",
     "The GPU's copy engine is disabled by default",
-    "Async copies only work device to device"
+    "Async copies only work device to device",
+    "Streams never overlap with the host"
    ],
    "answer": 0,
    "explanation": "DMA engines need page-locked memory. cudaMallocHost or cudaHostRegister fixes it."
@@ -27,12 +27,12 @@
    "type": "single",
    "prompt": "A kernel reads a 100 MB table exactly once per launch, in coalesced order. Which is likely cheapest?",
    "options": [
-    "Zero-copy (mapped pinned) memory: it streams over the link once, overlapped with the kernel",
     "Copying to device memory first, every launch",
+    "Zero-copy (mapped pinned) memory: it streams over the link once, overlapped with the kernel",
     "Managed memory with no prefetch",
     "Pageable memory"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Read once means the link is crossed once either way; zero-copy avoids the separate, serialised copy. Reused data should be copied."
   },
   {
@@ -40,12 +40,12 @@
    "type": "single",
    "prompt": "With unified memory, a GPU sweeps an array 1.5× larger than its memory, repeatedly, start to end. What happens?",
    "options": [
-    "With LRU-like eviction, every page has been evicted by the time it's revisited, so every access faults and migrates",
     "Only the first sweep faults",
     "The kernel fails with out-of-memory",
-    "Half the accesses fault"
+    "Half the accesses fault",
+    "With LRU-like eviction, every page has been evicted by the time it's revisited, so every access faults and migrates"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Oversubscription works, but a cyclic sweep longer than capacity is LRU's worst case."
   },
   {
@@ -54,9 +54,9 @@
    "prompt": "What does cudaMemPrefetchAsync change for a page that would otherwise be faulted in?",
    "options": [
     "It migrates ahead of use in a stream, so the GPU doesn't stall on a fault; the bytes moved are the same",
-    "It compresses the page",
+    "It pins the page in host memory",
     "It avoids moving the page at all",
-    "It pins the page in host memory"
+    "It compresses the page"
    ],
    "answer": 0,
    "explanation": "Prefetching removes fault latency, not link traffic. Only restructuring access reduces migrations."
@@ -67,9 +67,9 @@
    "prompt": "Host code reads a managed buffer between every kernel launch. What does the profiler show?",
    "options": [
     "Pages migrating back and forth between CPU and GPU (ping-pong), with faults on both sides",
-    "No effect",
+    "A compile error",
     "Faster kernels because of caching",
-    "A compile error"
+    "No effect"
    ],
    "answer": 0,
    "explanation": "Keep the host off GPU-resident data, or use accessed-by or read-mostly advice."
@@ -87,15 +87,15 @@
    "type": "multi",
    "prompt": "Which statements about unified virtual addressing (UVA) are true? Select all that apply.",
    "options": [
-    "Host and device allocations share one virtual address space",
+    "It makes PCIe as fast as device memory",
     "The runtime can infer a copy's direction from the pointers",
-    "It migrates pages automatically",
+    "Host and device allocations share one virtual address space",
     "It's available on 64-bit platforms",
-    "It makes PCIe as fast as device memory"
+    "It migrates pages automatically"
    ],
    "answer": [
-    0,
     1,
+    2,
     3
    ],
    "explanation": "UVA is about addresses; migration is unified (managed) memory's job, and link bandwidth doesn't change."

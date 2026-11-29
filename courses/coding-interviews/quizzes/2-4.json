@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Typical cost?",
    "options": [
-    "O(check × log range)",
     "O(n²)",
-    "O(1)"
+    "O(1)",
+    "O(check × log range)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Shipping packages and split array largest sum are…",
    "options": [
+    "DP only",
     "the same algorithm",
-    "unrelated",
-    "DP only"
+    "unrelated"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Recognise equivalences."
   }
  ]

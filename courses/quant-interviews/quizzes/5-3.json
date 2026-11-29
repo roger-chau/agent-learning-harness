@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "20 tests at 5% (all null): P(≥ 1 false positive) ≈",
    "options": [
-    "64%",
     "5%",
+    "64%",
     "100%"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Best of many random strategies…",
    "options": [
+    "is unbiased",
     "looks impressive by luck",
-    "is the best strategy",
-    "is unbiased"
+    "is the best strategy"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Survivorship bias makes backtests…",
    "options": [
-    "too optimistic",
     "too pessimistic",
+    "too optimistic",
     "unbiased"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {

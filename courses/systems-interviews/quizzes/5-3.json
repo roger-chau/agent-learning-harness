@@ -13,7 +13,7 @@
    "id": "q2",
    "type": "single",
    "prompt": "Why do virtual nodes reduce load imbalance on a consistent-hash ring?",
-   "options": ["A server's share becomes the sum of many independent arcs, so its relative variation shrinks roughly as 1/√v", "They make the hash function better", "They store keys twice", "They reduce the number of keys"],
+   "options": ["A server's share becomes the sum of many independent arcs, so its relative variation shrinks roughly as 1/√v", "They reduce the number of keys", "They make the hash function better", "They store keys twice"],
    "answer": 0,
    "explanation": "With one point per server, arc lengths are very uneven. Summing v arcs averages out the randomness, like averaging v samples. Virtual nodes also spread a failed server's load across many successors."
   },
@@ -21,16 +21,16 @@
    "id": "q3",
    "type": "single",
    "prompt": "An events table is range-partitioned by timestamp. Writes are all slow. What's the most likely cause?",
-   "options": ["Every new event lands in the latest range, so one partition takes all writes", "Range partitioning is always slow", "Too many partitions", "The index is global"],
-   "answer": 0,
+   "options": ["Range partitioning is always slow", "Every new event lands in the latest range, so one partition takes all writes", "The index is global", "Too many partitions"],
+   "answer": 1,
    "explanation": "Monotonic keys plus range partitioning concentrate writes on the newest range. Prefix the key with a hash bucket (or partition by another attribute) to spread writes, at the cost of scattering time-range scans."
   },
   {
    "id": "q4",
    "type": "single",
    "prompt": "One celebrity's follower count is incremented 10⁵ times per second; a partition sustains 10⁴ writes per second. What works?",
-   "options": ["Salt the counter into ~10–20 sub-keys on different partitions and sum them on read (cached)", "Add more virtual nodes", "Switch to range partitioning", "Use a global secondary index"],
-   "answer": 0,
+   "options": ["Add more virtual nodes", "Switch to range partitioning", "Use a global secondary index", "Salt the counter into ~10–20 sub-keys on different partitions and sum them on read (cached)"],
+   "answer": 3,
    "explanation": "Partitioning can't split one key, so the key itself must be split. Salting spreads writes; reads fan out to the shards, so cache the total. More virtual nodes don't help a single key."
   },
   {
@@ -45,8 +45,8 @@
    "id": "q6",
    "type": "single",
    "prompt": "A table needs lookups by user id (primary key) and by email. With a local secondary index on email, what does an email lookup cost?",
-   "options": ["A query to every partition (scatter–gather), since any partition may hold the row", "One partition, chosen by hashing the email", "Nothing extra", "A full table scan on one partition"],
-   "answer": 0,
+   "options": ["Nothing extra", "A full table scan on one partition", "A query to every partition (scatter–gather), since any partition may hold the row", "One partition, chosen by hashing the email"],
+   "answer": 2,
    "explanation": "Local indexes only know their own partition's rows. A global index partitioned by email would make the lookup targeted, at the cost of updating another partition (often asynchronously) on each write."
   }
  ]

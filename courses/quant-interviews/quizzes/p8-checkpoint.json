@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "A risk model estimated on 2 years of daily data for 800 stocks feeds an unconstrained optimiser. What's the most important fix?",
    "options": [
-    "Regularise the covariance (shrinkage or a factor model) before optimising: T < N makes it singular",
     "Use more decimal places",
-    "Optimise on correlations instead",
-    "Rebalance less often"
+    "Regularise the covariance (shrinkage or a factor model) before optimising: T < N makes it singular",
+    "Rebalance less often",
+    "Optimise on correlations instead"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "504 observations for 800 stocks gives a rank-deficient matrix with zero-variance portfolios the optimiser will find."
   },
   {
@@ -52,8 +52,8 @@
    "prompt": "Mean–variance weights jump from 20% to 60% after a 0.5% revision in one expected return. Which response addresses the cause?",
    "options": [
     "Shrink the expected returns (or use an equilibrium prior) and regularise Σ, then add turnover-aware constraints",
-    "Revise the forecast back",
     "Use daily instead of monthly data for the means",
+    "Revise the forecast back",
     "Increase the risk aversion only"
    ],
    "answer": 0,
@@ -73,16 +73,16 @@
    "prompt": "Which are signs that a sample covariance matrix is unreliable for optimisation? Select all that apply.",
    "options": [
     "N/T close to or above 1",
-    "Many eigenvalues inside the Marchenko–Pastur noise band",
     "A huge condition number",
-    "All volatilities between 10% and 40%",
-    "Optimised portfolios with far lower in-sample risk than realised risk"
+    "Optimised portfolios with far lower in-sample risk than realised risk",
+    "Many eigenvalues inside the Marchenko–Pastur noise band",
+    "All volatilities between 10% and 40%"
    ],
    "answer": [
     0,
     1,
     2,
-    4
+    3
    ],
    "explanation": "A plausible range of volatilities says nothing about the matrix's conditioning."
   }

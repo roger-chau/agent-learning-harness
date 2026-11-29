@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "\"At least one\" problems: use…",
    "options": [
-    "the complement",
     "addition",
-    "multiplication only"
+    "multiplication only",
+    "the complement"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "P(ace of spades above king of hearts):",
    "options": [
-    "1/2 by symmetry",
     "1/52",
+    "1/2 by symmetry",
     "1/13"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Birthday problem crosses 1/2 at…",
    "options": [
     "23 people",
-    "183",
-    "50"
+    "50",
+    "183"
    ],
    "answer": 0,
    "explanation": ""
@@ -43,8 +43,8 @@
    "prompt": "P(no fixed point) for large n →",
    "options": [
     "1/e",
-    "0",
-    "1/2"
+    "1/2",
+    "0"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Best self-check:",
    "options": [
+    "skip",
     "solve it a second way",
-    "trust intuition",
-    "skip"
+    "trust intuition"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

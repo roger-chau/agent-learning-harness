@@ -19,8 +19,8 @@
    "prompt": "Register tiling in a 3-D stencil saves…",
    "options": [
     "the two z-neighbour loads per point",
-    "all loads",
-    "FLOPs"
+    "FLOPs",
+    "all loads"
    ],
    "answer": 0,
    "explanation": "Values shift through registers."
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Co-rank partitioning makes a merge…",
    "options": [
-    "balanced regardless of data",
     "coalesced",
-    "stable"
+    "stable",
+    "balanced regardless of data"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Equal outputs per thread."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Bitonic sort is preferred for small segments because…",
    "options": [
+    "it's stable",
     "its schedule is data-independent",
-    "it does the least work",
-    "it's stable"
+    "it does the least work"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Fixed compare-exchanges."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Vector CSR improves on scalar CSR by…",
    "options": [
-    "coalescing reads within a row",
     "removing the x gather",
-    "using atomics"
+    "using atomics",
+    "coalescing reads within a row"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Lanes read consecutive entries."
   },
   {
@@ -67,8 +67,8 @@
    "prompt": "Frontier-based BFS avoids…",
    "options": [
     "touching all vertices every level",
-    "atomics",
-    "kernel launches"
+    "kernel launches",
+    "atomics"
    ],
    "answer": 0,
    "explanation": "Work-efficient."
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "im2col lowers a convolution layer to…",
    "options": [
-    "a GEMM",
     "a scan",
-    "a histogram"
+    "a histogram",
+    "a GEMM"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Y = W X."
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Gather is preferred over scatter because…",
    "options": [
-    "no atomics, deterministic results",
     "fewer FLOPs",
-    "less code"
+    "less code",
+    "no atomics, deterministic results"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Private accumulation."
   },
   {
@@ -102,15 +102,15 @@
    "type": "multi",
    "prompt": "Which are load-balancing techniques from this Part?",
    "options": [
+    "Bigger L2",
     "Splitting work evenly and binary-searching boundaries",
     "Binning items by size",
-    "A warp or block for heavy items",
-    "Bigger L2"
+    "A warp or block for heavy items"
    ],
    "answer": [
-    0,
     1,
-    2
+    2,
+    3
    ],
    "explanation": "Co-rank, binning and hierarchy."
   },

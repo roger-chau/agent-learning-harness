@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The template finds…",
    "options": [
+    "the middle",
     "the first index where a monotone predicate is true",
-    "any equal element",
-    "the middle"
+    "any equal element"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "lo, hi = 0, n."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "When the predicate is true at mid…",
    "options": [
-    "hi = mid",
     "hi = mid − 1",
-    "lo = mid"
+    "lo = mid",
+    "hi = mid"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "mid may be the answer."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Count of x in a sorted array?",
    "options": [
+    "n",
     "upper_bound(x) − lower_bound(x)",
-    "lower_bound(x)",
-    "n"
+    "lower_bound(x)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Duplicates in a rotated array make the worst case…",
    "options": [
     "O(n)",
-    "O(log n)",
-    "O(1)"
+    "O(1)",
+    "O(log n)"
    ],
    "answer": 0,
    "explanation": "Can't tell which half is sorted."

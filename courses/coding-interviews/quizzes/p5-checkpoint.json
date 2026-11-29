@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "k largest of a stream:",
    "options": [
-    "size-k min-heap",
+    "BST",
     "sort",
-    "BST"
+    "size-k min-heap"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "Running median:",
    "options": [
     "two heaps",
-    "one heap",
-    "a stack"
+    "a stack",
+    "one heap"
    ],
    "answer": 0,
    "explanation": ""
@@ -31,8 +31,8 @@
    "prompt": "Merge k sorted lists:",
    "options": [
     "frontier heap",
-    "concatenate and sort",
-    "BFS"
+    "BFS",
+    "concatenate and sort"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Merge overlapping intervals:",
    "options": [
-    "sort by start, sweep",
     "sort by end",
+    "sort by start, sweep",
     "heap"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Most non-overlapping intervals:",
    "options": [
+    "DP only",
     "sort by end, greedy",
-    "sort by start",
-    "DP only"
+    "sort by start"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Is a load ever over capacity?",
    "options": [
+    "heap",
     "events / difference array",
-    "nested loops",
-    "heap"
+    "nested loops"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Gas station start:",
    "options": [
-    "one pass; a failure eliminates a range",
+    "DP",
     "try all starts",
-    "DP"
+    "one pass; a failure eliminates a range"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -102,11 +102,11 @@
    "type": "single",
    "prompt": "Coin change with arbitrary coins:",
    "options": [
+    "heap",
     "DP, not greedy",
-    "greedy by largest coin",
-    "heap"
+    "greedy by largest coin"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "In a risk report, one position has a negative variance contribution cᵢ. What does that mean?",
    "options": [
-    "It is hedging the rest of the portfolio: increasing it slightly reduces total risk",
     "A computational error",
-    "It has negative volatility",
-    "It is short, and all shorts show negative contributions"
+    "It is short, and all shorts show negative contributions",
+    "It is hedging the rest of the portfolio: increasing it slightly reduces total risk",
+    "It has negative volatility"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "cᵢ = wᵢ(Σw)ᵢ/σ² is negative when the position and its covariance with the portfolio have opposite signs. A short in a stock that moves against the book contributes positively."
   },
   {
@@ -73,9 +73,9 @@
    "prompt": "Why might you run PCA on the correlation matrix rather than the covariance matrix?",
    "options": [
     "Covariance PCA lets the highest-volatility assets dominate the first components; correlations measure co-movement independent of size",
+    "Eigenvalues of covariance matrices are always equal",
     "Correlation matrices always have fewer components",
-    "Covariance matrices aren't positive semi-definite",
-    "Eigenvalues of covariance matrices are always equal"
+    "Covariance matrices aren't positive semi-definite"
    ],
    "answer": 0,
    "explanation": "Use covariances when size matters (risk in dollars), correlations when you're after structure."
@@ -85,15 +85,15 @@
    "type": "multi",
    "prompt": "Which statements about the unit-length eigenvectors of a covariance matrix are true? Select all that apply.",
    "options": [
-    "Read as portfolios, they are uncorrelated with each other",
-    "Each one's variance equals its eigenvalue",
     "Their weights sum to 1",
     "Their signs are arbitrary",
+    "Read as portfolios, they are uncorrelated with each other",
+    "Each one's variance equals its eigenvalue",
     "The eigenvalues sum to the total variance tr Σ"
    ],
    "answer": [
-    0,
     1,
+    2,
     3,
     4
    ],

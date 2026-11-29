@@ -14,12 +14,12 @@
    "type": "single",
    "prompt": "Loads of 8-byte elements at q+0 and q+8, q known 8-aligned: what does the vectoriser emit?",
    "options": [
-    "Two 8-byte loads",
     "One 16-byte load",
     "One 8-byte load",
-    "Four 4-byte loads"
+    "Four 4-byte loads",
+    "Two 8-byte loads"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "A 16-byte access needs 16-byte alignment."
   },
   {
@@ -27,12 +27,12 @@
    "type": "single",
    "prompt": "Which layout conversion needs shared memory?",
    "options": [
-    "One that changes which warp holds an element",
     "One that renames registers",
     "One that permutes lanes within a warp",
+    "One that changes which warp holds an element",
     "The identity"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Warps can't exchange registers."
   },
   {
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "Why does a misaligned vector load matter at run time?",
    "options": [
-    "It faults with a misaligned-address error",
-    "It silently loads garbage",
     "It is split automatically",
+    "It silently loads garbage",
+    "It faults with a misaligned-address error",
     "It is slower but correct"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "So compilers vectorise only what they can prove."
   },
   {
@@ -62,13 +62,13 @@
    "prompt": "Which are linear over F₂? Select all that apply.",
    "options": [
     "A blocked distribution of a power-of-two tile",
-    "The 128-byte swizzle",
     "A layout with stride 3",
-    "A transpose of a power-of-two tile"
+    "A transpose of a power-of-two tile",
+    "The 128-byte swizzle"
    ],
    "answer": [
     0,
-    1,
+    2,
     3
    ],
    "explanation": "Stride 3 produces carries between bits."

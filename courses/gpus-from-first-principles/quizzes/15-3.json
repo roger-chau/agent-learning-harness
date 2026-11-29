@@ -30,12 +30,12 @@
    "type": "single",
    "prompt": "A comparison gives p = 0.03. What does that mean?",
    "options": [
+    "The result will replicate 97% of the time",
     "If the kernels were identical, a difference at least this extreme would occur about 3% of the time",
     "There's a 97% chance the candidate is faster",
-    "The candidate is 3% faster",
-    "The result will replicate 97% of the time"
+    "The candidate is 3% faster"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Report the shift as well: significance isn't size."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Why interleave the candidates' runs rather than running all of A and then all of B?",
    "options": [
-    "So drift during the session (clocks, temperature) affects both equally",
-    "It's faster",
     "It warms the cache",
+    "It's faster",
+    "So drift during the session (clocks, temperature) affects both equally",
     "The U test requires alternating samples"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Blocked order turns drift into a fake difference."
   },
   {
@@ -73,9 +73,9 @@
    "prompt": "Which belong in a benchmark report? Select all that apply.",
    "options": [
     "The GPU, driver and clock settings",
-    "The cache state and how it was set",
     "The number of runs and their order",
     "The median, spread, shift and p-value",
+    "The cache state and how it was set",
     "Only the fastest run"
    ],
    "answer": [

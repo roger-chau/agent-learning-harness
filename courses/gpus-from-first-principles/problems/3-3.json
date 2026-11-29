@@ -244,15 +244,15 @@
      "type": "multi",
      "prompt": "Which are true?",
      "options": [
+      "Changing the grid size can change the result",
       "The result can differ between runs in the last bits",
-      "The result is always within a few ulps of the exact sum regardless of n",
       "Each individual atomic is indivisible",
-      "Changing the grid size can change the result"
+      "The result is always within a few ulps of the exact sum regardless of n"
      ],
      "answer": [
       0,
-      2,
-      3
+      1,
+      2
      ]
     }
    ],
@@ -281,8 +281,8 @@
      "prompt": "On a constant image, the serialisation per warp atomic is…",
      "options": [
       "32, as before",
-      "4",
-      "1"
+      "1",
+      "4"
      ],
      "answer": 0
     }

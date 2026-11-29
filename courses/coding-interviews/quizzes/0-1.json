@@ -17,11 +17,11 @@
    "type": "single",
    "prompt": "When should you agree the approach with the interviewer?",
    "options": [
-    "Before coding",
+    "Never; just code",
     "After coding",
-    "Never; just code"
+    "Before coding"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Coding the wrong approach wastes the round."
   },
   {
@@ -29,9 +29,9 @@
    "type": "single",
    "prompt": "What should you do in the first 5 minutes?",
    "options": [
-    "Start coding",
+    "Discuss complexity of sorting",
     "Clarify: restate, ask about sizes, edge cases, duplicates, empty input",
-    "Discuss complexity of sorting"
+    "Start coding"
    ],
    "answer": 1,
    "explanation": "Clarifying catches misunderstandings while they're cheap."
@@ -41,11 +41,11 @@
    "type": "single",
    "prompt": "Why state the brute force even if it's slow?",
    "options": [
-    "It proves understanding and gives a baseline to improve",
+    "It's required by law",
     "Interviewers want slow code",
-    "It's required by law"
+    "It proves understanding and gives a baseline to improve"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Brute force first, then optimise."
   },
   {
@@ -53,11 +53,11 @@
    "type": "single",
    "prompt": "Online assessments are mostly scored by…",
    "options": [
-    "communication",
     "hidden tests: correctness and edge cases within the time limit",
+    "communication",
     "code style"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "Speed and edge cases dominate."
   }
  ]

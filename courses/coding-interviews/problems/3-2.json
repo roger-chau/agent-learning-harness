@@ -91,22 +91,22 @@
      "type": "single",
      "prompt": "Why clamp at 0?",
      "options": [
-      "A branch with negative gain is better omitted",
       "To avoid overflow",
-      "Because values are positive"
+      "Because values are positive",
+      "A branch with negative gain is better omitted"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Why must best start at −∞, not 0?",
      "options": [
-      "All values may be negative and the path must be non-empty",
+      "Python requires it",
       "Style",
-      "Python requires it"
+      "All values may be negative and the path must be non-empty"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -135,10 +135,10 @@
      "type": "single",
      "prompt": "Size of the largest subtree that is a BST:",
      "options": [
-      "bottom-up: return (is_bst, min, max, size)",
-      "top-down: pass bounds only"
+      "top-down: pass bounds only",
+      "bottom-up: return (is_bst, min, max, size)"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -186,8 +186,8 @@
      "prompt": "What happens with default settings?",
      "options": [
       "RecursionError (the limit is about 1,000)",
-      "Works fine",
-      "Infinite loop"
+      "Infinite loop",
+      "Works fine"
      ],
      "answer": 0
     }
@@ -216,11 +216,11 @@
      "type": "single",
      "prompt": "What does f(node) return?",
      "options": [
-      "(best if node is taken, best if not taken)",
       "the best only",
-      "the subtree size"
+      "the subtree size",
+      "(best if node is taken, best if not taken)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -240,8 +240,8 @@
      "prompt": "Technique?",
      "options": [
       "Prefix sums along the root path with a hash map: add on entry, remove on exit",
-      "Run DFS from every node",
-      "Sort the values"
+      "Sort the values",
+      "Run DFS from every node"
      ],
      "answer": 0
     }

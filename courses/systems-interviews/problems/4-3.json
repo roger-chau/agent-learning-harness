@@ -88,11 +88,11 @@
      "type": "single",
      "prompt": "Extra communication?",
      "options": [
+      "10×",
       "all-gather weights before use, reduce-scatter gradients (~1.5× DP traffic)",
-      "none",
-      "10×"
+      "none"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -167,11 +167,11 @@
      "type": "single",
      "prompt": "Best placed…",
      "options": [
-      "within a node over NVLink",
       "across racks",
-      "anywhere"
+      "anywhere",
+      "within a node over NVLink"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

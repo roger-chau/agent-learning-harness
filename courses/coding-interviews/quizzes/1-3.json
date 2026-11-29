@@ -7,8 +7,8 @@
    "prompt": "Two pointers need…",
    "options": [
     "sorted (or end-based) structure that lets each step discard a candidate",
-    "a hash map",
-    "recursion"
+    "recursion",
+    "a hash map"
    ],
    "answer": 0,
    "explanation": "Discard by argument."
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Container with most water: move…",
    "options": [
-    "the taller line",
     "the shorter line",
+    "the taller line",
     "the middle"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "The shorter caps every remaining pair with it."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "3Sum complexity after sorting?",
    "options": [
-    "O(n)",
     "O(n²)",
+    "O(n)",
     "O(n³)"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "n fixed elements × O(n) two pointers."
   },
   {

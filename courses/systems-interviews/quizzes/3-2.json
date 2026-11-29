@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Consistent hashing moves about ___ of keys when a node is added:",
    "options": [
-    "1/N",
     "half",
+    "1/N",
     "all"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Quorum overlap condition:",
    "options": [
-    "R + W > N",
     "R = W",
+    "R + W > N",
     "R + W = N"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "At-least-once delivery requires…",
    "options": [
     "idempotent consumers",
-    "two-phase commit",
-    "nothing"
+    "nothing",
+    "two-phase commit"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "A cache stampede is prevented by…",
    "options": [
-    "coalescing/early refresh/stale-while-revalidate",
     "shorter TTLs",
+    "coalescing/early refresh/stale-while-revalidate",
     "more DB replicas only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Hash partitioning balances…",
    "options": [
-    "keys, not per-key load",
     "load always",
-    "ranges"
+    "ranges",
+    "keys, not per-key load"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

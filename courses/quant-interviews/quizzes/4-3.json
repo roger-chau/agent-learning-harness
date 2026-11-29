@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Kelly maximises…",
    "options": [
-    "expected log wealth (growth)",
+    "win rate",
     "expected wealth",
-    "win rate"
+    "expected log wealth (growth)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Even-money Kelly fraction:",
    "options": [
-    "2p − 1",
     "p",
-    "1/2"
+    "1/2",
+    "2p − 1"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Half Kelly keeps about…",
    "options": [
-    "75% of growth, 50% of volatility",
     "50% of growth",
+    "75% of growth, 50% of volatility",
     "all the growth"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Fractional Kelly protects against…",
    "options": [
-    "overestimating your edge",
     "taxes",
+    "overestimating your edge",
     "fees"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

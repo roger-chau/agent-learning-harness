@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "An L1 line is present (tag hit) but only one of its sectors is valid, and the warp needs all four. What happens?",
    "options": [
-    "One sector hit and three sector misses; only the missing sectors are fetched from L2",
-    "Four hits",
     "A tag miss and four misses",
-    "The whole line is refetched"
+    "The whole line is refetched",
+    "Four hits",
+    "One sector hit and three sector misses; only the missing sectors are fetched from L2"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Sectored caches fill and track validity per 32-byte sector."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "A streaming kernel's loads evict data that another phase of the kernel reuses. A good fix?",
    "options": [
-    "Mark the stream with a streaming or L1-bypassing cache hint",
     "Use more registers",
+    "Mark the stream with a streaming or L1-bypassing cache hint",
     "Increase the block size",
     "Use atomics"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Data read once shouldn't displace data read many times."
   }
  ]

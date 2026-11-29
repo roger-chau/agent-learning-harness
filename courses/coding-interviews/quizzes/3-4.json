@@ -7,8 +7,8 @@
    "prompt": "A trie lookup costs…",
    "options": [
     "O(length of the query)",
-    "O(number of words)",
-    "O(log n)"
+    "O(log n)",
+    "O(number of words)"
    ],
    "answer": 0,
    "explanation": ""
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "search(w) differs from starts_with(w) by…",
    "options": [
+    "hashing",
     "checking the end-of-word flag",
-    "nothing",
-    "hashing"
+    "nothing"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "In Word Search II the trie is used to…",
    "options": [
+    "count letters",
     "walk all candidate words at once and prune",
-    "sort the grid",
-    "count letters"
+    "sort the grid"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Max XOR of a pair uses…",
    "options": [
     "a binary trie, preferring opposite bits",
-    "sorting",
-    "a heap"
+    "a heap",
+    "sorting"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "For exact membership only, the simpler choice is…",
    "options": [
-    "a hash set",
+    "a BST",
     "a trie",
-    "a BST"
+    "a hash set"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

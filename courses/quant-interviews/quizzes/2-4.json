@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Geometric probability =",
    "options": [
+    "1/2",
     "favourable area / total area",
-    "counting",
-    "1/2"
+    "counting"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Broken stick triangle probability:",
    "options": [
-    "1/4",
     "1/2",
-    "1/3"
+    "1/3",
+    "1/4"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "n points in a semicircle:",
    "options": [
+    "n/2ⁿ",
     "n/2ⁿ⁻¹",
-    "1/2",
-    "n/2ⁿ"
+    "1/2"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Buffon (l ≤ d):",
    "options": [
-    "2l/(πd)",
     "l/d",
+    "2l/(πd)",
     "π/4"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {

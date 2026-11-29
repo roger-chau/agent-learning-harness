@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "A daily strategy ranks stocks on today's closing return and trades at that same close. Its Sharpe ratio is 5. First suspicion?",
    "options": [
-    "You can't trade at the price you ranked on, and bid–ask bounce makes losers partly rebound mechanically: execution timing",
-    "Overfitting from too many parameters",
+    "Nothing; mean reversion is strong",
     "Survivorship bias",
-    "Nothing; mean reversion is strong"
+    "Overfitting from too many parameters",
+    "You can't trade at the price you ranked on, and bid–ask bounce makes losers partly rebound mechanically: execution timing"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Check timing first: lag execution to the next open or add a delay, then look at costs and other biases."
   },
   {
@@ -36,9 +36,9 @@
    "prompt": "Why is random k-fold cross-validation wrong for daily return forecasts with 10-day labels?",
    "options": [
     "Training samples near each test fold have labels overlapping it, so future information leaks in; use purged, embargoed folds or walk-forward",
+    "Random folds are always fine",
     "It uses too little data",
-    "It's too slow",
-    "Random folds are always fine"
+    "It's too slow"
    ],
    "answer": 0,
    "explanation": "Overlapping labels and autocorrelation make neighbouring observations near-duplicates."
@@ -49,8 +49,8 @@
    "prompt": "Your backtest universe is today's S&amp;P 500 members, tested over the last 20 years. Which bias?",
    "options": [
     "Survivorship (and look-ahead in membership): companies that failed or shrank out of the index are missing",
-    "Look-ahead in prices",
     "Data snooping",
+    "Look-ahead in prices",
     "None"
    ],
    "answer": 0,
@@ -71,8 +71,8 @@
    "options": [
     "In-sample: the test period influenced a choice, so it no longer measures out-of-sample performance",
     "A valid out-of-sample result",
-    "Proof the new lookback is better",
-    "Irrelevant"
+    "Irrelevant",
+    "Proof the new lookback is better"
    ],
    "answer": 0,
    "explanation": "Each look at the holdout spends it. Keep a final holdout you touch once."
@@ -82,17 +82,17 @@
    "type": "multi",
    "prompt": "Which are signs of a timing bug in a backtest? Select all that apply.",
    "options": [
-    "Performance collapses when the signal is lagged one extra day",
+    "Lower performance after costs",
     "Sharpe ratios above 3 for a daily equity strategy before costs",
-    "Returns concentrated on the days the signal changes most",
+    "Performance collapses when the signal is lagged one extra day",
     "A smooth equity curve with almost no losing months",
-    "Lower performance after costs"
+    "Returns concentrated on the days the signal changes most"
    ],
    "answer": [
-    0,
     1,
     2,
-    3
+    3,
+    4
    ],
    "explanation": "Costs reducing performance is expected; the others are classic symptoms of using information too early."
   }

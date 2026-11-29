@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "STAR's biggest section should be…",
    "options": [
-    "Action",
+    "Task",
     "Situation",
-    "Task"
+    "Action"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "A good 'why us' is…",
    "options": [
+    "about money",
     "specific to the team's work and your experience",
-    "generic praise",
-    "about money"
+    "generic praise"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Trading firms value…",
    "options": [
+    "aggression",
     "updating when wrong",
-    "never being wrong",
-    "aggression"
+    "never being wrong"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "At the end, ask about…",
    "options": [
+    "perks only",
     "the team's hardest problems and success metrics",
-    "nothing",
-    "perks only"
+    "nothing"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

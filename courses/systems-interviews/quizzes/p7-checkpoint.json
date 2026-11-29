@@ -27,16 +27,16 @@
    "type": "multi",
    "prompt": "With N = 3 home replicas and strict (not sloppy) quorums, which (R, W) settings guarantee that every read quorum overlaps the latest write quorum? Select all that apply.",
    "options": [
-    "R = 1, W = 3",
-    "R = 2, W = 2",
-    "R = 3, W = 1",
     "R = 1, W = 2",
-    "R = 2, W = 1"
+    "R = 2, W = 2",
+    "R = 2, W = 1",
+    "R = 1, W = 3",
+    "R = 3, W = 1"
    ],
    "answer": [
-    0,
     1,
-    2
+    3,
+    4
    ],
    "explanation": "Overlap needs R + W > N, so R + W ≥ 4. The trade is where the latency goes: W = 3 makes every write wait for the slowest replica; R = 3 does that to every read."
   },
@@ -53,12 +53,12 @@
    "type": "single",
    "prompt": "One messaging product has group chats of up to 500 members and broadcast channels with up to 5 million subscribers. Delivery models?",
    "options": [
-    "Push to every member's devices for groups; for channels, store once and let subscribers pull (with caching), notifying them lazily",
     "Push for both",
-    "Pull for both",
-    "Push for channels, pull for groups"
+    "Push to every member's devices for groups; for channels, store once and let subscribers pull (with caching), notifying them lazily",
+    "Push for channels, pull for groups",
+    "Pull for both"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "A 500-way fan-out per message is fine. A 5-million-way fan-out per post is the celebrity problem again, so channels are read-side merges with a cache for the hot ones."
   },
   {
@@ -66,12 +66,12 @@
    "type": "single",
    "prompt": "The provider's 'charge succeeded' webhook and the synchronous API response arrive at the same moment, and both handlers try to mark the payment succeeded and write ledger entries. How do you get exactly one set of entries?",
    "options": [
+    "Add a sleep to the webhook handler",
     "In the ledger transaction, transition the state conditionally (UPDATE … SET status = 'succeeded' WHERE id = ? AND status = 'pending'); only the handler that updates a row writes the entries",
     "Ignore webhooks",
-    "Add a sleep to the webhook handler",
     "Check the status first, then update it in a second statement"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "The conditional update is an atomic compare-and-set: the loser updates zero rows and does nothing. Ignoring webhooks loses payments whose response was lost; sleeping and check-then-update both still race."
   },
   {
@@ -87,12 +87,12 @@
    "type": "single",
    "prompt": "Ledger entries arrive at 8,000 inserts/s; a committed entry must never be lost; queries are by account and time range. Which store?",
    "options": [
+    "Kafka alone, with a 7-day retention",
     "A relational database with synchronous replication, append-only entries and an (account, time) index",
-    "A leaderless store with W = 1 for low latency",
     "Redis with snapshots every minute",
-    "Kafka alone, with a 7-day retention"
+    "A leaderless store with W = 1 for low latency"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "8,000 inserts/s fits one well-provisioned primary, and the requirements are durability, transactions (entries must sum to zero together) and indexed reads. W = 1 and minute snapshots can lose acknowledged writes; Kafka with retention deletes the books."
   },
   {

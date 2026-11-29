@@ -198,11 +198,11 @@
      "type": "single",
      "prompt": "The naive shuffle would show…",
      "options": [
-      "counts near 1,111 and 889 (5/27 vs 4/27 × 6,000): an enormous chi-square",
+      "no difference",
       "counts near 1,000",
-      "no difference"
+      "counts near 1,111 and 889 (5/27 vs 4/27 × 6,000): an enormous chi-square"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -221,11 +221,11 @@
      "type": "single",
      "prompt": "Best method?",
      "options": [
-      "alias method: O(n) set-up, O(1) per sample",
       "linear scan per sample",
-      "sort per sample"
+      "sort per sample",
+      "alias method: O(n) set-up, O(1) per sample"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",

@@ -12,10 +12,10 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "Count components as edges arrive one by one",
-      "Shortest path between two nodes",
       "Find the edge that closes a cycle",
-      "Merge accounts sharing an email"
+      "Shortest path between two nodes",
+      "Merge accounts sharing an email",
+      "Count components as edges arrive one by one"
      ],
      "answer": [
       0,
@@ -40,11 +40,11 @@
      "type": "single",
      "prompt": "Which edge does union-find report?",
      "options": [
+      "[1, 2]",
       "[1, 4]",
-      "[1, 5]",
-      "[1, 2]"
+      "[1, 5]"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -92,8 +92,8 @@
      "prompt": "With neither path compression nor union by size, the worst case per find is…",
      "options": [
       "O(n)",
-      "O(log n)",
-      "O(1)"
+      "O(1)",
+      "O(log n)"
      ],
      "answer": 0
     },
@@ -102,22 +102,22 @@
      "type": "single",
      "prompt": "With union by size alone…",
      "options": [
-      "O(log n)",
       "O(n)",
-      "O(α(n))"
+      "O(α(n))",
+      "O(log n)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "With both (amortised)…",
      "options": [
-      "O(α(n)), effectively constant",
+      "O(n)",
       "O(log n)",
-      "O(n)"
+      "O(α(n)), effectively constant"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -156,11 +156,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "The cheapest edge crossing any cut is in some MST; Kruskal's edge is the cheapest crossing the cut between its endpoints' components",
       "Greedy is always optimal",
-      "Sorting guarantees it"
+      "Sorting guarantees it",
+      "The cheapest edge crossing any cut is in some MST; Kruskal's edge is the cheapest crossing the cut between its endpoints' components"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -188,8 +188,8 @@
      "prompt": "Better choice?",
      "options": [
       "Array Prim, O(n²) time and O(n) memory",
-      "Kruskal on all edges",
-      "BFS"
+      "BFS",
+      "Kruskal on all edges"
      ],
      "answer": 0
     }

@@ -5,24 +5,24 @@
    "id": "q1",
    "type": "single",
    "prompt": "Constraints: n ≤ 38 items, values up to 10¹², find the subset sum closest to T. Which technique?",
-   "options": ["Meet in the middle", "Knapsack DP over sums", "A bitset over sums", "Mo's algorithm"],
-   "answer": 0,
+   "options": ["Knapsack DP over sums", "A bitset over sums", "Meet in the middle", "Mo's algorithm"],
+   "answer": 2,
    "explanation": "Values are huge, so anything indexed by sum is out. 2³⁸ subsets is too many, but 2¹⁹ per half is about half a million, and pairing sorted halves with two pointers finds the closest sum."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "dp[i] = a[i] + max(dp[j]) over j in [i − k, i − 1], n = k = 10⁵. What makes it O(n)?",
-   "options": ["A monotonic deque of indices with decreasing dp: expire, read the front, pop dominated entries, push", "The convex hull trick", "Divide-and-conquer optimisation", "A segment tree, which is already O(n)"],
-   "answer": 0,
+   "options": ["A segment tree, which is already O(n)", "A monotonic deque of indices with decreasing dp: expire, read the front, pop dominated entries, push", "The convex hull trick", "Divide-and-conquer optimisation"],
+   "answer": 1,
    "explanation": "The max is over a sliding window of a term that depends only on j: exactly the sliding-window maximum, amortised O(1) per step. A segment tree also works but costs O(n log n). The hull trick is for costs that couple i and j linearly; divide and conquer is for monotone optimal splits."
   },
   {
    "id": "q3",
    "type": "single",
    "prompt": "Which transition is a minimum over lines evaluated at a query point (convex hull trick)?",
-   "options": ["dp[i] = min over j of dp[j] + b[j]·a[i]", "dp[i] = min over j in [i − k, i) of dp[j] + c", "dp[i][j] = min over m of dp[i][m] + dp[m][j] + w(i, j)", "dp[i] = min over j of dp[j] + |a[i] − a[j]|"],
-   "answer": 0,
+   "options": ["dp[i] = min over j of dp[j] + |a[i] − a[j]|", "dp[i] = min over j of dp[j] + b[j]·a[i]", "dp[i] = min over j in [i − k, i) of dp[j] + c", "dp[i][j] = min over m of dp[i][m] + dp[m][j] + w(i, j)"],
+   "answer": 1,
    "explanation": "Candidate j is the line y = b[j]·x + dp[j] at x = a[i]. The second is a sliding-window minimum, the third is interval DP (Knuth), and the absolute value splits into two linear cases by the sign of a[i] − a[j], which needs sorting or two structures rather than one hull."
   },
   {
@@ -37,16 +37,16 @@
    "id": "q5",
    "type": "single",
    "prompt": "Split an array into k contiguous groups minimising the sum of squared group sums. Values may be negative. Is the divide-and-conquer optimisation still safe?",
-   "options": ["Not guaranteed: the quadrangle inequality reduces to 2pr ≥ 0, which fails when pieces can have negative sums", "Yes, squares are always convex", "Yes, if k is small", "Only with the convex hull trick"],
-   "answer": 0,
+   "options": ["Only with the convex hull trick", "Yes, squares are always convex", "Yes, if k is small", "Not guaranteed: the quadrangle inequality reduces to 2pr ≥ 0, which fails when pieces can have negative sums"],
+   "answer": 3,
    "explanation": "With prefix-sum pieces p, q, r, the inequality (p+q)² + (q+r)² ≤ (p+q+r)² + q² is equivalent to 2pr ≥ 0. Negative values can make p and r opposite in sign, so optimal split points may not be monotone and divide and conquer can return a wrong answer. Check with the naive DP before trusting it."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "Queries: is p connected to q using only edges with weight < L? 10⁵ edges and 10⁵ queries, all given up front. Best approach?",
-   "options": ["Sort queries by L and edges by weight; add edges to a union-find as L rises, answering each query in turn", "BFS per query", "Mo's algorithm on the edge list", "A persistent segment tree"],
-   "answer": 0,
+   "options": ["Mo's algorithm on the edge list", "Sort queries by L and edges by weight; add edges to a union-find as L rises, answering each query in turn", "BFS per query", "A persistent segment tree"],
+   "answer": 1,
    "explanation": "Connectivity only grows as L grows, so sweeping thresholds with an insert-only union-find answers everything in near-linear time after sorting. BFS per query is 10¹⁰. A persistent structure would be needed only if the queries were online."
   },
   {
@@ -61,8 +61,8 @@
    "id": "q8",
    "type": "single",
    "prompt": "Counting distinct subset sums of 2,000 values each ≤ 2,000. Why is a Python big-integer bitset fast here?",
-   "options": ["Each item is one shift and one OR over ~4×10⁶ bits, done in C a machine word at a time", "Big integers are compressed", "Python caches repeated shifts", "It turns the problem into meet in the middle"],
-   "answer": 0,
+   "options": ["It turns the problem into meet in the middle", "Big integers are compressed", "Each item is one shift and one OR over ~4×10⁶ bits, done in C a machine word at a time", "Python caches repeated shifts"],
+   "answer": 2,
    "explanation": "r |= r << x processes 62,500 64-bit words in C per item: about 1.25×10⁸ simple word operations in all, versus billions of Python-level set insertions. It's the same knapsack DP, just packed."
   }
  ]

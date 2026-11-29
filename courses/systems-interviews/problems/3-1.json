@@ -41,8 +41,8 @@
      "prompt": "What comes before the high-level diagram?",
      "options": [
       "requirements, estimates, API/data model",
-      "the deep dive",
-      "picking databases"
+      "picking databases",
+      "the deep dive"
      ],
      "answer": 0
     }
@@ -148,8 +148,8 @@
      "prompt": "Implication?",
      "options": [
       "serve from CDNs/edge caches, not origin",
-      "one big server",
-      "compress more"
+      "compress more",
+      "one big server"
      ],
      "answer": 0
     }
@@ -191,8 +191,8 @@
      "prompt": "Reasonable design assumption?",
      "options": [
       "peaks of 100×+ in the first seconds: queue users and admit them gradually (a virtual waiting room)",
-      "2× peak",
-      "average load"
+      "average load",
+      "2× peak"
      ],
      "answer": 0
     }

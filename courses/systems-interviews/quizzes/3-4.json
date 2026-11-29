@@ -7,8 +7,8 @@
    "prompt": "Little's law:",
    "options": [
     "in-flight = rate × time",
-    "rate = time / items",
-    "throughput = latency"
+    "throughput = latency",
+    "rate = time / items"
    ],
    "answer": 0,
    "explanation": ""
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Fan-out makes tails…",
    "options": [
-    "much more likely",
     "less likely",
+    "much more likely",
     "irrelevant"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Retry storms are prevented with…",
    "options": [
+    "timeouts of zero",
     "backoff with jitter, budgets, circuit breakers",
-    "more retries",
-    "timeouts of zero"
+    "more retries"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Metrics systems scale with…",
    "options": [
+    "CPU cores",
     "series cardinality",
-    "dashboard count",
-    "CPU cores"
+    "dashboard count"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "After removing a bottleneck…",
    "options": [
     "find the next one",
-    "stop",
-    "add caches"
+    "add caches",
+    "stop"
    ],
    "answer": 0,
    "explanation": ""

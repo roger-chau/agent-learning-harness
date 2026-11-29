@@ -159,11 +159,11 @@
      "type": "single",
      "prompt": "store, for each prefix value…",
      "options": [
-      "its latest index",
       "its earliest index",
+      "its latest index",
       "its count"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

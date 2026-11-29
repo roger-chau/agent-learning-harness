@@ -280,11 +280,11 @@
      "type": "single",
      "prompt": "Best policy on a question you can't do in ~5 s?",
      "options": [
+      "guess randomly always",
       "skip and move on",
-      "keep working",
-      "guess randomly always"
+      "keep working"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

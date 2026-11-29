@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Low-latency systems are judged by…",
    "options": [
+    "throughput only",
     "tail latency (p99, p99.9)",
-    "the mean only",
-    "throughput only"
+    "the mean only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "Cheap cancels need…",
    "options": [
     "an id → order map (lazy deletion or intrusive lists)",
-    "a sorted vector",
-    "re-sorting"
+    "re-sorting",
+    "a sorted vector"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Coordinated omission makes latency look…",
    "options": [
-    "better than reality",
+    "unchanged",
     "worse",
-    "unchanged"
+    "better than reality"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

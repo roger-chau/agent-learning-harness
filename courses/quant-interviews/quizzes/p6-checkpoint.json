@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "d(W²) =",
    "options": [
-    "2W dW + dt",
+    "dt",
     "2W dW",
-    "dt"
+    "2W dW + dt"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "GBM log-drift:",
    "options": [
+    "σ",
     "μ − σ²/2",
-    "μ",
-    "σ"
+    "μ"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "One-step price uses…",
    "options": [
-    "risk-neutral q",
+    "1/2 always",
     "real p",
-    "1/2 always"
+    "risk-neutral q"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "C − P =",
    "options": [
-    "S − Ke^{−rT}",
     "0",
+    "S − Ke^{−rT}",
     "K − S"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "ATM call approx:",
    "options": [
-    "0.4 S σ√T",
+    "S/2",
     "S σ",
-    "S/2"
+    "0.4 S σ√T"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Delta of a call:",
    "options": [
-    "N(d₁)",
     "N(d₂)",
+    "N(d₁)",
     "1"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Long hedged option makes money if…",
    "options": [
-    "realised > implied",
+    "always",
     "implied > realised",
-    "always"
+    "realised > implied"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "American put vs European put:",
    "options": [
-    "worth at least as much",
     "less",
+    "worth at least as much",
     "equal always"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

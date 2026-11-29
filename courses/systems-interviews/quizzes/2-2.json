@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Release/acquire publishes…",
    "options": [
-    "all writes before the release to the acquirer",
+    "nothing",
     "only the flag",
-    "nothing"
+    "all writes before the release to the acquirer"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Lock ordering prevents deadlock by breaking…",
    "options": [
-    "circular wait",
     "mutual exclusion",
-    "pre-emption"
+    "pre-emption",
+    "circular wait"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Thread-safe lazy init in modern C++:",
    "options": [
     "function-local static",
-    "volatile pointer",
-    "a plain pointer check"
+    "a plain pointer check",
+    "volatile pointer"
    ],
    "answer": 0,
    "explanation": ""

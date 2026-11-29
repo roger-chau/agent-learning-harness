@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "What does the two-fund theorem say?",
    "options": [
-    "Any minimum-variance frontier portfolio is a combination of any two distinct frontier portfolios",
+    "Two-asset portfolios are always efficient",
     "Every investor holds exactly two assets",
     "The frontier has exactly two efficient portfolios",
-    "Two-asset portfolios are always efficient"
+    "Any minimum-variance frontier portfolio is a combination of any two distinct frontier portfolios"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "w(m) is affine in the target m, so two points determine the whole line of solutions."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "In a long-only minimum-variance solution, an asset has weight zero. What do the KKT conditions say about it?",
    "options": [
+    "The solver failed",
     "Its marginal variance (Σw)ᵢ is at least that of the held assets, so adding it would increase risk",
-    "Its volatility is the highest",
     "It has negative expected return",
-    "The solver failed"
+    "Its volatility is the highest"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "With 2Σw − λ1 − ν = 0 and ν ≥ 0, a zero-weight asset has 2(Σw)ᵢ = λ + νᵢ ≥ λ, while held assets have exactly λ."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Why do small errors in expected returns produce large changes in mean–variance weights?",
    "options": [
-    "Weights are Σ⁻¹μ/γ, and errors along small-eigenvalue directions of Σ are multiplied by 1/λₖ",
-    "Because means are always negative",
+    "Because variances are estimated badly",
     "Because the optimiser rounds weights",
-    "Because variances are estimated badly"
+    "Because means are always negative",
+    "Weights are Σ⁻¹μ/γ, and errors along small-eigenvalue directions of Σ are multiplied by 1/λₖ"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "High-correlation spreads have tiny variance, so the optimiser takes huge positions in them on the slightest return difference."
   },
   {
@@ -69,12 +69,12 @@
    "type": "single",
    "prompt": "What does Black–Litterman use as its starting point for expected returns?",
    "options": [
-    "Equilibrium returns implied by market-cap weights, π = γΣw_mkt, which views then adjust",
     "Historical sample means",
-    "Zero for every asset",
-    "Analysts' price targets"
+    "Equilibrium returns implied by market-cap weights, π = γΣw_mkt, which views then adjust",
+    "Analysts' price targets",
+    "Zero for every asset"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Reverse optimisation gives returns under which the market portfolio is optimal, a stable prior that views tilt."
   },
   {
@@ -90,16 +90,16 @@
    "type": "multi",
    "prompt": "Which constraints keep minimum-variance optimisation a convex quadratic programme? Select all that apply.",
    "options": [
-    "Long-only bounds wᵢ ≥ 0",
     "Factor neutrality Bᵀw = 0",
     "A turnover limit Σ|wᵢ − w⁰ᵢ| ≤ τ (with auxiliary variables)",
     "At most 20 non-zero positions",
+    "Long-only bounds wᵢ ≥ 0",
     "Gross leverage Σ|wᵢ| ≤ 2 (with auxiliary variables)"
    ],
    "answer": [
     0,
     1,
-    2,
+    3,
     4
    ],
    "explanation": "Absolute values become linear constraints with auxiliary variables. A cardinality limit is combinatorial: a mixed-integer programme."

@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "State?",
      "options": [
+      "dp[i] = the i-th coin",
       "dp[a] = the fewest coins summing to exactly a",
-      "dp[a] = the coins used so far",
-      "dp[i] = the i-th coin"
+      "dp[a] = the coins used so far"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Transition?",
      "options": [
-      "dp[a] = 1 + min over coins c ≤ a of dp[a − c]",
+      "dp[a] = max of the coins",
       "dp[a] = dp[a − 1] + 1",
-      "dp[a] = max of the coins"
+      "dp[a] = 1 + min over coins c ≤ a of dp[a − c]"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
@@ -35,8 +35,8 @@
      "prompt": "Base?",
      "options": [
       "dp[0] = 0",
-      "dp[1] = 1",
-      "dp[0] = 1"
+      "dp[0] = 1",
+      "dp[1] = 1"
      ],
      "answer": 0
     }
@@ -157,11 +157,11 @@
      "type": "single",
      "prompt": "The final tails array?",
      "options": [
-      "[1, 2, 4, 6]",
+      "[3, 8, 9]",
       "[1, 2, 5, 9]",
-      "[3, 8, 9]"
+      "[1, 2, 4, 6]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -180,11 +180,11 @@
      "type": "single",
      "prompt": "Best implementation?",
      "options": [
+      "Either is fine",
       "Bottom-up with two variables",
-      "Recursive with @cache",
-      "Either is fine"
+      "Recursive with @cache"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

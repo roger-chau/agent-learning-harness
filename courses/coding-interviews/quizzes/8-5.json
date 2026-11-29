@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "A linear recurrence of order k for huge n:",
    "options": [
-    "k × k matrix power",
+    "a closed form only",
     "DP to n",
-    "a closed form only"
+    "k × k matrix power"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Sieve complexity:",
    "options": [
+    "O(n √n)",
     "O(n log log n)",
-    "O(n²)",
-    "O(n √n)"
+    "O(n²)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "\"k-th number with property P\" often becomes…",
    "options": [
-    "count ≤ x + binary search",
     "a heap",
+    "count ≤ x + binary search",
     "DP"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

@@ -15,9 +15,9 @@
    "prompt": "A rate-monotonic task set has U = 0.83, above its Liu–Layland bound. What can you conclude?",
    "options": [
     "Nothing yet: the bound is only sufficient, so run response-time analysis",
-    "It is unschedulable under RM",
+    "It is schedulable only under EDF",
     "It is schedulable, because U < 1",
-    "It is schedulable only under EDF"
+    "It is unschedulable under RM"
    ],
    "answer": 0,
    "explanation": "The chapter's first example has U = 0.833 and passes RTA. Under EDF U ≤ 1 would settle it for implicit deadlines, but not under RM."
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "Why did Mars Pathfinder keep resetting in 1997, and what fixed it?",
    "options": [
-    "A low-priority task held the bus mutex while medium-priority work preempted it, starving the high-priority bus task until a watchdog reset; enabling priority inheritance on the mutex fixed it",
+    "Radiation flipped bits; the memory was scrubbed",
     "A stack overflow in the meteorological task; the stack was enlarged",
     "A clock drift between processors; NTP was added",
-    "Radiation flipped bits; the memory was scrubbed"
+    "A low-priority task held the bus mutex while medium-priority work preempted it, starving the high-priority bus task until a watchdog reset; enabling priority inheritance on the mutex fixed it"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "A textbook unbounded priority inversion. The fix was a parameter change uploaded from Earth, turning on the inheritance that VxWorks already supported."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "What does the priority ceiling protocol guarantee that plain priority inheritance doesn't?",
    "options": [
-    "Each job is blocked at most once by one lower-priority critical section, and nested locking can't deadlock",
-    "No blocking at all",
     "Lower average latency",
-    "That critical sections never need to be short"
+    "That critical sections never need to be short",
+    "No blocking at all",
+    "Each job is blocked at most once by one lower-priority critical section, and nested locking can't deadlock"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Under inheritance, a job can be blocked once per lower-priority task or resource, chains form with nesting, and deadlock remains possible. Ceilings trade a little extra blocking on resources a task doesn't use for those guarantees."
   },
   {
@@ -77,12 +77,12 @@
    "type": "single",
    "prompt": "EDF can use 100% of the processor where RM may not. Why do most firmware teams still use fixed priorities?",
    "options": [
-    "RTOSes and interrupt controllers provide fixed priorities, and under overload fixed priorities fail predictably (the lowest first) while EDF can miss deadlines in a cascade",
     "EDF can't handle periodic tasks",
+    "EDF needs a multicore processor",
     "Fixed priorities always use less memory and never miss deadlines",
-    "EDF needs a multicore processor"
+    "RTOSes and interrupt controllers provide fixed priorities, and under overload fixed priorities fail predictably (the lowest first) while EDF can miss deadlines in a cascade"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "The schedulability advantage is real, but tooling, certification practice and overload behaviour usually decide. EDF is common where those differ, for example in Linux's SCHED_DEADLINE."
   },
   {
@@ -90,12 +90,12 @@
    "type": "single",
    "prompt": "Every task's deadline is shorter than its period. Which fixed-priority assignment is optimal?",
    "options": [
-    "Deadline-monotonic",
     "Rate-monotonic",
     "Shortest WCET first",
-    "Highest utilisation first"
+    "Highest utilisation first",
+    "Deadline-monotonic"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Leung and Whitehead (1982): with constrained deadlines, ordering by relative deadline is optimal among fixed-priority assignments. RM is the special case D = T."
   },
   {

@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Under price-time priority, two buy limit orders rest at the same price. Which fills first when a sell market order arrives?",
    "options": [
-    "The one that arrived first",
-    "The larger one",
+    "The one from the larger firm",
     "They split the fill pro rata",
-    "The one from the larger firm"
+    "The larger one",
+    "The one that arrived first"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Price first, then time. Pro-rata markets split by size instead, rewarding big orders rather than early ones."
   },
   {
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "From level-2 data, the size at your level falls by 200 shares with no trade. What do you know about your queue position?",
    "options": [
-    "Only that 200 shares were cancelled somewhere; whether ahead or behind you is unknown without order-level data",
     "You moved up 200 shares",
+    "Only that 200 shares were cancelled somewhere; whether ahead or behind you is unknown without order-level data",
     "Nothing changed for you",
     "You were cancelled"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Pessimistic, pro-rata and optimistic conventions bracket the answer; level-3 data resolve it."
   },
   {
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "Why are fills at the back of a long queue worse on average than fills at the front?",
    "options": [
-    "They happen only when large or persistent selling exhausts everything ahead, which is often informed, so the price tends to keep moving against you",
     "Because the exchange charges more",
-    "Because they are smaller",
-    "They aren't worse"
+    "They aren't worse",
+    "They happen only when large or persistent selling exhausts everything ahead, which is often informed, so the price tends to keep moving against you",
+    "Because they are smaller"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Your fill is evidence about the flow that produced it. Markouts by queue position show the difference."
   },
   {
@@ -61,12 +61,12 @@
    "type": "single",
    "prompt": "A backtest assumes a passive buy fills whenever the market trades at its price. What's the effect?",
    "options": [
-    "It overstates fills and understates adverse selection, because real fills depend on queue position and come disproportionately before adverse moves",
-    "It understates profits",
     "No effect if the spread is one tick",
-    "It makes the strategy more conservative"
+    "It makes the strategy more conservative",
+    "It overstates fills and understates adverse selection, because real fills depend on queue position and come disproportionately before adverse moves",
+    "It understates profits"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Model the queue, at least with the pessimistic convention, and compare."
   },
   {
@@ -82,12 +82,12 @@
    "type": "single",
    "prompt": "In a stock whose spread is almost always one tick, what does most competition between market makers come down to?",
    "options": [
-    "Queue position at the touch, since prices can't improve without crossing",
     "Quoting inside the spread",
+    "Hidden orders only",
     "Order size only",
-    "Hidden orders only"
+    "Queue position at the touch, since prices can't improve without crossing"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "With no room to improve the price, earlier queue position is the edge, which is why latency matters most in large-tick assets."
   }
  ]

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "std::move is…",
    "options": [
-    "a cast to an rvalue reference",
     "a function that moves data",
-    "a destructor"
+    "a destructor",
+    "a cast to an rvalue reference"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "A moved-from std::string is…",
    "options": [
-    "valid but unspecified",
     "empty, guaranteed",
+    "valid but unspecified",
     "destroyed"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "vector moves elements on growth only if…",
    "options": [
     "the move constructor is noexcept",
-    "always",
-    "T is trivial"
+    "T is trivial",
+    "always"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "return std::move(local); can…",
    "options": [
+    "be required",
     "inhibit NRVO",
-    "speed things up always",
-    "be required"
+    "speed things up always"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

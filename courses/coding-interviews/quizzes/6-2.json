@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Grid DP is valid when…",
    "options": [
-    "moves form a DAG (e.g. right/down)",
+    "the grid is square",
     "any moves",
-    "the grid is square"
+    "moves form a DAG (e.g. right/down)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Maximal square's transition:",
    "options": [
-    "1 + min(up, left, diagonal)",
+    "max of the neighbours",
     "up + left",
-    "max of the neighbours"
+    "1 + min(up, left, diagonal)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "When a forward state needs two competing numbers…",
    "options": [
-    "try the backward direction",
     "add more loops",
+    "try the backward direction",
     "use a heap"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Rolling one row needs…",
    "options": [
     "care with update order (and saving the diagonal if needed)",
-    "two full tables",
-    "recursion"
+    "recursion",
+    "two full tables"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Padding the table helps by…",
    "options": [
-    "removing boundary checks",
+    "sorting",
     "saving memory",
-    "sorting"
+    "removing boundary checks"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

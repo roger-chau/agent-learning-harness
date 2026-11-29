@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "LPS(s) equals…",
    "options": [
+    "n",
     "LCS(s, reverse(s))",
-    "LIS(s)",
-    "n"
+    "LIS(s)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "For counting recurrences the cases must be…",
    "options": [
     "exhaustive and disjoint",
-    "overlapping",
-    "sorted"
+    "sorted",
+    "overlapping"
    ],
    "answer": 0,
    "explanation": ""
@@ -55,8 +55,8 @@
    "prompt": "Longest common substring resets on a mismatch to…",
    "options": [
     "0",
-    "max(up, left)",
-    "1"
+    "1",
+    "max(up, left)"
    ],
    "answer": 0,
    "explanation": ""

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "First step in a design interview:",
    "options": [
-    "requirements and scale",
+    "diagram",
     "database choice",
-    "diagram"
+    "requirements and scale"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "1M requests/day average QPS ≈",
    "options": [
     "12",
-    "1,000",
-    "100"
+    "100",
+    "1,000"
    ],
    "answer": 0,
    "explanation": ""
@@ -43,8 +43,8 @@
    "prompt": "Feed for users with huge followings:",
    "options": [
     "pull at read time",
-    "push to all",
-    "skip"
+    "skip",
+    "push to all"
    ],
    "answer": 0,
    "explanation": ""
@@ -55,8 +55,8 @@
    "prompt": "Quorum reads see the latest write if…",
    "options": [
     "R + W > N",
-    "R = 1",
-    "W = 1"
+    "W = 1",
+    "R = 1"
    ],
    "answer": 0,
    "explanation": ""
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Rate limiter with bursts allowed:",
    "options": [
-    "token bucket",
     "fixed window",
+    "token bucket",
     "none"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "In-flight requests at 2,000/s × 100 ms:",
    "options": [
-    "200",
     "20",
+    "200",
     "2,000"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Hot key on one shard:",
    "options": [
-    "cache replication / key splitting",
     "more shards",
+    "cache replication / key splitting",
     "bigger DB"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

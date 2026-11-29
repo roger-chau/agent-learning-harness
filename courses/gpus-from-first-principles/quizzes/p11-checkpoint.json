@@ -7,8 +7,8 @@
    "prompt": "An inference server copies each request's 4 MB input from a malloc'd buffer, launches 200 small kernels and copies 4 MB back. Which two changes help most?",
    "options": [
     "Pinned buffers with asynchronous copies, and capturing the kernels in a CUDA graph",
-    "Managed memory and more streams",
     "Zero-copy for everything",
+    "Managed memory and more streams",
     "Dynamic parallelism for the 200 kernels"
    ],
    "answer": 0,
@@ -27,12 +27,12 @@
    "type": "single",
    "prompt": "A dynamic-parallelism kernel passes a pointer to its __shared__ array to a child grid. What happens?",
    "options": [
-    "Undefined behaviour: shared memory isn't visible to child grids",
     "The child shares the parent's shared memory",
+    "It works only for read-only data",
     "It's copied automatically",
-    "It works only for read-only data"
+    "Undefined behaviour: shared memory isn't visible to child grids"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Only global memory can be shared with children."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "A 3D stencil scales well to 16 GPUs with slabs but poorly beyond. Best structural change?",
    "options": [
-    "Switch to a block (cube) decomposition to cut halo surface per rank",
-    "Use more MPI barriers",
     "Reduce the halo width below the stencil radius",
-    "Use managed memory for halos"
+    "Use managed memory for halos",
+    "Use more MPI barriers",
+    "Switch to a block (cube) decomposition to cut halo surface per rank"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "The stencil's radius sets the halo; the decomposition sets how much surface each rank has."
   },
   {
@@ -77,17 +77,17 @@
    "type": "multi",
    "prompt": "Which are true of low-precision formats on GPUs? Select all that apply.",
    "options": [
-    "Tensor cores multiply fp16/bf16 inputs and accumulate in fp32",
-    "E4M3 has no infinities",
-    "bf16 has more precision than fp16",
+    "Converting through fp32 first can change ties",
     "Block-scaled formats give each small block its own scale",
-    "Converting through fp32 first can change ties"
+    "E4M3 has no infinities",
+    "Tensor cores multiply fp16/bf16 inputs and accumulate in fp32",
+    "bf16 has more precision than fp16"
    ],
    "answer": [
     0,
     1,
-    3,
-    4
+    2,
+    3
    ],
    "explanation": "bf16 has less precision (7 vs 10 mantissa bits) and more range."
   }

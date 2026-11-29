@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Call delta:",
    "options": [
+    "d₁",
     "N(d₁)",
-    "N(d₂)",
-    "d₁"
+    "N(d₂)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Digital call price:",
    "options": [
-    "e^{−rT}N(d₂)",
     "N(d₁)",
-    "S N(d₁)"
+    "S N(d₁)",
+    "e^{−rT}N(d₂)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Gamma is largest…",
    "options": [
-    "at the money near expiry",
     "deep ITM",
-    "long-dated OTM"
+    "long-dated OTM",
+    "at the money near expiry"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

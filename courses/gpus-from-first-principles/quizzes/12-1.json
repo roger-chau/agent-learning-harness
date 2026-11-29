@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "How many warp instructions can one Volta-or-later SM issue per cycle?",
    "options": [
-    "Four: one per sub-partition scheduler",
+    "Unlimited",
     "One",
     "32, one per lane",
-    "Unlimited"
+    "Four: one per sub-partition scheduler"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Each of the four processing blocks has its own scheduler issuing one warp instruction per cycle."
   },
   {
@@ -19,12 +19,12 @@
    "type": "single",
    "prompt": "How does the hardware know when a dependent FFMA can issue after another FFMA?",
    "options": [
+    "The warp polls the register file",
     "The compiler encodes a stall count in the first instruction's control bits, since the latency is fixed",
     "A scoreboard checks every register every cycle",
-    "The warp polls the register file",
     "It doesn't; results are always ready next cycle"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Variable-latency operations (loads, shared memory, SFU) use dependency barriers instead."
   },
   {
@@ -32,12 +32,12 @@
    "type": "single",
    "prompt": "Nsight Compute shows most stalls as 'long scoreboard'. What does that indicate?",
    "options": [
-    "Warps waiting for variable-latency results such as global loads: memory latency isn't hidden",
-    "Too many fixed-latency stalls",
     "Instruction-cache misses",
-    "Barrier waits"
+    "Barrier waits",
+    "Too many fixed-latency stalls",
+    "Warps waiting for variable-latency results such as global loads: memory latency isn't hidden"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Add independent loads per thread, more warps, or prefetch into shared memory."
   },
   {
@@ -61,12 +61,12 @@
    "type": "single",
    "prompt": "Why can greedy-then-oldest beat round robin on real GPUs even with identical warps?",
    "options": [
-    "It staggers warps so some compute while others wait, and keeps a warp's data in cache longer",
     "It issues two instructions per cycle",
     "It skips memory instructions",
+    "It staggers warps so some compute while others wait, and keeps a warp's data in cache longer",
     "It reduces register usage"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Round robin keeps warps in step, so they stall together; GTO's staggering also helps locality (Rogers et al.)."
   },
   {
@@ -75,16 +75,16 @@
    "prompt": "What can make a warp ineligible to issue? Select all that apply.",
    "options": [
     "An operand still waiting on a dependency barrier",
+    "Another warp in the block has diverged",
     "A compiler-encoded stall count not yet elapsed",
-    "Waiting at __syncthreads",
     "The needed execution pipe is busy",
-    "Another warp in the block has diverged"
+    "Waiting at __syncthreads"
    ],
    "answer": [
     0,
-    1,
     2,
-    3
+    3,
+    4
    ],
    "explanation": "Divergence in a different warp doesn't affect this warp's eligibility."
   }

@@ -38,12 +38,12 @@
    "type": "single",
    "prompt": "Which of these does ptxas encode per SASS instruction?",
    "options": [
-    "Stall cycles, barriers to set and wait on, and operand reuse",
     "The warp's occupancy",
+    "Stall cycles, barriers to set and wait on, and operand reuse",
     "The cache policy of every load",
     "The thread block's size"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Control information."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "Pipelining a loop that runs 2 iterations is often not worth it because:",
    "options": [
-    "Prologue and epilogue cost more than the overlap saves",
-    "II must be at least 3",
     "Recurrences forbid it",
-    "Registers can't rotate"
+    "Registers can't rotate",
+    "Prologue and epilogue cost more than the overlap saves",
+    "II must be at least 3"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Check the trip count."
   }
  ]

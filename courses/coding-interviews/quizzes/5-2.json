@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "A running median uses…",
    "options": [
-    "a max-heap for the lower half and a min-heap for the upper",
+    "a stack",
     "one heap",
-    "a stack"
+    "a max-heap for the lower half and a min-heap for the upper"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "\"Unlock, then choose\" means…",
    "options": [
     "sweep availability with a pointer, choose the best with a heap",
-    "sort by value only",
-    "BFS"
+    "BFS",
+    "sort by value only"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Meeting rooms equals…",
    "options": [
-    "the maximum number of simultaneously active intervals",
+    "the longest meeting",
     "the number of meetings",
-    "the longest meeting"
+    "the maximum number of simultaneously active intervals"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Optimality via a lower bound plus a construction is…",
    "options": [
-    "the bound-and-construct proof",
+    "brute force",
     "DP",
-    "brute force"
+    "the bound-and-construct proof"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

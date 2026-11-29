@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "TTFT is mostly…",
    "options": [
-    "queueing + prefill",
     "decode",
-    "network"
+    "network",
+    "queueing + prefill"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Paged KV cache avoids…",
    "options": [
+    "quantisation",
     "fragmentation",
-    "FLOPs",
-    "quantisation"
+    "FLOPs"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Long prompts stalling decode is fixed by…",
    "options": [
+    "smaller batches",
     "chunked/disaggregated prefill",
-    "bigger GPUs only",
-    "smaller batches"
+    "bigger GPUs only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Prefix caching helps when…",
    "options": [
-    "requests share long prefixes",
     "outputs are long",
-    "batch is 1"
+    "batch is 1",
+    "requests share long prefixes"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

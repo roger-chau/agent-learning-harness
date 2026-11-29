@@ -96,10 +96,10 @@
      "type": "multi",
      "prompt": "Which statements are correct?",
      "options": [
-      "If the null were true, data this extreme would occur about 3% of the time",
-      "There's a 97% chance the effect is real",
+      "It says nothing about the effect size",
       "There's a 3% chance the null is true",
-      "It says nothing about the effect size"
+      "There's a 97% chance the effect is real",
+      "If the null were true, data this extreme would occur about 3% of the time"
      ],
      "answer": [
       0,
@@ -123,11 +123,11 @@
      "type": "single",
      "prompt": "Its estimated effect size is likely…",
      "options": [
-      "exaggerated",
       "accurate",
-      "understated"
+      "understated",
+      "exaggerated"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -146,11 +146,11 @@
      "type": "single",
      "prompt": "Bias?",
      "options": [
-      "upward: firms that failed or were dropped are excluded",
       "downward",
+      "upward: firms that failed or were dropped are excluded",
       "none"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -189,11 +189,11 @@
      "type": "single",
      "prompt": "Interpretation?",
      "options": [
-      "likely overfit: the performance is a spike, not a plateau",
+      "use 20 days",
       "robust",
-      "use 20 days"
+      "likely overfit: the performance is a spike, not a plateau"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

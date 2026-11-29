@@ -12,33 +12,33 @@
      "type": "single",
      "prompt": "Static array, 10⁵ range-sum queries:",
      "options": [
-      "prefix sums",
       "segment tree",
+      "prefix sums",
       "BIT"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Point updates + range sums:",
      "options": [
-      "Fenwick tree",
+      "sparse table",
       "prefix sums",
-      "sparse table"
+      "Fenwick tree"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Range add + range min:",
      "options": [
+      "prefix sums",
       "segment tree with lazy tags",
-      "Fenwick tree",
-      "prefix sums"
+      "Fenwick tree"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -93,22 +93,22 @@
      "type": "single",
      "prompt": "Answer?",
      "options": [
+      "[1, 1, 1, 0]",
       "[2, 1, 1, 0]",
-      "[3, 1, 1, 0]",
-      "[1, 1, 1, 0]"
+      "[3, 1, 1, 0]"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Why scan from the right?",
      "options": [
-      "\"after me\" becomes \"already inserted\"",
       "it's faster",
+      "\"after me\" becomes \"already inserted\"",
       "sorting"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -211,11 +211,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "min has no inverse, so prefix(r) − prefix(l − 1) doesn't work",
+      "It can",
       "Fenwick is too slow",
-      "It can"
+      "min has no inverse, so prefix(r) − prefix(l − 1) doesn't work"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -242,14 +242,14 @@
      "type": "multi",
      "prompt": "O(n log n) methods?",
      "options": [
-      "merge sort counting",
-      "BIT over ranks",
       "nested loops",
-      "binary search on a sorted list with insort in Python (O(n²) worst case)"
+      "binary search on a sorted list with insort in Python (O(n²) worst case)",
+      "BIT over ranks",
+      "merge sort counting"
      ],
      "answer": [
-      0,
-      1
+      2,
+      3
      ]
     }
    ],

@@ -30,12 +30,12 @@
    "type": "single",
    "prompt": "65,520 converted to fp16 with round-to-nearest-even gives:",
    "options": [
-    "+infinity: it's a tie between 65,504 and 2¹⁶, and the even neighbour overflows",
     "65,504",
-    "65,536 as a finite value",
-    "NaN"
+    "+infinity: it's a tie between 65,504 and 2¹⁶, and the even neighbour overflows",
+    "NaN",
+    "65,536 as a finite value"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "2¹⁶ isn't representable as a finite fp16 value, so rounding to it means overflow."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "Why does bf16 training usually work without loss scaling while fp16 needs it?",
    "options": [
-    "bf16 has fp32's exponent range, so small gradients don't underflow; fp16's range is much narrower",
     "bf16 has more mantissa bits",
-    "fp16 can't represent negative numbers",
-    "bf16 uses stochastic rounding"
+    "bf16 uses stochastic rounding",
+    "bf16 has fp32's exponent range, so small gradients don't underflow; fp16's range is much narrower",
+    "fp16 can't represent negative numbers"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "fp16's smallest normal is 6.1×10⁻⁵; gradients below it lose precision or flush to zero."
   },
   {
@@ -74,13 +74,13 @@
    "options": [
     "Block scaling, so an outlier only affects its own block's scale",
     "Per-tensor scaling chosen from the maximum",
-    "E5M2 instead of E4M3 for more range",
     "Accumulating products in FP8",
+    "E5M2 instead of E4M3 for more range",
     "Keeping outlier channels in a wider format"
    ],
    "answer": [
     0,
-    2,
+    3,
     4
    ],
    "explanation": "A per-tensor scale fitted to the outlier crushes the small values; FP8 accumulation loses precision quickly."

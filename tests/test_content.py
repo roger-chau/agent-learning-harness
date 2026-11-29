@@ -198,3 +198,17 @@ def test_chapter_links_point_at_real_items():
                 assert (ROOT / s / "course.json").exists(), f"{f}: link to unknown course {s}"
                 if iid:
                     content.item(s, iid)
+
+
+@pytest.mark.parametrize("slug", SLUGS)
+def test_answer_positions_are_spread(slug):
+    """If the correct option keeps the same position, learners learn the position instead of the material."""
+    positions = []
+    for sub in ("quizzes", "problems", "exams"):
+        for f in sorted((ROOT / slug / sub).glob("*.json")):
+            d = json.loads(f.read_text())
+            qs = list(d.get("questions", [])) + [pt for p in d.get("problems", []) for pt in p.get("parts", [])]
+            positions += [q["answer"] for q in qs if q.get("type") == "single"]
+    if len(positions) >= 20:
+        top = max(positions.count(i) for i in set(positions))
+        assert top / len(positions) <= 0.5, f"{slug}: {top} of {len(positions)} single-choice answers share one position"

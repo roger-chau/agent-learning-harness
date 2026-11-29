@@ -12,13 +12,13 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "Coin change with coins {1, 5, 10, 25}",
-      "Coin change with coins {1, 3, 4}",
       "0/1 knapsack by value per weight",
+      "Coin change with coins {1, 3, 4}",
+      "Coin change with coins {1, 5, 10, 25}",
       "Maximum non-overlapping intervals by earliest end"
      ],
      "answer": [
-      0,
+      2,
       3
      ]
     }
@@ -98,22 +98,22 @@
      "type": "single",
      "prompt": "Earliest end first:",
      "options": [
-      "exchange argument",
       "greedy stays ahead",
-      "bound and construct"
+      "bound and construct",
+      "exchange argument"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Task scheduler:",
      "options": [
-      "bound and construct",
       "exchange argument",
+      "bound and construct",
       "greedy stays ahead"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -160,11 +160,11 @@
      "type": "single",
      "prompt": "Which starts can you rule out?",
      "options": [
-      "every start in [s, j]",
       "only s",
+      "every start in [s, j]",
       "none"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -206,22 +206,22 @@
      "type": "single",
      "prompt": "Answer?",
      "options": [
-      "9534330",
+      "9533430",
       "9534303",
-      "9533430"
+      "9534330"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Comparator?",
      "options": [
+      "length then value",
       "a before b iff a + b > b + a (as strings)",
-      "numeric descending",
-      "length then value"
+      "numeric descending"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

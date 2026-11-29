@@ -5,16 +5,16 @@
    "id": "q1",
    "type": "single",
    "prompt": "A nested-list iterator's has_next() returns True whenever its stack is non-empty. Which input breaks it?",
-   "options": ["[[[]], []]: frames remain but contain no integers, so next() fails", "[1, 2, 3]", "[[1], [2]]", "An input with one integer"],
-   "answer": 0,
+   "options": ["An input with one integer", "[[[]], []]: frames remain but contain no integers, so next() fails", "[1, 2, 3]", "[[1], [2]]"],
+   "answer": 1,
    "explanation": "Non-empty stack ≠ another integer exists. has_next must normalise: pop exhausted frames and descend into lists until it's positioned at an integer or the stack is empty. Inputs made only of empty lists are exactly what hidden tests use."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "Why must has_next() be idempotent, and how does the normalised-state invariant guarantee it?",
-   "options": ["Callers may call it repeatedly; once the state is positioned at the next element, normalising again changes nothing", "It's faster that way", "Python requires it", "So that next() can skip it"],
-   "answer": 0,
+   "options": ["It's faster that way", "So that next() can skip it", "Callers may call it repeatedly; once the state is positioned at the next element, normalising again changes nothing", "Python requires it"],
+   "answer": 2,
    "explanation": "The contract lets callers check has_next any number of times. If has_next consumed an element, a second call would skip it. Normalising only moves past things that can never be returned (exhausted frames, list boundaries), so repeating it is a no-op."
   },
   {
@@ -36,15 +36,15 @@
    "id": "q5",
    "type": "single",
    "prompt": "An interviewer asks: 'Your flatten-everything-in-the-constructor iterator passes the tests. What if the input is a 50 GB nested stream?' What's the core problem?",
-   "options": ["Eager flattening needs O(n) memory and must read everything before returning the first element; a lazy iterator needs O(depth) and starts immediately", "It's O(n²) time", "Python lists can't hold 50 GB", "It isn't thread-safe"],
-   "answer": 0,
+   "options": ["Python lists can't hold 50 GB", "It's O(n²) time", "It isn't thread-safe", "Eager flattening needs O(n) memory and must read everything before returning the first element; a lazy iterator needs O(depth) and starts immediately"],
+   "answer": 3,
    "explanation": "Time is linear either way; the difference is memory and latency to the first element (and the ability to handle infinite streams). That's the trade-off the question is probing."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "Your hit counter stores one deque entry per hit. With 10⁶ hits per second it uses too much memory. What's the standard fix?",
-   "options": ["Bucket by second: deque of (timestamp, count), at most 300 buckets", "Use a list instead of a deque", "Sample one hit in ten", "Clear the deque every 300 seconds"],
+   "options": ["Bucket by second: deque of (timestamp, count), at most 300 buckets", "Clear the deque every 300 seconds", "Sample one hit in ten", "Use a list instead of a deque"],
    "answer": 0,
    "explanation": "Aggregating hits that share a timestamp bounds memory by the window length in seconds, not by the hit rate, and keeps answers exact. Sampling gives approximate answers, and periodic clearing gives wrong answers near the reset."
   }

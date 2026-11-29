@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "Count integers in [1, 10¹⁸] whose digits sum to 50:",
      "options": [
-      "digit DP",
+      "interval DP",
       "tree DP",
-      "interval DP"
+      "digit DP"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "For every node, the farthest distance to another node:",
      "options": [
-      "rerooting",
       "digit DP",
-      "bitmask DP"
+      "bitmask DP",
+      "rerooting"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -138,20 +138,20 @@
      "type": "single",
      "prompt": "Is the state still tight?",
      "options": [
-      "No: 34 < 35, so the last digit is free (0–9)",
-      "Yes"
+      "Yes",
+      "No: 34 < 35, so the last digit is free (0–9)"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "After \"3\" then \"5\"?",
      "options": [
-      "Still tight: the last digit ≤ 2",
-      "Free"
+      "Free",
+      "Still tight: the last digit ≤ 2"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -170,11 +170,11 @@
      "type": "single",
      "prompt": "What goes wrong?",
      "options": [
+      "Overflow",
       "7 is rejected for repeating 0",
-      "Nothing",
-      "Overflow"
+      "Nothing"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -193,11 +193,11 @@
      "type": "single",
      "prompt": "Standard approach?",
      "options": [
+      "Iterate",
       "f(R) − f(L − 1) with f(x) = count in [0, x]",
-      "Run the DP twice with two tight flags only",
-      "Iterate"
+      "Run the DP twice with two tight flags only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -225,8 +225,8 @@
      "prompt": "What does f(v) return?",
      "options": [
       "(best with v taken, best with v not taken)",
-      "the best only",
-      "the subtree size"
+      "the subtree size",
+      "the best only"
      ],
      "answer": 0
     }

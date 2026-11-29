@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "pi?",
      "options": [
-      "[0, 0, 1, 2, 0]",
+      "[0, 0, 0, 0, 0]",
       "[0, 1, 2, 3, 0]",
-      "[0, 0, 0, 0, 0]"
+      "[0, 0, 1, 2, 0]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -43,10 +43,10 @@
      "type": "single",
      "prompt": "Is s a repetition of a smaller block?",
      "options": [
-      "Yes",
-      "No"
+      "No",
+      "Yes"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -93,22 +93,22 @@
      "type": "single",
      "prompt": "For \"aacecaaa\"?",
      "options": [
+      "aaacecaaaa",
       "aaacecaaa",
-      "aacecaaa",
-      "aaacecaaaa"
+      "aacecaaa"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "For \"abcd\"?",
      "options": [
-      "dcbabcd",
       "abcdcba",
+      "dcbabcd",
       "dcbabcd "
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -136,8 +136,8 @@
      "prompt": "Fix?",
      "options": [
       "61-bit modulus or double hashing, and verify on match",
-      "smaller base",
-      "nothing"
+      "nothing",
+      "smaller base"
      ],
      "answer": 0
     }
@@ -167,8 +167,8 @@
      "prompt": "Why binary search works?",
      "options": [
       "a repeated length-L substring implies a repeated length-(L − 1) one",
-      "hashes are sorted",
-      "it doesn't"
+      "it doesn't",
+      "hashes are sorted"
      ],
      "answer": 0
     }
@@ -189,11 +189,11 @@
      "type": "single",
      "prompt": "Compute Z on…",
      "options": [
-      "p + '#' + t, and report i where z[i] = |p|",
       "t + p",
-      "t only"
+      "t only",
+      "p + '#' + t, and report i where z[i] = |p|"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -213,13 +213,13 @@
      "prompt": "Valid tests?",
      "options": [
       "s in (s + s)[1:−1]",
-      "n % (n − pi[n−1]) == 0 and pi[n−1] > 0",
       "s == s[::-1]",
+      "n % (n − pi[n−1]) == 0 and pi[n−1] > 0",
       "len(set(s)) == 1"
      ],
      "answer": [
       0,
-      1
+      2
      ]
     }
    ],

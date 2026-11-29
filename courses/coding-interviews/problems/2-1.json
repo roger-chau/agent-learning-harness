@@ -88,15 +88,15 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "\"(]\"",
-      "\"(()\"",
       "\"())\"",
-      "\"\""
+      "\"(()\"",
+      "\"\"",
+      "\"(]\""
      ],
      "answer": [
       0,
       1,
-      2
+      3
      ]
     }
    ],
@@ -172,11 +172,11 @@
      "type": "single",
      "prompt": "Why convert recursion to an explicit stack in Python?",
      "options": [
-      "Speed only",
       "Recursion depth limits (about 1,000) and stack overflow on deep inputs",
+      "Speed only",
       "Correctness"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -195,22 +195,22 @@
      "type": "single",
      "prompt": "Result?",
      "options": [
+      "/a/b/c",
       "/c",
-      "/a/c",
-      "/a/b/c"
+      "/a/c"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "What does \"..\" do to the stack?",
      "options": [
-      "push",
       "pop if non-empty",
-      "clear"
+      "clear",
+      "push"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

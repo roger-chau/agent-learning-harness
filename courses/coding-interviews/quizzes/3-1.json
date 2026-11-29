@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The most common linked-list bug is…",
    "options": [
+    "using a dummy node",
     "overwriting next before saving it",
-    "using recursion",
-    "using a dummy node"
+    "using recursion"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Save, rewire, advance."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "A dummy head node…",
    "options": [
-    "removes special cases for the first node",
+    "makes lists sorted",
     "doubles memory",
-    "makes lists sorted"
+    "removes special cases for the first node"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Fast and slow pointers find…",
    "options": [
-    "the middle and cycles",
+    "duplicates",
     "the maximum",
-    "duplicates"
+    "the middle and cycles"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Why does Floyd's reset step find the cycle start?",
    "options": [
-    "a + b is a multiple of the cycle length",
     "luck",
+    "a + b is a multiple of the cycle length",
     "the list is sorted"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Walking a from the meeting point lands on the start."
   },
   {

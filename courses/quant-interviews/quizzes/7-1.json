@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Tails are caused by…",
    "options": [
-    "rare slow events",
     "uniform slowness",
-    "the median"
+    "the median",
+    "rare slow events"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "Prices on the hot path are…",
    "options": [
     "integer ticks",
-    "doubles",
-    "strings"
+    "strings",
+    "doubles"
    ],
    "answer": 0,
    "explanation": ""
@@ -31,8 +31,8 @@
    "prompt": "Sequence gaps require…",
    "options": [
     "recovery before trusting the book",
-    "nothing",
-    "a restart"
+    "a restart",
+    "nothing"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Unaligned binary fields: read with…",
    "options": [
-    "memcpy",
     "pointer casts",
-    "unions"
+    "unions",
+    "memcpy"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

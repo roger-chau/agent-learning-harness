@@ -7,8 +7,8 @@
    "prompt": "Dijkstra requires…",
    "options": [
     "non-decreasing path costs (e.g. non-negative weights)",
-    "a DAG",
-    "unit weights"
+    "unit weights",
+    "a DAG"
    ],
    "answer": 0,
    "explanation": ""
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Lazy deletion means…",
    "options": [
-    "skip popped entries with d > dist[u]",
     "never push duplicates",
+    "skip popped entries with d > dist[u]",
     "delete from the heap middle"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "0-1 BFS pushes 0-weight moves to…",
    "options": [
+    "a heap",
     "the front of the deque",
-    "the back",
-    "a heap"
+    "the back"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "\"At most k flights\" is naturally solved by…",
    "options": [
-    "k + 1 rounds of Bellman–Ford with a copy",
     "plain Dijkstra",
+    "k + 1 rounds of Bellman–Ford with a copy",
     "DFS"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "When an extra constraint breaks a proof…",
    "options": [
+    "use DFS",
     "add the missing information to the state",
-    "ignore it",
-    "use DFS"
+    "ignore it"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

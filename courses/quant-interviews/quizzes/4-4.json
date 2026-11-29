@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Nash equilibrium:",
    "options": [
+    "random play",
     "each strategy is a best response to the others",
-    "both maximise joint payoff",
-    "random play"
+    "both maximise joint payoff"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Mixed strategies make the opponent…",
    "options": [
-    "indifferent",
+    "certain",
     "lose",
-    "certain"
+    "indifferent"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Optimal bluff frequency equals…",
    "options": [
-    "the caller's required equity (pot odds)",
+    "0",
     "50%",
-    "0"
+    "the caller's required equity (pot odds)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Second-price auction: bid…",
    "options": [
+    "0",
     "your value",
-    "half your value",
-    "0"
+    "half your value"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

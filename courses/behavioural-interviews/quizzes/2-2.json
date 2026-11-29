@@ -30,12 +30,12 @@
    "type": "single",
    "prompt": "Two offers both quote '$350k first-year total'. What should you compare?",
    "options": [
-    "Four-year totals by year, including refreshers, sign-on timing and several share-price paths",
+    "The company's market capitalisation",
     "Only base salary",
     "Only the first-year number",
-    "The company's market capitalisation"
+    "Four-year totals by year, including refreshers, sign-on timing and several share-price paths"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Schedules and refreshers can make equal first years very different over four."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "Why is a startup's latest preferred share price usually too high a value for employees' common stock?",
    "options": [
-    "Investors' liquidation preferences are paid first and future rounds dilute common holders",
-    "Preferred shares have lower volatility",
     "Common stock pays dividends",
+    "Preferred shares have lower volatility",
+    "Investors' liquidation preferences are paid first and future rounds dilute common holders",
     "It's always the right value"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Value common by scenarios, net of preferences, dilution and the strike."
   },
   {
@@ -72,12 +72,12 @@
    "type": "single",
    "prompt": "Under US rules, how are RSUs taxed?",
    "options": [
-    "As ordinary income on the vest-date value, when they vest",
+    "They aren't taxed",
     "Only when you sell them, as capital gains",
     "When granted, at the grant value",
-    "They aren't taxed"
+    "As ordinary income on the vest-date value, when they vest"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Later gains or losses after vesting are capital gains or losses when you sell."
   }
  ]

@@ -124,11 +124,11 @@
      "type": "single",
      "prompt": "Strategy?",
      "options": [
-      "the last person announces the parity of black hats they see; everyone deduces their own",
       "everyone guesses randomly",
+      "the last person announces the parity of black hats they see; everyone deduces their own",
       "majority vote"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -205,10 +205,10 @@
      "type": "single",
      "prompt": "Is \"switch, because E = ½·50 + ½·200 = 125\" valid?",
      "options": [
-      "No: it assumes each case is equally likely for every observed amount, which no proper prior allows",
-      "Yes, always switch"
+      "Yes, always switch",
+      "No: it assumes each case is equally likely for every observed amount, which no proper prior allows"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

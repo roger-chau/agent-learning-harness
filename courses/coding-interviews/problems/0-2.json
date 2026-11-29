@@ -23,9 +23,9 @@
      "type": "single",
      "prompt": "n ≤ 5,000",
      "options": [
-      "O(n³)",
+      "O(2ⁿ)",
       "O(n²)",
-      "O(2ⁿ)"
+      "O(n³)"
      ],
      "answer": 1
     },
@@ -34,9 +34,9 @@
      "type": "single",
      "prompt": "n ≤ 10⁶",
      "options": [
-      "O(n²)",
+      "O(n √n · log n)",
       "O(n log n)",
-      "O(n √n · log n)"
+      "O(n²)"
      ],
      "answer": 1
     },
@@ -45,11 +45,11 @@
      "type": "single",
      "prompt": "n ≤ 10¹⁸",
      "options": [
+      "O(√n)",
       "O(n)",
-      "O(log n)",
-      "O(√n)"
+      "O(log n)"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -112,11 +112,11 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "Append to a list and ''.join at the end",
       "Use a bigger string",
+      "Append to a list and ''.join at the end",
       "Recursion"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -135,44 +135,44 @@
      "type": "single",
      "prompt": "T(n) = 2T(n/2) + O(n)",
      "options": [
-      "O(n)",
       "O(n log n)",
+      "O(n)",
       "O(n²)"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "T(n) = T(n/2) + O(1)",
      "options": [
-      "O(log n)",
       "O(n)",
+      "O(log n)",
       "O(1)"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "T(n) = 2T(n − 1) + O(1)",
      "options": [
-      "O(n²)",
       "O(2ⁿ)",
+      "O(n²)",
       "O(n log n)"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "d",
      "type": "single",
      "prompt": "T(n) = T(n − 1) + O(n)",
      "options": [
-      "O(n)",
       "O(n²)",
-      "O(n log n)"
+      "O(n log n)",
+      "O(n)"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -258,10 +258,10 @@
      "type": "single",
      "prompt": "Risk in Python?",
      "options": [
-      "None",
-      "RecursionError (default limit about 1000) or stack overflow; use an explicit stack"
+      "RecursionError (default limit about 1000) or stack overflow; use an explicit stack",
+      "None"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -303,15 +303,15 @@
      "type": "multi",
      "prompt": "Which are valid lower-bound arguments?",
      "options": [
+      "Hash maps make everything O(1)",
       "Any algorithm must read all n inputs: Ω(n)",
-      "Comparison sorting needs Ω(n log n) comparisons",
       "Output of size k needs Ω(k) time",
-      "Hash maps make everything O(1)"
+      "Comparison sorting needs Ω(n log n) comparisons"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -331,9 +331,9 @@
      "type": "single",
      "prompt": "Which fits?",
      "options": [
-      "All pairs, O(n²)",
+      "Bitmask over subsets",
       "Sort, then two pointers or binary search: O(n log n)",
-      "Bitmask over subsets"
+      "All pairs, O(n²)"
      ],
      "answer": 1
     },

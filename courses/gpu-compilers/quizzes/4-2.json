@@ -30,12 +30,12 @@
    "type": "single",
    "prompt": "What does a PTX div.s32 with a run-time divisor become in SASS?",
    "options": [
-    "A sequence that computes an approximate reciprocal, multiplies and corrects",
+    "A floating-point division",
     "One IDIV instruction",
-    "A call into the driver",
-    "A floating-point division"
+    "A sequence that computes an approximate reciprocal, multiplies and corrects",
+    "A call into the driver"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "GPUs have no integer divider."
   },
   {
@@ -45,8 +45,8 @@
    "options": [
     "ptxas folds it into the load's immediate offset",
     "It is dead code",
-    "The hardware adds it",
-    "Caches ignore it"
+    "Caches ignore it",
+    "The hardware adds it"
    ],
    "answer": 0,
    "explanation": "LDG carries an offset field."
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Where do you read a kernel's real register count?",
    "options": [
-    "ptxas -v output or the SASS",
-    "The PTX .reg declarations",
     "The source",
-    "The LLVM IR"
+    "The LLVM IR",
+    "ptxas -v output or the SASS",
+    "The PTX .reg declarations"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Allocation happens in ptxas."
   },
   {
@@ -70,9 +70,9 @@
    "prompt": "Why is the majority function (a&b)|(a&c)|(b&c) a single LOP3?",
    "options": [
     "It has only three distinct inputs, and a LOP3 computes any function of three",
-    "ptxas has a special instruction for it",
     "It is linear",
-    "It has three gates"
+    "It has three gates",
+    "ptxas has a special instruction for it"
    ],
    "answer": 0,
    "explanation": "Inputs are a set."

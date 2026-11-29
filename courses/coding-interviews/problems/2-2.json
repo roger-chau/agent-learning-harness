@@ -104,11 +104,11 @@
      "type": "single",
      "prompt": "Which bar is the shortest in the best rectangle?",
      "options": [
-      "5 (spanning 5 and 6)",
       "1",
+      "5 (spanning 5 and 6)",
       "2"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -155,11 +155,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "So subarrays whose minimum appears twice are counted once",
+      "No reason",
       "Speed",
-      "No reason"
+      "So subarrays whose minimum appears twice are counted once"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -214,11 +214,11 @@
      "type": "single",
      "prompt": "Primitive?",
      "options": [
+      "Prefix sums",
       "Previous strictly greater element",
-      "Next greater",
-      "Prefix sums"
+      "Next greater"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",

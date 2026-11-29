@@ -49,8 +49,8 @@
      "prompt": "Which deserves the widest market?",
      "options": [
       "the counterparty has seen one of the dice",
-      "the distribution is fully known to both",
-      "you've seen one of the dice"
+      "you've seen one of the dice",
+      "the distribution is fully known to both"
      ],
      "answer": 0
     }
@@ -71,11 +71,11 @@
      "type": "single",
      "prompt": "Sensible next quote?",
      "options": [
-      "6.9 / 7.3 (skewed up to reduce the short)",
+      "same",
       "6.5 / 6.9",
-      "same"
+      "6.9 / 7.3 (skewed up to reduce the short)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -151,8 +151,8 @@
      "prompt": "What happens?",
      "options": [
       "anyone buys at 9 and sells at 10 for a riskless 1",
-      "nothing",
-      "you profit"
+      "you profit",
+      "nothing"
      ],
      "answer": 0
     }
@@ -173,11 +173,11 @@
      "type": "single",
      "prompt": "Reasonable width?",
      "options": [
-      "about ±1.5–2 SD: 43 / 57",
       "49.9 / 50.1",
+      "about ±1.5–2 SD: 43 / 57",
       "0 / 100"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -204,11 +204,11 @@
      "type": "single",
      "prompt": "Holding 4 of a suit (above 3 expected) makes it…",
      "options": [
-      "more likely to be the 12-card suit",
       "less likely",
+      "more likely to be the 12-card suit",
       "irrelevant"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

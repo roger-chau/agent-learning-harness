@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "Where should most of the time go?",
      "options": [
-      "Action: what you did and why",
+      "Result only",
       "Situation: background",
-      "Result only"
+      "Action: what you did and why"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -35,11 +35,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
+      "\"you pay well\"",
       "naming the team's specific work and connecting it to your own measured project",
-      "\"great culture and smart people\"",
-      "\"you pay well\""
+      "\"great culture and smart people\""
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -58,11 +58,11 @@
      "type": "single",
      "prompt": "Best follow-up to prepare for?",
      "options": [
-      "\"What exactly did you do?\"",
       "\"Who is we?\" only",
+      "\"What exactly did you do?\"",
       "\"Why 3?\""
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -82,9 +82,9 @@
      "prompt": "Good properties?",
      "options": [
       "a real mistake with consequences",
-      "a lesson that changed your behaviour",
+      "evidence the change worked later",
       "a humble-brag (\"I care too much\")",
-      "evidence the change worked later"
+      "a lesson that changed your behaviour"
      ],
      "answer": [
       0,
@@ -109,14 +109,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "updating quickly when wrong",
-      "decisions under uncertainty",
       "years of experience only",
-      "owning mistakes without defensiveness"
+      "decisions under uncertainty",
+      "owning mistakes without defensiveness",
+      "updating quickly when wrong"
      ],
      "answer": [
-      0,
       1,
+      2,
       3
      ]
     }
@@ -137,11 +137,11 @@
      "type": "single",
      "prompt": "Best?",
      "options": [
-      "\"What's the team's hardest problem right now, and how would I contribute in the first six months?\"",
       "\"No, I'm good.\"",
+      "\"What's the team's hardest problem right now, and how would I contribute in the first six months?\"",
       "\"How many vacation days?\" first"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -180,11 +180,11 @@
      "type": "single",
      "prompt": "Risk?",
      "options": [
+      "repetition is bad",
       "inconsistent numbers or roles between tellings, which interviewers compare",
-      "none",
-      "repetition is bad"
+      "none"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

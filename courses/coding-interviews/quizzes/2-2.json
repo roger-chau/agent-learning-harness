@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "A monotonic stack finds…",
    "options": [
-    "next/previous greater or smaller elements",
     "medians",
-    "shortest paths"
+    "shortest paths",
+    "next/previous greater or smaller elements"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "In O(n)."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Why is it O(n)?",
    "options": [
-    "Each index is pushed and popped at most once",
+    "Binary search",
     "The stack is small",
-    "Binary search"
+    "Each index is pushed and popped at most once"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Amortised."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Largest rectangle: the sentinel 0 at the end…",
    "options": [
-    "pops every remaining bar",
     "is the answer",
-    "avoids overflow"
+    "avoids overflow",
+    "pops every remaining bar"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Flushes the stack."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Circular next greater: walk the array…",
    "options": [
-    "twice, pushing only in the first pass",
+    "backwards only",
     "once",
-    "backwards only"
+    "twice, pushing only in the first pass"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Wraparound."
   }
  ]

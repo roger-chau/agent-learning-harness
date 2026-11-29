@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "n weighings distinguish at most…",
    "options": [
-    "3ⁿ cases",
     "2ⁿ",
+    "3ⁿ cases",
     "n²"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Pirate games are solved by…",
    "options": [
-    "backward induction",
     "symmetry",
-    "simulation"
+    "simulation",
+    "backward induction"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "100 prisoners succeed often because…",
    "options": [
-    "outcomes become correlated",
+    "communication",
     "luck",
-    "communication"
+    "outcomes become correlated"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "If stuck on a brainteaser…",
    "options": [
+    "give up",
     "explain what you tried and ask for a hint",
-    "stay silent",
-    "give up"
+    "stay silent"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

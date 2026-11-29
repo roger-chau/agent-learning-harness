@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Why does bottom-up dynamic programming give an optimal tree cover?",
    "options": [
-    "A subtree's best cover doesn't depend on how the rest of the tree is covered",
+    "Trees have no cycles",
     "Patterns never overlap",
     "Greedy choices are always optimal",
-    "Trees have no cycles"
+    "A subtree's best cover doesn't depend on how the rest of the tree is covered"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Optimal substructure."
   },
   {
@@ -27,12 +27,12 @@
    "type": "single",
    "prompt": "What does maximal munch choose at each node?",
    "options": [
-    "The largest matching pattern, top-down",
-    "The cheapest pattern overall",
     "The pattern with the fewest holes",
-    "The first pattern in the list"
+    "The first pattern in the list",
+    "The cheapest pattern overall",
+    "The largest matching pattern, top-down"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Largest isn't always cheapest."
   },
   {
@@ -40,12 +40,12 @@
    "type": "single",
    "prompt": "Why can't a selector always fuse a*b + c into FFMA?",
    "options": [
-    "Fusion rounds once instead of twice, changing results; it needs contraction to be allowed",
     "FFMA is slower",
     "FFMA can't take registers",
-    "It's always allowed"
+    "It's always allowed",
+    "Fusion rounds once instead of twice, changing results; it needs contraction to be allowed"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "CUDA allows it by default; -fmad=false forbids it."
   },
   {
@@ -54,9 +54,9 @@
    "prompt": "Patterns include mul(_,#) but the tree is mul(4,a). What should the selector do?",
    "options": [
     "Canonicalise commutative operations so constants come second, or add the mirrored pattern",
-    "Load 4 into a register and stop",
     "Reject the tree",
-    "Use an addition"
+    "Use an addition",
+    "Load 4 into a register and stop"
    ],
    "answer": 0,
    "explanation": "Otherwise it pays a move."
@@ -67,8 +67,8 @@
    "prompt": "Optimal covering of DAGs with shared subexpressions is:",
    "options": [
     "NP-complete in general, so selectors split at shared nodes or duplicate cheap ones",
-    "Linear time, like trees",
     "Impossible",
+    "Linear time, like trees",
     "Done by the register allocator"
    ],
    "answer": 0,

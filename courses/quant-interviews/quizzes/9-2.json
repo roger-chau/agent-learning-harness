@@ -14,12 +14,12 @@
    "type": "single",
    "prompt": "Why does a competitive Glosten–Milgrom market maker set a spread even with no inventory risk or costs?",
    "options": [
-    "To break even: losses to informed traders are recovered from uninformed ones",
-    "To earn a monopoly profit",
     "Because trades are expensive to process",
-    "Because prices are volatile"
+    "To break even: losses to informed traders are recovered from uninformed ones",
+    "Because prices are volatile",
+    "To earn a monopoly profit"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "The spread is pure adverse-selection compensation: zero expected profit trade by trade."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "A desk measures impact as the price change during its buy programmes, but its buys follow a short-term momentum signal. What's wrong?",
    "options": [
-    "Part of the measured move is the alpha it was trading on, not impact; costs are overstated unless the two are separated",
-    "Nothing",
     "Impact is always negative",
-    "Momentum reduces impact"
+    "Nothing",
+    "Momentum reduces impact",
+    "Part of the measured move is the alpha it was trading on, not impact; costs are overstated unless the two are separated"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Use trades made for reasons unrelated to short-term forecasts, or model alpha and impact jointly."
   },
   {
@@ -66,8 +66,8 @@
    "options": [
     "The mid-price move over the next 10 seconds signed against you: how adversely selected the fill was",
     "The commission",
-    "The time to fill",
-    "The size of the next trade"
+    "The size of the next trade",
+    "The time to fill"
    ],
    "answer": 0,
    "explanation": "Edge = spread earned − markout. Average by fill size, queue position and time of day."

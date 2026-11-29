@@ -15,12 +15,12 @@
    "hints": ["The failed server held about 1/30 of the keys."], "solution": "<p>(a) 120M / 30 = 4M. (b) 4M / 40k = 100 s. With mod-N, removing a server remaps 29/30 of keys: about 116M, almost 49 minutes.</p>"},
   {"id": "p4", "level": 2, "title": "Salting a hot key", "statement": "<p>A key receives 150,000 writes/s; each partition sustains 12,000 writes/s, and you want 50% headroom on the partitions that hold the shards.</p>",
    "parts": [{"id": "a", "type": "numeric", "prompt": "Minimum number of salted shards?", "answer": 19, "tolerance": "0"},
-             {"id": "b", "type": "single", "prompt": "What does each read of the total cost?", "options": ["Reading every shard (or a cached sum)", "One shard read", "A range scan", "Nothing extra"], "answer": 0}],
+             {"id": "b", "type": "single", "prompt": "What does each read of the total cost?", "options": ["Nothing extra", "A range scan", "One shard read", "Reading every shard (or a cached sum)"], "answer": 3}],
    "hints": ["Each shard should carry at most 12,000 / 1.5 = 8,000 writes/s."],
    "solution": "<p>(a) 150,000 / 8,000 = 18.75, so 19 shards (in practice 20 or 32 for even hashing). (b) A read must sum all shards; cache it.</p>"},
   {"id": "p5", "level": 3, "title": "Choose the scheme", "statement": "<p>A time-series store ingests 2 million points/s from 10⁵ devices; queries ask for one device's points over a time range.</p>",
-   "parts": [{"id": "a", "type": "single", "prompt": "Partition key?", "options": ["Hash of device id, with points sorted by time within a partition", "Timestamp ranges", "Hash of (device id, timestamp)", "A single partition per hour"], "answer": 0},
-             {"id": "b", "type": "single", "prompt": "Why not partition by timestamp range?", "options": ["All current writes would hit the newest range", "Timestamps aren't unique", "Range scans would be slower", "It needs more virtual nodes"], "answer": 0}],
+   "parts": [{"id": "a", "type": "single", "prompt": "Partition key?", "options": ["Timestamp ranges", "Hash of device id, with points sorted by time within a partition", "A single partition per hour", "Hash of (device id, timestamp)"], "answer": 1},
+             {"id": "b", "type": "single", "prompt": "Why not partition by timestamp range?", "options": ["Range scans would be slower", "Timestamps aren't unique", "It needs more virtual nodes", "All current writes would hit the newest range"], "answer": 3}],
    "hints": ["Queries are per device; writes arrive in time order across all devices."],
    "solution": "<p>Hashing the device id spreads 2M points/s across partitions, and a per-device query hits one partition and scans a sorted time range. Hashing (device, timestamp) would scatter one device's range query across all partitions; timestamp ranges create a single hot partition for writes.</p>"}
  ]

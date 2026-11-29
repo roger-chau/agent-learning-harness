@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Brute force searches for a complement:",
    "options": [
-    "hash map",
     "heap",
-    "DP"
+    "DP",
+    "hash map"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Brute force recomputes range sums:",
    "options": [
-    "prefix sums",
     "two pointers",
-    "union-find"
+    "union-find",
+    "prefix sums"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Pairs in a sorted array with a target relation:",
    "options": [
-    "two pointers",
     "prefix sums",
-    "backtracking"
+    "backtracking",
+    "two pointers"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Longest contiguous substring with a monotone condition:",
    "options": [
+    "heap",
     "sliding window",
-    "binary search",
-    "heap"
+    "binary search"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Window maximum:",
    "options": [
-    "monotonic deque",
     "prefix sums",
-    "hash set"
+    "hash set",
+    "monotonic deque"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Counting subarrays with sum k, negatives allowed:",
    "options": [
-    "prefix sums + hash map",
     "sliding window",
+    "prefix sums + hash map",
     "sorting"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Proof that two pointers are correct:",
    "options": [
+    "it's O(n)",
     "exchange argument for each discarded candidate",
-    "it passes the examples",
-    "it's O(n)"
+    "it passes the examples"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Proof that a window is O(n):",
    "options": [
+    "hashing",
     "each pointer moves forward at most n times",
-    "the while loop is short",
-    "hashing"
+    "the while loop is short"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

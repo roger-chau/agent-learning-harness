@@ -14,12 +14,12 @@
    "type": "single",
    "prompt": "A loop-carried value's phi operand is wrongly treated as a use in the header. Pressure at the header is:",
    "options": [
-    "Overestimated by one for that value",
+    "Infinite",
     "Underestimated",
     "Unchanged",
-    "Infinite"
+    "Overestimated by one for that value"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "The old and new versions both appear live."
   },
   {
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "For SSA programs, an allocation without spills exists exactly when:",
    "options": [
-    "MaxLive ≤ the number of registers",
     "The program has no phis",
+    "Occupancy is 100%",
     "Linear scan succeeds",
-    "Occupancy is 100%"
+    "MaxLive ≤ the number of registers"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Chordality."
   },
   {

@@ -12,13 +12,13 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
-      "Launch-bound",
-      "Latency-bound",
       "Bandwidth-bound",
-      "Compute-bound",
-      "Issue-bound"
+      "Latency-bound",
+      "Issue-bound",
+      "Launch-bound",
+      "Compute-bound"
      ],
-     "answer": 2
+     "answer": 0
     }
    ],
    "hints": [
@@ -37,13 +37,13 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
-      "Launch-bound",
       "Latency-bound",
+      "Launch-bound",
       "Bandwidth-bound",
       "Compute-bound",
       "Issue-bound"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -62,13 +62,13 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
-      "Launch-bound",
-      "Latency-bound",
-      "Bandwidth-bound",
       "Compute-bound",
-      "Issue-bound"
+      "Latency-bound",
+      "Launch-bound",
+      "Issue-bound",
+      "Bandwidth-bound"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -87,10 +87,10 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
-      "Launch-bound",
       "Latency-bound",
-      "Bandwidth-bound",
       "Compute-bound",
+      "Bandwidth-bound",
+      "Launch-bound",
       "Issue-bound"
      ],
      "answer": 4
@@ -112,13 +112,13 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
-      "Launch-bound",
-      "Latency-bound",
-      "Bandwidth-bound",
       "Compute-bound",
-      "Issue-bound"
+      "Issue-bound",
+      "Bandwidth-bound",
+      "Launch-bound",
+      "Latency-bound"
      ],
-     "answer": 3
+     "answer": 0
     }
    ],
    "hints": [
@@ -153,9 +153,9 @@
      "type": "single",
      "prompt": "New diagnosis?",
      "options": [
-      "Launch-bound",
-      "Latency-bound",
       "Bandwidth-bound",
+      "Latency-bound",
+      "Launch-bound",
       "Compute-bound",
       "Issue-bound"
      ],
@@ -178,11 +178,11 @@
      "type": "single",
      "prompt": "Best description?",
      "options": [
-      "Purely bandwidth-bound",
       "Mixed: near both limits, so fixing one alone gains little",
-      "Latency-bound"
+      "Latency-bound",
+      "Purely bandwidth-bound"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
@@ -245,13 +245,13 @@
      "type": "single",
      "prompt": "Diagnosis?",
      "options": [
+      "Issue-bound",
+      "Bandwidth-bound",
       "Launch-bound",
       "Latency-bound",
-      "Bandwidth-bound",
-      "Compute-bound",
-      "Issue-bound"
+      "Compute-bound"
      ],
-     "answer": 1
+     "answer": 3
     },
     {
      "id": "b",
@@ -259,11 +259,11 @@
      "prompt": "First fix?",
      "options": [
       "Lower precision",
-      "Deeper pipelining (more stages in flight) or bigger tiles",
       "Fewer registers",
+      "Deeper pipelining (more stages in flight) or bigger tiles",
       "More blocks per tile"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -282,14 +282,14 @@
      "type": "multi",
      "prompt": "Which numbers would support that?",
      "options": [
-      "High shared-memory wavefronts per instruction",
-      "MIO throttle or short-scoreboard stalls dominate",
       "DRAM SOL at 90%",
+      "MIO throttle or short-scoreboard stalls dominate",
+      "High shared-memory wavefronts per instruction",
       "Issue SOL high with a low FMA share"
      ],
      "answer": [
-      0,
       1,
+      2,
       3
      ]
     }

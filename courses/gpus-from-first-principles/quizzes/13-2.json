@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Why is a warpgroup four warps?",
    "options": [
-    "Consecutive warps sit on the SM's four sub-partitions, so one wgmma can drive all four tensor cores",
-    "Four warps fill one cache line",
     "The register file has four banks",
-    "TMA copies arrive in four parts"
+    "TMA copies arrive in four parts",
+    "Four warps fill one cache line",
+    "Consecutive warps sit on the SM's four sub-partitions, so one wgmma can drive all four tensor cores"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Each sub-partition has its own scheduler and tensor core; a warpgroup spans all four."
   },
   {
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "When may a consumer warpgroup arrive on a stage's empty barrier?",
    "options": [
-    "After wgmma.wait_group shows the MMAs that read the stage have completed",
     "As soon as it has issued the MMAs that read the stage",
     "When the stage's full barrier completes",
-    "At the end of the tile"
+    "At the end of the tile",
+    "After wgmma.wait_group shows the MMAs that read the stage have completed"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "wgmma is asynchronous: issued MMAs may still be reading shared memory."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "Why does a producer's first wait on each empty barrier use parity 1?",
    "options": [
+    "The consumers arrive twice per stage",
     "An mbarrier treats the phase before its first as complete, so the first pass through the ring doesn't block",
     "Parity 1 means 'empty' and parity 0 'full'",
-    "The TMA flips the parity when it starts",
-    "The consumers arrive twice per stage"
+    "The TMA flips the parity when it starts"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Buffers start free; waiting on the preceding phase's parity returns immediately."
   },
   {
@@ -77,14 +77,14 @@
    "type": "multi",
    "prompt": "An FP8 GEMM on Hopper has its B operand N-major. What can make it work with wgmma? Select all that apply.",
    "options": [
+    "Store B with the 32-byte swizzle",
     "Transpose B to K-major in a separate kernel",
     "Transpose it in the producer before the consumers read it",
-    "Set wgmma's transpose flag for B",
-    "Store B with the 32-byte swizzle"
+    "Set wgmma's transpose flag for B"
    ],
    "answer": [
-    0,
-    1
+    1,
+    2
    ],
    "explanation": "wgmma's transpose options exist only for 16-bit types, and a swizzle doesn't change the major order."
   }

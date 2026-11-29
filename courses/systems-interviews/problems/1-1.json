@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "Destructor order at the end of f?",
      "options": [
-      "C, B, A",
       "A, B, C",
+      "C, B, A",
       "unspecified"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -35,22 +35,22 @@
      "type": "single",
      "prompt": "Which special members should you write?",
      "options": [
+      "only the destructor",
       "none (rule of zero)",
-      "all five",
-      "only the destructor"
+      "all five"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Is the class copyable?",
      "options": [
+      "Only if you write a destructor",
       "No: unique_ptr makes it move-only",
-      "Yes",
-      "Only if you write a destructor"
+      "Yes"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -69,15 +69,15 @@
      "type": "multi",
      "prompt": "Which are bugs?",
      "options": [
+      "non-explicit converting constructor (a design bug)",
       "delete instead of delete[]",
       "implicit copy leads to a double delete",
-      "missing virtual destructor",
-      "non-explicit converting constructor (a design bug)"
+      "missing virtual destructor"
      ],
      "answer": [
       0,
       1,
-      3
+      2
      ]
     }
    ],
@@ -107,10 +107,10 @@
      "type": "single",
      "prompt": "Is v valid?",
      "options": [
-      "No: string_view doesn't extend lifetime; it dangles",
-      "Yes"
+      "Yes",
+      "No: string_view doesn't extend lifetime; it dangles"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -140,11 +140,11 @@
      "type": "single",
      "prompt": "Which call would make it safe?",
      "options": [
+      "nothing",
       "v.reserve(4) before taking x",
-      "v.shrink_to_fit()",
-      "nothing"
+      "v.shrink_to_fit()"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -163,11 +163,11 @@
      "type": "single",
      "prompt": "What does each copy do?",
      "options": [
-      "an atomic increment (and an atomic decrement on destruction)",
+      "a heap allocation",
       "nothing",
-      "a heap allocation"
+      "an atomic increment (and an atomic decrement on destruction)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -197,11 +197,11 @@
      "type": "single",
      "prompt": "What happens when the last external shared_ptr to the parent dies?",
      "options": [
+      "Crash",
       "Both leak: their counts stay at 1",
-      "Both are freed",
-      "Crash"
+      "Both are freed"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -231,11 +231,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "If ~T re-enters this object (e.g. through a callback), it sees a consistent state",
       "Speed",
+      "If ~T re-enters this object (e.g. through a callback), it sees a consistent state",
       "It doesn't matter"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

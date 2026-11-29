@@ -76,11 +76,11 @@
      "type": "single",
      "prompt": "The inverse of a mod p is…",
      "options": [
-      "a^(p − 2) mod p",
       "1/a rounded",
-      "a^(p − 1) mod p"
+      "a^(p − 1) mod p",
+      "a^(p − 2) mod p"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -115,11 +115,11 @@
      "type": "single",
      "prompt": "Why compute inv_fact backwards from inv_fact[N]?",
      "options": [
-      "inv_fact[i − 1] = inv_fact[i] · i needs only one exponentiation",
       "it's required by Fermat",
-      "for style"
+      "for style",
+      "inv_fact[i − 1] = inv_fact[i] · i needs only one exponentiation"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -147,13 +147,13 @@
      "prompt": "Which does Catalan count?",
      "options": [
       "balanced parentheses with n pairs",
-      "BST shapes on n keys",
       "subsets of n items",
-      "triangulations of an (n + 2)-gon"
+      "triangulations of an (n + 2)-gon",
+      "BST shapes on n keys"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }
@@ -238,11 +238,11 @@
      "type": "single",
      "prompt": "Why subtract by the FIRST block hit?",
      "options": [
-      "each bad path is subtracted exactly once",
       "it's faster",
+      "each bad path is subtracted exactly once",
       "to avoid sorting"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

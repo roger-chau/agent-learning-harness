@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Find the middle of a list in one pass:",
    "options": [
-    "fast and slow pointers",
+    "reversal",
     "a hash map",
-    "reversal"
+    "fast and slow pointers"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Reorder a list L0, Ln, L1, Ln−1… in O(1) space:",
    "options": [
-    "middle + reverse + interleave",
     "copy into an array",
+    "middle + reverse + interleave",
     "sort"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Detect a cycle with O(1) space:",
    "options": [
-    "Floyd",
     "a hash set",
-    "BFS"
+    "BFS",
+    "Floyd"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "O(1) LRU cache:",
    "options": [
-    "hash map + doubly linked list",
     "heap",
-    "BST"
+    "BST",
+    "hash map + doubly linked list"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Diameter of a binary tree in O(n):",
    "options": [
     "return height, record left + right",
-    "BFS from every node",
-    "DP over pairs"
+    "DP over pairs",
+    "BFS from every node"
    ],
    "answer": 0,
    "explanation": ""
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Validate a BST:",
    "options": [
+    "BFS",
     "pass (low, high) bounds down",
-    "compare with children only",
-    "BFS"
+    "compare with children only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Find many dictionary words in a grid:",
    "options": [
-    "trie + DFS with pruning",
     "per-word DFS",
-    "sorting"
+    "sorting",
+    "trie + DFS with pruning"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -103,8 +103,8 @@
    "prompt": "Lowest common ancestor in a BST, O(h):",
    "options": [
     "walk down until p and q split",
-    "post-order over all nodes",
-    "BFS"
+    "BFS",
+    "post-order over all nodes"
    ],
    "answer": 0,
    "explanation": ""

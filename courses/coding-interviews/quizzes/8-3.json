@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "x & −x gives…",
    "options": [
-    "the lowest set bit",
+    "x",
     "the highest set bit",
-    "x"
+    "the lowest set bit"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "x & (x − 1) == 0 (x > 0) tests…",
    "options": [
-    "power of two",
+    "prime",
     "even",
-    "prime"
+    "power of two"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Prefix XOR works because…",
    "options": [
-    "XOR is its own inverse",
     "XOR is monotone",
-    "XOR is commutative only"
+    "XOR is commutative only",
+    "XOR is its own inverse"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Every element thrice except one:",
    "options": [
-    "count bits mod 3",
     "XOR all",
-    "sort only"
+    "sort only",
+    "count bits mod 3"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Total Hamming distance per bit:",
    "options": [
-    "c · (n − c)",
     "c",
-    "n²"
+    "n²",
+    "c · (n − c)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

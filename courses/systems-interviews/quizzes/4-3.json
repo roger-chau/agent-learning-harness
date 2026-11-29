@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Mixed-precision Adam needs about…",
    "options": [
-    "16 bytes/param",
     "2 bytes/param",
-    "4 bytes/param"
+    "4 bytes/param",
+    "16 bytes/param"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "ZeRO/FSDP shards…",
    "options": [
+    "layers",
     "optimizer state, gradients, weights",
-    "the batch only",
-    "layers"
+    "the batch only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Tensor parallelism belongs…",
    "options": [
-    "within a node",
     "across datacentres",
+    "within a node",
     "anywhere"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Pipeline bubbles shrink with…",
    "options": [
-    "more micro-batches",
     "more stages",
+    "more micro-batches",
     "smaller models"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

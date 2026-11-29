@@ -12,33 +12,33 @@
      "type": "single",
      "prompt": "Grid where moving into a wall costs 1 and into an open cell 0:",
      "options": [
-      "0-1 BFS",
       "Dijkstra with a heap",
+      "0-1 BFS",
       "Floyd–Warshall"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Road network, non-negative travel times, one source:",
      "options": [
-      "Dijkstra",
       "BFS",
-      "Bellman–Ford"
+      "Bellman–Ford",
+      "Dijkstra"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Exchange rates; detect an arbitrage loop:",
      "options": [
-      "Bellman–Ford on −log(rate)",
+      "BFS",
       "Dijkstra",
-      "BFS"
+      "Bellman–Ford on −log(rate)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -165,11 +165,11 @@
      "type": "single",
      "prompt": "Correct answer with at most 1 edge?",
      "options": [
+      "1",
       "unreachable",
-      "3",
-      "1"
+      "3"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -196,15 +196,15 @@
      "type": "multi",
      "prompt": "Which approaches are correct?",
      "options": [
-      "Dijkstra with cost max(e, step)",
-      "Binary search on effort + BFS",
+      "Plain BFS by steps",
       "Kruskal with union-find until the corners connect",
-      "Plain BFS by steps"
+      "Dijkstra with cost max(e, step)",
+      "Binary search on effort + BFS"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -224,11 +224,11 @@
      "type": "single",
      "prompt": "What breaks?",
      "options": [
-      "INT_MAX + w overflows (undefined; often negative), making unreachable nodes look close",
+      "Only performance",
       "Nothing",
-      "Only performance"
+      "INT_MAX + w overflows (undefined; often negative), making unreachable nodes look close"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

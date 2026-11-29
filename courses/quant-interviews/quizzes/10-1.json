@@ -7,9 +7,9 @@
    "prompt": "Which question should a research hypothesis answer before any data is touched?",
    "options": [
     "Who is on the other side of the trade, and why do they pay you?",
-    "Which machine-learning model to use",
     "How many features to try",
-    "What Sharpe ratio is needed"
+    "What Sharpe ratio is needed",
+    "Which machine-learning model to use"
    ],
    "answer": 0,
    "explanation": "A mechanism (risk premium, bias, flow, information) makes a pattern credible and tells you when it should stop working."
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Your signal's IC drops from 0.04 to 0.01 after neutralising to market beta, sector and momentum. What have you learned?",
    "options": [
-    "Most of its predictive power was a known factor; only the residual 0.01 is new information",
     "Neutralisation is a bug",
     "The signal is now stronger",
+    "Most of its predictive power was a known factor; only the residual 0.01 is new information",
     "Nothing"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Report the residual IC; the raw IC would have you paying for momentum you could get more cheaply."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Which data error makes a fundamental signal look better than it was?",
    "options": [
-    "Using restated financials stamped with the fiscal period end rather than the original figures available on each date",
-    "Using point-in-time data",
+    "Including delisted firms",
     "Lagging the data by a quarter",
-    "Including delisted firms"
+    "Using point-in-time data",
+    "Using restated financials stamped with the fiscal period end rather than the original figures available on each date"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Restatements and period-end stamps use information not available at the time. Point-in-time data with announcement timestamps fix it."
   },
   {
@@ -69,17 +69,17 @@
    "type": "multi",
    "prompt": "Which belong in an honest first evaluation of a new signal? Select all that apply.",
    "options": [
+    "Turnover and an estimate of costs",
+    "The single best parameter setting from a grid search",
     "Rank IC with standard errors on non-overlapping dates",
     "IC decay across horizons",
-    "Quantile spreads checked for monotonicity",
-    "Turnover and an estimate of costs",
-    "The single best parameter setting from a grid search"
+    "Quantile spreads checked for monotonicity"
    ],
    "answer": [
     0,
-    1,
     2,
-    3
+    3,
+    4
    ],
    "explanation": "A grid-search optimum is the definition of an in-sample result; report the trial count instead (10.3)."
   },
@@ -89,9 +89,9 @@
    "prompt": "In a research interview you're asked why your signal should keep working. The strongest answer is:",
    "options": [
     "A mechanism with evidence for it, out-of-sample and post-cost results, and a stated condition under which you'd expect it to fail",
+    "It has worked for the last six months",
     "Its backtest Sharpe is 3",
-    "It uses a deep network",
-    "It has worked for the last six months"
+    "It uses a deep network"
    ],
    "answer": 0,
    "explanation": "Interviewers look for scepticism about your own result as much as for the result."

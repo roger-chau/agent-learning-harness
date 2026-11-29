@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "First-step analysis conditions on…",
    "options": [
-    "the next step's outcome",
+    "nothing",
     "the final outcome",
-    "nothing"
+    "the next step's outcome"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Expected flips until HH:",
    "options": [
-    "6",
     "4",
+    "6",
     "8"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "SD of a sum of n i.i.d. bets grows like…",
    "options": [
-    "√n",
+    "log n",
     "n",
-    "log n"
+    "√n"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Poisson(λ) has variance…",
    "options": [
     "λ",
-    "λ²",
-    "√λ"
+    "√λ",
+    "λ²"
    ],
    "answer": 0,
    "explanation": ""
@@ -55,8 +55,8 @@
    "prompt": "Self-overlapping patterns take…",
    "options": [
     "longer on average",
-    "shorter",
-    "the same"
+    "the same",
+    "shorter"
    ],
    "answer": 0,
    "explanation": ""

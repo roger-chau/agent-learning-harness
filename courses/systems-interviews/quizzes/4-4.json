@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Distributed training jobs need…",
    "options": [
-    "gang scheduling",
     "one GPU at a time",
+    "gang scheduling",
     "no scheduling"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Fragmentation is fixed by…",
    "options": [
-    "bin-packing / reservations with backfill",
     "more small jobs",
+    "bin-packing / reservations with backfill",
     "nothing"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Effective cluster efficiency is…",
    "options": [
-    "allocation × goodput × MFU",
     "allocation only",
-    "MFU only"
+    "MFU only",
+    "allocation × goodput × MFU"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Checkpoint interval (Young/Daly):",
    "options": [
     "√(2 · C · MTBF)",
-    "MTBF/2",
-    "C × MTBF"
+    "C × MTBF",
+    "MTBF/2"
    ],
    "answer": 0,
    "explanation": ""

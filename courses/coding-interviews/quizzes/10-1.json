@@ -5,24 +5,24 @@
    "id": "q1",
    "type": "single",
    "prompt": "Why may a candidate j₁ be deleted from the deque forever when a later j₂ arrives with h(j₂) ≥ h(j₁)?",
-   "options": ["Windows only move right, so every future window containing j₁ also contains j₂, which is at least as good", "Because j₁ has a smaller index", "Because the deque must stay short", "Because h is non-decreasing"],
-   "answer": 0,
+   "options": ["Because j₁ has a smaller index", "Because the deque must stay short", "Because h is non-decreasing", "Windows only move right, so every future window containing j₁ also contains j₂, which is at least as good"],
+   "answer": 3,
    "explanation": "This is the dominance argument, and it needs both facts: windows move monotonically (j₁ leaves no later than j₂), and h(j₂) ≥ h(j₁). If windows could move left, j₁ might be in a window that excludes j₂, and deleting it would be wrong."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "One step of the algorithm can pop 1,000 elements off the back. Why is the total still O(n)?",
-   "options": ["Each index is pushed once and popped at most once, so all pops over the whole run total at most n", "1,000 is a constant", "Pops are free in a deque", "The deque never holds more than k elements"],
-   "answer": 0,
+   "options": ["The deque never holds more than k elements", "Each index is pushed once and popped at most once, so all pops over the whole run total at most n", "1,000 is a constant", "Pops are free in a deque"],
+   "answer": 1,
    "explanation": "Amortised analysis: total work = pushes + pops ≤ 2n. With potential Φ = deque size, a step popping p elements costs p + 1 and lowers Φ by p − 1, so the amortised cost is 2. Bounding the deque by k only gives O(nk) per worst step sequence, which isn't the argument."
   },
   {
    "id": "q3",
    "type": "single",
    "prompt": "dp[i] = min over j in [i−k, i−1] of dp[j] + (x[i] − x[j])². Can a monotonic deque compute this in O(n)?",
-   "options": ["No: the cost couples i and j (the −2·x[i]·x[j] term), so which j is best changes with i; use the convex hull trick", "Yes: it's a sliding window minimum", "Yes, if x is sorted", "Only when k = n"],
-   "answer": 0,
+   "options": ["Only when k = n", "Yes, if x is sorted", "Yes: it's a sliding window minimum", "No: the cost couples i and j (the −2·x[i]·x[j] term), so which j is best changes with i; use the convex hull trick"],
+   "answer": 3,
    "explanation": "Expanding gives dp[j] + x[j]² − 2x[i]x[j] + x[i]². The −2x[i]x[j] term means j₁ can beat j₂ for one i and lose for another, so dominance by value alone fails. Each j is a line in x[i]; the minimum over lines is the convex hull trick (10.2)."
   },
   {
@@ -36,16 +36,16 @@
    "id": "q5",
    "type": "single",
    "prompt": "Shortest subarray with sum ≥ K on an array with negative numbers. A two-pointer window (grow right, shrink left while the sum is ≥ K) fails. Why?",
-   "options": ["With negatives the sum isn't monotone in the window length, so shrinking past a negative can make the sum go up and the pointer logic skips answers", "Two pointers can't handle K > 0", "It's O(n²)", "It needs the array sorted"],
-   "answer": 0,
+   "options": ["It's O(n²)", "It needs the array sorted", "Two pointers can't handle K > 0", "With negatives the sum isn't monotone in the window length, so shrinking past a negative can make the sum go up and the pointer logic skips answers"],
+   "answer": 3,
    "explanation": "Two pointers rely on 'a longer window has a larger sum'. On [2, −1, 2] with K = 3 the only answer is the whole array, but the window logic shrinks or stalls around the −1. Prefix sums plus a deque of increasing prefix values restore the needed monotonicity."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "Your jump-game solution returns the right answer for k ≥ 2 but too large an answer for k = 1. The expiry loop is `while dq[0] < i - k - 1`. What's wrong?",
-   "options": ["The window is one too wide; expire while dq[0] < i − k", "k = 1 needs a special case", "The back pops should be strict", "dp[0] must be 0"],
-   "answer": 0,
+   "options": ["The back pops should be strict", "dp[0] must be 0", "k = 1 needs a special case", "The window is one too wide; expire while dq[0] < i − k"],
+   "answer": 3,
    "explanation": "With the extra −1 the window is [i − k − 1, i − 1], allowing k + 1-step jumps. For k = 1 that lets you skip elements, inflating the score. k = 1 is the best test: the answer must equal the sum of all elements."
   }
  ]

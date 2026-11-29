@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "False sharing comes from…",
    "options": [
+    "atomics",
     "independent variables in the same cache line",
-    "shared variables",
-    "atomics"
+    "shared variables"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "ABA is a problem for…",
    "options": [
+    "SPSC rings",
     "CAS-based structures with memory reuse",
-    "mutexes",
-    "SPSC rings"
+    "mutexes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Lock-free guarantees…",
    "options": [
-    "system-wide progress",
+    "per-thread bounds",
     "speed",
-    "per-thread bounds"
+    "system-wide progress"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Separate hot variables with…",
    "options": [
-    "alignas(64)",
     "volatile",
+    "alignas(64)",
     "static"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

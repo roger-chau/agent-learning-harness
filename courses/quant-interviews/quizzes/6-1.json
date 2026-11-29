@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "(dW)² =",
    "options": [
+    "dW",
     "dt",
-    "0",
-    "dW"
+    "0"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "E[∫ f dW] =",
    "options": [
     "0",
-    "∫ f dt",
-    "f"
+    "f",
+    "∫ f dt"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "GBM median vs mean:",
    "options": [
-    "median lower by e^{−σ²T/2}",
     "equal",
-    "median higher"
+    "median higher",
+    "median lower by e^{−σ²T/2}"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "E[W_t⁴] =",
    "options": [
-    "3t²",
     "t²",
-    "t⁴"
+    "t⁴",
+    "3t²"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Itô's lemma adds the term…",
    "options": [
-    "½ b² f'' dt",
+    "nothing",
     "f' dt",
-    "nothing"
+    "½ b² f'' dt"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

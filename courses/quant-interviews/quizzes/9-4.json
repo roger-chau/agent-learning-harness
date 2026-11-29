@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "You're long inventory. How do the optimal quotes move relative to symmetric ones?",
    "options": [
-    "Both move down: the ask closer to the mid to sell, the bid farther away to buy less",
-    "Both move up",
     "Only the spread widens",
-    "Nothing changes"
+    "Nothing changes",
+    "Both move down: the ask closer to the mid to sell, the bid farther away to buy less",
+    "Both move up"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "r = s − qγσ²(T − t) falls with q > 0, shifting both quotes down."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "What is the main thing the basic Avellaneda–Stoikov model leaves out compared with real markets?",
    "options": [
-    "Adverse selection: its fills are independent of future price moves",
-    "Volatility",
     "Inventory",
-    "Risk aversion"
+    "Risk aversion",
+    "Volatility",
+    "Adverse selection: its fills are independent of future price moves"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Real fills cluster before adverse moves; measure markouts and widen or skew more for toxic flow."
   },
   {
@@ -57,8 +57,8 @@
    "prompt": "Near the horizon (T − t → 0), what happens to the inventory skew?",
    "options": [
     "It vanishes: little time remains for the price to move, so inventory carries little risk",
-    "It doubles",
     "It flips sign",
+    "It doubles",
     "It becomes infinite"
    ],
    "answer": 0,
@@ -77,16 +77,16 @@
    "type": "multi",
    "prompt": "Which are sensible inventory controls for a market maker? Select all that apply.",
    "options": [
-    "Skewing quotes with inventory",
-    "Hard limits that stop quoting the side that would grow inventory",
-    "Hedging in a correlated instrument",
+    "Widening around scheduled news",
     "Quoting tighter when flow becomes more informed",
-    "Widening around scheduled news"
+    "Hard limits that stop quoting the side that would grow inventory",
+    "Skewing quotes with inventory",
+    "Hedging in a correlated instrument"
    ],
    "answer": [
     0,
-    1,
     2,
+    3,
     4
    ],
    "explanation": "Informed flow calls for wider (or skewed) quotes, not tighter ones."

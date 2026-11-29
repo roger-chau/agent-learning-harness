@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Fair gambler's ruin P(reach N from i):",
    "options": [
-    "i/N",
     "1/2",
-    "(N − i)/N"
+    "(N − i)/N",
+    "i/N"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Expected duration of fair ruin:",
    "options": [
+    "i²",
     "i(N − i)",
-    "N",
-    "i²"
+    "N"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Optional stopping can fail when…",
    "options": [
+    "p = 1/2",
     "E[τ] = ∞ and losses are unbounded",
-    "the game is fair",
-    "p = 1/2"
+    "the game is fair"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {

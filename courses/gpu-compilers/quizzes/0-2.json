@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "How do a block's phis execute?",
    "options": [
-    "Together, as one parallel copy on the incoming edge: all read, then all write",
-    "One at a time, top to bottom",
     "At the end of the predecessor block, in order",
-    "Lazily, when first used"
+    "Lazily, when first used",
+    "Together, as one parallel copy on the incoming edge: all read, then all write",
+    "One at a time, top to bottom"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Sequential evaluation breaks phis that read each other."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Why may the reference interpreter run threads one at a time, to completion?",
    "options": [
-    "For race-free programs, every interleaving leaves the same memory",
-    "GPUs really do that",
+    "Atomics require it",
     "It's faster",
-    "Atomics require it"
+    "GPUs really do that",
+    "For race-free programs, every interleaving leaves the same memory"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "The contract lets threads communicate only through synchronised memory."
   },
   {
@@ -57,9 +57,9 @@
    "prompt": "Which make a GIR program malformed? Select all that apply.",
    "options": [
     "A phi with no entry for one of its block's predecessors",
-    "A use not dominated by its value's definition",
     "Two definitions of the same value",
-    "A block with no terminator"
+    "A block with no terminator",
+    "A use not dominated by its value's definition"
    ],
    "answer": [
     0,

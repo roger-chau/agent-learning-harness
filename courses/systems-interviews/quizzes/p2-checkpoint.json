@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Scanning a vector vs walking a list:",
    "options": [
+    "list faster",
     "bandwidth-bound vs latency-bound",
-    "the same",
-    "list faster"
+    "the same"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Wait on a condition variable:",
    "options": [
     "in a loop on the predicate",
-    "with if",
-    "without a lock"
+    "without a lock",
+    "with if"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Independent counters on one line:",
    "options": [
-    "false sharing",
     "ABA",
+    "false sharing",
     "deadlock"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "SPSC ring needs…",
    "options": [
-    "no CAS: one writer per index",
     "a mutex",
+    "no CAS: one writer per index",
     "CAS loops"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Order book priority:",
    "options": [
+    "size",
     "price, then time",
-    "time only",
-    "size"
+    "time only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -91,8 +91,8 @@
    "prompt": "Latency benchmarks must avoid…",
    "options": [
     "coordinated omission",
-    "percentiles",
-    "histograms"
+    "histograms",
+    "percentiles"
    ],
    "answer": 0,
    "explanation": ""

@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Concepts replace…",
    "options": [
-    "most SFINAE/enable_if constraints",
     "virtual functions",
+    "most SFINAE/enable_if constraints",
     "macros"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Templates generally live in…",
    "options": [
-    "headers",
     "cpp files only",
-    "DLLs"
+    "DLLs",
+    "headers"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

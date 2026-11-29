@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Catalan's closed form:",
    "options": [
-    "C(2n, n)/(n + 1)",
+    "n!",
     "2ⁿ",
-    "n!"
+    "C(2n, n)/(n + 1)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Before trusting a formula…",
    "options": [
-    "check it against brute force on tiny cases",
     "submit",
-    "simplify it"
+    "simplify it",
+    "check it against brute force on tiny cases"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

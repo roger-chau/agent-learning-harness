@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Why seed the map with {0: 1}?",
    "options": [
-    "To count subarrays starting at index 0",
+    "To avoid negatives",
     "Speed",
-    "To avoid negatives"
+    "To count subarrays starting at index 0"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "The empty prefix."
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Difference arrays are for…",
    "options": [
     "many range updates then reads",
-    "range queries only",
-    "sorting"
+    "sorting",
+    "range queries only"
    ],
    "answer": 0,
    "explanation": "d[l] += v, d[r + 1] −= v."
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Prefix sums work for…",
    "options": [
-    "any invertible associative operation (sum, XOR)",
     "max",
+    "any invertible associative operation (sum, XOR)",
     "median"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Max has no inverse."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Sum divisible by k ⇔",
    "options": [
-    "equal prefix sums mod k",
+    "sorted prefixes",
     "prefix divisible by k",
-    "sorted prefixes"
+    "equal prefix sums mod k"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Difference ≡ 0 mod k."
   }
  ]

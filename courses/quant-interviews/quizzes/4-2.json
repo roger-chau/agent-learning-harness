@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Spreads exist even without costs because of…",
    "options": [
+    "rounding",
     "informed traders (adverse selection)",
-    "taxes",
-    "rounding"
+    "taxes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Glosten–Milgrom ask =",
    "options": [
-    "E[V | a buy arrives]",
+    "the last price",
     "E[V]",
-    "the last price"
+    "E[V | a buy arrives]"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "More informed flow means…",
    "options": [
+    "no change",
     "wider spreads",
-    "tighter spreads",
-    "no change"
+    "tighter spreads"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Winning a common-value auction suggests…",
    "options": [
-    "you overestimated",
     "you're right",
-    "nothing"
+    "nothing",
+    "you overestimated"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Mark-outs measure…",
    "options": [
     "post-trade price moves against you",
-    "fees",
-    "volume"
+    "volume",
+    "fees"
    ],
    "answer": 0,
    "explanation": ""

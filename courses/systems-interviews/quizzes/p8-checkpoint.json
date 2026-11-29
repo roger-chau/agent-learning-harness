@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "An ADC ISR stores samples into a 64-bit running sum that main reads every second. Main occasionally sees a value about 4.3 billion too high. Which fix is complete?",
    "options": [
-    "Read the sum with interrupts masked (save and restore PRIMASK), or use a retry loop over the two words",
     "Declare the sum volatile",
     "Make the ISR higher priority",
-    "Use a 32-bit sum"
+    "Use a 32-bit sum",
+    "Read the sum with interrupts masked (save and restore PRIMASK), or use a retry loop over the two words"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "It's a torn read: the two 32-bit halves come from before and after an ISR update. volatile doesn't make the pair atomic; a narrower sum just overflows."
   },
   {
@@ -29,8 +29,8 @@
    "options": [
     "Clean-and-invalidate the buffer, DSB, start DMA; on completion invalidate the buffer, then read it",
     "Start DMA; on completion clean the buffer, then read it",
-    "Invalidate the buffer once at boot",
-    "Clean the buffer, start DMA, read it when done"
+    "Clean the buffer, start DMA, read it when done",
+    "Invalidate the buffer once at boot"
    ],
    "answer": 0,
    "explanation": "Before: no dirty line may be evicted over incoming data. After: drop lines refilled speculatively during the transfer. Cleaning after the transfer would overwrite the frame with stale cache contents."
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "The same task set must also tolerate a 1 µs-per-tick scheduler overhead and release jitter of 1 on τ₁. How do these enter the analysis?",
    "options": [
-    "Add the overhead to each C, and use ⌈(R + J)/T⌉ for the jittery task's interference on lower-priority tasks",
+    "Multiply each C by the jitter",
     "Ignore them; RTA is already worst case",
     "Add them to the deadlines",
-    "Multiply each C by the jitter"
+    "Add the overhead to each C, and use ⌈(R + J)/T⌉ for the jittery task's interference on lower-priority tasks"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "RTA is only as worst-case as its inputs. Overheads are execution time; jitter lets more releases of a higher-priority task fall into a window."
   },
   {
@@ -69,12 +69,12 @@
    "type": "single",
    "prompt": "During an OTA update, power fails while the bootloader is writing the slot metadata. Which design guarantees a consistent state afterwards?",
    "options": [
-    "Two metadata copies with sequence numbers and CRCs, always overwriting the older one; boot uses the newest copy whose CRC checks",
     "A single metadata page written quickly",
+    "Keeping the metadata in RAM",
     "Writing the metadata twice to the same page",
-    "Keeping the metadata in RAM"
+    "Two metadata copies with sequence numbers and CRCs, always overwriting the older one; boot uses the newest copy whose CRC checks"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "At any instant at least one copy is complete and valid. The newest valid one wins, so an interrupted write simply means the previous state."
   },
   {
@@ -82,16 +82,16 @@
    "type": "multi",
    "prompt": "Which of these belong on a production-readiness checklist for a secure-boot device? Select all that apply.",
    "options": [
-    "Debug ports locked or authenticated",
     "Production keys fused, test keys absent",
-    "Watchdog enabled during trial boots",
     "The private signing key stored in the bootloader for field re-signing",
-    "Rollback counter raised only after an image is confirmed"
+    "Debug ports locked or authenticated",
+    "Rollback counter raised only after an image is confirmed",
+    "Watchdog enabled during trial boots"
    ],
    "answer": [
     0,
-    1,
     2,
+    3,
     4
    ],
    "explanation": "A private key on the device lets anyone who extracts it sign firmware for the whole fleet. Signing belongs in an HSM."

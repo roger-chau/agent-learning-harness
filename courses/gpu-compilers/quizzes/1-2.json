@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Which NVIDIA architecture introduced the uniform datapath (uniform registers and instructions)?",
    "options": [
-    "Turing",
     "Kepler",
+    "Hopper",
     "Pascal",
-    "Hopper"
+    "Turing"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Turing, 2018."
   },
   {
@@ -27,12 +27,12 @@
    "type": "single",
    "prompt": "if (tid < 16) __syncthreads(); is:",
    "options": [
-    "Undefined: half the block never reaches the barrier",
+    "A warp-level barrier",
     "Legal: the barrier waits for those 16",
-    "Legal on Volta and later",
-    "A warp-level barrier"
+    "Undefined: half the block never reaches the barrier",
+    "Legal on Volta and later"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "All threads of the block must arrive."
   },
   {
@@ -40,12 +40,12 @@
    "type": "single",
    "prompt": "if (ctaid < 4) __syncthreads(); is:",
    "options": [
+    "Legal only for 4 blocks",
     "Legal: every thread of a block agrees on ctaid",
     "Undefined",
-    "Legal only for 4 blocks",
     "Deadlocking"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "The condition is uniform across the block."
   },
   {
@@ -53,12 +53,12 @@
    "type": "single",
    "prompt": "Unswitching a loop on a divergent loop-invariant condition:",
    "options": [
-    "Saves little or nothing and doubles the code: a divergent warp runs both loops",
     "Always halves the time",
-    "Is illegal",
-    "Makes the condition uniform"
+    "Makes the condition uniform",
+    "Saves little or nothing and doubles the code: a divergent warp runs both loops",
+    "Is illegal"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Unswitch on uniform conditions."
   },
   {
@@ -66,15 +66,15 @@
    "type": "multi",
    "prompt": "Which are convergent operations? Select all that apply.",
    "options": [
+    "atomicAdd",
     "__syncthreads()",
     "__shfl_sync",
-    "__ballot_sync",
-    "atomicAdd"
+    "__ballot_sync"
    ],
    "answer": [
-    0,
     1,
-    2
+    2,
+    3
    ],
    "explanation": "Atomics don't depend on which threads execute them together."
   },
@@ -83,12 +83,12 @@
    "type": "single",
    "prompt": "A value is uniform within each warp but differs between warps. Can it justify sinking __syncthreads() into a branch on it?",
    "options": [
+    "Yes, on Volta and later",
     "No: a barrier needs a condition uniform across the whole block",
     "Yes: uniform is uniform",
-    "Yes, on Volta and later",
     "Only for __syncwarp()"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Warp-uniform isn't block-uniform."
   }
  ]

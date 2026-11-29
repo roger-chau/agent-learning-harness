@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Model ___ rather than prices.",
    "options": [
-    "returns",
     "levels",
+    "returns",
     "volumes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "AR(1) half-life:",
    "options": [
-    "ln 0.5 / ln φ",
     "1/φ",
-    "φ/2"
+    "φ/2",
+    "ln 0.5 / ln φ"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Time-series validation:",
    "options": [
     "walk-forward with purging",
-    "shuffled k-fold",
-    "train = test"
+    "train = test",
+    "shuffled k-fold"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Volatility clustering means…",
    "options": [
-    "squared returns are autocorrelated",
+    "prices mean-revert",
     "returns are",
-    "prices mean-revert"
+    "squared returns are autocorrelated"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Strong backtest, chance-level live performance: first suspect…",
    "options": [
-    "leakage / look-ahead",
     "bad luck",
-    "the broker"
+    "the broker",
+    "leakage / look-ahead"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The unit of cache transfer is…",
    "options": [
-    "a 64-byte line",
+    "a 4 KB page",
     "a byte",
-    "a 4 KB page"
+    "a 64-byte line"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Pointer chasing is bound by…",
    "options": [
-    "memory latency",
     "bandwidth",
+    "memory latency",
     "compute"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "First-touch NUMA policy places a page…",
    "options": [
-    "on the node of the thread that first writes it",
     "on node 0",
+    "on the node of the thread that first writes it",
     "randomly"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "When performance falls off a cliff as data grows, look for…",
    "options": [
-    "a cache/TLB capacity boundary",
     "a compiler bug",
+    "a cache/TLB capacity boundary",
     "big-O changes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

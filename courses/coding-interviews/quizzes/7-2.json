@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Held–Karp's state is…",
    "options": [
+    "(order so far)",
     "(visited set, current city)",
-    "(current city)",
-    "(order so far)"
+    "(current city)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Ascending masks is a valid order because…",
    "options": [
+    "luck",
     "subsets are numerically smaller than their supersets",
-    "it's sorted",
-    "luck"
+    "it's sorted"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "All submasks of all masks costs…",
    "options": [
+    "4ⁿ",
     "3ⁿ",
-    "2ⁿ",
-    "4ⁿ"
+    "2ⁿ"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Shortest path visiting all nodes uses…",
    "options": [
-    "BFS over (node, mask)",
+    "DFS",
     "Dijkstra on nodes only",
-    "DFS"
+    "BFS over (node, mask)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

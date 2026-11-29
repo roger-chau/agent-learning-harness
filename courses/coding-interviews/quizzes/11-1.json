@@ -5,48 +5,48 @@
    "id": "q1",
    "type": "single",
    "prompt": "Why does an O(1) LRU cache need a doubly linked list rather than a singly linked one?",
-   "options": ["To unlink a node given only a pointer to it, you need its predecessor; a doubly linked node has it", "Doubly linked lists use less memory", "To iterate from the tail", "Singly linked lists can't hold key–value pairs"],
-   "answer": 0,
+   "options": ["Singly linked lists can't hold key–value pairs", "To unlink a node given only a pointer to it, you need its predecessor; a doubly linked node has it", "To iterate from the tail", "Doubly linked lists use less memory"],
+   "answer": 1,
    "explanation": "get must move an arbitrary node to the front. The hash map gives you the node, and removal needs node.prev.next = node.next. With a singly linked list, finding the predecessor is O(n). Iterating from the tail is a side benefit for eviction, but sentinel-based doubly linked lists get both."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "In an LFU cache, a get moves key k from count bucket f to f + 1, and bucket f becomes empty. When must minf change?",
-   "options": ["Only if f == minf: then minf becomes f + 1, which is non-empty because k is there", "Always: minf = f + 1", "Never: minf only changes on eviction", "minf must be recomputed by scanning all buckets"],
-   "answer": 0,
+   "options": ["Never: minf only changes on eviction", "minf must be recomputed by scanning all buckets", "Always: minf = f + 1", "Only if f == minf: then minf becomes f + 1, which is non-empty because k is there"],
+   "answer": 3,
    "explanation": "If f wasn't the minimum, a smaller non-empty bucket still exists. If f was the minimum and is now empty, the next possible minimum is f + 1, which k itself just entered. That's why minf never needs a scan: it moves up by exactly one on a touch or resets to 1 on an insert."
   },
   {
    "id": "q3",
    "type": "single",
    "prompt": "LRU with capacity 2: put(1,1), put(2,2), put(1,10), put(3,3). Which keys remain?",
-   "options": ["1 and 3", "2 and 3", "1 and 2", "Only 3"],
-   "answer": 0,
+   "options": ["2 and 3", "Only 3", "1 and 2", "1 and 3"],
+   "answer": 3,
    "explanation": "put(1, 10) updates key 1 and makes it most recent without evicting anything, so the order is [1, 2]. put(3, 3) then evicts the least recent key, 2. A common bug treats put on an existing key as an insert and evicts 2 too early, or forgets that updating counts as a use and evicts 1."
   },
   {
    "id": "q4",
    "type": "single",
    "prompt": "A snapshot array of length 10⁵ receives 10⁵ snap() calls and 10⁵ set() calls. What's the memory of the history-per-index design?",
-   "options": ["O(10⁵): one record per set, plus a counter", "O(10¹⁰): a copy per snapshot", "O(10⁵ · log 10⁵)", "O(1)"],
-   "answer": 0,
+   "options": ["O(10⁵ · log 10⁵)", "O(10¹⁰): a copy per snapshot", "O(10⁵): one record per set, plus a counter", "O(1)"],
+   "answer": 2,
    "explanation": "Each set appends (or overwrites) one (snap_id, value) record for its index; snap() only increments a counter. Memory is proportional to writes, not to snapshots × length, which is exactly what the copying design gets wrong."
   },
   {
    "id": "q5",
    "type": "single",
    "prompt": "A time-based store gets set(key, value, t) with strictly increasing t, and get(key, t) asks for the value at the latest time ≤ t. Per-key structure and cost?",
-   "options": ["An append-only list of (t, value) per key; binary search on get: O(log h)", "A heap per key: O(log h) get", "A balanced BST per key: required because times arrive in order", "A hash map from t to value: O(1) get"],
-   "answer": 0,
+   "options": ["A heap per key: O(log h) get", "A hash map from t to value: O(1) get", "An append-only list of (t, value) per key; binary search on get: O(log h)", "A balanced BST per key: required because times arrive in order"],
+   "answer": 2,
    "explanation": "Increasing timestamps mean appending keeps each history sorted, so binary search answers 'latest ≤ t' in O(log h). A hash map can't answer 'latest at or before t' for times that weren't written. A BST works but is unnecessary when inserts are already in order."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "Your LRU passes the sample but a hidden test shows get returning a value for a key that was evicted. Most likely bug?",
-   "options": ["Eviction unlinks the tail node but doesn't delete its key from the hash map", "The capacity check is ≥ instead of ==", "get doesn't move the node to the front", "The sentinels are missing"],
-   "answer": 0,
+   "options": ["The capacity check is ≥ instead of ==", "The sentinels are missing", "get doesn't move the node to the front", "Eviction unlinks the tail node but doesn't delete its key from the hash map"],
+   "answer": 3,
    "explanation": "The two structures disagree: the list no longer has the node, but the map still points to it, so get finds it. Route eviction through one helper that removes from both. A missing move-to-front causes wrong evictions, not resurrected keys."
   }
  ]

@@ -12,10 +12,10 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "base salary",
-      "sign-on bonus",
       "level/title (with supporting evidence)",
-      "start date"
+      "sign-on bonus",
+      "start date",
+      "base salary"
      ],
      "answer": [
       0,
@@ -41,11 +41,11 @@
      "type": "single",
      "prompt": "Best response?",
      "options": [
+      "refuse to talk",
       "defer politely until there's an offer, or give a well-researched range",
-      "name a low number to seem reasonable",
-      "refuse to talk"
+      "name a low number to seem reasonable"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -87,14 +87,14 @@
      "type": "multi",
      "prompt": "Reasonable actions?",
      "options": [
-      "politely ask for more time",
-      "ask the other company to accelerate",
+      "accept and renege later",
       "invent a competing offer",
-      "accept and renege later"
+      "ask the other company to accelerate",
+      "politely ask for more time"
      ],
      "answer": [
-      0,
-      1
+      2,
+      3
      ]
     }
    ],
@@ -122,11 +122,11 @@
      "type": "single",
      "prompt": "How to value it?",
      "options": [
-      "conservatively: uncertain valuation and liquidity",
       "at face value",
+      "conservatively: uncertain valuation and liquidity",
       "as zero always"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -145,11 +145,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
+      "it's easier",
       "level sets the whole band and future growth",
-      "titles look nice",
-      "it's easier"
+      "titles look nice"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -168,11 +168,11 @@
      "type": "single",
      "prompt": "Best question?",
      "options": [
-      "how bonuses are determined, and the historical range for this role",
       "nothing",
+      "how bonuses are determined, and the historical range for this role",
       "\"is it guaranteed\" only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -192,8 +192,8 @@
      "prompt": "How to decide?",
      "options": [
       "weigh the long-term trajectory (learning, team, career) and the total expected value, not just first-year comp",
-      "always take the higher number",
-      "flip a coin"
+      "flip a coin",
+      "always take the higher number"
      ],
      "answer": 0
     }

@@ -41,8 +41,8 @@
      "prompt": "Long a delta-hedged straddle:",
      "options": [
       "long realised and implied vol",
-      "short vol",
-      "no vol exposure"
+      "no vol exposure",
+      "short vol"
      ],
      "answer": 0
     },
@@ -52,8 +52,8 @@
      "prompt": "Short a delta-hedged call:",
      "options": [
       "short vol",
-      "long vol",
-      "neutral"
+      "neutral",
+      "long vol"
      ],
      "answer": 0
     }
@@ -130,14 +130,14 @@
      "type": "multi",
      "prompt": "Reasons?",
      "options": [
-      "crash risk / fat left tails",
-      "demand for portfolio protection",
       "Black–Scholes says so",
-      "volatility rises when markets fall"
+      "demand for portfolio protection",
+      "volatility rises when markets fall",
+      "crash risk / fat left tails"
      ],
      "answer": [
-      0,
       1,
+      2,
       3
      ]
     }
@@ -179,8 +179,8 @@
      "prompt": "Which earlier lesson does this echo?",
      "options": [
       "the doubling strategy: frequent small wins, rare large losses",
-      "Kelly's formula",
-      "Bayes"
+      "Bayes",
+      "Kelly's formula"
      ],
      "answer": 0
     }

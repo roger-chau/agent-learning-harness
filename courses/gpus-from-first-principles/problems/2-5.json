@@ -244,14 +244,14 @@
      "type": "multi",
      "prompt": "Which layouts are conflict-free for both rows and columns?",
      "options": [
-      "Plain 32-word rows",
-      "33-word rows (padding)",
       "XOR swizzle",
-      "Rotation: word 32r + ((c + r) mod 32)"
+      "Rotation: word 32r + ((c + r) mod 32)",
+      "Plain 32-word rows",
+      "33-word rows (padding)"
      ],
      "answer": [
+      0,
       1,
-      2,
       3
      ]
     }
@@ -273,23 +273,23 @@
      "prompt": "Threads write a tile, then read neighbours' values from it…",
      "options": [
       "without a barrier, since writes are fast",
-      "after __syncthreads()",
+      "after __syncwarp()",
       "after __syncthreads() placed inside <code>if (threadIdx.x &lt; 16)</code>",
-      "after __syncwarp()"
+      "after __syncthreads()"
      ],
-     "answer": 1
+     "answer": 3
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "A loop loads tile k, computes, then loads tile k+1 into the same buffer. It needs…",
      "options": [
-      "one barrier after the load",
-      "a barrier after the load and another before the next load overwrites it",
       "no barriers",
-      "a barrier only at the end"
+      "one barrier after the load",
+      "a barrier only at the end",
+      "a barrier after the load and another before the next load overwrites it"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [
@@ -336,16 +336,16 @@
      "type": "multi",
      "prompt": "Which are good reasons to stage data in shared memory?",
      "options": [
-      "Turning a strided global access into coalesced ones (transpose)",
       "Reusing a tile of data many times (tiled GEMM, stencils)",
-      "Exchanging values between threads of a block",
+      "Turning a strided global access into coalesced ones (transpose)",
       "Making a single coalesced streaming pass faster",
-      "Replacing registers for per-thread scalars"
+      "Replacing registers for per-thread scalars",
+      "Exchanging values between threads of a block"
      ],
      "answer": [
       0,
       1,
-      2
+      4
      ]
     }
    ],

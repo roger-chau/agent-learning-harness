@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The six moves start with…",
    "options": [
-    "coding",
     "restating and clarifying",
+    "coding",
     "complexity"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "Clarify before anything."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "\"Find the bottleneck\" means…",
    "options": [
-    "profile the code",
     "identify what the brute force repeats or wastes",
-    "pick a data structure at random"
+    "pick a data structure at random",
+    "profile the code"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "Then choose the transformation."
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "A loop invariant is…",
    "options": [
     "what's true at the start of every iteration",
-    "the loop counter",
-    "the final answer"
+    "the final answer",
+    "the loop counter"
    ],
    "answer": 0,
    "explanation": "It makes each line's job clear and proves correctness."
@@ -55,13 +55,13 @@
    "prompt": "Which are meta-transformations?",
    "options": [
     "Sort first",
-    "Change the question (contributions, complement, reverse)",
+    "Write it in C++",
     "Use more memory always",
-    "Write it in C++"
+    "Change the question (contributions, complement, reverse)"
    ],
    "answer": [
     0,
-    1
+    3
    ],
    "explanation": "They sit above the table."
   }

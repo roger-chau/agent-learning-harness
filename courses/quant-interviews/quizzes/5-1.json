@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "A p-value is…",
    "options": [
-    "P(data this extreme | null)",
     "P(null | data)",
+    "P(data this extreme | null)",
     "P(effect is real)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Autocorrelated samples…",
    "options": [
+    "the same",
     "carry less information than n i.i.d. ones",
-    "carry more",
-    "the same"
+    "carry more"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

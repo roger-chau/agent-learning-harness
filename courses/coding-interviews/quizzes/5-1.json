@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "To keep the k largest, use…",
    "options": [
-    "a min-heap of size k",
     "a max-heap of size k",
+    "a min-heap of size k",
     "a sorted array"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Merging k sorted lists of N elements costs…",
    "options": [
-    "O(N log k)",
     "O(Nk)",
+    "O(N log k)",
     "O(N log N)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -41,11 +41,11 @@
    "type": "single",
    "prompt": "Quickselect's average cost is…",
    "options": [
-    "O(n)",
     "O(n log n)",
-    "O(log n)"
+    "O(log n)",
+    "O(n)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -53,11 +53,11 @@
    "type": "single",
    "prompt": "k-th smallest in a sorted matrix can also be found by…",
    "options": [
-    "binary search on the value with a staircase count",
+    "hashing",
     "DFS",
-    "hashing"
+    "binary search on the value with a staircase count"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

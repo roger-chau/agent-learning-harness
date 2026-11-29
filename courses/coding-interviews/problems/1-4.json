@@ -69,13 +69,13 @@
      "prompt": "Select",
      "options": [
       "Sum ≤ k with non-negative numbers",
-      "At most 2 distinct characters",
       "Sum exactly k with negative numbers",
+      "At most 2 distinct characters",
       "No repeated characters"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }
@@ -96,11 +96,11 @@
      "type": "single",
      "prompt": "Standard trick?",
      "options": [
+      "Sorting",
       "atMost(k) − atMost(k − 1)",
-      "A heap",
-      "Sorting"
+      "A heap"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -163,11 +163,11 @@
      "type": "single",
      "prompt": "is pushed and popped how many times at most?",
      "options": [
+      "log n times",
       "once each",
-      "k times",
-      "log n times"
+      "k times"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

@@ -70,12 +70,12 @@
      "type": "single",
      "prompt": "Which PACELC branch does this choice reflect?",
      "options": [
-      "Else: Consistency over Latency",
+      "Partition: Consistency over Availability",
       "Partition: Availability over Consistency",
       "Else: Latency over Consistency",
-      "Partition: Consistency over Availability"
+      "Else: Consistency over Latency"
      ],
-     "answer": 0
+     "answer": 3
     }
    ],
    "hints": [
@@ -94,12 +94,12 @@
      "type": "single",
      "prompt": "Which session guarantee is violated?",
      "options": [
-      "Monotonic reads",
-      "Read your writes",
       "Monotonic writes",
-      "Writes follow reads"
+      "Writes follow reads",
+      "Monotonic reads",
+      "Read your writes"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -130,26 +130,26 @@
      "type": "single",
      "prompt": "Best replication approach?",
      "options": [
-      "Single leader with a consensus-replicated log; servers read from followers with a minimum-version token",
-      "Leaderless with W = R = 1",
+      "Asynchronous replication without version tracking",
       "Multi-leader with last-writer-wins",
-      "Asynchronous replication without version tracking"
+      "Leaderless with W = R = 1",
+      "Single leader with a consensus-replicated log; servers read from followers with a minimum-version token"
      ],
-     "answer": 0
+     "answer": 3
     },
     {
      "id": "b",
      "type": "multi",
      "prompt": "Which guarantees does that design provide? Select all that apply.",
      "options": [
-      "Monotonic reads per server (via the token)",
-      "Read-your-writes for the operator",
+      "No conflicts between concurrent flag edits",
       "Linearisable reads from every follower",
-      "No conflicts between concurrent flag edits"
+      "Read-your-writes for the operator",
+      "Monotonic reads per server (via the token)"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }

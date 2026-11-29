@@ -127,14 +127,14 @@
      "type": "multi",
      "prompt": "Reasonable responses?",
      "options": [
-      "widen and shade the offer up",
-      "work the order as agent over time",
+      "track post-trade mark-outs for this client",
       "quote the normal 1-lot price for the full size",
-      "track post-trade mark-outs for this client"
+      "widen and shade the offer up",
+      "work the order as agent over time"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }
@@ -194,11 +194,11 @@
      "type": "single",
      "prompt": "They buy at your ask of 8. Update?",
      "options": [
-      "raise your market: they likely saw a high card",
       "keep 7",
+      "raise your market: they likely saw a high card",
       "lower it"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -217,11 +217,11 @@
      "type": "single",
      "prompt": "…prefers to",
      "options": [
-      "split it over time to hide among noise traders",
+      "announce it",
       "trade it all at once",
-      "announce it"
+      "split it over time to hide among noise traders"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

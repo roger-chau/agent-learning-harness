@@ -49,8 +49,8 @@
      "prompt": "Result?",
      "options": [
       "Every entry is the same (usually empty) list",
-      "Correct",
-      "A crash"
+      "A crash",
+      "Correct"
      ],
      "answer": 0
     }
@@ -79,11 +79,11 @@
      "type": "single",
      "prompt": "Without sibling-skipping, [1, 2] appears…",
      "options": [
+      "three times",
       "twice",
-      "once",
-      "three times"
+      "once"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -166,11 +166,11 @@
      "type": "single",
      "prompt": "Which?",
      "options": [
+      "return False",
       "break: all later candidates are larger",
-      "continue",
-      "return False"
+      "continue"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -189,11 +189,11 @@
      "type": "single",
      "prompt": "Which empty cell should you fill next?",
      "options": [
-      "the one with the fewest legal digits",
       "the top-left",
-      "a random one"
+      "a random one",
+      "the one with the fewest legal digits"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -212,14 +212,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "Count the ways to reach a target sum with unlimited coins",
-      "List all permutations",
       "Count the N-queens solutions",
-      "Can s be segmented into dictionary words?"
+      "Count the ways to reach a target sum with unlimited coins",
+      "Can s be segmented into dictionary words?",
+      "List all permutations"
      ],
      "answer": [
-      0,
-      3
+      1,
+      2
      ]
     }
    ],

@@ -30,12 +30,12 @@
    "type": "single",
    "prompt": "In linear scan, when no register is free for interval i, which interval is spilled?",
    "options": [
-    "Whichever of i and the active interval ending last ends later",
     "Always i",
     "The oldest active interval",
+    "Whichever of i and the active interval ending last ends later",
     "The shortest active interval"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Free the register for the longest stretch."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "A kernel's shared memory limits it to 4 blocks per SM. Cutting registers per thread from 96 to 64 changes occupancy:",
    "options": [
-    "Not at all, if 96 registers already allowed 4 blocks",
+    "Always somewhat",
     "Doubles it",
-    "Halves it",
-    "Always somewhat"
+    "Not at all, if 96 registers already allowed 4 blocks",
+    "Halves it"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Find the binding limit first."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "Which is usually the best first remedy for a spill in a hot loop?",
    "options": [
-    "Rematerialise or split the value instead of spilling it",
     "Raise -maxrregcount to 255",
+    "Rematerialise or split the value instead of spilling it",
     "Add shared memory",
     "Unroll the loop more"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Spilling in the loop costs a store and a load per iteration."
   }
  ]

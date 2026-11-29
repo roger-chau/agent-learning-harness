@@ -15,12 +15,12 @@
       "type": "single",
       "prompt": "Which statement best captures the difference between how CPUs and GPUs deal with memory latency?",
       "options": [
+        "GPUs have no caches",
         "CPUs have higher bandwidth, GPUs lower latency",
         "CPUs spend transistors reducing and hiding latency for few threads; GPUs keep enough threads in flight that waiting doesn't idle the hardware",
-        "GPUs have no caches",
         "CPUs use warps and GPUs use out-of-order execution"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "That's the central design bet of Part 0."
     },
     {
@@ -46,12 +46,12 @@
       "type": "single",
       "prompt": "A kernel's threads each use more registers after a code change. What's the most direct risk?",
       "options": [
-        "Memory latency increases",
         "Fewer threads fit on each SM, so there's less parallelism to hide latency",
+        "Coalescing breaks",
         "Warps become wider than 32",
-        "Coalescing breaks"
+        "Memory latency increases"
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": "The register file is fixed, so more registers per thread means fewer resident threads (lower occupancy)."
     },
     {
@@ -59,12 +59,12 @@
       "type": "multi",
       "prompt": "Which of these are ways to get more memory requests in flight?",
       "options": [
-        "More resident threads",
         "More independent loads per thread before using their results",
         "A higher clock frequency",
-        "Larger L1 caches"
+        "Larger L1 caches",
+        "More resident threads"
       ],
-      "answer": [0, 1],
+      "answer": [0, 3],
       "explanation": "Thread-level and instruction-level parallelism both add concurrency. Clock speed and cache size don't add outstanding requests."
     },
     {
@@ -81,12 +81,12 @@
       "type": "single",
       "prompt": "A program chases pointers through a large random graph, one dependent load after another, in a single thread. Moving it to a GPU's single thread would…",
       "options": [
+        "be exactly as fast",
         "be much faster thanks to GPU bandwidth",
         "likely be slower: it's latency-bound with one request in flight, and a GPU thread isn't built for low latency",
-        "be exactly as fast",
         "become bandwidth-bound"
       ],
-      "answer": 1,
+      "answer": 2,
       "explanation": "Throughput machines need concurrency. A single dependent chain has none, and GPU threads trade single-thread speed for count."
     }
   ]

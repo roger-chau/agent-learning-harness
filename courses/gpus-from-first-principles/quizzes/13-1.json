@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "What does a thread block cluster guarantee about its CTAs?",
    "options": [
-    "They run at the same time, on SMs of one GPC",
     "They run on one SM",
+    "They share one register file",
     "They run one after another in rank order",
-    "They share one register file"
+    "They run at the same time, on SMs of one GPC"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Co-scheduling within a GPC is what makes distributed shared memory and cluster barriers possible."
   },
   {
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "Why is a buffer written with the 128-byte swizzle placed on a 1,024-byte boundary?",
    "options": [
-    "The XOR uses absolute address bits 7–9, so the pattern's phase depends on where the buffer starts",
     "TMA can only address 1 KB pages",
-    "Bank conflicts depend on the buffer's alignment even without swizzling",
-    "Shared memory is allocated in 1 KB units"
+    "The XOR uses absolute address bits 7–9, so the pattern's phase depends on where the buffer starts",
+    "Shared memory is allocated in 1 KB units",
+    "Bank conflicts depend on the buffer's alignment even without swizzling"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Writers and readers must agree on the pattern; wgmma descriptors have a base-offset field for buffers that aren't aligned."
   },
   {
@@ -56,14 +56,14 @@
    "type": "multi",
    "prompt": "Which of these can make a TMA pipeline hang? Select all that apply.",
    "options": [
-    "expect_tx set larger than the bytes the stage's copies deliver",
+    "Using the 64-byte swizzle where the readers expect the 128-byte one",
     "Consumers waiting on a parity whose phase never completes",
     "A box that overhangs the tensor's edge",
-    "Using the 64-byte swizzle where the readers expect the 128-byte one"
+    "expect_tx set larger than the bytes the stage's copies deliver"
    ],
    "answer": [
-    0,
-    1
+    1,
+    3
    ],
    "explanation": "Overhanging boxes still deliver all their bytes (filled); a swizzle mismatch gives wrong data, not a hang."
   },
@@ -80,12 +80,12 @@
    "type": "single",
    "prompt": "Which layout makes 4-byte column reads of a 32-column FP32 tile conflict-free?",
    "options": [
-    "Pad each row by one 4-byte word",
     "The 128-byte swizzle",
     "Pad each row by 16 bytes",
+    "Pad each row by one 4-byte word",
     "None: column reads always conflict"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Word 33l + c is in bank (l + c) mod 32. The 128-byte swizzle and 16-byte padding both leave a 4-way conflict for 4-byte reads."
   }
  ]

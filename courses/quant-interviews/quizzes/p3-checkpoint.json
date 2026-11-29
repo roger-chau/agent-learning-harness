@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "47 × 53 =",
    "options": [
+    "2,451",
     "2,491",
-    "2,500",
-    "2,451"
+    "2,500"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "17% of 340 =",
    "options": [
-    "57.8",
     "54",
+    "57.8",
     "60.2"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "5/8 =",
    "options": [
-    "0.625",
+    "0.58",
     "0.6",
-    "0.58"
+    "0.625"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "2, 6, 12, 20, 30 →",
    "options": [
-    "42",
+    "36",
     "40",
-    "36"
+    "42"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -67,8 +67,8 @@
    "prompt": "12-coin problem needs…",
    "options": [
     "3 weighings",
-    "4",
-    "2"
+    "2",
+    "4"
    ],
    "answer": 0,
    "explanation": ""
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Ropes: both ends lit →",
    "options": [
-    "half the time",
+    "unknown",
     "same time",
-    "unknown"
+    "half the time"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Pirates (5): top keeps…",
    "options": [
+    "50",
     "98",
-    "100",
-    "50"
+    "100"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

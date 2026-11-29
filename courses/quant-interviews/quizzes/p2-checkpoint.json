@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Return time to a state:",
    "options": [
-    "1/π",
     "π",
+    "1/π",
     "n"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Knight's return to a corner:",
    "options": [
-    "168",
     "64",
+    "168",
     "336"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Biased ruin uses the martingale…",
    "options": [
     "(q/p)^S",
-    "S",
-    "S²"
+    "S²",
+    "S"
    ],
    "answer": 0,
    "explanation": ""
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Uniforms until the sum exceeds 1:",
    "options": [
+    "3",
     "e on average",
-    "2 always",
-    "3"
+    "2 always"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Meeting within t of an hour:",
    "options": [
-    "1 − (1 − t)²",
+    "2t",
     "t",
-    "2t"
+    "1 − (1 − t)²"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

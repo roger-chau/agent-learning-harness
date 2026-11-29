@@ -19,8 +19,8 @@
    "prompt": "Every story needs…",
    "options": [
     "a decision, a measurement, a number",
-    "a joke",
-    "a villain"
+    "a villain",
+    "a joke"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "'Why us' should be…",
    "options": [
-    "specific",
     "generic",
-    "about pay"
+    "about pay",
+    "specific"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Exploding offer:",
    "options": [
-    "ask for time, accelerate others",
     "renege later",
-    "invent offers"
+    "invent offers",
+    "ask for time, accelerate others"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

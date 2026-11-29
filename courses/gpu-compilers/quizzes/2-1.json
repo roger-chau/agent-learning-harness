@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "CFG: A → B or C; B → D; C → D; D → E (exits). What is ipdom(A)?",
    "options": [
-    "D",
     "E",
     "B",
+    "D",
     "A"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Every path from A passes through D first."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Why does block E run twice in the unstructured example of 2.1?",
    "options": [
-    "Reconvergence happens at the branch's ipdom, later than where the paths first meet",
-    "Two lanes took E",
     "E is in a loop",
-    "The stack overflowed"
+    "Reconvergence happens at the branch's ipdom, later than where the paths first meet",
+    "The stack overflowed",
+    "Two lanes took E"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Thread frontiers would merge them at E."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "What can go wrong with an intra-warp spin lock on the reconvergence-stack model?",
    "options": [
-    "Deadlock: the spinning path may never yield to the lane holding the lock",
     "The lock is acquired twice",
     "Nothing",
+    "Deadlock: the spinning path may never yield to the lane holding the lock",
     "The warp exits early"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Independent thread scheduling fixes it."
   },
   {
@@ -70,9 +70,9 @@
    "prompt": "What do Volta's BSSY and BSYNC do?",
    "options": [
     "Record a convergence mask and wait until those threads arrive",
-    "Synchronise the whole block",
+    "Start and stop the scoreboard",
     "Swap register banks",
-    "Start and stop the scoreboard"
+    "Synchronise the whole block"
    ],
    "answer": 0,
    "explanation": "Explicit reconvergence points placed by the compiler."

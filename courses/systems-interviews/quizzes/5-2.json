@@ -5,15 +5,15 @@
    "id": "q1",
    "type": "single",
    "prompt": "Server S has log terms [1, 1, 3]. Candidate C (higher term) has log terms [1, 2, 2, 2]. Does S grant its vote, assuming it hasn't voted?",
-   "options": ["No: C's last term (2) is lower than S's (3), so C is less up-to-date despite its longer log", "Yes: C's log is longer", "Yes: C has a higher term", "Only if S's log is committed"],
-   "answer": 0,
+   "options": ["Yes: C's log is longer", "No: C's last term (2) is lower than S's (3), so C is less up-to-date despite its longer log", "Only if S's log is committed", "Yes: C has a higher term"],
+   "answer": 1,
    "explanation": "Up-to-date compares last terms first. S has seen a term-3 entry, which C lacks, so C might be missing committed entries. Length only breaks ties between equal last terms."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "A follower with log terms [1, 3, 3, 3] receives a delayed AppendEntries (prevIndex 1, prevTerm 1, entries [3]). What should its log be afterwards?",
-   "options": ["[1, 3, 3, 3]: the entry at index 2 matches, so nothing is truncated", "[1, 3]: everything after the new entries is deleted", "[1, 3, 3, 3, 3]", "Unchanged, and the RPC fails"],
+   "options": ["[1, 3, 3, 3]: the entry at index 2 matches, so nothing is truncated", "[1, 3, 3, 3, 3]", "[1, 3]: everything after the new entries is deleted", "Unchanged, and the RPC fails"],
    "answer": 0,
    "explanation": "Rule 3 deletes only on a conflict (same index, different term). Index 2 already has term 3, so the follower keeps its longer log. Truncating unconditionally would let stale RPCs erase entries the leader may already count as replicated."
   },
@@ -21,8 +21,8 @@
    "id": "q3",
    "type": "single",
    "prompt": "A leader in term 4 sees that an entry from term 2 at index 5 is stored on a majority. Why may it not mark index 5 committed yet?",
-   "options": ["A server holding a different, higher-term entry at index 5 could still win an election and overwrite it (Figure 8); only current-term entries are committed by counting", "Because index 5 might not be on the leader", "Because commitIndex can only advance by one", "Because followers haven't applied it"],
-   "answer": 0,
+   "options": ["Because commitIndex can only advance by one", "Because followers haven't applied it", "A server holding a different, higher-term entry at index 5 could still win an election and overwrite it (Figure 8); only current-term entries are committed by counting", "Because index 5 might not be on the leader"],
+   "answer": 2,
    "explanation": "Being on a majority isn't enough for an old-term entry: the up-to-date check compares last terms, so a server with a term-3 entry there can beat servers whose last term is 2. Once a term-4 entry after it reaches a majority, no such candidate can win, and everything up to that entry commits."
   },
   {
@@ -36,15 +36,15 @@
    "id": "q5",
    "type": "single",
    "prompt": "A Raft server restarts after a crash and doesn't persist votedFor. What can go wrong?",
-   "options": ["It can vote for two different candidates in the same term, allowing two leaders", "It loses its log", "It can't become leader", "Nothing; votes are recomputed"],
-   "answer": 0,
+   "options": ["Nothing; votes are recomputed", "It loses its log", "It can't become leader", "It can vote for two different candidates in the same term, allowing two leaders"],
+   "answer": 3,
    "explanation": "Election Safety (at most one leader per term) depends on each server voting at most once per term, across crashes. currentTerm, votedFor and the log must be on stable storage before replying."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "Why does FLP impossibility not stop Raft from being used in production?",
-   "options": ["Raft keeps safety unconditionally and needs timeouts only for liveness, which holds whenever the network is reasonably timely", "Raft uses randomness, which FLP forbids", "FLP only applies to Byzantine faults", "Raft assumes no crashes"],
+   "options": ["Raft keeps safety unconditionally and needs timeouts only for liveness, which holds whenever the network is reasonably timely", "FLP only applies to Byzantine faults", "Raft assumes no crashes", "Raft uses randomness, which FLP forbids"],
    "answer": 0,
    "explanation": "FLP says no deterministic protocol guarantees termination in a fully asynchronous system with one crash. Raft never violates agreement; during bad periods it may fail to elect a leader, and it makes progress again once messages arrive within the timeouts. (Randomised timeouts help liveness; FLP is about deterministic protocols and crash faults.)"
   }

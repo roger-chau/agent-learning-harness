@@ -7,9 +7,9 @@
    "prompt": "Geometrically, what characterises the least-squares fit?",
    "options": [
     "The residual is orthogonal to every column of X",
-    "The residual is zero",
     "The coefficients are orthogonal",
-    "The fitted values are orthogonal to y"
+    "The fitted values are orthogonal to y",
+    "The residual is zero"
    ],
    "answer": 0,
    "explanation": "ŷ is the projection of y onto col(X), so Xᵀ(y − ŷ) = 0: the normal equations."
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "Why does the lasso produce exact zeros while ridge doesn't?",
    "options": [
+    "Lasso drops features with small variance",
     "The L1 ball has corners on the axes, where the error contours usually touch it first; coordinate-wise the optimum is soft thresholding",
     "Lasso uses a larger penalty",
-    "Ridge's solution is always dense because of rounding",
-    "Lasso drops features with small variance"
+    "Ridge's solution is always dense because of rounding"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "The L2 ball is round, so its tangency point almost never lies on an axis; soft thresholding sets a coordinate to zero whenever |ρⱼ| ≤ λ."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "You choose λ for a daily return forecast. Which procedure?",
    "options": [
-    "Walk-forward or purged validation that never trains on data after the test period",
     "Random 10-fold cross-validation over all days",
     "The λ that minimises training error",
-    "Always λ = 1"
+    "Always λ = 1",
+    "Walk-forward or purged validation that never trains on data after the test period"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Random folds leak future information through autocorrelation and overlapping labels; training error always prefers λ = 0."
   },
   {
@@ -85,12 +85,12 @@
    "type": "single",
    "prompt": "Two features have correlation 0.99. On bootstrap samples, the lasso keeps one and drops the other, but which one changes. What should you conclude?",
    "options": [
+    "The lasso is broken",
     "Selection between them is unstable; don't interpret either as uniquely important, and consider elastic net or combining them",
     "The kept feature is the true driver",
-    "The lasso is broken",
     "λ is too small"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "With near-duplicate features the lasso's choice is close to arbitrary. Elastic net tends to keep correlated features together."
   }
  ]

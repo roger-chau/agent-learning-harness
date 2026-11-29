@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Decode at small batch is bound by…",
    "options": [
-    "HBM bandwidth",
     "FLOPs",
-    "PCIe"
+    "PCIe",
+    "HBM bandwidth"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Forward FLOPs per token ≈",
    "options": [
-    "2P",
+    "P²",
     "6P",
-    "P²"
+    "2P"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "The KV cache per token is",
    "options": [
-    "2 × layers × KV heads × head dim × bytes",
     "P × 2",
-    "the vocabulary size"
+    "the vocabulary size",
+    "2 × layers × KV heads × head dim × bytes"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "GQA mainly increases…",
    "options": [
-    "the max batch (less KV memory)",
     "accuracy",
-    "prefill speed"
+    "prefill speed",
+    "the max batch (less KV memory)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Batching decode helps because…",
    "options": [
+    "FLOPs drop",
     "each weight read is reused across sequences",
-    "prompts get shorter",
-    "FLOPs drop"
+    "prompts get shorter"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

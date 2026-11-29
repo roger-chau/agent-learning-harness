@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Before coding a DP, state…",
    "options": [
-    "the five answers: state, transition, base, order, answer",
     "the complexity only",
+    "the five answers: state, transition, base, order, answer",
     "the language"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Fewest coins with arbitrary denominations:",
    "options": [
-    "unbounded min DP",
     "greedy",
+    "unbounded min DP",
     "BFS only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "BFS also works; DP is standard."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "LIS in O(n log n):",
    "options": [
-    "tails array + binary search",
     "two pointers",
+    "tails array + binary search",
     "heap"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,8 +54,8 @@
    "prompt": "Dungeon game is solved…",
    "options": [
     "backwards from the goal",
-    "forwards with max health",
-    "greedily"
+    "greedily",
+    "forwards with max health"
    ],
    "answer": 0,
    "explanation": ""
@@ -65,11 +65,11 @@
    "type": "single",
    "prompt": "Equal-subset partition:",
    "options": [
-    "0/1 knapsack feasibility",
     "unbounded knapsack",
+    "0/1 knapsack feasibility",
     "LCS"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -88,11 +88,11 @@
    "type": "single",
    "prompt": "Edit distance:",
    "options": [
-    "two-sequence DP with three moves",
+    "knapsack",
     "greedy",
-    "knapsack"
+    "two-sequence DP with three moves"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -100,11 +100,11 @@
    "type": "single",
    "prompt": "Algebra on ± signs turns target sum into…",
    "options": [
+    "a graph",
     "subset counting",
-    "edit distance",
-    "a graph"
+    "edit distance"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

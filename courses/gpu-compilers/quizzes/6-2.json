@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "How is a candidate II tested against the recurrences?",
    "options": [
-    "No positive cycle in the graph with weights lat − II·distance",
     "II ≥ the number of ops",
+    "No positive cycle in the graph with weights lat − II·distance",
     "II divides the trip count",
     "II ≥ the largest latency"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "A longest-path check."
   },
   {
@@ -51,12 +51,12 @@
    "type": "single",
    "prompt": "A reduction with one accumulator is bound by the add's latency. The fix:",
    "options": [
-    "Several independent accumulators, combined at the end",
     "More ALUs",
+    "Several independent accumulators, combined at the end",
     "A larger II",
     "Unrolling without renaming"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Raising the recurrence's distance lowers its bound."
   },
   {
@@ -64,12 +64,12 @@
    "type": "single",
    "prompt": "What is the tile-level counterpart of modulo variable expansion in a GEMM main loop?",
    "options": [
-    "Extra shared-memory stages (buffers) in flight",
-    "More registers per thread",
+    "Ping-pong scheduling",
     "A larger tile",
-    "Ping-pong scheduling"
+    "Extra shared-memory stages (buffers) in flight",
+    "More registers per thread"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Each stage in flight needs its own buffer."
   }
  ]

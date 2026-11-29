@@ -200,12 +200,12 @@
      "type": "single",
      "prompt": "On most NVIDIA GPUs, global stores…",
      "options": [
-      "are cached in L1 and written back on eviction",
-      "go to L2, where they're merged; L1 isn't used for them",
       "bypass every cache and go straight to DRAM",
-      "are discarded unless followed by __threadfence()"
+      "are cached in L1 and written back on eviction",
+      "are discarded unless followed by __threadfence()",
+      "go to L2, where they're merged; L1 isn't used for them"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [
@@ -253,12 +253,12 @@
      "prompt": "Which kinds of miss can happen in a fully associative LRU cache?",
      "options": [
       "Compulsory (cold): first touch",
-      "Capacity: working set too big",
-      "Conflict: too many lines mapping to one set"
+      "Conflict: too many lines mapping to one set",
+      "Capacity: working set too big"
      ],
      "answer": [
       0,
-      1
+      2
      ]
     },
     {
@@ -266,11 +266,11 @@
      "type": "single",
      "prompt": "A kernel reads a 64 MB array once. Its misses are…",
      "options": [
+      "conflict",
       "compulsory",
-      "capacity",
-      "conflict"
+      "capacity"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

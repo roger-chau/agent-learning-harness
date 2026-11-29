@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "A new signal has IC 0 but is correlated 0.5 with your main signal. Can adding it help?",
    "options": [
-    "Yes: with a negative weight it hedges the main signal's noise, raising the combined IC",
     "No: zero IC means zero value",
     "Only if its IC becomes positive",
+    "Yes: with a negative weight it hedges the main signal's noise, raising the combined IC",
     "Only for long-only portfolios"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "With ICs (a, 0) and correlation ρ, the combined IC is a/√(1 − ρ²): 15% higher at ρ = 0.5."
   },
   {
@@ -59,12 +59,12 @@
    "type": "single",
    "prompt": "Why are high-frequency strategies typically high-Sharpe but low-capacity?",
    "options": [
+    "Their alpha is larger per trade",
     "Huge breadth gives a high IR, but high turnover makes impact costs grow quickly with size",
     "They use leverage",
-    "Their alpha is larger per trade",
     "Regulation caps their size"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Breadth drives the fundamental law; turnover drives the cost coefficient c."
   },
   {
@@ -72,12 +72,12 @@
    "type": "single",
    "prompt": "Your 1,000-stock portfolio is rebalanced monthly. Why might breadth be far below 12,000?",
    "options": [
-    "Stocks share factor exposures and the signal persists across months, so bets aren't independent",
     "Because only 100 stocks trade",
     "Because breadth counts only long positions",
-    "It isn't; 12,000 is right"
+    "It isn't; 12,000 is right",
+    "Stocks share factor exposures and the signal persists across months, so bets aren't independent"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Effective breadth counts independent bets; correlated positions and persistent signals reduce it."
   }
  ]

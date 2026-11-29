@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "Allows up to 2× the limit at window boundaries:",
      "options": [
-      "fixed window",
       "token bucket",
-      "sliding log"
+      "sliding log",
+      "fixed window"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -46,11 +46,11 @@
      "type": "single",
      "prompt": "Outcomes?",
      "options": [
-      "[1, 1, 1, 1, 1, 0, 1, 0]",
+      "[1, 1, 1, 1, 1, 0, 0, 0]",
       "[1, 1, 1, 1, 1, 1, 1, 1]",
-      "[1, 1, 1, 1, 1, 0, 0, 0]"
+      "[1, 1, 1, 1, 1, 0, 1, 0]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -78,8 +78,8 @@
      "prompt": "Hybrid design for this user?",
      "options": [
       "pull their posts at read time",
-      "push anyway",
-      "drop followers"
+      "drop followers",
+      "push anyway"
      ],
      "answer": 0
     }
@@ -128,22 +128,22 @@
      "type": "single",
      "prompt": "Problem?",
      "options": [
-      "items shift: duplicates or skips across pages",
       "slow only",
+      "items shift: duplicates or skips across pages",
       "none"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Fix?",
      "options": [
+      "caching",
       "cursor = last seen id/time",
-      "larger pages",
-      "caching"
+      "larger pages"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -190,22 +190,22 @@
      "type": "single",
      "prompt": "Why not last-writer-wins?",
      "options": [
-      "it silently drops one user action",
       "it's slow",
+      "it silently drops one user action",
       "it needs clocks only"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Dynamo's approach?",
      "options": [
-      "keep both versions (vector clocks) and merge in the application",
       "reject one",
-      "random choice"
+      "random choice",
+      "keep both versions (vector clocks) and merge in the application"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

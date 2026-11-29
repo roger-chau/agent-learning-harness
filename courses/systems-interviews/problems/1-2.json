@@ -12,33 +12,33 @@
      "type": "single",
      "prompt": "<code>x</code> (a named int variable):",
      "options": [
-      "lvalue",
       "prvalue",
+      "lvalue",
       "xvalue"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "<code>x + 1</code>:",
      "options": [
-      "prvalue",
       "lvalue",
+      "prvalue",
       "xvalue"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "<code>std::move(x)</code>:",
      "options": [
-      "xvalue",
+      "prvalue",
       "lvalue",
-      "prvalue"
+      "xvalue"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -57,11 +57,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "casts v to an rvalue reference; nothing moves until a move constructor/assignment uses it",
       "moves v's buffer",
-      "empties v"
+      "empties v",
+      "casts v to an rvalue reference; nothing moves until a move constructor/assignment uses it"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -80,11 +80,11 @@
      "type": "single",
      "prompt": "Which h is called?",
      "options": [
+      "ambiguous",
       "h(const string&): s is an lvalue inside g",
-      "h(string&&)",
-      "ambiguous"
+      "h(string&&)"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -103,11 +103,11 @@
      "type": "single",
      "prompt": "How are existing elements transferred?",
      "options": [
-      "copied (move_if_noexcept chooses copy to keep the strong guarantee)",
       "moved",
-      "memcpy"
+      "memcpy",
+      "copied (move_if_noexcept chooses copy to keep the strong guarantee)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -149,11 +149,11 @@
      "type": "single",
      "prompt": "What happens?",
      "options": [
+      "a compile error",
       "a copy: const T&& binds to the copy constructor",
-      "a move",
-      "a compile error"
+      "a move"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",

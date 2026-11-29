@@ -7,9 +7,9 @@
    "prompt": "Every rank calls MPI_Send to its right neighbour, then MPI_Recv from its left. What can happen?",
    "options": [
     "Deadlock, if sends block until a matching receive is posted; use MPI_Sendrecv or non-blocking calls",
+    "Only rank 0 deadlocks",
     "Nothing; MPI buffers everything",
-    "Data arrives out of order",
-    "Only rank 0 deadlocks"
+    "Data arrives out of order"
    ],
    "answer": 0,
    "explanation": "Large messages commonly use rendezvous protocols that block in MPI_Send."
@@ -44,9 +44,9 @@
    "prompt": "Why does strong scaling of a stencil eventually stop?",
    "options": [
     "Compute per rank falls as 1/P but each halo exchange doesn't, so communication outgrows the interior and can't be hidden",
+    "The stencil becomes unstable",
     "MPI limits the number of ranks",
-    "GPUs slow down when there are many",
-    "The stencil becomes unstable"
+    "GPUs slow down when there are many"
    ],
    "answer": 0,
    "explanation": "Surface-to-volume: the exchange per face is n²h regardless of P for slabs."
@@ -64,16 +64,16 @@
    "type": "multi",
    "prompt": "Which help hide halo exchanges? Select all that apply.",
    "options": [
-    "Computing boundary cells first, then starting non-blocking exchanges",
-    "Running the interior kernel in a different stream",
     "CUDA-aware MPI with GPUDirect RDMA",
+    "Pinned staging buffers when MPI isn't CUDA-aware",
     "Calling MPI_Barrier before every exchange",
-    "Pinned staging buffers when MPI isn't CUDA-aware"
+    "Computing boundary cells first, then starting non-blocking exchanges",
+    "Running the interior kernel in a different stream"
    ],
    "answer": [
     0,
     1,
-    2,
+    3,
     4
    ],
    "explanation": "Barriers add synchronization without moving any data."

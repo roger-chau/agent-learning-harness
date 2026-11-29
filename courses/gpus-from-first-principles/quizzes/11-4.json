@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "A benchmark reports all-reduce algorithm bandwidth of 180 GB/s on 8 GPUs. What per-link (bus) bandwidth does that correspond to?",
    "options": [
-    "About 315 GB/s: algorithm bandwidth × 2(P − 1)/P",
-    "180 GB/s",
     "90 GB/s",
-    "1,440 GB/s"
+    "1,440 GB/s",
+    "180 GB/s",
+    "About 315 GB/s: algorithm bandwidth × 2(P − 1)/P"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "180 × 14/8 = 315 GB/s: compare that with the links' rated speed."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Why is tensor parallelism usually kept within a node?",
    "options": [
-    "It all-reduces activations twice per layer in each direction, too often and too much for inter-node links",
-    "It needs shared memory between GPUs",
     "MPI doesn't support it across nodes",
-    "It only works with 8 GPUs"
+    "It all-reduces activations twice per layer in each direction, too often and too much for inter-node links",
+    "It only works with 8 GPUs",
+    "It needs shared memory between GPUs"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "NVLink bandwidth makes per-layer collectives affordable; network links don't."
   },
   {
@@ -69,16 +69,16 @@
    "type": "multi",
    "prompt": "In the ring all-reduce with P ranks, which are true? Select all that apply.",
    "options": [
-    "Each rank sends 2(P − 1) messages of n/P elements",
-    "After reduce-scatter, rank r holds the full sum of one chunk",
     "The total data each rank sends approaches 2n as P grows",
+    "Its latency term grows logarithmically in P",
     "It needs a central coordinator",
-    "Its latency term grows logarithmically in P"
+    "After reduce-scatter, rank r holds the full sum of one chunk",
+    "Each rank sends 2(P − 1) messages of n/P elements"
    ],
    "answer": [
     0,
-    1,
-    2
+    3,
+    4
    ],
    "explanation": "The ring is fully symmetric and its latency is linear in P."
   },

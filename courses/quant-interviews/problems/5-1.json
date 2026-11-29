@@ -208,11 +208,11 @@
      "type": "single",
      "prompt": "Procedure?",
      "options": [
-      "resample 50 with replacement many times, compute medians, take their SD",
+      "use the IQR",
       "use σ/√n",
-      "use the IQR"
+      "resample 50 with replacement many times, compute medians, take their SD"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

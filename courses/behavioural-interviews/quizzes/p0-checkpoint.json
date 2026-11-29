@@ -7,9 +7,9 @@
    "prompt": "Your résumé gets a 3% screen rate from cold applications. Which change is likely to help most?",
    "options": [
     "Rewrite bullets as measured impact, order for the role family, and shift towards referrals",
+    "Use a more colourful template",
     "Apply to three times as many roles with the same résumé",
-    "Add a longer skills list",
-    "Use a more colourful template"
+    "Add a longer skills list"
    ],
    "answer": 0,
    "explanation": "Fix the evidence and the channel before adding volume."
@@ -41,9 +41,9 @@
    "prompt": "Your pitch runs three minutes and covers every job since university. What do you cut?",
    "options": [
     "Everything except the current role's best result, two formative steps, and why this role",
-    "Your current role",
+    "Nothing; detail shows depth",
     "The 'why this role' ending",
-    "Nothing; detail shows depth"
+    "Your current role"
    ],
    "answer": 0,
    "explanation": "Depth comes later, in the deep dives (1.2)."
@@ -54,16 +54,16 @@
    "prompt": "Which belong in a job-search tracker? Select all that apply.",
    "options": [
     "Company, role and channel",
-    "Current stage and dates",
-    "Next action and contact",
     "Stage-by-stage conversion counts",
-    "Your interviewers' personal social media"
+    "Next action and contact",
+    "Your interviewers' personal social media",
+    "Current stage and dates"
    ],
    "answer": [
     0,
     1,
     2,
-    3
+    4
    ],
    "explanation": "Track the process, not people's private lives."
   },
@@ -73,9 +73,9 @@
    "prompt": "Which résumé line will an interviewer most likely ask about?",
    "options": [
     "Every specific claim with a number or a named technique",
-    "Only the education section",
     "Only the skills list",
-    "Nothing on it"
+    "Nothing on it",
+    "Only the education section"
    ],
    "answer": 0,
    "explanation": "Treat every line as a question you'll be asked, three levels deep."

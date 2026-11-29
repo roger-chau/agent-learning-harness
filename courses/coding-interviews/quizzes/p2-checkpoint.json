@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Matching nested brackets:",
    "options": [
-    "stack",
+    "heap",
     "queue",
-    "heap"
+    "stack"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "First index with a[i] ≥ x:",
    "options": [
+    "stack",
     "lower-bound binary search",
-    "two pointers",
-    "stack"
+    "two pointers"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Sum over all subarrays of their minimum:",
    "options": [
-    "contribution + monotonic stack",
     "binary search",
+    "contribution + monotonic stack",
     "heap"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -79,8 +79,8 @@
    "prompt": "Largest rectangle in a histogram:",
    "options": [
     "monotonic stack",
-    "DP over pairs",
-    "binary search"
+    "binary search",
+    "DP over pairs"
    ],
    "answer": 0,
    "explanation": ""

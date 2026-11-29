@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "Heap type?",
      "options": [
-      "min-heap of size k",
+      "max-heap of everything",
       "max-heap of size k",
-      "max-heap of everything"
+      "min-heap of size k"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "After the stream, the top is…",
      "options": [
-      "the k-th largest",
+      "the median",
       "the largest",
-      "the median"
+      "the k-th largest"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -102,22 +102,22 @@
      "type": "single",
      "prompt": "Answer?",
      "options": [
+      "[1, 2]",
       "[3, 1]",
-      "[3, 2]",
-      "[1, 2]"
+      "[3, 2]"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "The O(n) selection method?",
      "options": [
-      "bucket by count (counts ≤ n)",
+      "BST",
       "sort",
-      "BST"
+      "bucket by count (counts ≤ n)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -136,11 +136,11 @@
      "type": "single",
      "prompt": "heapify costs…",
      "options": [
+      "O(log n)",
       "O(n)",
-      "O(n log n)",
-      "O(log n)"
+      "O(n log n)"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -170,21 +170,21 @@
      "type": "single",
      "prompt": "pq.top() returns…",
      "options": [
-      "the largest",
-      "the smallest"
+      "the smallest",
+      "the largest"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "A min-heap is declared as…",
      "options": [
-      "priority_queue<int, vector<int>, greater<int>>",
       "priority_queue<int, less<int>>",
-      "set<int>"
+      "set<int>",
+      "priority_queue<int, vector<int>, greater<int>>"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -231,22 +231,22 @@
      "type": "single",
      "prompt": "Pushing both (i + 1, j) and (i, j + 1) after each pop…",
      "options": [
-      "can push the same pair twice; use a visited set, or push (i + 1, j) only when j = 0",
+      "skips pairs",
       "is fine",
-      "skips pairs"
+      "can push the same pair twice; use a visited set, or push (i + 1, j) only when j = 0"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Total cost?",
      "options": [
-      "O(k log k)",
+      "O(k²)",
       "O(nm)",
-      "O(k²)"
+      "O(k log k)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

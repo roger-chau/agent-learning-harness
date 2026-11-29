@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Where does a warp reconverge after a divergent branch in block B, on the stack model?",
    "options": [
+    "At the next barrier",
     "At ipdom(B)",
     "At the end of the enclosing loop",
-    "At the next barrier",
     "At the syntactic end of the if"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "The earliest block every path must reach."
   },
   {
@@ -28,9 +28,9 @@
    "prompt": "An if with a return in one arm: where do the other lanes reconverge with the returning ones?",
    "options": [
     "Nowhere: returning lanes finish; the branch's ipdom is the virtual exit",
-    "At the end of the if",
+    "At the next barrier",
     "At the return",
-    "At the next barrier"
+    "At the end of the if"
    ],
    "answer": 0,
    "explanation": "They leave the warp's masks."
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "Which branch should usually stay a branch?",
    "options": [
-    "A rare 50-instruction error path",
     "A 3-instruction diamond on tid parity",
+    "A rare 50-instruction error path",
     "min/max written as a branch",
     "A select between two loaded values"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Predication would make every warp pay for the rare path."
   },
   {
@@ -61,9 +61,9 @@
    "type": "multi",
    "prompt": "Which require care when if-converting? Select all that apply.",
    "options": [
-    "Loads that may fault",
-    "Stores",
     "Barriers",
+    "Stores",
+    "Loads that may fault",
     "Integer additions"
    ],
    "answer": [

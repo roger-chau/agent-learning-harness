@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Point estimate from bounds [a, b]:",
    "options": [
-    "√(ab)",
+    "b",
     "(a + b)/2",
-    "b"
+    "√(ab)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Seconds per year ≈",
    "options": [
-    "π × 10⁷",
     "10⁶",
-    "10⁸"
+    "10⁸",
+    "π × 10⁷"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Independent factor errors…",
    "options": [
-    "partly cancel",
+    "don't matter",
     "always add",
-    "don't matter"
+    "partly cancel"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "A good Fermi answer ends with…",
    "options": [
-    "an order of magnitude and its uncertainty",
     "five significant figures",
-    "no number"
+    "no number",
+    "an order of magnitude and its uncertainty"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

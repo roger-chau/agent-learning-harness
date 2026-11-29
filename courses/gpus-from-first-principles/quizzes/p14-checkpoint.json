@@ -31,9 +31,9 @@
    "prompt": "A 4-bit weight-only GEMM runs at batch 256 on an H100. What bounds it?",
    "options": [
     "Compute: its intensity (about 4 × 256 FLOPs per byte) is above the ridge, so dequantisation must be amortised over tiles",
+    "The KV cache",
     "Memory bandwidth",
-    "Kernel launch overhead",
-    "The KV cache"
+    "Kernel launch overhead"
    ],
    "answer": 0,
    "explanation": "The ridge is about 295 FLOPs per byte; 4-bit weights cross it near batch 74."
@@ -51,14 +51,14 @@
    "type": "multi",
    "prompt": "Which verification rules emit exactly the target's distribution? Select all that apply.",
    "options": [
-    "Accept with probability min(1, p/q), resample a rejection from max(0, p − q)",
     "For greedy decoding, accept a draft iff it equals the target's argmax",
+    "Always accept, then fix errors later",
     "Accept whenever p(x) > 0.5",
-    "Always accept, then fix errors later"
+    "Accept with probability min(1, p/q), resample a rejection from max(0, p − q)"
    ],
    "answer": [
     0,
-    1
+    3
    ],
    "explanation": "Greedy decoding's target 'distribution' is a point mass on the argmax, which the greedy rule reproduces."
   },
@@ -67,12 +67,12 @@
    "type": "single",
    "prompt": "Why is MoE decoding even more bandwidth-bound than dense decoding with the same active parameters?",
    "options": [
-    "Each expert sees only a few tokens, yet most experts are touched every step, so most of the weights are read for very little work",
-    "Routing is expensive",
     "Experts can't use tensor cores",
+    "Routing is expensive",
+    "Each expert sees only a few tokens, yet most experts are touched every step, so most of the weights are read for very little work",
     "MoE layers need more KV cache"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "With batch 64, top-2 and 64 experts, about 87% of experts are read each step."
   }
  ]

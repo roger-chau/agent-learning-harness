@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "You estimate a 600-stock covariance matrix from 250 days of returns. Why is it singular?",
    "options": [
-    "After demeaning, it's built from 250 vectors, so its rank is at most 249",
     "Because some stocks have zero volatility",
-    "Because daily returns aren't normal",
-    "Because covariances are always singular"
+    "After demeaning, it's built from 250 vectors, so its rank is at most 249",
+    "Because covariances are always singular",
+    "Because daily returns aren't normal"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "S = (1/T) Σ yₜyₜᵀ is a sum of T rank-one matrices whose vectors sum to zero. Many portfolios have zero sample variance, which an optimiser will happily exploit."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Shrinking S towards μI (μ = tr S / N) does what to its eigenvalues and eigenvectors?",
    "options": [
-    "Pulls every eigenvalue towards μ and leaves the eigenvectors unchanged",
     "Leaves the eigenvalues unchanged and rotates the eigenvectors",
-    "Sets all eigenvalues to μ",
-    "Makes the matrix diagonal"
+    "Makes the matrix diagonal",
+    "Pulls every eigenvalue towards μ and leaves the eigenvectors unchanged",
+    "Sets all eigenvalues to μ"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "ρμI + (1 − ρ)S has the same eigenvectors as S and eigenvalues ρμ + (1 − ρ)λₖ, so the dispersion shrinks and the condition number falls."
   },
   {
@@ -77,12 +77,12 @@
    "type": "single",
    "prompt": "Correlations computed from 1-second returns of two related stocks come out far below those from daily returns. Most likely cause?",
    "options": [
-    "Non-synchronous trading (the Epps effect): prices update at different moments, so short-interval returns miss co-movement",
     "Correlations really are lower intraday",
+    "Non-synchronous trading (the Epps effect): prices update at different moments, so short-interval returns miss co-movement",
     "A bug in the covariance code",
     "Shrinkage was applied"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Synchronise prices, use longer intervals, or apply estimators designed for asynchronous data."
   },
   {

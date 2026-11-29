@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "A class owning a raw new[] buffer needs…",
    "options": [
-    "rule of three/five (or switch to vector: rule of zero)",
     "nothing",
+    "rule of three/five (or switch to vector: rule of zero)",
     "a virtual destructor"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Make vector growth move instead of copy:",
    "options": [
-    "noexcept move constructor",
     "reserve only",
+    "noexcept move constructor",
     "virtual"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Hot-path polymorphism with a known type:",
    "options": [
-    "templates/CRTP",
     "virtual",
+    "templates/CRTP",
     "std::function"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Signed overflow is…",
    "options": [
-    "undefined behaviour",
     "wrap-around",
-    "implementation-defined"
+    "implementation-defined",
+    "undefined behaviour"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -67,8 +67,8 @@
    "prompt": "Holding a reference to v[0] across push_back is…",
    "options": [
     "unsafe (may dangle)",
-    "safe",
-    "safe if const"
+    "safe if const",
+    "safe"
    ],
    "answer": 0,
    "explanation": ""
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "string_view to a temporary string:",
    "options": [
+    "copies",
     "dangles",
-    "extends its lifetime",
-    "copies"
+    "extends its lifetime"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "A spin flag shared between threads must be…",
    "options": [
-    "std::atomic",
     "volatile",
-    "static"
+    "static",
+    "std::atomic"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

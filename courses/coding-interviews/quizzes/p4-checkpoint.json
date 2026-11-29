@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Fewest moves in an unweighted state space:",
    "options": [
-    "BFS",
+    "DFS",
     "Dijkstra",
-    "DFS"
+    "BFS"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Minutes for infection to spread from many sources:",
    "options": [
-    "multi-source BFS",
     "BFS per source",
-    "union-find"
+    "union-find",
+    "multi-source BFS"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Valid order of tasks with prerequisites:",
    "options": [
-    "topological sort",
     "MST",
+    "topological sort",
     "Dijkstra"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Weights 0 and 1 only:",
    "options": [
-    "0-1 BFS",
     "Bellman–Ford",
+    "0-1 BFS",
     "Floyd"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Cheapest path with at most k edges:",
    "options": [
-    "Bellman–Ford rounds with a copy",
+    "BFS",
     "plain Dijkstra",
-    "BFS"
+    "Bellman–Ford rounds with a copy"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Detect the edge that closes a cycle:",
    "options": [
+    "BFS levels",
     "union-find",
-    "topological sort",
-    "BFS levels"
+    "topological sort"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Connect all points at minimum cost:",
    "options": [
-    "minimum spanning tree",
+    "BFS tree",
     "shortest-path tree",
-    "BFS tree"
+    "minimum spanning tree"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -103,8 +103,8 @@
    "prompt": "Minimise the maximum step on a path:",
    "options": [
     "Dijkstra with max, binary search + BFS, or Kruskal",
-    "only BFS",
-    "DP over pairs"
+    "DP over pairs",
+    "only BFS"
    ],
    "answer": 0,
    "explanation": ""

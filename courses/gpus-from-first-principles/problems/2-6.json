@@ -278,12 +278,12 @@
      "type": "single",
      "prompt": "Which limit binds?",
      "options": [
-      "Warp slots",
+      "Shared memory",
       "Block slots",
-      "Registers",
-      "Shared memory"
+      "Warp slots",
+      "Registers"
      ],
-     "answer": 3
+     "answer": 0
     },
     {
      "id": "b",

@@ -120,10 +120,10 @@
      "type": "single",
      "prompt": "Can the scheduler issue an FMA every cycle?",
      "options": [
-      "Yes: far more independent work than the 4-cycle latency needs",
-      "No: it needs 16 warps per scheduler"
+      "No: it needs 16 warps per scheduler",
+      "Yes: far more independent work than the 4-cycle latency needs"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -263,22 +263,22 @@
      "prompt": "That shared-memory read is…",
      "options": [
       "a 16-way bank conflict",
-      "a broadcast: cheap",
-      "uncoalesced"
+      "uncoalesced",
+      "a broadcast: cheap"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Why store A transposed in shared memory?",
      "options": [
-      "To avoid bank conflicts on the B reads",
       "So each thread's 8 values of one k are contiguous, for a float4 read",
+      "To save shared memory",
       "Because cuBLAS does",
-      "To save shared memory"
+      "To avoid bank conflicts on the B reads"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -297,22 +297,22 @@
      "type": "single",
      "prompt": "Block tile",
      "options": [
+      "Conflict-free shared reads",
       "Fewer DRAM/L2 accesses (reuse across a block)",
-      "Fewer shared-memory loads per FMA",
-      "Conflict-free shared reads"
+      "Fewer shared-memory loads per FMA"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Thread tile",
      "options": [
+      "More blocks",
       "Fewer DRAM accesses",
-      "Fewer shared-memory loads per FMA (register reuse)",
-      "More blocks"
+      "Fewer shared-memory loads per FMA (register reuse)"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "c",

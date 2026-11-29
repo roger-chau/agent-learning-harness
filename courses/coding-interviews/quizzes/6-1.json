@@ -19,8 +19,8 @@
    "prompt": "Transitions usually come from asking…",
    "options": [
     "what was the last choice?",
-    "what is the first element?",
-    "is it sorted?"
+    "is it sorted?",
+    "what is the first element?"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Top-down DP in Python on n = 10⁵ risks…",
    "options": [
-    "recursion depth errors",
     "wrong answers",
-    "nothing"
+    "nothing",
+    "recursion depth errors"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,10 +54,10 @@
    "type": "single",
    "prompt": "Coin change with arbitrary coins:",
    "options": [
-    "DP",
-    "greedy by largest coin"
+    "greedy by largest coin",
+    "DP"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

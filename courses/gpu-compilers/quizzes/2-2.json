@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "What does if-conversion do?",
    "options": [
-    "Turns control dependence into data dependence: both arms run and a select picks the result",
-    "Removes dead arms",
+    "Makes branches uniform",
     "Converts loops to branches",
-    "Makes branches uniform"
+    "Turns control dependence into data dependence: both arms run and a select picks the result",
+    "Removes dead arms"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Predication covers side effects."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Can if (i < n) x = a[i]; become x = select(i < n, a[i], x0) with the load always executed?",
    "options": [
-    "Only if a[i] is safe to read for every thread, including those with i ≥ n",
-    "Always",
     "Never",
-    "Only on AMD"
+    "Only on AMD",
+    "Always",
+    "Only if a[i] is safe to read for every thread, including those with i ≥ n"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Otherwise predicate the load or clamp the address."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Why does LLVM's AMDGPU back end structurise CFGs?",
    "options": [
-    "Its divergence is implemented with an execution mask over structured regions",
-    "To save registers",
     "Because PTX requires it",
-    "For faster compilation"
+    "Its divergence is implemented with an execution mask over structured regions",
+    "For faster compilation",
+    "To save registers"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "NVIDIA's hardware handles unstructured flow with convergence barriers."
   },
   {
@@ -69,12 +69,12 @@
    "type": "single",
    "prompt": "The condition depends only on ctaid; arms of 10 and 6, overhead 4, selects 2. Which is cheaper?",
    "options": [
+    "It depends on p",
     "The branch: 12 cycles against 18",
     "Predication: 18 against 20",
-    "They're equal",
-    "It depends on p"
+    "They're equal"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "A uniform branch runs only one arm."
   }
  ]

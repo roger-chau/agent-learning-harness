@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Burst balloons / merge stones:",
    "options": [
-    "interval DP",
+    "greedy",
     "bitmask DP",
-    "greedy"
+    "interval DP"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "TSP for 15 cities:",
    "options": [
-    "Held–Karp O(2ⁿn²)",
+    "greedy nearest neighbour",
     "brute force",
-    "greedy nearest neighbour"
+    "Held–Karp O(2ⁿn²)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Sum of distances for every node:",
    "options": [
+    "interval DP",
     "rerooting",
-    "BFS per node",
-    "interval DP"
+    "BFS per node"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Count integers ≤ 10¹⁸ with a digit property:",
    "options": [
     "digit DP",
-    "iterate",
-    "bitmask DP over numbers"
+    "bitmask DP over numbers",
+    "iterate"
    ],
    "answer": 0,
    "explanation": ""
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "All distinct permutations of a multiset:",
    "options": [
-    "sort + skip equal unused twins",
     "generate all then dedupe (best)",
+    "sort + skip equal unused twins",
     "DP"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "All combinations summing to a target (each once):",
    "options": [
+    "heap",
     "backtracking with start index and sibling skip",
-    "BFS",
-    "heap"
+    "BFS"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Sudoku:",
    "options": [
-    "backtracking, most-constrained first",
     "DP",
+    "backtracking, most-constrained first",
     "greedy"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

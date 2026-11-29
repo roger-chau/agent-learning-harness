@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "Why are generic loads and stores worse than global ones?",
    "options": [
-    "The hardware resolves the space at run time, and the compiler must assume they may alias any space",
     "They bypass the caches",
-    "They are limited to 4 bytes",
-    "They can't be coalesced"
+    "They can't be coalesced",
+    "The hardware resolves the space at run time, and the compiler must assume they may alias any space",
+    "They are limited to 4 bytes"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Address-space inference rewrites them as specific accesses when it can."
   },
   {
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "Four 4-byte loads at p+0, p+4, p+8, p+12, with p known only to be 4-byte aligned, become:",
    "options": [
-    "Four scalar loads",
-    "One v4 load",
     "Two v2 loads",
-    "One v4 load if the loads are in order"
+    "Four scalar loads",
+    "One v4 load if the loads are in order",
+    "One v4 load"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "No wider access can be proved aligned."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "What does const __restrict__ on a pointer parameter let the compiler do?",
    "options": [
-    "Reorder and combine its loads across stores, and use the read-only path",
-    "Allocate it in shared memory",
+    "Vectorise stores through it",
     "Skip bounds checks",
-    "Vectorise stores through it"
+    "Allocate it in shared memory",
+    "Reorder and combine its loads across stores, and use the read-only path"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "No other pointer writes that data during the kernel."
   },
   {
@@ -69,15 +69,15 @@
    "type": "multi",
    "prompt": "Which prevent four float loads p[0..3] from becoming one 16-byte vector load? Select all that apply.",
    "options": [
-    "p is only known to be 4-byte aligned",
     "A store through a possibly aliasing pointer sits between the loads",
+    "The loads appear in reverse order in the source",
     "One of the loads is 8 bytes wide",
-    "The loads appear in reverse order in the source"
+    "p is only known to be 4-byte aligned"
    ],
    "answer": [
     0,
-    1,
-    2
+    2,
+    3
    ],
    "explanation": "Sorting by offset takes care of the order."
   }

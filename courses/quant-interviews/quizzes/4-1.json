@@ -7,8 +7,8 @@
    "prompt": "A market is centred on…",
    "options": [
     "fair value given your information",
-    "the last trade",
-    "zero"
+    "zero",
+    "the last trade"
    ],
    "answer": 0,
    "explanation": ""
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Width increases with…",
    "options": [
-    "uncertainty and counterparty information",
     "your confidence",
+    "uncertainty and counterparty information",
     "time of day"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "A trade against you is…",
    "options": [
     "evidence about value",
-    "noise always",
-    "irrelevant"
+    "irrelevant",
+    "noise always"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Refusing to quote is…",
    "options": [
-    "the worst answer",
     "safe",
+    "the worst answer",
     "expected"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

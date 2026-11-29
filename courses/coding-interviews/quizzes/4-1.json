@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "BFS gives shortest paths when…",
    "options": [
-    "every edge has the same cost",
     "edges have arbitrary costs",
+    "every edge has the same cost",
     "the graph is a tree"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Multi-source BFS is equivalent to…",
    "options": [
-    "one BFS from a virtual super-source",
+    "DFS",
     "BFS from each source",
-    "DFS"
+    "one BFS from a virtual super-source"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "An implicit graph means…",
    "options": [
     "neighbours are generated on demand",
-    "it has no edges",
-    "it's undirected"
+    "it's undirected",
+    "it has no edges"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Mark visited on…",
    "options": [
-    "enqueue",
+    "either, with the same cost",
     "dequeue",
-    "either, with the same cost"
+    "enqueue"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "\"At most k walls removed\" changes the state to…",
    "options": [
-    "(cell, walls used)",
     "cell",
-    "(cell, direction)"
+    "(cell, direction)",
+    "(cell, walls used)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

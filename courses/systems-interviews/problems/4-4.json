@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "Why can't it start with 200 GPUs and grow?",
      "options": [
-      "synchronous training needs all ranks at once",
+      "it can",
       "licences",
-      "it can"
+      "synchronous training needs all ranks at once"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -125,20 +125,20 @@
      "type": "single",
      "prompt": "Can it backfill into the reserved nodes?",
      "options": [
-      "Yes: it finishes before the reservation",
-      "No"
+      "No",
+      "Yes: it finishes before the reservation"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "A job estimated at 10 hours?",
      "options": [
-      "No: it would delay the reservation",
-      "Yes"
+      "Yes",
+      "No: it would delay the reservation"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -157,11 +157,11 @@
      "type": "single",
      "prompt": "Likely effect?",
      "options": [
-      "much slower: per-layer all-reduces go over the network instead of NVLink",
       "same",
-      "faster"
+      "faster",
+      "much slower: per-layer all-reduces go over the network instead of NVLink"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

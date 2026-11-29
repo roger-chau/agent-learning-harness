@@ -7,8 +7,8 @@
    "prompt": "47 × 53 is fastest as…",
    "options": [
     "50² − 3²",
-    "long multiplication",
-    "47 × 50 + 47 × 3 only"
+    "47 × 50 + 47 × 3 only",
+    "long multiplication"
    ],
    "answer": 0,
    "explanation": ""
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "x% of y equals…",
    "options": [
+    "x·y",
     "y% of x",
-    "x/y",
-    "x·y"
+    "x/y"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "× 25 is…",
    "options": [
-    "× 100 ÷ 4",
     "× 20 + × 5 always",
-    "× 5 × 5 only"
+    "× 5 × 5 only",
+    "× 100 ÷ 4"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "3/8 =",
    "options": [
+    "0.35",
     "0.375",
-    "0.38",
-    "0.35"
+    "0.38"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Stuck on a question in a speed test:",
    "options": [
+    "restart",
     "skip",
-    "persist",
-    "restart"
+    "persist"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

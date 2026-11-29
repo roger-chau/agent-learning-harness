@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "E[k-th smallest of n uniforms]:",
    "options": [
-    "k/(n + 1)",
     "k/n",
+    "k/(n + 1)",
     "1/2"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Min of exponentials with rates λᵢ is…",
    "options": [
-    "Exp(Σλᵢ)",
     "Exp(min λ)",
+    "Exp(Σλᵢ)",
     "uniform"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Expected uniforms until the sum exceeds 1:",
    "options": [
+    "π",
     "e",
-    "2",
-    "π"
+    "2"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "P(max of n uniforms ≤ x) =",
    "options": [
-    "xⁿ",
     "nx",
-    "1 − xⁿ"
+    "1 − xⁿ",
+    "xⁿ"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

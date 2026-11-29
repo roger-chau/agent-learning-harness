@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Decode at batch 1 is limited by…",
    "options": [
-    "HBM bandwidth",
     "FLOPs",
+    "HBM bandwidth",
     "CPU"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "KV cache limits…",
    "options": [
-    "the batch size",
+    "prefill",
     "the vocabulary",
-    "prefill"
+    "the batch size"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Continuous batching improves…",
    "options": [
     "utilisation with variable lengths",
-    "model accuracy",
-    "FLOPs"
+    "FLOPs",
+    "model accuracy"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Size prefill by…, decode by…",
    "options": [
-    "FLOPs; bytes",
     "bytes; FLOPs",
+    "FLOPs; bytes",
     "both by FLOPs"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Adam mixed-precision state:",
    "options": [
-    "16 bytes/param",
     "4 bytes/param",
+    "16 bytes/param",
     "32 bytes/param"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Ring all-reduce bytes per GPU:",
    "options": [
+    "n × S",
     "2(n − 1)/n × S",
-    "S",
-    "n × S"
+    "S"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Big jobs waiting despite high allocation:",
    "options": [
-    "fragmentation",
     "too few jobs",
+    "fragmentation",
     "MFU"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

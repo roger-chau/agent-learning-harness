@@ -13,14 +13,14 @@
      "prompt": "Select",
      "options": [
       "Minimise the largest sum of k contiguous parts",
+      "Maximise the minimum distance between k placed items",
       "Minimum speed to finish within h hours",
-      "Count inversions",
-      "Maximise the minimum distance between k placed items"
+      "Count inversions"
      ],
      "answer": [
       0,
       1,
-      3
+      2
      ]
     }
    ],
@@ -199,11 +199,11 @@
      "type": "single",
      "prompt": "Predicate for gap g?",
      "options": [
-      "can place 3 items with all gaps ≥ g (greedy from the left)",
       "sum ≥ g",
+      "can place 3 items with all gaps ≥ g (greedy from the left)",
       "max ≥ g"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

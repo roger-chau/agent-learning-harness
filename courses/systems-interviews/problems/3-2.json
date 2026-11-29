@@ -24,8 +24,8 @@
      "prompt": "Store user-uploaded images:",
      "options": [
       "object store + CDN",
-      "relational DB blobs",
-      "Redis"
+      "Redis",
+      "relational DB blobs"
      ],
      "answer": 0
     }
@@ -46,10 +46,10 @@
      "type": "single",
      "prompt": "W = 2, R = 2: do reads overlap writes?",
      "options": [
-      "Yes (R + W > N)",
-      "No"
+      "No",
+      "Yes (R + W > N)"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -107,8 +107,8 @@
      "prompt": "After writing the DB, the safer action is…",
      "options": [
       "delete the cache entry",
-      "set the cache to the new value",
-      "do nothing"
+      "do nothing",
+      "set the cache to the new value"
      ],
      "answer": 0
     }
@@ -137,15 +137,15 @@
      "type": "multi",
      "prompt": "Mitigations?",
      "options": [
+      "shorter TTLs",
       "request coalescing (single flight)",
       "early probabilistic refresh",
-      "serve stale while revalidating",
-      "shorter TTLs"
+      "serve stale while revalidating"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -188,14 +188,14 @@
      "type": "multi",
      "prompt": "Fixes?",
      "options": [
-      "replicate the key in several cache nodes",
       "CDN for its public content",
       "add more shards",
+      "replicate the key in several cache nodes",
       "split writes with key suffixes"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }
@@ -216,11 +216,11 @@
      "type": "single",
      "prompt": "Typical choice?",
      "options": [
-      "consistency: refuse writes on the minority side",
       "availability: accept writes on both sides",
+      "consistency: refuse writes on the minority side",
       "neither"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

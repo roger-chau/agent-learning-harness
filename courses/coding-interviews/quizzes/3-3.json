@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The BST property constrains a node by…",
    "options": [
-    "all its ancestors (a range)",
     "its parent only",
-    "its children only"
+    "its children only",
+    "all its ancestors (a range)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "LCA in a general binary tree, O(n):",
    "options": [
-    "post-order: return what each subtree found",
+    "sort the nodes",
     "BFS only",
-    "sort the nodes"
+    "post-order: return what each subtree found"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "A good habit before coding a first idea:",
    "options": [
-    "look for a small counterexample",
     "write tests later",
-    "optimise first"
+    "optimise first",
+    "look for a small counterexample"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

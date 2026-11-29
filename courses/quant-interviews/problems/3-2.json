@@ -56,11 +56,11 @@
      "type": "single",
      "prompt": "Why not the arithmetic mean (5,050)?",
      "options": [
+      "no reason",
       "it's dominated by the upper bound; in log space the midpoint is the geometric mean",
-      "it's harder to compute",
-      "no reason"
+      "it's harder to compute"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -227,11 +227,11 @@
      "type": "single",
      "prompt": "A reasonable two-sided market?",
      "options": [
+      "0 / 1,000",
       "30 bid / 120 offered (wide, log-symmetric)",
-      "59 / 61",
-      "0 / 1,000"
+      "59 / 61"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

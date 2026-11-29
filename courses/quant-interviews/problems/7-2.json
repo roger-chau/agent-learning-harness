@@ -48,11 +48,11 @@
      "type": "single",
      "prompt": "Final top of book?",
      "options": [
+      "[100, 5, 102, 3]",
       "[100, 5, 103, 7]",
-      "[101, 2, 102, 3]",
-      "[100, 5, 102, 3]"
+      "[101, 2, 102, 3]"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -87,10 +87,10 @@
      "type": "single",
      "prompt": "Conclusion?",
      "options": [
-      "the rounding error in E[x²] exceeds the variance: the naive formula fails",
-      "fine"
+      "fine",
+      "the rounding error in E[x²] exceeds the variance: the naive formula fails"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -146,8 +146,8 @@
      "prompt": "When a trade ages out…",
      "options": [
       "subtract its p·q and q from the running sums",
-      "recompute from scratch always",
-      "ignore"
+      "ignore",
+      "recompute from scratch always"
      ],
      "answer": 0
     }
@@ -168,11 +168,11 @@
      "type": "single",
      "prompt": "Structure?",
      "options": [
+      "re-scan the window",
       "monotonic deque of indices (Coding Interviews, 1.4)",
-      "a heap without deletion",
-      "re-scan the window"
+      "a heap without deletion"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -219,11 +219,11 @@
      "type": "single",
      "prompt": "Handling?",
      "options": [
-      "recentre: rebuild the array around a new base when the price nears the edge",
       "crash",
+      "recentre: rebuild the array around a new base when the price nears the edge",
       "switch to map permanently"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

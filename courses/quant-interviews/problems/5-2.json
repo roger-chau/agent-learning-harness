@@ -144,22 +144,22 @@
      "type": "single",
      "prompt": "Sets some coefficients exactly to zero:",
      "options": [
-      "lasso (L1)",
+      "OLS",
       "ridge (L2)",
-      "OLS"
+      "lasso (L1)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Best for many small, correlated effects:",
      "options": [
-      "ridge",
       "lasso",
+      "ridge",
       "neither"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -187,8 +187,8 @@
      "prompt": "Valuable?",
      "options": [
       "potentially very: an information coefficient of 0.1 is strong in finance",
-      "no, too small",
-      "only if R² > 0.5"
+      "only if R² > 0.5",
+      "no, too small"
      ],
      "answer": 0
     }
@@ -220,11 +220,11 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "regress returns (differences), or test for cointegration",
       "add more data",
+      "regress returns (differences), or test for cointegration",
       "use lasso"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

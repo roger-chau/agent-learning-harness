@@ -6,10 +6,10 @@
    "type": "single",
    "prompt": "0/1 knapsack's capacity loop runs…",
    "options": [
-    "downward",
-    "upward"
+    "upward",
+    "downward"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -17,10 +17,10 @@
    "type": "single",
    "prompt": "Counting combinations of coins: the outer loop is over…",
    "options": [
-    "coins",
-    "amounts"
+    "amounts",
+    "coins"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -28,11 +28,11 @@
    "type": "single",
    "prompt": "Target sum reduces to…",
    "options": [
-    "counting subsets with sum (S + target)/2",
+    "edit distance",
     "LIS",
-    "edit distance"
+    "counting subsets with sum (S + target)/2"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -40,11 +40,11 @@
    "type": "single",
    "prompt": "Knapsack DP is…",
    "options": [
-    "pseudo-polynomial",
     "polynomial in the bit length",
+    "pseudo-polynomial",
     "exponential always"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {

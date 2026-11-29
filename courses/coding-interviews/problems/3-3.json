@@ -12,33 +12,33 @@
      "type": "single",
      "prompt": "The values of a BST in sorted order:",
      "options": [
-      "in-order",
+      "level order",
       "pre-order",
-      "level order"
+      "in-order"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "The leftmost node of every level:",
      "options": [
-      "level order (BFS)",
       "post-order",
-      "in-order"
+      "in-order",
+      "level order (BFS)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Serialise a tree to rebuild it later:",
      "options": [
-      "pre-order with null markers",
       "in-order only",
+      "pre-order with null markers",
       "post-order without markers"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -68,22 +68,22 @@
      "type": "single",
      "prompt": "In-order?",
      "options": [
-      "4 2 5 1 3",
       "1 2 4 5 3",
+      "4 2 5 1 3",
       "1 2 3 4 5"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Post-order?",
      "options": [
-      "4 5 2 3 1",
       "4 2 5 3 1",
-      "1 3 2 5 4"
+      "1 3 2 5 4",
+      "4 5 2 3 1"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -102,14 +102,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
+      "[10, 5, 15, 3, 7, 12, 20]",
       "[2, 1, 3]",
       "[5, 4, 6, null, null, 3, 7]",
-      "[10, 5, 15, 3, 7, 12, 20]",
       "[1, 1]"
      ],
      "answer": [
       0,
-      2
+      1
      ]
     }
    ],
@@ -173,11 +173,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "If both are smaller go left, if both are larger go right, otherwise this node is the LCA",
       "Always go left",
-      "Search for p, then search for q, then compare paths only"
+      "Search for p, then search for q, then compare paths only",
+      "If both are smaller go left, if both are larger go right, otherwise this node is the LCA"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -185,8 +185,8 @@
      "prompt": "Cost?",
      "options": [
       "O(h)",
-      "O(n)",
-      "O(1)"
+      "O(1)",
+      "O(n)"
      ],
      "answer": 0
     }
@@ -207,20 +207,20 @@
      "type": "single",
      "prompt": "Does the in-order sequence alone determine the tree?",
      "options": [
-      "No: [1, 2] as a left chain and as a right chain can share it",
-      "Yes"
+      "Yes",
+      "No: [1, 2] as a left chain and as a right chain can share it"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Pre-order + in-order with distinct values?",
      "options": [
-      "Determines the tree uniquely",
-      "Not enough"
+      "Not enough",
+      "Determines the tree uniquely"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -239,11 +239,11 @@
      "type": "single",
      "prompt": "Searching for the root in the in-order slice each time costs, in the worst case…",
      "options": [
-      "O(n²)",
       "O(n log n)",
-      "O(n)"
+      "O(n)",
+      "O(n²)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -302,8 +302,8 @@
      "prompt": "If x has a right subtree:",
      "options": [
       "the leftmost node of that right subtree",
-      "its parent",
-      "the right child itself"
+      "the right child itself",
+      "its parent"
      ],
      "answer": 0
     },

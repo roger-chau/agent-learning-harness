@@ -123,12 +123,12 @@
      "type": "single",
      "prompt": "Which risk remains after the hedge?",
      "options": [
-      "Specific (idiosyncratic) risk and any non-market factor exposures",
-      "None",
       "Only market risk",
-      "Only currency risk"
+      "Only currency risk",
+      "Specific (idiosyncratic) risk and any non-market factor exposures",
+      "None"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

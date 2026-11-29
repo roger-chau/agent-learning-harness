@@ -12,14 +12,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
+      "one thread writes a plain bool, another spins reading it",
       "two threads increment a plain int",
-      "two threads read a plain int, nobody writes",
       "two threads fetch_add a std::atomic<int>",
-      "one thread writes a plain bool, another spins reading it"
+      "two threads read a plain int, nobody writes"
      ],
      "answer": [
       0,
-      3
+      1
      ]
     }
    ],
@@ -39,22 +39,22 @@
      "type": "single",
      "prompt": "Which deadlock condition do you break with a global lock order?",
      "options": [
+      "no pre-emption",
       "circular wait",
-      "mutual exclusion",
-      "no pre-emption"
+      "mutual exclusion"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "C++ helper?",
      "options": [
+      "std::atomic",
       "std::scoped_lock lk(a, b)",
-      "std::lock_guard twice",
-      "std::atomic"
+      "std::lock_guard twice"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -74,8 +74,8 @@
      "prompt": "Possible final values?",
      "options": [
       "anything between about 2 and 2 × 10⁶ (lost updates); and it's UB",
-      "exactly 2 × 10⁶",
-      "exactly 10⁶"
+      "exactly 10⁶",
+      "exactly 2 × 10⁶"
      ],
      "answer": 0
     },
@@ -85,8 +85,8 @@
      "prompt": "Fastest correct fix?",
      "options": [
       "per-thread local counters, summed at the end",
-      "a mutex per increment",
-      "volatile"
+      "volatile",
+      "a mutex per increment"
      ],
      "answer": 0
     }
@@ -108,8 +108,8 @@
      "prompt": "Bug?",
      "options": [
       "spurious wakeups / another consumer can empty q: must wait in a loop on the predicate",
-      "none",
-      "needs a spinlock"
+      "needs a spinlock",
+      "none"
      ],
      "answer": 0
     }
@@ -162,15 +162,15 @@
      "type": "multi",
      "prompt": "Valid fixes?",
      "options": [
-      "function-local static (thread-safe init since C++11)",
-      "std::call_once",
+      "mark instance volatile",
       "atomic pointer with acquire/release",
-      "mark instance volatile"
+      "function-local static (thread-safe init since C++11)",
+      "std::call_once"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -198,11 +198,11 @@
      "type": "single",
      "prompt": "What dominates latency in a lock-heavy hot path?",
      "options": [
+      "memory size",
       "contention and the resulting sleeps/wakeups",
-      "the uncontended cost",
-      "memory size"
+      "the uncontended cost"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -221,11 +221,11 @@
      "type": "single",
      "prompt": "Most likely reason?",
      "options": [
+      "endianness",
       "x86 (TSO) orders loads and stores more strongly; ARM reorders, exposing missing acquire/release",
-      "ARM compilers are buggy",
-      "endianness"
+      "ARM compilers are buggy"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

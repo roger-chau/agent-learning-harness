@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Implied volatility is…",
    "options": [
-    "the σ that matches the market price",
     "historical vol",
-    "a forecast always"
+    "a forecast always",
+    "the σ that matches the market price"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "The equity skew reflects…",
    "options": [
+    "interest rates",
     "crash risk and protection demand",
-    "nothing",
-    "interest rates"
+    "nothing"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Gamma scalping means…",
    "options": [
-    "rebalancing delta to sell high and buy low",
+    "buying stock only",
     "selling options",
-    "buying stock only"
+    "rebalancing delta to sell high and buy low"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

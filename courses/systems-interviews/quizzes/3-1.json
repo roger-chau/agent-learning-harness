@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "The first five minutes go to…",
    "options": [
+    "picking a database",
     "requirements and scale",
-    "drawing boxes",
-    "picking a database"
+    "drawing boxes"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "7-character base62 codes give about…",
    "options": [
     "3.5 × 10¹²",
-    "10⁹",
-    "62⁷ ≈ 10⁶"
+    "62⁷ ≈ 10⁶",
+    "10⁹"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "An estimate should be…",
    "options": [
+    "skipped",
     "fast and within ~2×",
-    "exact",
-    "skipped"
+    "exact"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -55,8 +55,8 @@
    "prompt": "Every component needs…",
    "options": [
     "a reason and its cost",
-    "a vendor name",
-    "a diagram"
+    "a diagram",
+    "a vendor name"
    ],
    "answer": 0,
    "explanation": ""

@@ -5,16 +5,16 @@
    "id": "q1",
    "type": "single",
    "prompt": "What does the quadrangle inequality C(a,c) + C(b,d) ≤ C(a,d) + C(b,c) (a ≤ b ≤ c ≤ d) buy you in min_j f(j) + C(j, i)?",
-   "options": ["The optimal j is non-decreasing in i, so divide and conquer can restrict each search range", "C is convex, so Newton's method finds j", "dp is monotone in i", "The DP can be computed greedily"],
-   "answer": 0,
+   "options": ["C is convex, so Newton's method finds j", "The optimal j is non-decreasing in i, so divide and conquer can restrict each search range", "dp is monotone in i", "The DP can be computed greedily"],
+   "answer": 1,
    "explanation": "If b is optimal for i and some a < b were strictly better for i + 1, adding the optimality of b at i to the inequality with (a, b, i, i+1) contradicts that. Monotone optima let you solve the middle i and split the candidate range, O(n log n) per layer. It says nothing about dp itself being monotone or greedy choices being safe."
   },
   {
    "id": "q2",
    "type": "single",
    "prompt": "dp[i] = min over j < i of dp[j] + (h[i] − h[j])² + C. Written as lines in x = h[i], what are the slope and intercept of candidate j?",
-   "options": ["slope −2h[j], intercept dp[j] + h[j]²", "slope h[j], intercept dp[j]", "slope −h[j]², intercept dp[j] + C", "slope 2h[i], intercept h[j]²"],
-   "answer": 0,
+   "options": ["slope −h[j]², intercept dp[j] + C", "slope h[j], intercept dp[j]", "slope 2h[i], intercept h[j]²", "slope −2h[j], intercept dp[j] + h[j]²"],
+   "answer": 3,
    "explanation": "Expand: dp[j] + h[i]² − 2h[i]h[j] + h[j]² + C. The terms with only i (h[i]² + C) come outside the min. What's left is (−2h[j])·x + (dp[j] + h[j]²) at x = h[i]."
   },
   {
@@ -29,8 +29,8 @@
    "id": "q4",
    "type": "single",
    "prompt": "Lines arrive with decreasing slopes, but queries x arrive in arbitrary order. What do you use?",
-   "options": ["Keep the hull in the deque but binary-search it for each query (or use a Li Chao tree)", "The moving pointer still works", "Sort the queries and answer offline, always", "A monotonic deque of values, as in 10.1"],
-   "answer": 0,
+   "options": ["Sort the queries and answer offline, always", "A monotonic deque of values, as in 10.1", "The moving pointer still works", "Keep the hull in the deque but binary-search it for each query (or use a Li Chao tree)"],
+   "answer": 3,
    "explanation": "The envelope can still be built incrementally because slopes are sorted, but the optimal line for a query isn't monotone in arrival order, so the pointer can skip it. Binary search over breakpoints is O(log n) per query; a Li Chao tree also handles unsorted slopes. Offline sorting works only if all queries are known up front and dp doesn't depend on earlier answers in a way that prevents reordering."
   },
   {
@@ -44,7 +44,7 @@
    "id": "q6",
    "type": "single",
    "prompt": "In divide-and-conquer DP, after finding p = opt(mid), you recurse on the left half with optima in [optlo, p − 1] and the right half with [p + 1, opthi]. What happens?",
-   "options": ["Wrong answers: neighbours of mid can share the optimum p, so both ranges must include p", "It's correct and slightly faster", "It loops forever", "Only the left half is wrong"],
+   "options": ["Wrong answers: neighbours of mid can share the optimum p, so both ranges must include p", "Only the left half is wrong", "It loops forever", "It's correct and slightly faster"],
    "answer": 0,
    "explanation": "Monotonicity is non-strict: opt(mid − 1) ≤ p ≤ opt(mid + 1), with equality common. Excluding p from either side can exclude the true optimum. The overlap at one point per call is what the O(n log n) analysis already accounts for."
   }

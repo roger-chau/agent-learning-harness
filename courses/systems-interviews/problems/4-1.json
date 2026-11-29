@@ -196,11 +196,11 @@
      "type": "single",
      "prompt": "Why less in practice?",
      "options": [
-      "dequantisation overhead, KV reads not shrunk, kernel efficiency",
       "INT4 is slower to read",
+      "dequantisation overhead, KV reads not shrunk, kernel efficiency",
       "compute-bound"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

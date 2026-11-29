@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "Which instructions does ptxas typically expand rather than map one-to-one?",
    "options": [
-    "Integer division and 64-bit multiplication",
     "IADD3",
-    "LOP3",
-    "FFMA"
+    "Integer division and 64-bit multiplication",
+    "FFMA",
+    "LOP3"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Missing hardware operations become sequences."
   },
   {
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "A new, larger pattern makes a greedy selector's code worse. Why can this happen?",
    "options": [
-    "Maximal munch takes it even when a smaller pattern plus cheap covers below would cost less",
     "Large patterns are always slower",
-    "The DP is broken",
-    "Patterns can't overlap"
+    "Patterns can't overlap",
+    "Maximal munch takes it even when a smaller pattern plus cheap covers below would cost less",
+    "The DP is broken"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Optimal DP would ignore it when it doesn't pay."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Where should you count instructions in a hot loop?",
    "options": [
-    "SASS",
     "PTX",
     "LLVM IR",
+    "SASS",
     "The source"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Only SASS shows what runs."
   }
  ]

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "SE of a proportion:",
    "options": [
-    "√(p(1−p)/n)",
     "p/n",
+    "√(p(1−p)/n)",
     "√p"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "OLS slope:",
    "options": [
     "Cov/Var",
-    "ρ only",
-    "σ_y/σ_x"
+    "σ_y/σ_x",
+    "ρ only"
    ],
    "answer": 0,
    "explanation": ""
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "20 tests at 5%:",
    "options": [
+    "1%",
     "64% chance of a false positive",
-    "5%",
-    "1%"
+    "5%"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Sharpe of 1 needs ~__ years for t = 2:",
    "options": [
-    "4",
     "1",
+    "4",
     "16"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -66,11 +66,11 @@
    "type": "single",
    "prompt": "Best of 1,000 random strategies (3 years):",
    "options": [
+    "≈ 5",
     "Sharpe ≈ 2 from luck",
-    "≈ 0",
-    "≈ 5"
+    "≈ 0"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -78,11 +78,11 @@
    "type": "single",
    "prompt": "Max drawdown of [100, 120, 90, 130, 65, 140]:",
    "options": [
-    "50%",
     "25%",
-    "35%"
+    "35%",
+    "50%"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -90,11 +90,11 @@
    "type": "single",
    "prompt": "Valid time-series CV:",
    "options": [
-    "walk-forward + purge",
     "shuffle",
+    "walk-forward + purge",
     "none"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

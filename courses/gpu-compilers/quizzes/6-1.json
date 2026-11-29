@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "What priority does critical-path list scheduling use?",
    "options": [
-    "The latency-weighted longest path from the instruction to the end of the block",
+    "The instruction's own latency",
     "Source order",
     "The number of successors",
-    "The instruction's own latency"
+    "The latency-weighted longest path from the instruction to the end of the block"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Height."
   },
   {
@@ -36,9 +36,9 @@
    "prompt": "Why schedule before register allocation as well as after?",
    "options": [
     "Reused registers add anti and output dependences that forbid reordering",
-    "Allocation needs a schedule",
+    "To reduce code size",
     "ptxas requires it",
-    "To reduce code size"
+    "Allocation needs a schedule"
    ],
    "answer": 0,
    "explanation": "On virtual registers only true dependences remain."
@@ -48,12 +48,12 @@
    "type": "single",
    "prompt": "On Volta and later, who guarantees that a fixed-latency result is ready before its consumer issues?",
    "options": [
+    "Nobody: results are always ready",
     "The compiler, through the stall count it encodes",
-    "A hardware scoreboard",
     "The warp scheduler's dependency check",
-    "Nobody: results are always ready"
+    "A hardware scoreboard"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Since Kepler, fixed latencies are the compiler's job."
   },
   {
@@ -69,12 +69,12 @@
    "type": "single",
    "prompt": "A profiler reports mostly 'long scoreboard' stalls. What are the warps waiting for?",
    "options": [
+    "Instruction fetch",
     "Dependency barriers on variable-latency (memory) results",
-    "Fixed stall counts",
     "Branch resolution",
-    "Instruction fetch"
+    "Fixed stall counts"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Fix memory latency or overlap, not ALU scheduling."
   }
  ]

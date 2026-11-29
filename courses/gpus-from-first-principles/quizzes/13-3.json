@@ -7,8 +7,8 @@
    "prompt": "Who issues a tcgen05.mma on Blackwell?",
    "options": [
     "One thread, for the whole CTA (or CTA pair)",
-    "Every thread of a warpgroup together",
     "Each warp for its own rows",
+    "Every thread of a warpgroup together",
     "The TMA unit"
    ],
    "answer": 0,
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Why can the OCP rule for MXFP8 scales clip a block's maximum?",
    "options": [
-    "It puts the scaled maximum in [256, 512), but E4M3's largest value is 448",
-    "UE8M0 scales can't represent small values",
     "E4M3 has no subnormals",
+    "UE8M0 scales can't represent small values",
+    "It puts the scaled maximum in [256, 512), but E4M3's largest value is 448",
     "Blocks of 32 are too large"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Rounding the scale up instead keeps the scaled maximum at or below 448."
   },
   {
@@ -57,15 +57,15 @@
    "prompt": "Which are true of NVFP4? Select all that apply.",
    "options": [
     "Blocks of 16 elements",
+    "Power-of-two block scales",
     "E4M3 block scales",
     "An FP32 scale per tensor",
-    "Power-of-two block scales",
     "Blocks of 32 elements"
    ],
    "answer": [
     0,
-    1,
-    2
+    2,
+    3
    ],
    "explanation": "Power-of-two scales on 32-element blocks describe MXFP4."
   },
@@ -74,12 +74,12 @@
    "type": "single",
    "prompt": "A kernel using tcgen05 won't compile for an RTX 5090. Why?",
    "options": [
-    "sm_120 has neither tcgen05 nor tensor memory; its tensor cores use warp-level mma",
-    "It needs a newer driver",
+    "RTX cards don't support FP4",
     "It needs the 128-byte swizzle",
-    "RTX cards don't support FP4"
+    "It needs a newer driver",
+    "sm_120 has neither tcgen05 nor tensor memory; its tensor cores use warp-level mma"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Consumer Blackwell needs a different kernel."
   },
   {

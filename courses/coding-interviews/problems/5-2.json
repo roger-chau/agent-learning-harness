@@ -13,13 +13,13 @@
      "prompt": "Which invariants hold after every insertion?",
      "options": [
       "max(lo) ≤ min(hi)",
+      "lo holds the even positions",
       "len(lo) − len(hi) ∈ {0, 1}",
-      "both heaps are sorted arrays",
-      "lo holds the even positions"
+      "both heaps are sorted arrays"
      ],
      "answer": [
       0,
-      1
+      2
      ]
     }
    ],
@@ -83,11 +83,11 @@
      "type": "single",
      "prompt": "In the event sweep, at equal times…",
      "options": [
-      "process ends before starts",
       "starts before ends",
+      "process ends before starts",
       "the order doesn't matter"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -201,22 +201,22 @@
      "type": "single",
      "prompt": "Why do plain heaps struggle?",
      "options": [
+      "Medians need sorting",
       "They can't delete an arbitrary element (the one leaving the window) efficiently",
-      "They're too slow to insert",
-      "Medians need sorting"
+      "They're too slow to insert"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "The fix?",
      "options": [
-      "Lazy deletion: record pending removals and discard them when they reach a top",
       "Rebuild the heaps each step",
+      "Lazy deletion: record pending removals and discard them when they reach a top",
       "Use a stack"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -247,8 +247,8 @@
      "prompt": "Why drop the longest?",
      "options": [
       "It frees the most time, leaving the count unchanged",
-      "It's the oldest",
-      "Randomly"
+      "Randomly",
+      "It's the oldest"
      ],
      "answer": 0
     }

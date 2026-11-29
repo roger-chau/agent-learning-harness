@@ -22,12 +22,12 @@
    "type": "single",
    "prompt": "Why is a ULP tolerance a poor test for a sum whose exact value is 0?",
    "options": [
-    "Errors that are tiny relative to the inputs are enormous in ULPs near zero",
     "ULPs aren't defined at zero",
+    "Sums are always exact",
     "Zero has two encodings",
-    "Sums are always exact"
+    "Errors that are tiny relative to the inputs are enormous in ULPs near zero"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Scale a reduction's tolerance by the magnitudes summed."
   },
   {
@@ -44,9 +44,9 @@
    "prompt": "A and B hold integers in {−2, …, 2} with K = 4,096 and FP32 accumulation. Why is every element of C exact?",
    "options": [
     "Every partial sum is an integer of magnitude at most 16,384, below 2²⁴, so no addition rounds",
+    "Errors cancel",
     "FP32 is exact for small numbers",
-    "Tensor cores round to nearest",
-    "Errors cancel"
+    "Tensor cores round to nearest"
    ],
    "answer": 0,
    "explanation": "Any difference from an integer reference is a bug."
@@ -56,9 +56,9 @@
    "type": "multi",
    "prompt": "Which relations hold exactly for C = AB computed in floating point, whatever the summation order inside the kernel? Select all that apply.",
    "options": [
-    "Scaling A by 2ᵏ scales C by 2ᵏ, barring overflow and underflow",
     "Permuting the rows of A permutes the rows of C",
     "Appending zero columns to A and zero rows to B leaves every value of C unchanged",
+    "Scaling A by 2ᵏ scales C by 2ᵏ, barring overflow and underflow",
     "Reversing the K loop leaves C bitwise unchanged"
    ],
    "answer": [
@@ -81,12 +81,12 @@
    "type": "single",
    "prompt": "A kernel that reduces with floating-point atomics fails a bitwise comparison now and then. What's the right response?",
    "options": [
-    "Compare against a rounding-error bound, or make the reduction deterministic",
-    "Loosen the tolerance until it passes",
     "Run the test until it passes",
-    "Switch the reference to FP32"
+    "Loosen the tolerance until it passes",
+    "Switch the reference to FP32",
+    "Compare against a rounding-error bound, or make the reduction deterministic"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Atomic reductions reorder sums from run to run."
   }
  ]

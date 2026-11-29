@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "RAII ties a resource to…",
    "options": [
+    "the heap",
     "an object's lifetime",
-    "a thread",
-    "the heap"
+    "a thread"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Rule of zero:",
    "options": [
-    "let members manage resources; write no special members",
     "write all five",
+    "let members manage resources; write no special members",
     "never use destructors"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "unique_ptr's copy constructor is…",
    "options": [
-    "deleted",
+    "a shallow copy",
     "a deep copy",
-    "a shallow copy"
+    "deleted"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Deleting Derived via Base* needs…",
    "options": [
-    "a virtual destructor in Base",
     "a cast",
+    "a virtual destructor in Base",
     "nothing"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "shared_ptr cycles are broken with…",
    "options": [
-    "weak_ptr",
     "unique_ptr",
+    "weak_ptr",
     "raw pointers only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

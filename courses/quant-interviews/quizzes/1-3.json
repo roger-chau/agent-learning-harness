@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Linearity of expectation needs…",
    "options": [
+    "identical distributions",
     "nothing (no independence)",
-    "independence",
-    "identical distributions"
+    "independence"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Expected fixed points of a permutation:",
    "options": [
-    "1",
     "n/2",
-    "1/e"
+    "1/e",
+    "1"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Tail-sum formula:",
    "options": [
     "E[X] = Σ P(X ≥ k)",
-    "E[X] = Σ P(X = k)",
-    "E[X] = max"
+    "E[X] = max",
+    "E[X] = Σ P(X = k)"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Optimal stopping is solved by…",
    "options": [
-    "backward induction",
     "forward simulation",
-    "guessing"
+    "guessing",
+    "backward induction"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

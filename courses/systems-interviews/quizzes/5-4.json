@@ -5,8 +5,8 @@
    "id": "q1",
    "type": "single",
    "prompt": "Two doctors are on call. Two transactions each check 'at least two on call', then each takes a different doctor off call. Under snapshot isolation, what happens?",
-   "options": ["Both commit and nobody is on call: write skew, because they wrote different rows", "One aborts with a write–write conflict", "The second blocks until the first commits", "It's prevented by consistent snapshots"],
-   "answer": 0,
+   "options": ["One aborts with a write–write conflict", "It's prevented by consistent snapshots", "The second blocks until the first commits", "Both commit and nobody is on call: write skew, because they wrote different rows"],
+   "answer": 3,
    "explanation": "Snapshot isolation detects conflicts only when two transactions write the same row. Here each read a snapshot where the invariant held and wrote a different row. Locking the rows read (FOR UPDATE) or serialisable isolation prevents it."
   },
   {
@@ -21,7 +21,7 @@
    "id": "q3",
    "type": "single",
    "prompt": "A precedence graph for a schedule has edges T1→T2, T2→T3 and T3→T1. What can you conclude?",
-   "options": ["The schedule isn't conflict-serialisable", "It's serialisable in the order T1, T2, T3", "It has a deadlock", "It has a dirty read"],
+   "options": ["The schedule isn't conflict-serialisable", "It has a deadlock", "It has a dirty read", "It's serialisable in the order T1, T2, T3"],
    "answer": 0,
    "explanation": "A cycle means no serial order respects all the conflict orders. (It might still be view-serialisable in rare cases, but conflict serialisability fails.) Deadlock is about lock waits, not this graph."
   },
@@ -29,24 +29,24 @@
    "id": "q4",
    "type": "single",
    "prompt": "A booking service checks `SELECT … WHERE room = 7 AND slot overlaps [10:00, 11:00)` and inserts a booking if none exists. Why doesn't adding FOR UPDATE to the SELECT prevent double booking?",
-   "options": ["The conflicting booking doesn't exist yet, so there's no row to lock: a phantom", "FOR UPDATE only works on primary keys", "FOR UPDATE is ignored in read committed", "Inserts never conflict"],
-   "answer": 0,
+   "options": ["Inserts never conflict", "FOR UPDATE is ignored in read committed", "The conflicting booking doesn't exist yet, so there's no row to lock: a phantom", "FOR UPDATE only works on primary keys"],
+   "answer": 2,
    "explanation": "Row locks protect existing rows. Two transactions both find nothing, lock nothing and both insert. Fixes: an exclusion constraint on (room, time range), pre-created slot rows to lock (materialising the conflict), or serialisable isolation."
   },
   {
    "id": "q5",
    "type": "multi",
    "prompt": "Which anomalies does snapshot isolation prevent? Select all that apply.",
-   "options": ["Dirty reads", "Read skew (non-repeatable reads)", "Write skew", "Lost updates to the same row (typically, via first-committer-wins)"],
-   "answer": [0, 1, 3],
+   "options": ["Lost updates to the same row (typically, via first-committer-wins)", "Read skew (non-repeatable reads)", "Dirty reads", "Write skew"],
+   "answer": [0, 1, 2],
    "explanation": "Each transaction reads a consistent committed snapshot (no dirty reads, no read skew), and concurrent writes to the same row conflict. Write skew involves different rows and slips through."
   },
   {
    "id": "q6",
    "type": "single",
    "prompt": "You switch a service to serialisable isolation. What must the application now handle?",
-   "options": ["Serialisation failures: retry the whole transaction, so it must be safe to retry", "Nothing; the database handles it", "Deadlocks only", "Dirty reads"],
-   "answer": 0,
+   "options": ["Nothing; the database handles it", "Deadlocks only", "Dirty reads", "Serialisation failures: retry the whole transaction, so it must be safe to retry"],
+   "answer": 3,
    "explanation": "SSI and 2PL abort transactions that would break serialisability. The application retries them (with backoff), so external side effects inside the transaction (emails, payments) must be idempotent or moved after commit."
   }
  ]

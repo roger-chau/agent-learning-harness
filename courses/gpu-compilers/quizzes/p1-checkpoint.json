@@ -19,12 +19,12 @@
    "type": "single",
    "prompt": "Diamond on a uniform condition, phi of two uniform values at the join:",
    "options": [
-    "Uniform",
-    "Divergent",
     "Divergent if the arms differ in length",
+    "Divergent",
+    "Uniform",
     "Undefined"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "No divergent branch, no sync dependence."
   },
   {
@@ -53,12 +53,12 @@
    "type": "single",
    "prompt": "Which needs block-wide uniformity, not just warp-wide?",
    "options": [
-    "Moving __syncthreads() under a condition",
     "Scalarising a value into a uniform register",
+    "Hoisting a uniform add",
     "Using a uniform branch instruction",
-    "Hoisting a uniform add"
+    "Moving __syncthreads() under a condition"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Barriers involve every thread of the block."
   },
   {
@@ -66,15 +66,15 @@
    "type": "multi",
    "prompt": "Which are sources of divergence? Select all that apply.",
    "options": [
-    "tid",
+    "ntid",
     "laneid",
-    "atomic_add's result",
-    "ntid"
+    "tid",
+    "atomic_add's result"
    ],
    "answer": [
-    0,
     1,
-    2
+    2,
+    3
    ],
    "explanation": "ntid is the same for the whole grid."
   }

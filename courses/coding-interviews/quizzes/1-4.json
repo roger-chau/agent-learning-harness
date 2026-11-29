@@ -7,8 +7,8 @@
    "prompt": "Sliding windows need…",
    "options": [
     "monotonicity: an invalid window stays invalid when extended",
-    "sorted input",
-    "a heap"
+    "a heap",
+    "sorted input"
    ],
    "answer": 0,
    "explanation": "Otherwise you can't shrink safely."
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "For a window maximum, keep…",
    "options": [
-    "a monotonic deque of indices",
     "a sum",
+    "a monotonic deque of indices",
     "a set"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Each index pushed and popped once."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Exactly k distinct =",
    "options": [
+    "a single window",
     "atMost(k) − atMost(k − 1)",
-    "atMost(k)",
-    "a single window"
+    "atMost(k)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Counting trick."
   },
   {
@@ -54,9 +54,9 @@
    "type": "single",
    "prompt": "Complexity of a correct sliding window?",
    "options": [
-    "O(n²)",
+    "O(n log n)",
     "O(n) amortised",
-    "O(n log n)"
+    "O(n²)"
    ],
    "answer": 1,
    "explanation": "Each pointer moves at most n times."

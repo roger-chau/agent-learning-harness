@@ -48,11 +48,11 @@
      "type": "single",
      "prompt": "Array?",
      "options": [
-      "[0, 1, 1, 2, 1, 2, 2, 3]",
       "[0, 1, 1, 2, 2, 2, 3, 3]",
-      "[0, 1, 2, 3, 4, 5, 6, 7]"
+      "[0, 1, 2, 3, 4, 5, 6, 7]",
+      "[0, 1, 1, 2, 1, 2, 2, 3]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -158,11 +158,11 @@
      "type": "single",
      "prompt": "Value?",
      "options": [
-      "0 (parsed as x & (1 == 0) = 4 & False)",
+      "False",
       "True",
-      "False"
+      "0 (parsed as x & (1 == 0) = 4 & False)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -189,11 +189,11 @@
      "type": "single",
      "prompt": "Conversion?",
      "options": [
-      "x − 2³² if x ≥ 2³¹",
       "x & 0x7FFFFFFF",
+      "x − 2³² if x ≥ 2³¹",
       "abs(x)"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -220,11 +220,11 @@
      "type": "single",
      "prompt": "Method?",
      "options": [
+      "XOR",
       "the common binary prefix of 26 and 30",
-      "26 & 30 only",
-      "XOR"
+      "26 & 30 only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

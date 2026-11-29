@@ -220,10 +220,10 @@
      "type": "multi",
      "prompt": "What does it buy?",
      "options": [
-      "No per-block launch/setup cost per tile",
       "Control over tile order (e.g. heavy first, L2-friendly)",
+      "Easy fusion of an epilogue across tiles",
       "Automatic perfect balance with tiles of different sizes",
-      "Easy fusion of an epilogue across tiles"
+      "No per-block launch/setup cost per tile"
      ],
      "answer": [
       0,

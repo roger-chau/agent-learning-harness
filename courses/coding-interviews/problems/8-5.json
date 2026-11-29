@@ -112,11 +112,11 @@
      "type": "single",
      "prompt": "Cost for n = 10¹⁸?",
      "options": [
-      "O(k³ log n) ≈ 27·60 multiplications",
       "O(n)",
-      "O(k n)"
+      "O(k n)",
+      "O(k³ log n) ≈ 27·60 multiplications"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -151,11 +151,11 @@
      "type": "single",
      "prompt": "Why start crossing at p²?",
      "options": [
+      "p² is prime",
       "smaller multiples have a smaller prime factor, already crossed",
-      "speed only",
-      "p² is prime"
+      "speed only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -202,22 +202,22 @@
      "type": "single",
      "prompt": "Problem?",
      "options": [
+      "gcd is slow",
       "a * b overflows int before the conversion to long long",
-      "none",
-      "gcd is slow"
+      "none"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "(long long)a / gcd(a, b) * b",
+      "abs()",
       "use float",
-      "abs()"
+      "(long long)a / gcd(a, b) * b"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -236,11 +236,11 @@
      "type": "single",
      "prompt": "Best approach?",
      "options": [
+      "Simulate 10¹⁸ steps",
       "Detect the cycle (it must repeat within 1000 steps), then index into it",
-      "Matrix power",
-      "Simulate 10¹⁸ steps"
+      "Matrix power"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

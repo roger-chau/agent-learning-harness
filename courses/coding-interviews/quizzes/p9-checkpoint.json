@@ -13,16 +13,16 @@
    "id": "q2",
    "type": "single",
    "prompt": "Which question is answered by bridges, not strongly connected components?",
-   "options": ["Which single cable failure disconnects part of an undirected network?", "Which services can all call each other?", "Can every intersection reach every other on one-way streets?", "Which modules are in an import cycle?"],
-   "answer": 0,
+   "options": ["Which modules are in an import cycle?", "Which single cable failure disconnects part of an undirected network?", "Can every intersection reach every other on one-way streets?", "Which services can all call each other?"],
+   "answer": 1,
    "explanation": "Bridges are about undirected connectivity under one edge failure. The other three are about mutual reachability in directed graphs: SCCs."
   },
   {
    "id": "q3",
    "type": "multi",
    "prompt": "Which of these problems become Euler path or circuit problems once you choose the right model? Select all that apply.",
-   "options": ["Use every flight ticket once, starting at JFK", "Find the shortest string containing every 5-letter binary code", "Visit every city once on a tour", "Chain dominoes so touching ends match"],
-   "answer": [0, 1, 3],
+   "options": ["Visit every city once on a tour", "Chain dominoes so touching ends match", "Find the shortest string containing every 5-letter binary code", "Use every flight ticket once, starting at JFK"],
+   "answer": [1, 2, 3],
    "explanation": "Tickets, codes (as edges between (n−1)-length prefixes and suffixes) and dominoes are all items to use once: edges. Visiting every city once is the Hamiltonian path problem, which stays NP-hard."
   },
   {
@@ -36,7 +36,7 @@
    "id": "q5",
    "type": "single",
    "prompt": "In Tarjan's SCC algorithm an edge to a visited vertex that's no longer on the stack is ignored. In the bridge-finding DFS on an undirected graph, why is there no such case to handle?",
-   "options": ["Undirected DFS has no cross edges: a visited neighbour is an ancestor or a descendant", "Undirected graphs are always connected", "The bridge DFS uses BFS order", "Bridges are only found in trees"],
+   "options": ["Undirected DFS has no cross edges: a visited neighbour is an ancestor or a descendant", "Undirected graphs are always connected", "Bridges are only found in trees", "The bridge DFS uses BFS order"],
    "answer": 0,
    "explanation": "In an undirected DFS every non-tree edge joins ancestor and descendant. An edge to a finished descendant has a larger index and can't lower low; an edge to an ancestor is exactly the back edge we want. Cross edges into finished subtrees exist only in directed DFS."
   },
@@ -44,24 +44,24 @@
    "id": "q6",
    "type": "single",
    "prompt": "Workers can do some jobs; each worker does at most 2 jobs and each job needs exactly one worker. How do you find whether every job can be covered?",
-   "options": ["Max flow: s→worker (cap 2), worker→job (1), job→t (1); all jobs covered iff flow = #jobs", "Bipartite matching, then double it", "Greedy: give each job to the worker with the fewest jobs", "2-SAT with one variable per worker"],
-   "answer": 0,
+   "options": ["Greedy: give each job to the worker with the fewest jobs", "Max flow: s→worker (cap 2), worker→job (1), job→t (1); all jobs covered iff flow = #jobs", "2-SAT with one variable per worker", "Bipartite matching, then double it"],
+   "answer": 1,
    "explanation": "Capacities express 'at most 2' and 'exactly one' directly, and integrality makes the max flow an assignment. Doubling a matching isn't valid: the second job for a worker interacts with everyone else's choices. Greedy can strand a job that needed a rearrangement."
   },
   {
    "id": "q7",
    "type": "single",
    "prompt": "Your Dinic is correct but times out on a dense graph. The DFS restarts from the first edge of every vertex each time it's called. What's the fix?",
-   "options": ["Keep a per-vertex edge pointer for the phase, advancing past edges that can't carry more flow", "Use Ford–Fulkerson instead", "Run BFS after every augmenting path", "Sort edges by capacity"],
-   "answer": 0,
+   "options": ["Sort edges by capacity", "Keep a per-vertex edge pointer for the phase, advancing past edges that can't carry more flow", "Run BFS after every augmenting path", "Use Ford–Fulkerson instead"],
+   "answer": 1,
    "explanation": "Without the pointer the same dead edges are rescanned for every augmenting path, making a phase quadratic or worse. With it, each edge is skipped at most once per phase, giving the O(VE) phase bound."
   },
   {
    "id": "q8",
    "type": "single",
    "prompt": "Rooms with coins and one-way tunnels; revisits allowed; maximise coins. After condensing SCCs with Tarjan, in which order do you run the DP best[c] = weight[c] + max(best of successors)?",
-   "options": ["Increasing component number: Tarjan numbers sinks first, so successors are already done", "Decreasing component number", "Any order, then repeat until nothing changes", "BFS order from component 0"],
-   "answer": 0,
+   "options": ["BFS order from component 0", "Decreasing component number", "Any order, then repeat until nothing changes", "Increasing component number: Tarjan numbers sinks first, so successors are already done"],
+   "answer": 3,
    "explanation": "Tarjan emits components in reverse topological order, so every condensation edge goes from a larger number to a smaller one. Processing small numbers first guarantees every successor's best is final. Repeating until stable also works but costs up to O(V) passes."
   }
  ]

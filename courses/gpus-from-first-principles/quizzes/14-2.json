@@ -39,9 +39,9 @@
    "prompt": "What does group-sum factoring, s(Σ q·x − z·Σ x), buy a GEMV kernel?",
    "options": [
     "The zero and scale cost one operation per group, and the group sums of x are shared by every row",
+    "It lets the kernel skip groups",
     "It removes the need to unpack nibbles",
-    "It makes the result exact",
-    "It lets the kernel skip groups"
+    "It makes the result exact"
    ],
    "answer": 0,
    "explanation": "The inner loop becomes a dot product of raw codes with x."
@@ -61,13 +61,13 @@
    "options": [
     "Nibbles read in the wrong order",
     "Missing sign extension in a symmetric format",
-    "Zero points applied to the wrong group",
-    "Precision lost by accumulating very long rows in FP16"
+    "Precision lost by accumulating very long rows in FP16",
+    "Zero points applied to the wrong group"
    ],
    "answer": [
     0,
     1,
-    2
+    3
    ],
    "explanation": "Accumulation precision needs long rows of realistic data to show up."
   },
@@ -76,12 +76,12 @@
    "type": "single",
    "prompt": "Past the ridge batch, what should a weight-only quantised GEMM do differently?",
    "options": [
-    "Dequantise each weight tile once into registers and reuse it across the batch on the tensor cores",
     "Stream weights faster",
     "Use smaller groups",
+    "Dequantise each weight tile once into registers and reuse it across the batch on the tensor cores",
     "Switch to BF16 weights"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Below the ridge it streams like a GEMV; above it, dequantisation must be amortised."
   }
  ]

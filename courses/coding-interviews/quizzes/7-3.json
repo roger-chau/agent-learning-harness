@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Rerooting turns \"for every root\" from O(n²) into…",
    "options": [
+    "O(1)",
     "O(n)",
-    "O(n log n)",
-    "O(1)"
+    "O(n log n)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "Digit DP's tight flag means…",
    "options": [
     "the prefix equals N's prefix, so the next digit is capped",
-    "all digits are 9",
-    "the number is even"
+    "the number is even",
+    "all digits are 9"
    ],
    "answer": 0,
    "explanation": ""
@@ -43,8 +43,8 @@
    "prompt": "Tree DP's natural order is…",
    "options": [
     "post-order (children first)",
-    "BFS",
-    "random"
+    "random",
+    "BFS"
    ],
    "answer": 0,
    "explanation": ""

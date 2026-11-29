@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "\"Explain what happens when vector grows\":",
      "options": [
+      "Part 4 of Coding Interviews",
       "Part 1 of Systems & Design Interviews",
-      "Part 1",
-      "Part 4 of Coding Interviews"
+      "Part 1"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "\"Design a feed handler\":",
      "options": [
-      "Systems & Design Interviews 2.4, and Part 7.1",
+      "Part 3",
       "Part 6 of Coding Interviews",
-      "Part 3"
+      "Systems & Design Interviews 2.4, and Part 7.1"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "c",
@@ -57,22 +57,22 @@
      "type": "single",
      "prompt": "First?",
      "options": [
-      "a correct simple version with tests",
+      "a fancy UI",
       "the fastest possible version",
-      "a fancy UI"
+      "a correct simple version with tests"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "What do reviewers usually read first?",
      "options": [
-      "the README",
+      "commit messages",
       "the longest file",
-      "commit messages"
+      "the README"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -147,11 +147,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "\"Optimised a GEMM kernel from 4 to 31 TFLOP/s (78% of peak) by tiling for shared memory; verified with Nsight\"",
       "\"Worked on GPU performance\"",
+      "\"Optimised a GEMM kernel from 4 to 31 TFLOP/s (78% of peak) by tiling for shared memory; verified with Nsight\"",
       "\"Passionate about speed\""
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -170,15 +170,15 @@
      "type": "multi",
      "prompt": "Which are in it?",
      "options": [
-      "2 timed coding problems",
+      "reading news for 2 hours",
       "10-minute mental-maths drill",
       "1 C++ question explained aloud",
-      "reading news for 2 hours"
+      "2 timed coding problems"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -198,11 +198,11 @@
      "type": "single",
      "prompt": "Better?",
      "options": [
-      "narrate the approaches you're weighing (the six-move method, Coding Interviews Part 0)",
+      "ask for the answer",
       "stay silent until done",
-      "ask for the answer"
+      "narrate the approaches you're weighing (the six-move method, Coding Interviews Part 0)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -221,11 +221,11 @@
      "type": "single",
      "prompt": "Best question to ask each?",
      "options": [
-      "\"What does a typical week's work and its success metric look like?\"",
       "\"What's the salary?\" only",
-      "nothing"
+      "nothing",
+      "\"What does a typical week's work and its success metric look like?\""
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

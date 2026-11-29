@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Union-find supports…",
    "options": [
-    "merging sets and connectivity queries",
+    "shortest paths",
     "deleting edges",
-    "shortest paths"
+    "merging sets and connectivity queries"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "union(a, b) returning False means…",
    "options": [
     "a and b were already connected (cycle edge)",
-    "an error",
-    "a and b are new"
+    "a and b are new",
+    "an error"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Find in Python should be…",
    "options": [
-    "iterative, with path halving",
     "recursive",
-    "a BFS"
+    "a BFS",
+    "iterative, with path halving"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Recursion depth."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Equality and inequality constraints: process…",
    "options": [
-    "all equalities first, then check the inequalities",
+    "inequalities first",
     "in input order",
-    "inequalities first"
+    "all equalities first, then check the inequalities"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   }
  ]

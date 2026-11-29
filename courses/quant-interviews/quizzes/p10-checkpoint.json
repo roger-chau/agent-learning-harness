@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "A take-home signal shows a rank IC of 0.06 with t = 9 on 5-day returns sampled daily, unneutralised. What do you check first?",
    "options": [
-    "Overlap-adjusted t-statistics, neutralisation to known factors, and point-in-time data",
     "The model's hyperparameters",
     "Whether a neural network does better",
+    "Overlap-adjusted t-statistics, neutralisation to known factors, and point-in-time data",
     "Nothing; t = 9 is conclusive"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Overlap inflates t by about √5; known factors and leaked data inflate the IC."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "Which validation suits a daily signal with 20-day labels?",
    "options": [
-    "Walk-forward, or k-fold with purging of overlapping labels and an embargo",
     "Random k-fold",
+    "Validation on the training set",
     "Leave-one-out",
-    "Validation on the training set"
+    "Walk-forward, or k-fold with purging of overlapping labels and an embargo"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Labels overlap by 19 days; anything else leaks."
   },
   {
@@ -73,9 +73,9 @@
    "prompt": "Which should appear next to a reported backtest Sharpe ratio? Select all that apply.",
    "options": [
     "The number of trials behind it",
-    "Turnover and the cost assumption",
     "The out-of-sample period",
     "Skewness, kurtosis and drawdown",
+    "Turnover and the cost assumption",
     "The in-sample R² of the best model only"
    ],
    "answer": [

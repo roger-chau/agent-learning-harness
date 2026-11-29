@@ -7,8 +7,8 @@
    "prompt": "Which hazards does compute-sanitizer's racecheck look for?",
    "options": [
     "Shared-memory hazards between threads of a block",
-    "Global-memory races between blocks",
     "Host–device races",
+    "Global-memory races between blocks",
     "All data races"
    ],
    "answer": 0,
@@ -35,12 +35,12 @@
    "type": "single",
    "prompt": "Which test data makes an indexing bug show up as an exact mismatch, independent of summation order?",
    "options": [
-    "Small integers whose partial sums stay below 2²⁴",
     "Standard normal values",
+    "Random subnormals",
     "Values near the largest float",
-    "Random subnormals"
+    "Small integers whose partial sums stay below 2²⁴"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Exact data takes rounding out of the comparison."
   },
   {
@@ -56,12 +56,12 @@
    "type": "single",
    "prompt": "Two identical kernels are timed all-A-then-all-B while the GPU warms up. What happens to a Mann–Whitney test?",
    "options": [
-    "It often reports a significant difference that doesn't exist",
     "Nothing: the test is robust to drift",
+    "It often reports a significant difference that doesn't exist",
     "It always returns p = 1",
     "It becomes more powerful"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Rank tests are robust to outliers, not to confounding; interleave."
   },
   {
@@ -70,14 +70,14 @@
    "prompt": "Which pairings of compute-sanitizer tool and finding are right? Select all that apply.",
    "options": [
     "memcheck: out-of-bounds accesses",
-    "initcheck: reads of uninitialised global memory",
     "synccheck: barriers not reached by every thread of the block",
-    "racecheck: races through global memory between blocks"
+    "racecheck: races through global memory between blocks",
+    "initcheck: reads of uninitialised global memory"
    ],
    "answer": [
     0,
     1,
-    2
+    3
    ],
    "explanation": "racecheck checks shared memory only."
   }

@@ -23,11 +23,11 @@
      "type": "single",
      "prompt": "Deleting a[i−1] reads…",
      "options": [
-      "dp[i−1][j]",
       "dp[i][j−1]",
+      "dp[i−1][j]",
       "dp[i−1][j−1]"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -111,8 +111,8 @@
      "prompt": "Equivalent to…",
      "options": [
       "LCS(s, reverse(s))",
-      "LIS(s)",
-      "edit distance to reverse(s)"
+      "edit distance to reverse(s)",
+      "LIS(s)"
      ],
      "answer": 0
     }
@@ -189,10 +189,10 @@
      "type": "single",
      "prompt": "Memory with rolling rows?",
      "options": [
-      "O(m) ≈ 10⁴ entries",
-      "10⁸ entries"
+      "10⁸ entries",
+      "O(m) ≈ 10⁴ entries"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

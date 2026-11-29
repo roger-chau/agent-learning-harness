@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Uniform shuffle:",
    "options": [
-    "Fisher–Yates (j in [0, i])",
     "j in [0, n − 1] every step",
-    "sort by random keys with ties"
+    "sort by random keys with ties",
+    "Fisher–Yates (j in [0, i])"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "rand7 from rand5 uses…",
    "options": [
-    "rejection sampling",
     "rounding",
-    "modulo only"
+    "modulo only",
+    "rejection sampling"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Reservoir keeps each item with probability…",
    "options": [
-    "k/n",
     "1/n",
-    "k/i forever"
+    "k/i forever",
+    "k/n"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "rand() % n is biased unless…",
    "options": [
-    "n divides the generator's range",
     "n is prime",
-    "n < 100"
+    "n < 100",
+    "n divides the generator's range"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {

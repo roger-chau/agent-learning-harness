@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Backtracking's invariant:",
    "options": [
-    "state restored exactly on return",
     "always sorted",
-    "no recursion"
+    "no recursion",
+    "state restored exactly on return"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Combinations without reordering use…",
    "options": [
-    "a start index",
     "a used[] array",
-    "BFS"
+    "BFS",
+    "a start index"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "N-queens feasibility in O(1) uses…",
    "options": [
-    "sets/bitmasks for columns and both diagonals",
     "scanning the board",
-    "DP"
+    "DP",
+    "sets/bitmasks for columns and both diagonals"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "If you only need a count and states repeat…",
    "options": [
-    "memoise (DP)",
     "backtrack anyway",
+    "memoise (DP)",
     "use BFS"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

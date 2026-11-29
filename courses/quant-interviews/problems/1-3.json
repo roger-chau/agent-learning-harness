@@ -225,8 +225,8 @@
      "prompt": "Why the same as records?",
      "options": [
       "a bijection (Foata) maps cycles to records",
-      "coincidence",
-      "they differ"
+      "they differ",
+      "coincidence"
      ],
      "answer": 0
     }

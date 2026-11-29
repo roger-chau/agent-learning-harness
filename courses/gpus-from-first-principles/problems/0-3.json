@@ -221,12 +221,12 @@
      "type": "single",
      "prompt": "What happened to each individual thread's run time?",
      "options": [
-      "It went down",
       "It stayed about the same or grew: threads share the unit",
+      "It went down",
       "It went to zero",
       "It's undefined"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

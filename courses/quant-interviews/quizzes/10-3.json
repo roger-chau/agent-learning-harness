@@ -14,12 +14,12 @@
    "type": "single",
    "prompt": "Two strategies have the same Sharpe ratio; one has strongly negative skew and fat tails. Which has the more reliable estimate?",
    "options": [
-    "The one closer to normal: negative skew and high kurtosis widen the Sharpe ratio's standard error",
     "The skewed one",
+    "The one closer to normal: negative skew and high kurtosis widen the Sharpe ratio's standard error",
     "They're equally reliable",
     "It depends only on the mean"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Var(SR̂) ≈ (1 − γ₃SR + (γ₄ − 1)/4·SR²)/T grows with negative γ₃ and large γ₄."
   },
   {
@@ -43,12 +43,12 @@
    "type": "single",
    "prompt": "You'll fund only one strategy and any false positive is costly. Which correction fits?",
    "options": [
-    "A family-wise error control such as Holm or Bonferroni",
-    "Benjamini–Hochberg at q = 0.2",
+    "Choose the highest t-statistic",
     "No correction",
-    "Choose the highest t-statistic"
+    "Benjamini–Hochberg at q = 0.2",
+    "A family-wise error control such as Holm or Bonferroni"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "FDR control tolerates some false discoveries among many; for a single high-stakes bet, control the chance of any."
   },
   {
@@ -57,8 +57,8 @@
    "prompt": "Benjamini–Hochberg rejects the hypotheses with the k smallest p-values. How is k chosen?",
    "options": [
     "The largest k with p₍ₖ₎ ≤ k·q/m",
-    "The first k that fails its threshold, minus one",
     "k = q·m",
+    "The first k that fails its threshold, minus one",
     "All p-values below q"
    ],
    "answer": 0,
@@ -77,12 +77,12 @@
    "type": "single",
    "prompt": "Harvey, Liu and Zhu argue new factors should clear a t-statistic of about 3. Why?",
    "options": [
-    "Hundreds of factors have been tested, so the threshold must rise to keep false discoveries rare",
     "Because returns are fat-tailed",
-    "Because t = 2 is a typo in older papers",
-    "To reward complex models"
+    "Hundreds of factors have been tested, so the threshold must rise to keep false discoveries rare",
+    "To reward complex models",
+    "Because t = 2 is a typo in older papers"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "With hundreds of tests, t > 2 lets through many false positives; their multiple-testing adjustments suggest about 3."
   }
  ]

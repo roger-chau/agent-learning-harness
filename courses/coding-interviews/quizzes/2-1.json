@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "RPN operand order: on '−', compute…",
    "options": [
+    "either",
     "first popped − second popped",
-    "second popped − first popped",
-    "either"
+    "second popped − first popped"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "a − b where b was popped first."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Min-stack is O(1) because…",
    "options": [
+    "it uses a heap",
     "each entry stores the min of everything below it",
-    "it sorts",
-    "it uses a heap"
+    "it sorts"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Auxiliary per-element summary."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "A frame on a stack holds…",
    "options": [
-    "everything needed to resume the outer level",
     "only the character",
+    "everything needed to resume the outer level",
     "the answer"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Like a call stack."
   }
  ]

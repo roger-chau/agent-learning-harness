@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "The maximum number of non-overlapping intervals:",
    "options": [
+    "sort by length",
     "sort by end, take greedily",
-    "sort by start",
-    "sort by length"
+    "sort by start"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Counting simultaneous intervals:",
    "options": [
-    "+1/−1 events and a running sum",
+    "union-find",
     "nested loops",
-    "union-find"
+    "+1/−1 events and a running sum"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": ""
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Insert into an already sorted, disjoint list should cost…",
    "options": [
-    "O(n)",
     "O(n log n)",
+    "O(n)",
     "O(n²)"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Weighted interval scheduling needs…",
    "options": [
+    "a heap only",
     "DP",
-    "the same greedy",
-    "a heap only"
+    "the same greedy"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

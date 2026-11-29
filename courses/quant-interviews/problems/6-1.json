@@ -49,8 +49,8 @@
      "prompt": "d(W²) =",
      "options": [
       "2W dW + dt",
-      "2W dW",
-      "W dW + dt"
+      "W dW + dt",
+      "2W dW"
      ],
      "answer": 0
     },
@@ -59,11 +59,11 @@
      "type": "single",
      "prompt": "∫₀ᵗ W dW =",
      "options": [
-      "(W_t² − t)/2",
+      "t/2",
       "W_t²/2",
-      "t/2"
+      "(W_t² − t)/2"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -190,11 +190,11 @@
      "type": "single",
      "prompt": "d(tW_t) =",
      "options": [
+      "t dW",
       "W dt + t dW",
-      "W dt + t dW + dt",
-      "t dW"
+      "W dt + t dW + dt"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

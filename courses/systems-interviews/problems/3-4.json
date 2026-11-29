@@ -20,11 +20,11 @@
      "type": "single",
      "prompt": "Use?",
      "options": [
+      "nothing",
       "sizing thread/connection pools and queues",
-      "computing throughput only",
-      "nothing"
+      "computing throughput only"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -127,11 +127,11 @@
      "type": "single",
      "prompt": "Effect on p99?",
      "options": [
+      "worse",
       "large reduction: the slow tail is cut by the backup",
-      "none",
-      "worse"
+      "none"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -158,15 +158,15 @@
      "type": "multi",
      "prompt": "Fixes?",
      "options": [
+      "more immediate retries",
       "exponential backoff with jitter",
-      "retry budgets",
       "circuit breakers",
-      "more immediate retries"
+      "retry budgets"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -186,11 +186,11 @@
      "type": "single",
      "prompt": "Next bottleneck likely?",
      "options": [
-      "CPU on ingestion/aggregation nodes",
       "network",
+      "CPU on ingestion/aggregation nodes",
       "disk"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -217,11 +217,11 @@
      "type": "single",
      "prompt": "Response?",
      "options": [
-      "reject or drop the high-cardinality label: use logs/traces for per-user data",
       "add storage",
-      "nothing"
+      "nothing",
+      "reject or drop the high-cardinality label: use logs/traces for per-user data"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

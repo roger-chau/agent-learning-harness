@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "One-regressor slope:",
    "options": [
-    "Cov(x, y)/Var(x)",
     "Var(x)/Cov",
+    "Cov(x, y)/Var(x)",
     "ρ"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -19,8 +19,8 @@
    "prompt": "Collinearity mainly…",
    "options": [
     "inflates coefficient SEs",
-    "biases predictions",
-    "lowers R²"
+    "lowers R²",
+    "biases predictions"
    ],
    "answer": 0,
    "explanation": ""
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Omitting a correlated variable…",
    "options": [
-    "biases the included coefficients",
     "has no effect",
+    "biases the included coefficients",
     "lowers variance only"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   },
   {
@@ -43,8 +43,8 @@
    "prompt": "Noise in x biases the slope…",
    "options": [
     "toward zero",
-    "away from zero",
-    "not at all"
+    "not at all",
+    "away from zero"
    ],
    "answer": 0,
    "explanation": ""
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Lasso differs from ridge by…",
    "options": [
+    "not needing λ",
     "producing sparse coefficients",
-    "being unbiased",
-    "not needing λ"
+    "being unbiased"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": ""
   }
  ]

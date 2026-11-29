@@ -135,10 +135,10 @@
      "type": "single",
      "prompt": "First step: which half is sorted (lo = 0, hi = 5, mid = 2)?",
      "options": [
-      "left [6, 7, 9]",
-      "right [9, 1, 3, 4]"
+      "right [9, 1, 3, 4]",
+      "left [6, 7, 9]"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -177,11 +177,11 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "lo + (hi − lo) / 2",
+      "(lo + hi) >> 1",
       "use doubles",
-      "(lo + hi) >> 1"
+      "lo + (hi − lo) / 2"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -200,11 +200,11 @@
      "type": "single",
      "prompt": "Start where?",
      "options": [
-      "top-right (or bottom-left) corner",
       "centre",
+      "top-right (or bottom-left) corner",
       "top-left"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -231,11 +231,11 @@
      "type": "single",
      "prompt": "If a[mid] &lt; a[mid + 1]…",
      "options": [
+      "mid is a peak",
       "a peak exists to the right",
-      "to the left",
-      "mid is a peak"
+      "to the left"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

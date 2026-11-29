@@ -23,11 +23,11 @@
      "type": "single",
      "prompt": "Keep the most non-overlapping intervals:",
      "options": [
+      "length",
       "end",
-      "start",
-      "length"
+      "start"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -54,11 +54,11 @@
      "type": "single",
      "prompt": "First merged interval?",
      "options": [
-      "[0, 5]",
       "[0, 4]",
-      "[1, 5]"
+      "[1, 5]",
+      "[0, 5]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -113,11 +113,11 @@
      "type": "single",
      "prompt": "The key step:",
      "options": [
-      "Replace the optimal solution's first interval with the earliest-ending one; it ends no later, so nothing else conflicts",
       "Sorting is optimal",
-      "The intervals are disjoint"
+      "The intervals are disjoint",
+      "Replace the optimal solution's first interval with the earliest-ending one; it ends no later, so nothing else conflicts"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -144,10 +144,10 @@
      "type": "single",
      "prompt": "Capacity 6 enough?",
      "options": [
-      "No",
-      "Yes"
+      "Yes",
+      "No"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -166,10 +166,10 @@
      "type": "single",
      "prompt": "In merge intervals (closed)?",
      "options": [
-      "yes: they merge into [1, 3]",
-      "no"
+      "no",
+      "yes: they merge into [1, 3]"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -198,22 +198,22 @@
      "type": "single",
      "prompt": "Cost with a difference array?",
      "options": [
-      "O(n + range)",
+      "O(n log n)",
       "O(n · length)",
-      "O(n log n)"
+      "O(n + range)"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "When would sorting the events be better?",
      "options": [
-      "When coordinates are huge or sparse (e.g. up to 10⁹)",
+      "Always",
       "Never",
-      "Always"
+      "When coordinates are huge or sparse (e.g. up to 10⁹)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -232,22 +232,22 @@
      "type": "single",
      "prompt": "Part sizes?",
      "options": [
-      "[7, 4]",
+      "[11]",
       "[3, 4, 4]",
-      "[11]"
+      "[7, 4]"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "This is merging which intervals?",
      "options": [
-      "each letter's [first, last] occurrence",
+      "the vowels",
       "the words",
-      "the vowels"
+      "each letter's [first, last] occurrence"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [

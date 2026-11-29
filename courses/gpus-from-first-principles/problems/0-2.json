@@ -301,12 +301,12 @@
      "type": "single",
      "prompt": "Would a cache twice as large help this loop?",
      "options": [
-      "Yes, the hit rate would double",
-      "Only slightly",
       "No: every byte is used once, so there's no reuse to exploit",
+      "Only slightly",
+      "Yes, the hit rate would double",
       "Yes, if the array fits"
      ],
-     "answer": 2
+     "answer": 0
     }
    ],
    "hints": [

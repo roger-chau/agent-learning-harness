@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "Who writes tail?",
      "options": [
-      "only the producer",
       "only the consumer",
+      "only the producer",
       "both"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -74,8 +74,8 @@
      "prompt": "Effect?",
      "options": [
       "the line ping-pongs between cores: often 10×+ slower than separate lines",
-      "none: different variables",
-      "a compile error"
+      "a compile error",
+      "none: different variables"
      ],
      "answer": 0
     },
@@ -84,11 +84,11 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "alignas(64) on each counter (or padding)",
+      "a mutex",
       "volatile",
-      "a mutex"
+      "alignas(64) on each counter (or padding)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -107,26 +107,26 @@
      "type": "single",
      "prompt": "Problem?",
      "options": [
-      "top now points to B, which was popped (maybe freed)",
       "nothing",
+      "top now points to B, which was popped (maybe freed)",
       "a deadlock"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "multi",
      "prompt": "Mitigations?",
      "options": [
-      "tagged pointer with a version counter",
       "hazard pointers",
       "epoch-based reclamation",
-      "a bigger stack"
+      "a bigger stack",
+      "tagged pointer with a version counter"
      ],
      "answer": [
       0,
       1,
-      2
+      3
      ]
     }
    ],
@@ -155,8 +155,8 @@
      "prompt": "Design that scales?",
      "options": [
       "one SPSC ring per producer",
-      "more producers",
-      "a bigger buffer"
+      "a bigger buffer",
+      "more producers"
      ],
      "answer": 0
     }
@@ -178,8 +178,8 @@
      "prompt": "A mutex-based queue:",
      "options": [
       "blocking",
-      "lock-free",
-      "wait-free"
+      "wait-free",
+      "lock-free"
      ],
      "answer": 0
     },
@@ -188,11 +188,11 @@
      "type": "single",
      "prompt": "A CAS-loop queue where some thread always succeeds:",
      "options": [
-      "lock-free",
       "wait-free",
+      "lock-free",
       "blocking"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
@@ -222,11 +222,11 @@
      "type": "single",
      "prompt": "Benefit?",
      "options": [
-      "far fewer reads of the consumer's cache line, so less coherence traffic",
       "correctness",
+      "far fewer reads of the consumer's cache line, so less coherence traffic",
       "smaller memory"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -245,10 +245,10 @@
      "type": "multi",
      "prompt": "Good practice?",
      "options": [
+      "pin the thread",
       "isolate the core (isolcpus) so nothing else runs there",
-      "use _mm_pause() in the loop",
       "sleep(0) between polls",
-      "pin the thread"
+      "use _mm_pause() in the loop"
      ],
      "answer": [
       0,

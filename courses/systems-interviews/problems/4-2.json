@@ -12,22 +12,22 @@
      "type": "single",
      "prompt": "Continuous batching admits new requests…",
      "options": [
-      "at every decode step as slots free",
+      "never",
       "only between batches",
-      "never"
+      "at every decode step as slots free"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Main benefit?",
      "options": [
-      "higher GPU utilisation with variable output lengths",
       "lower FLOPs",
+      "higher GPU utilisation with variable output lengths",
       "smaller weights"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -47,8 +47,8 @@
      "prompt": "Time to first token is dominated by…",
      "options": [
       "queueing + prefill",
-      "decode steps",
-      "network only"
+      "network only",
+      "decode steps"
      ],
      "answer": 0
     },
@@ -57,11 +57,11 @@
      "type": "single",
      "prompt": "Time per output token is dominated by…",
      "options": [
-      "decode step time",
       "prefill",
-      "tokenisation"
+      "tokenisation",
+      "decode step time"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -137,14 +137,14 @@
      "prompt": "Select",
      "options": [
       "no fragmentation from unknown output lengths",
+      "sequences can grow without contiguous reallocation",
       "blocks can be shared across requests with a common prefix",
-      "it reduces FLOPs",
-      "sequences can grow without contiguous reallocation"
+      "it reduces FLOPs"
      ],
      "answer": [
       0,
       1,
-      3
+      2
      ]
     }
    ],
@@ -165,8 +165,8 @@
      "prompt": "Without chunking, what happens to the 64 users?",
      "options": [
       "their next tokens stall for the whole prefill",
-      "nothing",
-      "they get faster"
+      "they get faster",
+      "nothing"
      ],
      "answer": 0
     },
