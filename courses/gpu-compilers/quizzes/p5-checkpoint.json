@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "H100, 128-thread blocks, no shared memory: resident warps at 64 registers per thread?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "2,048 per warp × 4 warps per block: 8 blocks."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A loop-carried value's phi operand is wrongly treated as a use in the header. Pressure at the header is:",
+   "options": [
+    "Overestimated by one for that value",
+    "Underestimated",
+    "Unchanged",
+    "Infinite"
+   ],
+   "answer": 0,
+   "explanation": "The old and new versions both appear live."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Linear scan with 1 register on intervals [0,2], [2,4], [3,5], [6,7]: how many are spilled?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "[2,4] is live with [0,2] at point 2 and ends later, so it is spilled; [3,5] and [6,7] then reuse the register."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Which raises register pressure?",
+   "options": [
+    "Unrolling with independent accumulators",
+    "Rematerialisation",
+    "Dead-code elimination",
+    "Live-range splitting"
+   ],
+   "answer": 0,
+   "explanation": "Several iterations' values live at once."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "For SSA programs, an allocation without spills exists exactly when:",
+   "options": [
+    "MaxLive ≤ the number of registers",
+    "The program has no phis",
+    "Linear scan succeeds",
+    "Occupancy is 100%"
+   ],
+   "answer": 0,
+   "explanation": "Chordality."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Registers per warp at 255 registers per thread, unit 256?",
+   "answer": 8192,
+   "tolerance": 0,
+   "explanation": "8,160 rounds up to 8,192."
+  }
+ ]
+}

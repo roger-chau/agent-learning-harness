@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Compute</strong> live-in and live-out sets for an SSA program, with phis handled correctly, by iterative dataflow.</li>
+<li><strong>Calculate</strong> MaxLive, the register pressure of a program, and explain why for SSA it is exactly the registers an allocator needs without spilling.</li>
+<li><strong>Diagnose</strong> what raises pressure in a kernel (hoisted loads, long-lived invariants, evaluation order) and how to lower it.</li>
+<li><strong>Evaluate</strong> transformations by their effect on pressure, not only on instruction count.</li>
+</ul>
+<p><strong>Prerequisites:</strong> dataflow analysis from an undergraduate course, GIR and SSA (0.2), and the idea that registers per thread limit occupancy.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>On a CPU, using a few more registers costs nothing until they run out. On a GPU every register a thread uses is multiplied by every thread on the SM: 32 more live values per thread can halve the number of resident warps, and with them the latency the SM can hide. Register pressure is therefore the number GPU compilers watch most closely, and it is computed from liveness. Get liveness wrong at phis, and loops look one or two registers worse than they are, enough to cross an occupancy cliff (5.2). Understand what drives pressure, and you can predict which "optimisations" will slow a kernel down.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Liveness</h3>
+<p>A value is <strong>live</strong> at a program point if some path from that point reaches a use of it without passing its definition again. Liveness is a backward, may-analysis: LiveOut(B) is the union of what its successors need, LiveIn(B) is what B needs plus what passes through it. Iterating the equations (in reverse block order, for speed) reaches the least fixed point.</p>
+<h3>Phis in SSA</h3>
+<p>Two conventions make SSA liveness precise. A phi's <em>definition</em> happens at the very start of its block, so phi definitions are live-in to that block. A phi's <em>operand</em> from predecessor P is used on the edge from P, so it is live-out of P and not live-in of the phi's block:</p>
+<p>$$\text{LiveOut}(B) = \text{PhiUses}(B) \cup \bigcup_{S \in \text{succ}(B)} (\text{LiveIn}(S) \setminus \text{PhiDefs}(S))$$</p>
+<p>$$\text{LiveIn}(B) = \text{PhiDefs}(B) \cup \text{UpwardExposed}(B) \cup (\text{LiveOut}(B) \setminus \text{Defs}(B))$$</p>
+<p>Treating phi operands as ordinary uses in the phi's block would make every loop-carried value appear live at the header twice over: the old version and the new one, one register too many per carried value.</p>
+<h3>Pressure and MaxLive</h3>
+<p>The <strong>register pressure</strong> at a point is the number of values live there; <strong>MaxLive</strong> is its maximum over the program. For programs in SSA form, the interference graph (values that are live at the same time) is chordal, and chordal graphs can be coloured with exactly as many colours as their largest clique, which is MaxLive (Hack, Grund and Goos, 2006). So an SSA program can be allocated without spills if and only if MaxLive ≤ the number of registers, and the allocator's real job is to bring MaxLive down when it is too high.</p>
+<h3>What raises pressure</h3>
+<ul>
+<li><strong>Long-lived values:</strong> loop invariants, base pointers and indices that stay live across a whole loop.</li>
+<li><strong>Hoisting and early loads:</strong> moving a load earlier to hide latency keeps its result live longer.</li>
+<li><strong>Unrolling:</strong> several iterations' temporaries live at once (with independent accumulators, that is the point of unrolling, and the price).</li>
+<li><strong>Evaluation order:</strong> for an expression tree, evaluating the subtree that needs more registers first minimises the peak (Sethi and Ullman's labelling).</li>
+</ul>
+<p>Pressure falls with <strong>rematerialisation</strong> (recomputing a cheap value instead of keeping it), shorter live ranges through scheduling, and live-range splitting.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a summation loop</h3>
+<p>The first sample: entry defines %t and %n; the header has phis %i and %s; the body loads %x and computes %s1 and %i1. The header's live-in is {%i, %n, %s, %t} (two phi definitions plus two values passing through), the body's live-out {%i1, %n, %s1, %t} (the phi operands it supplies plus what the header passes on). Walking the body backwards, the peak is just after the load: {%i, %n, %s, %t, %x}, so MaxLive = 5.</p>
+<h3>Worked example 2: the swap loop</h3>
+<p>In the second sample, the loop block's phis %a, %b and %k are live-in; its live-out is {%a, %b, %k1}, the operands its own phis will read on the back edge (%b for %a, %a for %b) plus %k1. MaxLive is 4, at the branch: %a, %b, %k1 and the condition %c.</p>
+<h3>Worked example 3: hoisting a load</h3>
+<p>A loop computes <code>y = f(x); z = load p[i]; w = y + z</code>. Moving the load to the top of the body to hide its latency makes z live across f's computation: if computing f peaks at 7 live values, holding z through it raises the peak to 8. Whether that is worth it depends on which side of an occupancy plateau the kernel sits (5.2).</p>
+<h3>Worked example 4: evaluation order</h3>
+<p>For (a + b) × ((c + d) × (e + f)) with operands in memory, evaluating the left sum first holds its result while the right side needs 3 registers: a peak of 4. Evaluating the right side first (it needs more) and then the left needs a peak of 3. Sethi–Ullman labels say this in general: evaluate the child with the larger label first.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Phi operands as uses in the phi's block.</strong> Overestimates pressure at every loop header by one per carried value. Use the edge convention.</li>
+<li><strong>Counting PTX virtual registers.</strong> PTX declares as many registers as the front end made values; pressure is a property of live ranges after ptxas's optimisations.</li>
+<li><strong>Ignoring dead definitions.</strong> A value defined and never used still needs a register at its definition; real allocators count it, and dead-code elimination should have removed it.</li>
+<li><strong>Optimising instruction count alone.</strong> Hoisting, unrolling and common-subexpression elimination all lengthen live ranges. Measure MaxLive before and after.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: compute liveness</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>liveness</em> below. Then (1) take a GIR loop with two loop-carried values and compute MaxLive with the correct phi convention and with phi operands wrongly counted as uses in the header, and compare; (2) write a program where moving one load earlier raises MaxLive by one, and show both versions' numbers; (3) apply Sethi–Ullman labelling to an expression of your choice and check the peak by hand.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) shows the wrong convention adding pressure at the header, one value per carried value.</li>
+<li>(2) and (3) give before-and-after numbers your implementation confirms.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Liveness is a backward may-analysis to a fixed point. In SSA, phi definitions are live-in to their block and phi operands are live-out of the predecessor they come from: LiveOut(B) = PhiUses(B) ∪ ⋃ (LiveIn(S) − PhiDefs(S)); LiveIn(B) = PhiDefs(B) ∪ UpwardExposed(B) ∪ (LiveOut(B) − Defs(B)). MaxLive is the peak number of live values; for SSA programs it equals the registers needed without spilling (chordal interference graphs). Pressure rises with long-lived values, hoisting, unrolling and bad evaluation order; it falls with rematerialisation, scheduling and splitting.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Phis handled with the edge convention.</li>
+<li>MaxLive measured before and after every transformation that moves code.</li>
+<li>Cheap values rematerialised rather than kept live.</li>
+<li>Larger subtrees evaluated first.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> F. Rastello, F. Bouchez Tichadou (eds.), <em>SSA-based Compiler Design</em>, Springer, 2022, the chapter on liveness.</li>
+<li><strong>Required:</strong> S. Hack, D. Grund, G. Goos, "Register Allocation for Programs in SSA-Form", CC 2006.</li>
+<li><strong>Optional:</strong> R. Sethi, J. D. Ullman, "The Generation of Optimal Code for Arithmetic Expressions", <em>Journal of the ACM</em> 17(4), 1970.</li>
+<li><strong>Optional:</strong> A. W. Appel, <em>Modern Compiler Implementation in ML</em>, Cambridge University Press, 1998, the chapter on liveness analysis.</li>
+</ul>
+</section>

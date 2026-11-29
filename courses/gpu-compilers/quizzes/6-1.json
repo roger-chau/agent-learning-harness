@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What priority does critical-path list scheduling use?",
+   "options": [
+    "The latency-weighted longest path from the instruction to the end of the block",
+    "Source order",
+    "The number of successors",
+    "The instruction's own latency"
+   ],
+   "answer": 0,
+   "explanation": "Height."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Latencies 3, 1, 2; instruction 2 depends on 0 and 1. What is instruction 0's height?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "3 + height(2) = 3 + 2."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Same block, single issue: what is the schedule's length?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "0 at 0, 1 at 1, 2 at 3, done at 5."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why schedule before register allocation as well as after?",
+   "options": [
+    "Reused registers add anti and output dependences that forbid reordering",
+    "Allocation needs a schedule",
+    "ptxas requires it",
+    "To reduce code size"
+   ],
+   "answer": 0,
+   "explanation": "On virtual registers only true dependences remain."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "On Volta and later, who guarantees that a fixed-latency result is ready before its consumer issues?",
+   "options": [
+    "The compiler, through the stall count it encodes",
+    "A hardware scoreboard",
+    "The warp scheduler's dependency check",
+    "Nobody: results are always ready"
+   ],
+   "answer": 0,
+   "explanation": "Since Kepler, fixed latencies are the compiler's job."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Eight independent loads issue before any consumer. How many of them must wait on an earlier load's barrier?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "Six barriers: the seventh and eighth each wait on the oldest."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A profiler reports mostly 'long scoreboard' stalls. What are the warps waiting for?",
+   "options": [
+    "Dependency barriers on variable-latency (memory) results",
+    "Fixed stall counts",
+    "Branch resolution",
+    "Instruction fetch"
+   ],
+   "answer": 0,
+   "explanation": "Fix memory latency or overlap, not ALU scheduling."
+  }
+ ]
+}

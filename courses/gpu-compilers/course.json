@@ -563,7 +563,6 @@
      "id": "5-1",
      "title": "Liveness and register pressure",
      "summary": "Dataflow liveness in SSA, phi uses on edges, MaxLive, and why SSA interference graphs are chordal.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -607,7 +606,6 @@
      "id": "5-2",
      "title": "Occupancy cliffs and allocation",
      "summary": "Allocation granularity and the occupancy cliffs, linear scan with spilling, colouring, rematerialisation and launch bounds.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -651,8 +649,7 @@
      "type": "checkpoint",
      "id": "p5-checkpoint",
      "title": "Part 5 checkpoint",
-     "summary": "Liveness, occupancy and allocation.",
-     "status": "planned"
+     "summary": "Liveness, occupancy and allocation."
     }
    ]
   },
@@ -667,7 +664,6 @@
      "id": "6-1",
      "title": "List scheduling and control codes",
      "summary": "Dependence DAGs, critical-path priority, and the stall counts and scoreboards ptxas encodes in every instruction.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -712,7 +708,6 @@
      "id": "6-2",
      "title": "Software pipelining",
      "summary": "ResMII and RecMII, modulo scheduling, modulo variable expansion, and multi-stage pipelines in tile compilers.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -755,8 +750,7 @@
      "type": "checkpoint",
      "id": "p6-checkpoint",
      "title": "Part 6 checkpoint",
-     "summary": "Scheduling: lists, control codes and modulo schedules.",
-     "status": "planned"
+     "summary": "Scheduling: lists, control codes and modulo schedules."
     }
    ]
   },

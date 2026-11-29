@@ -1,0 +1,76 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "H100, 256-thread blocks, no shared memory: resident warps at 32 registers per thread?",
+   "answer": 64,
+   "tolerance": 0,
+   "explanation": "8 blocks of 8 warps."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "…and at 33 registers per thread?",
+   "answer": 48,
+   "tolerance": 0,
+   "explanation": "33 × 32 = 1,056 rounds up to 1,280 per warp: 6 blocks."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Registers per warp for 41 registers per thread with a 256-register allocation unit?",
+   "answer": 1536,
+   "tolerance": 0,
+   "explanation": "1,312 rounds up to 1,536."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "In linear scan, when no register is free for interval i, which interval is spilled?",
+   "options": [
+    "Whichever of i and the active interval ending last ends later",
+    "Always i",
+    "The oldest active interval",
+    "The shortest active interval"
+   ],
+   "answer": 0,
+   "explanation": "Free the register for the longest stretch."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "__launch_bounds__(256, 8) on a 65,536-register SM caps registers per thread at:",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "65,536 / (256 × 8)."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A kernel's shared memory limits it to 4 blocks per SM. Cutting registers per thread from 96 to 64 changes occupancy:",
+   "options": [
+    "Not at all, if 96 registers already allowed 4 blocks",
+    "Doubles it",
+    "Halves it",
+    "Always somewhat"
+   ],
+   "answer": 0,
+   "explanation": "Find the binding limit first."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Which is usually the best first remedy for a spill in a hot loop?",
+   "options": [
+    "Rematerialise or split the value instead of spilling it",
+    "Raise -maxrregcount to 255",
+    "Add shared memory",
+    "Unroll the loop more"
+   ],
+   "answer": 0,
+   "explanation": "Spilling in the loop costs a store and a load per iteration."
+  }
+ ]
+}

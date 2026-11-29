@@ -1,0 +1,91 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In SSA liveness, where is a phi operand that comes from predecessor P used?",
+   "options": [
+    "At the end of P: it is live-out of P",
+    "At the start of the phi's block: it is live-in there",
+    "Nowhere: phis are free",
+    "At the phi's definition point in P"
+   ],
+   "answer": 0,
+   "explanation": "The edge convention."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Where is a phi's own value defined?",
+   "options": [
+    "At the start of its block: it is live-in to that block",
+    "At the end of each predecessor",
+    "At its first use",
+    "In the dominator"
+   ],
+   "answer": 0,
+   "explanation": "PhiDefs are part of LiveIn."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why does MaxLive equal the registers an SSA program needs without spilling?",
+   "options": [
+    "SSA interference graphs are chordal, so they colour with as many colours as their largest clique",
+    "SSA programs have no loops",
+    "Phis remove interference",
+    "Linear scan is optimal"
+   ],
+   "answer": 0,
+   "explanation": "Hack, Grund and Goos."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A block's live-out is {a, b, c}. Walking backwards from it through 'store x c', then 'x = add a b', the sets are: after the store {a, b, c}; before the store {a, b, c, x}; before the add {a, b, c}. What is MaxLive for this block?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Just after x is defined, a, b, c and x are all live."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Hoisting a load to the top of a loop body to hide its latency:",
+   "options": [
+    "Lengthens its result's live range and can raise MaxLive",
+    "Always lowers pressure",
+    "Doesn't change liveness",
+    "Removes a phi"
+   ],
+   "answer": 0,
+   "explanation": "Measure pressure before and after."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Sethi–Ullman labelling says, for a binary expression tree, evaluate first:",
+   "options": [
+    "The child that needs more registers",
+    "The left child",
+    "The child with fewer leaves",
+    "The child with the longest latency"
+   ],
+   "answer": 0,
+   "explanation": "Holding the smaller result while computing the larger costs less."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why is counting PTX .reg declarations a poor measure of pressure?",
+   "options": [
+    "They are virtual names; real pressure is the live-range overlap after ptxas's optimisation",
+    "PTX has no registers",
+    "They overcount by exactly 2",
+    "They include shared memory"
+   ],
+   "answer": 0,
+   "explanation": "Allocate, then count."
+  }
+ ]
+}
