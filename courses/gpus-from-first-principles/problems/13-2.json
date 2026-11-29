@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "How many stages?",
+   "statement": "<p>One tile of K = 32 stages, load latency L = 900, tensor-core time C = 300 per stage, issue gap g = 4, no epilogue (the judged problem's model).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Smallest S with L ≤ (S − 1)C?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Total cycles with S = 2?",
+     "answer": 19500,
+     "unit": "cycles",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Total cycles with S = 4?",
+     "answer": 10500,
+     "unit": "cycles",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "With S = 2, each round of 2 MMAs takes L + C in steady state.",
+    "With enough stages, the total is the first load plus K·C."
+   ],
+   "solution": "<p>S = 4. With S = 2 the model gives 19500 cycles (49.2% busy); with S = 4, 10500 = 900 + 32 × 300 (91.4%).</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Cooperative or ping-pong",
+   "statement": "<p>Six tiles of K = 6 stages, S = 4, L = 800, C = 400, g = 4 and an epilogue E = 2,000.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Total cycles, cooperative?",
+     "answer": 27200,
+     "unit": "cycles",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Total cycles, ping-pong?",
+     "answer": 17200,
+     "unit": "cycles",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Ping-pong's busy fraction?",
+     "answer": 0.837209,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Cooperative: each tile costs KC + E after the first load.",
+    "Ping-pong hides E when E ≤ KC = 2,400."
+   ],
+   "solution": "<p>Cooperative: 800 + 6 × (2,400 + 2,000) = 27200. Ping-pong: 800 + 6 × 2,400 + 2,000 = 17200, busy 83.7%.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "The register budget",
+   "statement": "<p>A CTA has one producer warpgroup and two consumer warpgroups on an SM with 65,536 registers.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Registers used with the producer at 40 and the consumers at 232?",
+     "answer": 64512,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With the producer at 24, the largest consumer count (a multiple of 8) that fits?",
+     "answer": 240,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "setmaxnreg counts are per thread, in multiples of 8."
+   ],
+   "solution": "<p>128 × 40 + 256 × 232 = 64,512. With 24: (65,536 − 3,072) / 256 = 244, so 240.</p>"
+  }
+ ]
+}

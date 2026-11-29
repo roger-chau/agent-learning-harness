@@ -1,0 +1,86 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why does bottom-up dynamic programming give an optimal tree cover?",
+   "options": [
+    "Trees have no cycles",
+    "Patterns never overlap",
+    "Greedy choices are always optimal",
+    "A subtree's best cover doesn't depend on how the rest of the tree is covered"
+   ],
+   "answer": 3,
+   "explanation": "Optimal substructure."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Patterns: add 1, mul 2, multiply-add add(mul(_,_),_) 2. Minimum cost of add(mul(a,b),mul(c,d))?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Multiply-add plus one mul: 2 + 2; separate ops cost 5."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "What does maximal munch choose at each node?",
+   "options": [
+    "The pattern with the fewest holes",
+    "The first pattern in the list",
+    "The cheapest pattern overall",
+    "The largest matching pattern, top-down"
+   ],
+   "answer": 3,
+   "explanation": "Largest isn't always cheapest."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why can't a selector always fuse a*b + c into FFMA?",
+   "options": [
+    "FFMA is slower",
+    "FFMA can't take registers",
+    "It's always allowed",
+    "Fusion rounds once instead of twice, changing results; it needs contraction to be allowed"
+   ],
+   "answer": 3,
+   "explanation": "CUDA allows it by default; -fmad=false forbids it."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Patterns include mul(_,#) but the tree is mul(4,a). What should the selector do?",
+   "options": [
+    "Canonicalise commutative operations so constants come second, or add the mirrored pattern",
+    "Reject the tree",
+    "Use an addition",
+    "Load 4 into a register and stop"
+   ],
+   "answer": 0,
+   "explanation": "Otherwise it pays a move."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Optimal covering of DAGs with shared subexpressions is:",
+   "options": [
+    "NP-complete in general, so selectors split at shared nodes or duplicate cheap ones",
+    "Impossible",
+    "Linear time, like trees",
+    "Done by the register allocator"
+   ],
+   "answer": 0,
+   "explanation": "Proebsting's result."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Patterns add(_,_), add(shl(_,#),_) (LEA) and the shift, all cost 1. Minimum cost of add(shl(a,2),add(b,c))?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "LEA at the root plus one add for its hole."
+  }
+ ]
+}

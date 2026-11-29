@@ -126,11 +126,11 @@
      "type": "single",
      "prompt": "With atomicCAS(level, u, −1, d + 1)…",
      "options": [
-      "both append u",
       "exactly one gets −1 back and appends u",
+      "both append u",
       "neither appends"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -193,11 +193,11 @@
      "type": "single",
      "prompt": "What tells each thread which vertex its edges belong to?",
      "options": [
+      "Sorting",
       "An exclusive scan of degrees plus a binary search",
-      "Atomics",
-      "Sorting"
+      "Atomics"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -244,10 +244,10 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "Yes",
-      "No: atomic appends happen in timing order; levels are deterministic, queue order isn't"
+      "No: atomic appends happen in timing order; levels are deterministic, queue order isn't",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -274,11 +274,11 @@
      "type": "single",
      "prompt": "For a road network (diameter in thousands), the fix?",
      "options": [
-      "Bigger blocks",
       "Persistent kernel with a device-side work queue (or CUDA Graphs)",
-      "More levels"
+      "More levels",
+      "Bigger blocks"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

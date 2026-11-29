@@ -1,0 +1,91 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> bits per weight and the decode-time floor for weight-only quantised formats.</li>
+<li><strong>Implement</strong> an INT4 GEMV with packed nibbles, group scales and zero points, matching a reference to rounding.</li>
+<li><strong>Explain</strong> the dequantisation techniques (exponent-bias conversion, group-sum factoring, offline weight reordering) that keep the ALUs off the critical path.</li>
+<li><strong>Determine</strong> the batch size at which a weight-only quantised GEMM becomes compute-bound, and what the kernel must change there.</li>
+</ul>
+<p><strong>Prerequisites:</strong> floating point (11.5), GEMM tiling and tensor cores (Part 4), memory-bound fused operations (7.1), and block-scaled formats (13.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>At small batch, every generated token reads every weight once. Llama-3-70B in BF16 is 140 GB, 41.8 ms per token at 3.35 TB/s; in 4 bits with group scales it is about 36 GB and 10.9 ms. <strong>Weight-only quantisation</strong>, with weights in 4 bits and activations in 16, is how most models are served on GPUs without FP4 tensor cores, and it works only if the kernel turns 3.85 times fewer bytes into a token 3.85 times sooner. That's harder than it sounds: each 4-bit weight must be unpacked, converted and scaled before it can be multiplied, and an SM receives about 28 of them per cycle at full bandwidth. A kernel that spends five instructions per weight is limited by its ALUs, not by memory, and gives back most of the gain.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The format</h3>
+<p>Weights are quantised per <strong>group</strong>: G consecutive input channels of one output channel share a scale $s$ (usually FP16) and, in the <strong>asymmetric</strong> form, an integer zero point $z$. A 4-bit code $q \in \{0, \dots, 15\}$ stands for $w = (q - z)\, s$. The <strong>symmetric</strong> form reads $q$ as two's complement, $\{-8, \dots, 7\}$, and stands for $w = q\, s$. Two codes share a byte; the judged problem stores the even-indexed weight in the low nibble. With an FP16 scale and a 4-bit zero per group of 128, the cost is $4 + 20/128 = 4.16$ bits per weight. Methods such as GPTQ and AWQ differ in how they choose $q$, $s$ and $z$ to keep the model's outputs accurate; the kernel sees only the format.</p>
+<h3>The ALU budget</h3>
+<p>An H100 delivers 3.35 TB/s to 132 SMs at 1.83 GHz: 13.9 bytes, or 27.7 four-bit weights, per SM per cycle. The SM's 128 FP32 lanes therefore have about 4.6 operations to spend per weight before the ALUs, not memory, set the pace. A straightforward dequantisation (shift, mask, convert to float, subtract the zero, multiply by the scale, multiply by $x$ and accumulate) needs at least five, and integer-to-float conversion instructions also run at a fraction of the rate of ordinary arithmetic. Three techniques fix this:</p>
+<ul>
+<li><strong>Conversion by exponent bias.</strong> The FP16 bit pattern 0x6400 is 1024.0, and between 1024 and 2048 consecutive FP16 values differ by exactly 1. So OR-ing a 4-bit code into the low mantissa bits gives the FP16 value $1024 + q$ exactly, and subtracting $1024 + z$ gives $q - z$ without a conversion instruction. One 3-input logic instruction (<code>LOP3</code>) can place two codes into the two halves of a 32-bit register at once (mask with 0x000F000F, OR with 0x64006400), and paired FP16 instructions (<code>HSUB2</code>, <code>HFMA2</code>) then process two weights each.</li>
+<li><strong>Group-sum factoring.</strong> $\sum_{c \in g} (q_c - z)\, s\, x_c = s \left(\sum_{c \in g} q_c x_c - z \sum_{c \in g} x_c\right)$. The sums of $x$ per group are computed once per GEMV and shared by every row, so the inner loop is a dot product of raw codes with $x$, and the zero and scale cost one operation per group, not per weight.</li>
+<li><strong>Offline reordering.</strong> The weights are permuted once, when the model is loaded, so that each thread's 128-bit load holds exactly the codes it needs, in the order the bit tricks and the tensor-core fragments want. No shuffles through shared memory are needed at run time. Marlin's layout is the best-known example.</li>
+</ul>
+<h3>From GEMV to GEMM</h3>
+<p>With a batch of B tokens, each weight is used for $2B$ FLOPs, so the intensity is $2B$ FLOPs per half byte, $4B$ FLOPs per byte (activations are small at small B). H100's BF16 ridge is 989 / 3.35 ≈ 295 FLOPs per byte, so a 4-bit GEMM becomes compute-bound at B ≈ 74, against B ≈ 295 for BF16 weights. Below that, the kernel should look like a GEMV: split the work so every SM streams weights, with the batch's few columns kept in registers. Above it, it should look like a GEMM: dequantise each weight tile once into registers and feed the tensor cores, reusing the tile across the batch so the dequantisation is amortised. On Hopper the dequantised weights can be <code>wgmma</code>'s A operand straight from registers, with the activations as B in shared memory.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: bytes and the floor</h3>
+<p>Seventy billion weights: 140 GB in BF16 and 41.8 ms per token at 3.35 TB/s; at 4.16 bits, 36.4 GB and 10.9 ms. Halving the group size to 64 adds 0.16 bits (37.7 GB, 11.3 ms); a group of 32 costs 4.63 bits (40.5 GB, 12.1 ms). Smaller groups are more accurate and slightly slower.</p>
+<h3>Worked example 2: unpacking by hand</h3>
+<p>Bytes 0xB4 and 0x21 hold four weights: 0xB4's low nibble 4, its high nibble 11, then 1 and 2. With groups of 2, scales (0.5, 0.25), zeros (8, 0) and $x = (1, 2, 3, 4)$: group 0 gives $0.5 \cdot ((4 - 8) \cdot 1 + (11 - 8) \cdot 2) = 1.0$, group 1 gives $0.25 \cdot (1 \cdot 3 + 2 \cdot 4) = 2.75$, so $y = 3.75$. Read symmetrically, 11 is −5: group 0 is $0.5 \cdot (4 \cdot 1 - 5 \cdot 2) = -3.0$, and $y = -0.25$. These are the judged problem's samples.</p>
+<h3>Worked example 3: the conversion trick</h3>
+<p>The code 11 (binary 1011) OR 0x6400 is 0x640B, the FP16 value 1035.0. Subtracting 1032.0 (1024 + z for z = 8) gives 3.0 = 11 − 8, exactly. For a high nibble, mask with 0x00F0 instead: 0x64B0 is 1024 + 16 · 11 = 1200.0, and one fused multiply-add, 1200 × (1/16) − 72 = 3.0, undoes the shift and the bias together.</p>
+<h3>Worked example 4: the instruction count</h3>
+<p>Per pair of weights: one <code>LOP3</code> to build $1024 + q$ in both halves, one <code>HFMA2</code> (or <code>HSUB2</code>) to remove the bias, one <code>HFMA2</code> to multiply by $x$ and accumulate. That's 1.5 instructions per weight, within the 4.6 budget, leaving room for addresses and the occasional FP32 accumulation. With group-sum factoring, the bias subtraction for $z$ moves out of the loop entirely.</p>
+<h3>Worked example 5: where GEMV ends</h3>
+<p>At B = 8, the 4-bit GEMM's intensity is 32 FLOPs per byte, a ninth of the ridge: memory-bound, so it streams. At B = 128 it is 512 FLOPs per byte, compute-bound: now the dequantisation must be amortised over the tile's 128 columns, and a kernel that dequantises per column, as a GEMV does, would be ALU-bound.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>The wrong nibble order or packing.</strong> Formats differ (low first, high first, interleaved for a particular kernel), and the mismatch gives outputs of plausible magnitude that are wrong. Test with a matrix whose codes are 0, 1, …, 15 in order.</li>
+<li><strong>Forgetting the sign extension.</strong> In symmetric formats, codes 8 to 15 are −8 to −1. Treating them as positive gives large, systematic errors.</li>
+<li><strong>Mixing zero-point conventions.</strong> Some formats store $z$ as an integer, others store $z \cdot s$ in FP16 and compute $w = q s - zs$. Read the format's definition, not just its tensors.</li>
+<li><strong>Accumulating in FP16.</strong> Long dot products lose precision or overflow. Accumulate in FP32, at least across groups.</li>
+<li><strong>Dequantising in a separate kernel.</strong> Reading 0.5 bytes, writing 2 bytes and reading 2 bytes again per weight is 9 times the traffic of the fused kernel.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: dequantise in the loop</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>int4-gemv</em> below. Then (1) rewrite it with group-sum factoring (precompute the group sums of $x$, and apply $z$ and $s$ once per group) and check it agrees with your first version on the judged tests, (2) count the operations per weight in each version's inner loop and compare with the budget of 4.6, and (3) compute bits per weight, bytes and the decode floor at 3.35 TB/s for a 70-billion-parameter model with groups of 32, 64 and 128 (FP16 scales, 4-bit zeros).</p>
+<p><strong>Constraints.</strong> No GPU is needed; count operations as written, before any compiler optimisation.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes, and the factored version agrees to about 10⁻¹² relative.</li>
+<li>Your factored inner loop has about two operations per weight (unpack, multiply-add) plus one subtraction and one multiplication per group, against four or five per weight before.</li>
+<li>(3) gives 4.63, 4.31 and 4.16 bits; 40.5, 37.7 and 36.4 GB; 12.1, 11.3 and 10.9 ms.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Group-quantised INT4 stores codes two per byte with a scale (and in the asymmetric form an integer zero) per group of G input channels: $w = (q - z)s$ or, symmetric, $w = qs$ with $q$ sign-extended; about 4 + 20/G bits per weight. At small batch, time = weight bytes / bandwidth, and an H100 SM gets about 28 weights per cycle, leaving about 4.6 operations per weight. Stay within it by converting with the exponent-bias trick (0x6400 | q = 1024 + q) on pairs of FP16 values, factoring out zero and scale per group, and reordering weights offline. A 4-bit GEMM's intensity is about $4B$ FLOPs per byte, compute-bound past B ≈ 74 on H100; there, dequantise tiles once into registers and feed the tensor cores.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Bits per weight and the bandwidth floor computed first.</li>
+<li>Nibble order, sign and zero-point conventions confirmed against a known pattern.</li>
+<li>Instructions per weight within the ALU budget.</li>
+<li>FP32 accumulation.</li>
+<li>Kernel shape chosen by batch: streaming GEMV below the ridge, tensor-core GEMM above.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> E. Frantar, R. L. Castro, J. Chen, T. Hoefler, D. Alistarh, "MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models", PPoPP 2025.</li>
+<li><strong>Required:</strong> J. Lin et al., "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration", MLSys 2024.</li>
+<li><strong>Optional:</strong> E. Frantar, S. Ashkboos, T. Hoefler, D. Alistarh, "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers", ICLR 2023.</li>
+<li><strong>Optional:</strong> Y. Lin et al., "QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving", MLSys 2025.</li>
+</ul>
+</section>

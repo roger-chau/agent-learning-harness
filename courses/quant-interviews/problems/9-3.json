@@ -1,0 +1,106 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "TWAP costs",
+   "statement": "<p>Sell 200,000 shares over 4 days in daily slices. σ = 0.5 $/share/√day, η = 2×10⁻⁶, γ = 0, ε = $0.01. Risk-neutral (λ = 0).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected cost E ($)?",
+     "answer": 22000.0,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Standard deviation √V ($)?",
+     "answer": 93541.43,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "nⱼ = 50,000 each; E = εX + (η/τ)Σnⱼ².",
+    "V = σ²τΣxⱼ² with x = 150k, 100k, 50k, 0."
+   ],
+   "solution": "<p>E = 0.01·200,000 + 2×10⁻⁶·4·50,000² = $22,000; V = 0.25·(150k² + 100k² + 50k²) = 8.750e+09, √V = $93,541.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "With risk aversion",
+   "statement": "<p>Same order with λ = 4×10⁻⁶.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "κ per day?",
+     "answer": 0.693147,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Holdings after day 1?",
+     "answer": 98823.53,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Expected cost E ($)?",
+     "answer": 30135.64,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "cosh κ = 1 + λσ²/(2η)."
+   ],
+   "solution": "<p>cosh κ = 1 + 4×10⁻⁶·0.25/(4×10⁻⁶) = 1.25, κ = 0.6931; x₁ = 98,824; E = $30,136 and √V = $55,531.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Shortfall",
+   "statement": "<p>Decision price $80 for a 20,000-share sell. Fills: 12,000 at $79.90 and 6,000 at $79.70; the rest unfilled at a close of $79.00.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Execution cost ($)?",
+     "answer": 3000.0,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Opportunity cost ($)?",
+     "answer": 2000.0,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Total shortfall in basis points of the order's value?",
+     "answer": 31.25,
+     "unit": "bp",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Paper portfolio minus real portfolio."
+   ],
+   "solution": "<p>$3,000 + $2,000 = $5,000 on $1.6M: 31.25 bp.</p>"
+  }
+ ]
+}

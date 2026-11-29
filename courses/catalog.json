@@ -4,35 +4,64 @@
   "status": "available",
   "track": "GPU & compilers",
   "title": "GPUs from First Principles",
-  "summary": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain."
- },
- {
-  "slug": "interview-ready",
-  "status": "available",
-  "track": "Careers",
-  "title": "Interview Ready",
-  "summary": "Coding, systems, quant and behavioural interview preparation built on a method: six moves from brute force to optimal, invariants and proofs, with a Python/C++ judge, hidden tests and timed drills."
- },
- {
-  "slug": "build-a-tiny-gpu-kernel-compiler",
-  "status": "planned",
-  "track": "GPU & compilers",
-  "title": "Build a Tiny GPU Kernel Compiler",
-  "summary": "A mini Triton-like tile language compiled to a simulated GPU, one hardware concept at a time."
+  "summary": "How a GPU really works and how to make code fast on it: SIMT, memory, GEMM to tensor cores and a fused attention capstone, then all of PMPP, inside the SM, Hopper and Blackwell, inference kernels, and correctness and measurement.",
+  "card": [["Why throughput machines", "Part 0"], ["Memory and GEMM", "Parts 2–6"], ["All of PMPP", "Parts 10–11"], ["The SM, Hopper, Blackwell", "Parts 12–13"], ["Inference and rigour", "Parts 14–16"]]
  },
  {
   "slug": "gpu-compilers",
-  "status": "planned",
+  "status": "available",
   "track": "GPU & compilers",
   "title": "GPU Compilers from First Principles",
-  "summary": "IR, SSA, passes, register allocation, scheduling, NVPTX/AMDGPU lowering, MLIR and Triton internals."
+  "summary": "How CUDA, Triton and tile languages become SASS: divergence and reconvergence, memory and layouts, instruction selection, register allocation against occupancy, scheduling and software pipelining, tensor-core lowering, fusion, MLIR, ML graph compilers and autotuning.",
+  "card": [["The compilation stack", "Part 0"], ["Divergence and reconvergence", "Parts 1–2"], ["Layouts and instruction selection", "Parts 3–4"], ["Registers and scheduling", "Parts 5–6"], ["Tiles, tensor cores, MLIR", "Parts 7–12"]]
  },
  {
-  "slug": "quantitative-architecture",
+  "slug": "optimizing-compilers",
+  "status": "planned",
+  "track": "GPU & compilers",
+  "title": "Optimizing Compilers",
+  "summary": "Past the undergraduate course: dataflow and abstract interpretation, SSA, scalar and loop optimisation, dependence analysis and the polyhedral model, vectorisation, JIT compilers and compiler correctness.",
+  "card": [["Dataflow, rigorously", "Part 1"], ["SSA", "Part 2"], ["Scalar optimisation", "Part 3"], ["Loops and polyhedra", "Parts 5–6"], ["JITs and correctness", "Parts 7–9"]]
+ },
+ {
+  "slug": "coding-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Coding Interviews",
+  "summary": "Coding rounds and online assessments with a method: six moves from brute force to optimal, invariants and proofs, every major pattern, hard-OA techniques and practical rounds, on a Python/C++ judge with hidden tests.",
+  "card": [["The six-move method", "Part 0"], ["Arrays, stacks, search", "Parts 1–2"], ["Trees, graphs, DP", "Parts 3–7"], ["Hard-OA techniques", "Parts 8–10"], ["Practicals and OA 3", "Parts 11–12"]]
+ },
+ {
+  "slug": "systems-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Systems & Design Interviews",
+  "summary": "C++, operating systems and low latency, distributed-systems fundamentals, storage and networking internals, system and ML-systems design, and embedded and firmware rounds.",
+  "card": [["What systems rounds test", "Part 0"], ["C++, OS, low latency", "Parts 1–2"], ["System and ML design", "Parts 3–4"], ["Distributed systems", "Parts 5–6"], ["Casebook and embedded", "Parts 7–8"]]
+ },
+ {
+  "slug": "quant-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Quant Interviews",
+  "summary": "Probability, mental maths, trading games, statistics, stochastic calculus and the quant developer's toolkit, then linear algebra, market microstructure and research rounds.",
+  "card": [["The quant loop", "Part 0"], ["Probability", "Parts 1–2"], ["Mental maths and games", "Parts 3–4"], ["Statistics and pricing", "Parts 5–7"], ["Markets and research", "Parts 8–10"]]
+ },
+ {
+  "slug": "behavioural-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Behavioural Interviews & Offers",
+  "summary": "From résumé to signed offer: the search, a six-story bank mapped to every competency, project deep dives, then offers, compensation maths and negotiation.",
+  "card": [["The search", "Part 0"], ["Your story bank", "Part 1"], ["Competencies and conflict", "Part 1"], ["Offers and comp maths", "Part 2"], ["The mock", "Part 3"]]
+ },
+ {
+  "slug": "cpu-performance-engineering",
   "status": "planned",
   "track": "Companion",
-  "title": "Quantitative Computer Architecture",
-  "summary": "Companion to Hennessy & Patterson (7th ed.): performance equations, ILP, memory hierarchy, data-level parallelism."
+  "title": "CPU Performance Engineering",
+  "summary": "Companion to Hennessy & Patterson (7th ed.): performance equations, pipelines and out-of-order cores, branch prediction, caches and memory, SIMD, multicore coherence and consistency, measured on your own machine.",
+  "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and vectors", "Part 5"], ["Multicore", "Parts 6–7"]]
  },
  {
   "slug": "embedded-linux-yocto",

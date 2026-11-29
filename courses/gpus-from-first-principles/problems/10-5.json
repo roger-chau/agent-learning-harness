@@ -263,11 +263,11 @@
      "type": "single",
      "prompt": "Best lever?",
      "options": [
-      "Reorder the matrix (e.g. RCM) so columns cluster",
       "Use FP64",
-      "More threads"
+      "More threads",
+      "Reorder the matrix (e.g. RCM) so columns cluster"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -286,31 +286,31 @@
      "type": "single",
      "prompt": "Building a matrix incrementally from unordered (i, j, v) triples",
      "options": [
-      "COO",
+      "JDS",
       "ELL",
-      "JDS"
+      "COO"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Rows of almost identical length, GPU SpMV",
      "options": [
-      "ELL",
-      "COO"
+      "COO",
+      "ELL"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "General-purpose storage and SpMV",
      "options": [
-      "CSR",
-      "Dense"
+      "Dense",
+      "CSR"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [

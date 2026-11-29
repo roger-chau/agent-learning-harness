@@ -162,9 +162,9 @@
      "type": "single",
      "prompt": "A thread's start point is where the path crosses…",
      "options": [
-      "a row",
+      "the main diagonal",
       "the anti-diagonal i + j = k₀",
-      "the main diagonal"
+      "a row"
      ],
      "answer": 1
     }
@@ -185,11 +185,11 @@
      "type": "single",
      "prompt": "Why does the loop diverge?",
      "options": [
+      "Atomics",
       "Lanes take different branches (A or B) depending on data",
-      "Bank conflicts",
-      "Atomics"
+      "Bank conflicts"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -219,13 +219,13 @@
      "prompt": "Which conditions hold?",
      "options": [
       "i = 0 or j = n or A[i−1] ≤ B[j]",
-      "j = 0 or i = m or B[j−1] < A[i]",
       "A[i] = B[j]",
-      "i ≤ k"
+      "i ≤ k",
+      "j = 0 or i = m or B[j−1] < A[i]"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }
@@ -246,11 +246,11 @@
      "type": "single",
      "prompt": "What does the circular buffer avoid?",
      "options": [
-      "Bank conflicts",
       "Re-loading the unconsumed part of a tile from global memory",
+      "Bank conflicts",
       "Divergence"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -269,14 +269,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "SpMV with uneven rows (split non-zeros evenly)",
-      "BFS edge expansion (split edges evenly)",
       "Matrix transpose",
-      "Scan"
+      "SpMV with uneven rows (split non-zeros evenly)",
+      "Scan",
+      "BFS edge expansion (split edges evenly)"
      ],
      "answer": [
-      0,
-      1
+      1,
+      3
      ]
     }
    ],

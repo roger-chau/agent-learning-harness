@@ -1,0 +1,132 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Find</strong> every bridge and articulation point of an undirected graph in one $O(V+E)$ DFS, and prove the low-link criteria.</li>
+<li><strong>Handle</strong> parallel edges and disconnected graphs correctly (edge ids, not parent vertices).</li>
+<li><strong>Build</strong> the bridge tree (2-edge-connected components) and answer path questions on it.</li>
+<li><strong>Evaluate</strong> which of SCCs, bridges or articulation points a "single point of failure" question is really asking for.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 9.1 (discovery index and low-link), BFS/DFS on undirected graphs (4.1), union-find (4.4) for checking answers on small cases.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Which links, if cut, disconnect the network?" is the question behind data-centre topology reviews, power-grid planning and road closures. A <strong>bridge</strong> is an edge whose removal increases the number of connected components; an <strong>articulation point</strong> (cut vertex) is a vertex whose removal does. The brute force (remove each edge, recount components) is $O(E(V+E))$: at $10^5$ edges that's $10^{10}$, minutes instead of milliseconds. Interviews use the story directly (LeetCode 1192, "Critical Connections in a Network") or disguised: "minimum days to disconnect the island", "add one road to minimise the number of critical roads".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>The undirected DFS lemma.</strong> In a DFS of an undirected graph, every non-tree edge joins a vertex to one of its ancestors. There are no cross edges: if $u$ is discovered first and edge $u$–$v$ exists, then $v$ is discovered before $u$ finishes, so $v$ is in $u$'s subtree. This lemma is why one number per vertex is enough.</p>
+<p><strong>Low-link.</strong> With discovery index $\mathrm{idx}$, define $\mathrm{low}[v]$ as the smallest index reachable from $v$'s subtree using tree edges downward and at most one back edge, where the back edge may not be the tree edge we arrived by:</p>
+<p>$$\mathrm{low}[v]=\min\big(\mathrm{idx}[v],\ \min_{\text{back edges } v\text{–}w}\mathrm{idx}[w],\ \min_{\text{children } c}\mathrm{low}[c]\big).$$</p>
+<div class="callout key"><b>The two criteria</b>Tree edge $p$–$v$ ($p$ the parent) is a <strong>bridge</strong> iff $\mathrm{low}[v] &gt; \mathrm{idx}[p]$. A non-root vertex $p$ is an <strong>articulation point</strong> iff some child $v$ has $\mathrm{low}[v] \ge \mathrm{idx}[p]$. The root is an articulation point iff it has at least two DFS children.</div>
+<p><em>Proof of the bridge criterion.</em> Removing tree edge $p$–$v$ disconnects $v$'s subtree from the rest iff no edge leaves the subtree except $p$–$v$ itself. By the lemma, any other edge leaving the subtree is a back edge to a proper ancestor of $v$, i.e. to a vertex with index $\le \mathrm{idx}[p]$. Such an edge exists iff $\mathrm{low}[v] \le \mathrm{idx}[p]$. Non-tree edges are never bridges: each lies on a cycle with the tree path.</p>
+<p><em>Proof of the vertex criterion.</em> Removing $p$ separates child $v$'s subtree from $p$'s ancestors iff no back edge from that subtree reaches strictly above $p$, i.e. $\mathrm{low}[v]\ge\mathrm{idx}[p]$ (reaching $p$ itself doesn't help, since $p$ is gone). The root has no ancestors, but distinct children's subtrees can only connect through the root, by the lemma, so the root is a cut vertex exactly when it has two or more children.</p>
+<p><strong>Note the asymmetry:</strong> strict $&gt;$ for bridges, $\ge$ for articulation points. A cycle through $p$ makes $\mathrm{low}[v] = \mathrm{idx}[p]$: edge $p$–$v$ is then not a bridge, but $p$ can still be a cut vertex (two cycles sharing one vertex, a "bowtie").</p>
+<p><strong>Parallel edges.</strong> Two edges between $p$ and $v$ form a cycle, so neither is a bridge. If you skip "the edge to the parent vertex", you skip both copies and wrongly report a bridge. Skip the <em>edge id</em> you arrived by instead.</p>
+<p><strong>2-edge-connected components.</strong> Delete all bridges; the connected components that remain are the 2-edge-connected components. Contract each to a vertex; the bridges then form a forest, the <strong>bridge tree</strong>. Any path between two vertices crosses exactly the bridges on the tree path between their components, so "how many critical edges can one route be forced through" is the bridge tree's diameter.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Store edges with ids: <code>adj[u]</code> holds <code>(v, eid)</code>.</li>
+<li>Iterative DFS from every unvisited vertex, remembering the edge id used to enter each vertex.</li>
+<li>For a tree edge to child $c$, after $c$ finishes: <code>low[p] = min(low[p], low[c])</code>, then test the bridge and articulation criteria.</li>
+<li>For a non-tree edge (other than the entry edge) to an already visited $w$: <code>low[v] = min(low[v], idx[w])</code>. In an undirected graph that $w$ is always an ancestor or a descendant; a descendant's index is larger, so the update is harmless.</li>
+</ol>
+<pre><code>def bridges_and_cuts(n, edges):
+    adj = [[] for _ in range(n)]
+    for i, (u, v) in enumerate(edges):
+        adj[u].append((v, i)); adj[v].append((u, i))
+    idx = [-1] * n; low = [0] * n; t = 0
+    bridges, cut = [], set()
+    for root in range(n):
+        if idx[root] != -1: continue
+        idx[root] = low[root] = t; t += 1
+        children = 0
+        work = [(root, -1, 0)]                  # (vertex, entry edge id, next position)
+        while work:
+            v, pe, i = work[-1]
+            if i &lt; len(adj[v]):
+                work[-1] = (v, pe, i + 1)
+                w, eid = adj[v][i]
+                if eid == pe: continue          # don't reuse the edge we came in on
+                if idx[w] == -1:
+                    idx[w] = low[w] = t; t += 1
+                    if v == root: children += 1
+                    work.append((w, eid, 0))
+                else:
+                    low[v] = min(low[v], idx[w])
+            else:
+                work.pop()
+                if work:
+                    p = work[-1][0]
+                    low[p] = min(low[p], low[v])
+                    if low[v] &gt; idx[p]: bridges.append((p, v))
+                    if p != root and low[v] &gt;= idx[p]: cut.add(p)
+        if children &gt;= 2: cut.add(root)
+    return bridges, sorted(cut)</code></pre>
+<h3>Worked example 1: the bowtie</h3>
+<p>Edges 0–1, 1–2, 2–0, 2–3, 3–4, 4–2 (two triangles sharing vertex 2). DFS from 0: idx 0:0, 1:1, 2:2, then 3:3, 4:4. Back edge 4–2 gives low[4]=2; low[3]=2. Back edge 2–0 gives low[2]=0. Now test at each finish:</p>
+<ul>
+<li>Child 4 of 3: low[4]=2 &gt; idx[3]=3? No: not a bridge. low[4] ≥ idx[3]? No.</li>
+<li>Child 3 of 2: low[3]=2 &gt; 2? No: not a bridge. low[3]=2 ≥ idx[2]=2? <strong>Yes: 2 is an articulation point.</strong></li>
+<li>Child 2 of 1: low[2]=0 &gt; 1? No. 0 ≥ 1? No. Child 1 of root 0: root has one child, so 0 isn't a cut vertex.</li>
+</ul>
+<p>No bridges, one articulation point {2}. Removing vertex 2 leaves {0,1} and {3,4}.</p>
+<h3>Worked example 2: parallel edges</h3>
+<p>Edges e0: 0–1, e1: 0–1, e2: 1–2. Skipping by parent vertex, the DFS 0→1 (via e0) would ignore e1 and conclude low[1]=1 &gt; idx[0]=0: bridge, wrong. Skipping only edge id e0, it sees e1 as a back edge to 0: low[1]=0, not a bridge. Only e2 is a bridge (low[2]=2 &gt; idx[1]=1).</p>
+<h3>Worked example 3: the most bridges on one route</h3>
+<p>"You may choose start and end. Maximise the number of bridges your route is forced through." Find bridges, label 2-edge-connected components by a flood fill that never crosses a bridge, build the bridge tree, and return its diameter (two BFS passes: farthest node from any node, then farthest from that). For a path graph 0–1–2–3 every edge is a bridge, the bridge tree is the path, and the answer is 3. For a cycle the answer is 0.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Skipping the parent vertex instead of the parent edge.</strong> Symptom: parallel edges reported as bridges. Fix: store edge ids, skip only the entry edge's id.</li>
+<li><strong>Using $\ge$ for bridges or $&gt;$ for cut vertices.</strong> Symptom: edges on cycles reported as bridges, or bowtie centres missed. Test with the bowtie and a single triangle.</li>
+<li><strong>The root rule.</strong> Applying "child with low ≥ idx" to the root marks every root with a child as a cut vertex. Symptom: vertex 0 in every answer. The root is special: count its DFS children.</li>
+<li><strong>Disconnected input.</strong> Loop over all roots; an isolated vertex is never a cut vertex. A graph with $k$ components and no other structure has no bridges.</li>
+<li><strong>Directed graphs.</strong> These criteria are for undirected graphs only; the no-cross-edge lemma fails for directed DFS. For "removing which edge breaks strong connectivity" you need different techniques (dominators, or $O(E)$ checks per edge).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a network fragility report</h2>
+<p><strong>Brief.</strong> An operator gives you a link list for a regional network ($n\le 10^4$, $m \le 2\times 10^4$, possibly with duplicate links). Produce: the critical links, the critical routers, and the worst-case number of critical links one end-to-end route can be forced through.</p>
+<p><strong>Constraints.</strong> One iterative DFS for both bridges and cut vertices; edge ids for parallel links; $O(n+m)$.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>Hidden tests pass, including parallel edges, bowties, disconnected graphs and a 10⁴-vertex path.</td></tr>
+<tr><td>Proof</td><td>You can prove both criteria from the no-cross-edge lemma, including why bridges use $&gt;$ and cut vertices $\ge$.</td></tr>
+<tr><td>Modelling</td><td>For the third problem, you can explain why the answer is a tree diameter.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Undirected DFS has only tree and back edges, so low[v] (the smallest index reachable from v's subtree with one back edge, not reusing the entry edge) tells you everything. Bridge: tree edge p–v with low[v] &gt; idx[p]. Cut vertex: non-root p with a child v where low[v] ≥ idx[p]; root with two or more children. Skip the entry edge by id so parallel edges count as cycles. Removing bridges leaves 2-edge-connected components; contracting them gives the bridge tree, where routes cross exactly the bridges on tree paths.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Undirected? (Directed connectivity is 9.1.)</li>
+<li>Edge ids for the parent check; iterative DFS for deep graphs.</li>
+<li>Strict for bridges, non-strict for cut vertices, special case for the root.</li>
+<li>Loop over all components.</li>
+<li>Test: triangle (nothing), path (everything), bowtie (one cut vertex), two parallel edges (no bridge).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> CLRS (4th ed.), Problem 20-2, "Articulation points, bridges, and biconnected components" (work all parts).</li>
+<li><strong>Required:</strong> J. Hopcroft, R. Tarjan, "Algorithm 447: efficient algorithms for graph manipulation", <em>Communications of the ACM</em> 16(6), 1973 (biconnected components).</li>
+<li><strong>Optional:</strong> R. Tarjan, "A note on finding the bridges of a graph", <em>Information Processing Letters</em> 2(6), 1974.</li>
+<li><strong>Practice:</strong> LeetCode 1192 (Critical Connections in a Network), 1568 (Minimum Number of Days to Disconnect Island). Codeforces 1000E (We Need More Bosses). CSES: Necessary Roads, Necessary Cities.</li>
+</ul>
+</section>

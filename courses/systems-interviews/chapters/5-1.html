@@ -1,0 +1,98 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Compare</strong> single-leader, multi-leader and leaderless replication by write path, failure behaviour and the anomalies each permits.</li>
+<li><strong>Calculate</strong> quorum conditions ($W + R &gt; N$), fault tolerance, and the probability a quorum is available.</li>
+<li><strong>Define</strong> linearisability, sequential, causal and eventual consistency precisely, and classify a history against them.</li>
+<li><strong>Evaluate</strong> CAP and PACELC claims correctly instead of reciting them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the system design method and building blocks (3.1, 3.2). Basic probability (independent failures) helps.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every design answer that says "replicate the database" makes a promise about what readers can see. Users notice when the promise is weak: a comment that vanishes after posting (read-your-writes violated), a balance that goes backwards on refresh (monotonic reads violated), a reply that appears before the message it answers (causality violated). Interviewers probe exactly here: "what does a client see if it reads from a follower right after writing?" Engineers who can name the guarantee, the mechanism that provides it and its latency cost give answers that hold up under follow-up questions; vague "eventual consistency" answers don't.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Replication topologies.</strong></p>
+<ul>
+<li><strong>Single leader:</strong> all writes go to a leader, which streams its log to followers. Synchronous followers make a write durable on several machines before acknowledging, at the cost of latency and availability (a slow follower stalls writes); asynchronous followers lag. Failover must elect a new leader and can lose unreplicated writes.</li>
+<li><strong>Multi-leader:</strong> several nodes accept writes (often one per region) and replicate to each other. Writes are fast locally, but concurrent writes to the same item conflict and need resolution: last-writer-wins (loses data), merging (CRDTs), or application logic.</li>
+<li><strong>Leaderless (Dynamo-style):</strong> clients write to $W$ of $N$ replicas and read from $R$. If $W+R&gt;N$, every read quorum intersects every write quorum, so a read sees at least one copy of the latest acknowledged write (versioning picks it).</li>
+</ul>
+<p><strong>Quorum arithmetic.</strong> With $N$ replicas, writes tolerate $N-W$ unavailable replicas and reads $N-R$. Common choice: $N=3$, $W=R=2$: one failure tolerated for both. If each replica is independently up with probability $p$, a quorum of size $Q$ is available with probability $\sum_{k=Q}^{N}\binom{N}{k}p^k(1-p)^{N-k}$. Intersection is necessary, not sufficient, for strong guarantees: concurrent writes, sloppy quorums (writing to non-home replicas during failures) and clock-based conflict resolution can still return stale or lost data.</p>
+<p><strong>Consistency models</strong> (from strongest):</p>
+<ul>
+<li><strong>Linearisability:</strong> every operation appears to take effect atomically at some instant between its invocation and its response, consistent with real time. If write A finishes before read B starts, B sees A (or later). This is "behaves like one copy".</li>
+<li><strong>Sequential consistency:</strong> all operations appear in one total order consistent with each client's program order, but not necessarily with real time across clients.</li>
+<li><strong>Causal consistency:</strong> operations related by happens-before (5.5) are seen in that order by everyone; concurrent operations may be seen in different orders.</li>
+<li><strong>Eventual consistency:</strong> if writes stop, replicas converge. No promise about what you see meanwhile.</li>
+</ul>
+<p>Session guarantees (read-your-writes, monotonic reads, monotonic writes, writes-follow-reads) are client-centric slices of causal consistency, implementable cheaply: route a user's reads to the leader for a while after they write, or track the last version they saw.</p>
+<p><strong>CAP, stated correctly</strong> (Gilbert &amp; Lynch, 2002): when a network partition happens, a system cannot be both linearisable and available (every non-failed node answers every request). It says nothing about the normal, unpartitioned case. <strong>PACELC</strong> (Abadi, 2012) adds it: if Partitioned, choose Availability or Consistency; Else, choose Latency or Consistency. The second choice is the one you make every day: synchronous replication across regions costs a round trip on every write.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for "how do you replicate this?"</h3>
+<ol>
+<li>State the guarantee users need, per operation ("a user must see their own posts immediately; others may lag by seconds").</li>
+<li>Pick the topology: single leader unless writes must succeed in several regions during partitions.</li>
+<li>Choose sync or async per follower, and the quorum sizes, from the durability and availability targets.</li>
+<li>Name the anomaly that remains and how you mitigate it (session stickiness, version tokens).</li>
+<li>Quantify the latency cost: one extra round trip for synchronous cross-region replication.</li>
+</ol>
+<h3>Worked example 1: quorum availability</h3>
+<p>$N=5$, each replica up with probability $p=0.99$ independently. Majority quorum $Q=3$. Unavailable only if 3 or more are down: $P \approx \binom{5}{3}(0.01)^3 = 10\times10^{-6} = 10^{-5}$, so availability ≈ 99.999%. With $N=3$, $Q=2$: unavailable if 2+ down: $\binom{3}{2}(0.01)^2\approx 3\times10^{-4}$, about 99.97%. Two more replicas buy roughly 30× fewer outages (assuming independence, which rack- and zone-level failures violate; spread replicas across failure domains).</p>
+<h3>Worked example 2: is this history linearisable?</h3>
+<pre><code>client A:  write(x=1) [t=0 .. t=10]
+client B:                       read(x) → 0   [t=12 .. t=14]
+client C:            read(x) → 1  [t=5 .. t=8]</code></pre>
+<p>A's write finished at 10 and B's read started at 12, so linearisability requires B to see 1 (or a later value). B saw 0: not linearisable. It is sequentially consistent (order: B's read, A's write, C's read, which respects each client's own order). This is precisely what an async follower serving B produces.</p>
+<h3>Worked example 3: read-your-writes on a social app</h3>
+<p>Users read from followers with up to 2 s lag. Fix without making every read go to the leader: after a user writes, record the write's log position in their session; a follower serves that user only if it has applied at least that position, otherwise the read goes to the leader. Cost: a version check per read, and leader load only for users who just wrote.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>"CAP means pick two."</strong> Partitions aren't optional, so the real choice is during a partition: consistency or availability. And outside partitions, PACELC's latency-versus-consistency choice dominates. Say it that way.</li>
+<li><strong>Quorums as a guarantee of linearisability.</strong> $W+R&gt;N$ with last-writer-wins on wall-clock timestamps can still lose concurrent writes and return stale reads during concurrent operations. Linearisable quorum reads need extra steps (read repair before returning, as in ABD).</li>
+<li><strong>Async failover losing writes.</strong> Promoting a lagging follower discards acknowledged writes. If that's unacceptable, at least one synchronous follower (semi-synchronous replication) is needed.</li>
+<li><strong>Correlated failures.</strong> Availability maths assumes independence. Three replicas in one rack fail together. Place replicas in different racks and zones, and say so.</li>
+<li><strong>Edge case: clock-based conflict resolution.</strong> Last-writer-wins with skewed clocks can let an older write win. Use logical versions (5.5) or merge functions.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a replication plan</h2>
+<p><strong>Brief.</strong> A shopping-cart service runs in two regions. Product managers want carts never to lose items and to be writable even when the inter-region link is down. Write a one-page plan: topology, quorum or sync settings, the conflict-resolution rule for carts (hint: what does a union of items mean for deletes?), the anomalies users may still see, and the latency cost per write in normal operation.</p>
+<p><strong>Self-grading rubric.</strong> Names the CAP choice during a partition and the PACELC choice otherwise; gives numbers for write latency; handles add/remove conflicts explicitly (e.g. an observed-remove set); states which session guarantees hold.</p>
+<p>The problem set below checks the quantitative pieces.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Single leader: simple, conflict-free, failover can lose async writes. Multi-leader and leaderless: writes everywhere, at the price of conflict resolution. $W+R&gt;N$ makes quorums intersect; tolerance is $N-W$ for writes and $N-R$ for reads; availability is a binomial tail under independence. Linearisable means real-time single-copy behaviour; sequential drops real time; causal keeps only happens-before; eventual promises convergence. CAP is about partitions only; PACELC adds the everyday latency-versus-consistency trade.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Which guarantee, per operation?</li>
+<li>Topology, sync/async, quorum sizes, with failure domains.</li>
+<li>Remaining anomaly and its mitigation.</li>
+<li>Latency cost in normal operation.</li>
+<li>Conflict resolution that doesn't silently drop writes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 5 (Replication) and Chapter 9, "Linearizability".</li>
+<li><strong>Required:</strong> S. Gilbert, N. Lynch, "Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services", <em>SIGACT News</em> 33(2), 2002.</li>
+<li><strong>Optional:</strong> D. Abadi, "Consistency tradeoffs in modern distributed database system design", <em>IEEE Computer</em> 45(2), 2012 (PACELC).</li>
+<li><strong>Optional:</strong> D. Terry et al., "Session guarantees for weakly consistent replicated data", <em>PDIS</em> 1994.</li>
+</ul>
+</section>

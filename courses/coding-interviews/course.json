@@ -1,0 +1,2184 @@
+{
+ "title": "Coding Interviews",
+ "tagline": "Coding rounds and online assessments, solved with a method",
+ "description": "A university-grade course in the coding round. It trains a method, not memorised answers: the six moves from brute force to optimal, a bottleneck → technique table, and invariants and exchange arguments. Then come every major pattern, advanced graphs, hard-OA techniques and practical build-to-spec rounds. You solve hundreds of problems in Python or C++ against hidden tests, many of them timed.",
+ "chips": [
+  "Python & C++ judge",
+  "Hidden tests",
+  "Invariants and proofs",
+  "Timed OAs",
+  "Practical rounds",
+  "Mock interviews"
+ ],
+ "companions": [
+  {
+   "title": "Introduction to Algorithms (CLRS), 4th ed.",
+   "by": "Cormen, Leiserson, Rivest & Stein"
+  },
+  {
+   "title": "Algorithm Design",
+   "by": "Kleinberg & Tardos"
+  },
+  {
+   "title": "Elements of Programming Interviews",
+   "by": "Aziz, Lee & Prakash"
+  },
+  {
+   "title": "Competitive Programmer's Handbook",
+   "by": "Laaksonen"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "Pattern drills",
+   "runs": "Parts 1–10",
+   "summary": "Every pattern as signal → idea → invariant → template, drilled on judged problems with hidden tests."
+  },
+  {
+   "id": "B",
+   "title": "Timed online assessments",
+   "runs": "Parts 4, 8, 12",
+   "summary": "Three 90-minute OAs with partial credit per hidden test; the last one is at hard-OA level."
+  },
+  {
+   "id": "C",
+   "title": "The practical round",
+   "runs": "Part 11",
+   "summary": "An in-memory database with nested transactions, built to a written spec and judged only on inputs and expected outputs."
+  },
+  {
+   "id": "Capstone",
+   "title": "The final loop",
+   "runs": "Part 12",
+   "summary": "OA 3 and a mock interview scored against the rubric."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "The interview game and the method",
+   "summary": "How interviews are scored, complexity as a design tool, and the six-move method this course uses for every problem.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "How interviews work",
+     "summary": "The rubric, the 45-minute script, kinds of loop, and how to practise.",
+     "blocks": [
+      [
+       "What you're scored on",
+       "the rubric rows"
+      ],
+      [
+       "The 45-minute script",
+       "clarify to wrap-up"
+      ],
+      [
+       "Different loops",
+       "big tech, OAs, GPU teams, quant"
+      ],
+      [
+       "How to practise",
+       "struggle, then compare reasoning"
+      ],
+      [
+       "Reality",
+       "noise and volume"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-2",
+     "title": "Complexity you can defend",
+     "summary": "Constraints → target complexity, hidden costs, amortised arguments and lower bounds.",
+     "blocks": [
+      [
+       "Complexity as a design tool",
+       "the constraints table"
+      ],
+      [
+       "Counting honestly",
+       "hidden costs, recurrences"
+      ],
+      [
+       "Amortised analysis",
+       "the sentence that earns points"
+      ],
+      [
+       "Lower bounds",
+       "when to stop"
+      ],
+      [
+       "Reality",
+       "constants and caches"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-3",
+     "title": "The six-move method",
+     "summary": "Restate, examples, brute force, bottleneck, transformation, invariant and tests; the bottleneck → technique table.",
+     "blocks": [
+      [
+       "Why a method",
+       "transfer to unseen problems"
+      ],
+      [
+       "The six moves",
+       "from clarify to test"
+      ],
+      [
+       "Bottleneck → technique",
+       "the core table"
+      ],
+      [
+       "Invariants",
+       "right the first time"
+      ],
+      [
+       "Testing like an engineer",
+       "attack your own code"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Arrays: hashing, prefix sums, two pointers, sliding windows",
+   "summary": "The four patterns behind most array and string questions, each with its signal, invariant and proof.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Hash maps: trading space for time",
+     "summary": "Remember what you've seen, keyed by what you'll search for.",
+     "coding": [
+      "contains-duplicate",
+      "two-sum",
+      "group-anagrams",
+      "longest-consecutive",
+      "top-k-frequent"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "searching inside a loop"
+      ],
+      [
+       "The core idea",
+       "choose the key"
+      ],
+      [
+       "The invariant and template",
+       "query before insert"
+      ],
+      [
+       "A thinking trace",
+       "longest consecutive"
+      ],
+      [
+       "Traps and variations",
+       "keys, collisions, counters"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Prefix sums and difference arrays",
+     "summary": "Range questions in O(1), subarray conditions as conditions on two prefixes.",
+     "coding": [
+      "subarray-sum-k",
+      "product-except-self",
+      "range-sum-query",
+      "car-pooling"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "contiguous ranges"
+      ],
+      [
+       "The core idea",
+       "P[j+1] − P[i]"
+      ],
+      [
+       "The invariant and template",
+       "seed with zero"
+      ],
+      [
+       "A thinking trace",
+       "subarray sum equals k"
+      ],
+      [
+       "Traps and variations",
+       "overflow, 2-D, variants"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-3",
+     "title": "Two pointers",
+     "summary": "Discard a candidate per step, justified by an exchange argument.",
+     "coding": [
+      "valid-palindrome",
+      "three-sum",
+      "container-most-water",
+      "trapping-rain-water"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "sorted, or both ends"
+      ],
+      [
+       "The core idea",
+       "discard the useless"
+      ],
+      [
+       "The invariant and template",
+       "exchange arguments"
+      ],
+      [
+       "A thinking trace",
+       "container with most water"
+      ],
+      [
+       "Traps and variations",
+       "duplicates, fast/slow, flags"
+      ],
+      [
+       "Practice on LeetCode",
+       "7 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-4",
+     "title": "Sliding windows",
+     "summary": "Contiguous windows under a monotone condition, updated incrementally; monotonic deques.",
+     "coding": [
+      "longest-substring-no-repeat",
+      "longest-repeating-replacement",
+      "minimum-window-substring",
+      "sliding-window-maximum"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "contiguous + monotone"
+      ],
+      [
+       "The core idea",
+       "grow right, shrink left"
+      ],
+      [
+       "The invariant and template",
+       "amortised O(n)"
+      ],
+      [
+       "A thinking trace",
+       "minimum window substring"
+      ],
+      [
+       "Traps and variations",
+       "fixed windows, deques, exactly-k"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "Signals and proofs across the four array patterns."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Stacks and binary search",
+   "summary": "Stacks for nesting, monotonic stacks for next-greater questions, binary search on indices and on the answer.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Stacks",
+     "summary": "The most recent unfinished thing finishes first: brackets, expressions, nested decoding, stack design.",
+     "coding": [
+      "valid-parentheses",
+      "evaluate-rpn",
+      "min-stack",
+      "decode-string"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "innermost first"
+      ],
+      [
+       "The core idea",
+       "frames"
+      ],
+      [
+       "The invariant and template",
+       "push open, pop close"
+      ],
+      [
+       "A thinking trace",
+       "decode string"
+      ],
+      [
+       "Traps and variations",
+       "order, truncation, calculators"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Monotonic stacks",
+     "summary": "Next and previous greater or smaller in O(n), and the contribution technique.",
+     "coding": [
+      "daily-temperatures",
+      "next-greater-circular",
+      "largest-rectangle-histogram",
+      "sum-subarray-minimums"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "next greater, previous smaller"
+      ],
+      [
+       "The core idea",
+       "waiting elements"
+      ],
+      [
+       "The invariant and template",
+       "the four variants"
+      ],
+      [
+       "A thinking trace",
+       "sum of subarray minimums"
+      ],
+      [
+       "Traps and variations",
+       "indices, sentinels, ties"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Binary search on indices",
+     "summary": "One template for every boundary: the first true of a monotone predicate.",
+     "coding": [
+      "search-insert",
+      "search-rotated",
+      "find-min-rotated",
+      "search-2d-matrix"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "monotone predicates"
+      ],
+      [
+       "The core idea",
+       "first true, half-open"
+      ],
+      [
+       "The invariant and template",
+       "disguised sorted arrays"
+      ],
+      [
+       "A thinking trace",
+       "minimum of a rotated array"
+      ],
+      [
+       "Traps and variations",
+       "overflow, loops, duplicates"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-4",
+     "title": "Binary search on the answer",
+     "summary": "Turn \"minimise the maximum\" into a monotone yes/no check.",
+     "coding": [
+      "koko-bananas",
+      "ship-capacity",
+      "split-array-largest-sum",
+      "median-two-sorted"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "min-max, max-min"
+      ],
+      [
+       "The core idea",
+       "decide instead of optimise"
+      ],
+      [
+       "The invariant and template",
+       "range, check, monotone"
+      ],
+      [
+       "A thinking trace",
+       "split array largest sum"
+      ],
+      [
+       "Traps and variations",
+       "floats, max-min, partitions"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Stacks and binary search: signals and proofs."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Linked lists, trees and tries",
+   "summary": "Pointer rewiring, the recursive contract, traversal order and the BST range invariant, and tries for shared prefix work.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Linked lists",
+     "summary": "Save, rewire, advance: dummy heads, fast and slow pointers, reversal, LRU.",
+     "coding": [
+      "reverse-list",
+      "merge-two-sorted-lists",
+      "remove-nth-from-end",
+      "reorder-list",
+      "add-two-numbers"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "in place, one pass"
+      ],
+      [
+       "The core idea",
+       "never lose a pointer"
+      ],
+      [
+       "The invariant and template",
+       "reversal, middle, Floyd"
+      ],
+      [
+       "A thinking trace",
+       "reorder list"
+      ],
+      [
+       "Traps and variations",
+       "LRU, k-groups, random pointers"
+      ],
+      [
+       "Practice on LeetCode",
+       "11 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Tree recursion",
+     "summary": "State the contract, trust the recursion, and return one thing while recording another.",
+     "coding": [
+      "max-depth",
+      "invert-tree",
+      "tree-diameter",
+      "max-path-sum"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "answers from subtrees"
+      ],
+      [
+       "The core idea",
+       "the recursive contract"
+      ],
+      [
+       "The invariant and template",
+       "return one, record another"
+      ],
+      [
+       "A thinking trace",
+       "maximum path sum"
+      ],
+      [
+       "Traps and variations",
+       "leaves, depth limits, pairs"
+      ],
+      [
+       "Practice on LeetCode",
+       "12 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-3",
+     "title": "Traversals, BSTs and LCA",
+     "summary": "Order words pick the traversal; the BST property is a range; LCA and serialisation.",
+     "coding": [
+      "level-order",
+      "right-side-view",
+      "validate-bst",
+      "kth-smallest-bst",
+      "lowest-common-ancestor"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "order words"
+      ],
+      [
+       "The core idea",
+       "the BST range"
+      ],
+      [
+       "The invariant and template",
+       "BFS, iterative in-order, LCA"
+      ],
+      [
+       "A thinking trace",
+       "validate a BST"
+      ],
+      [
+       "Traps and variations",
+       "balance, construction, successors"
+      ],
+      [
+       "Practice on LeetCode",
+       "10 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-4",
+     "title": "Tries",
+     "summary": "Share prefix work: autocomplete, wildcard search, Word Search II and binary tries for XOR.",
+     "coding": [
+      "implement-trie",
+      "word-search-ii"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "many strings, prefixes"
+      ],
+      [
+       "The core idea",
+       "walk many words at once"
+      ],
+      [
+       "The invariant and template",
+       "insert, walk, binary trie"
+      ],
+      [
+       "A thinking trace",
+       "Word Search II"
+      ],
+      [
+       "Traps and variations",
+       "memory, wildcards, when not to"
+      ],
+      [
+       "Practice on LeetCode",
+       "7 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Lists, trees and tries: pick the tool and justify it."
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Graphs",
+   "summary": "Model the story as states and moves, then pick the search by the edge weights: BFS, topological order, Dijkstra, 0-1 BFS, Bellman–Ford, union-find and MSTs.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "BFS and DFS",
+     "summary": "Modelling states and moves; BFS for fewest steps, multi-source BFS, implicit graphs.",
+     "coding": [
+      "number-of-islands",
+      "rotting-oranges",
+      "shortest-path-binary-matrix",
+      "word-ladder"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "states and moves"
+      ],
+      [
+       "The core idea",
+       "BFS visits by distance"
+      ],
+      [
+       "The invariant and template",
+       "mark on enqueue"
+      ],
+      [
+       "A thinking trace",
+       "word ladder"
+      ],
+      [
+       "Traps and variations",
+       "state design, border inward"
+      ],
+      [
+       "Practice on LeetCode",
+       "11 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "Topological order",
+     "summary": "Dependencies: Kahn's algorithm, cycle detection, layers and critical paths.",
+     "coding": [
+      "course-schedule",
+      "course-order",
+      "parallel-courses",
+      "alien-dictionary"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "before, prerequisite"
+      ],
+      [
+       "The core idea",
+       "in-degree zero goes first"
+      ],
+      [
+       "The invariant and template",
+       "Kahn, edge direction"
+      ],
+      [
+       "A thinking trace",
+       "alien dictionary"
+      ],
+      [
+       "Traps and variations",
+       "DAG DP, scheduling"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-3",
+     "title": "Weighted shortest paths",
+     "summary": "Choose by the weights: Dijkstra, 0-1 BFS, Bellman–Ford with bounded edges, minimax paths.",
+     "coding": [
+      "network-delay-time",
+      "cheapest-flights-k-stops",
+      "path-minimum-effort",
+      "min-obstacles"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "pick by weights"
+      ],
+      [
+       "The core idea",
+       "settled is final"
+      ],
+      [
+       "The invariant and template",
+       "lazy deletion, deque, rounds"
+      ],
+      [
+       "A thinking trace",
+       "cheapest flights within k stops"
+      ],
+      [
+       "Traps and variations",
+       "copies, overflow, density"
+      ],
+      [
+       "Practice on LeetCode",
+       "7 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-4",
+     "title": "Union-find and MSTs",
+     "summary": "Merge groups and ask about membership; Kruskal, Prim and the cut property.",
+     "coding": [
+      "number-of-provinces",
+      "redundant-connection",
+      "equality-equations",
+      "min-cost-connect-points"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "merging groups"
+      ],
+      [
+       "The core idea",
+       "compression and size"
+      ],
+      [
+       "The invariant and template",
+       "DSU, Kruskal, Prim"
+      ],
+      [
+       "A thinking trace",
+       "equality equations"
+      ],
+      [
+       "Traps and variations",
+       "reverse time, weighted DSU"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Graphs: model the problem and choose the search."
+    },
+    {
+     "type": "exam",
+     "id": "oa-1",
+     "title": "Mock online assessment 1: Parts 1–4",
+     "summary": "90 minutes, three unseen coding problems, partial credit per hidden test.",
+     "blocks": [
+      [
+       "What this is",
+       "Parts 1–4, three problems"
+      ],
+      [
+       "How to run a timed assessment",
+       "plan, order, partial credit"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Heaps, intervals and greedy",
+   "summary": "Heaps for the best remaining option, two heaps and scheduling, interval sweeps, and greedy algorithms you can prove.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Heaps and top-k",
+     "summary": "Keep the best k by evicting the worst; k-way merge; selection by position or by value.",
+     "coding": [
+      "kth-largest",
+      "top-k-frequent-words",
+      "k-closest-points",
+      "kth-smallest-matrix"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "the k best, merge k"
+      ],
+      [
+       "The core idea",
+       "the heap holds what you evict"
+      ],
+      [
+       "The invariant and template",
+       "size-k heap, frontier"
+      ],
+      [
+       "A thinking trace",
+       "k-th smallest in a sorted matrix"
+      ],
+      [
+       "Traps and variations",
+       "ties, heapify, quickselect"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "Two heaps and scheduling",
+     "summary": "Running medians; unlock candidates by time, choose by a heap; bound-and-construct proofs.",
+     "coding": [
+      "median-finder",
+      "meeting-rooms-ii",
+      "task-scheduler",
+      "ipo"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "boundaries and availability"
+      ],
+      [
+       "The core idea",
+       "two halves; unlock, then choose"
+      ],
+      [
+       "The invariant and template",
+       "median, sweep + heap"
+      ],
+      [
+       "A thinking trace",
+       "task scheduler"
+      ],
+      [
+       "Traps and variations",
+       "lazy deletion, deadlines"
+      ],
+      [
+       "Practice on LeetCode",
+       "9 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-3",
+     "title": "Intervals and sweeps",
+     "summary": "Sort by start to merge, by end to select; events and difference arrays for overlaps.",
+     "coding": [
+      "merge-intervals",
+      "insert-interval",
+      "non-overlapping-intervals",
+      "interval-intersections"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "ranges"
+      ],
+      [
+       "The core idea",
+       "only the last one matters"
+      ],
+      [
+       "The invariant and template",
+       "merge, sweep, select"
+      ],
+      [
+       "A thinking trace",
+       "non-overlapping intervals"
+      ],
+      [
+       "Traps and variations",
+       "endpoints, arrows, weights"
+      ],
+      [
+       "Practice on LeetCode",
+       "7 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-4",
+     "title": "Greedy and exchange arguments",
+     "summary": "Propose rules, break them with tiny examples, prove the survivor.",
+     "coding": [
+      "jump-game-ii",
+      "gas-station",
+      "partition-labels",
+      "candy"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "a natural best move"
+      ],
+      [
+       "The core idea",
+       "three proof styles"
+      ],
+      [
+       "The invariant and template",
+       "the greedy workflow"
+      ],
+      [
+       "A thinking trace",
+       "gas station"
+      ],
+      [
+       "Traps and variations",
+       "known failures, stress tests"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Heaps, intervals and greedy: choose and justify."
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Dynamic programming I",
+   "summary": "The five questions (state, transition, base, order, answer) applied to 1-D, grid, knapsack and two-sequence DP.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "One-dimensional DP",
+     "summary": "The five questions; last-choice transitions; ending-at states and dominance.",
+     "coding": [
+      "house-robber",
+      "coin-change",
+      "word-break",
+      "longest-increasing-subsequence"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "substructure and overlap"
+      ],
+      [
+       "The core idea",
+       "the five questions"
+      ],
+      [
+       "The invariant and template",
+       "top-down and bottom-up"
+      ],
+      [
+       "A thinking trace",
+       "longest increasing subsequence"
+      ],
+      [
+       "Traps and variations",
+       "sentinels, depth, decode ways"
+      ],
+      [
+       "Practice on LeetCode",
+       "10 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Grid DP",
+     "summary": "DAG grids, anchored states, rolling rows, and solving backwards.",
+     "coding": [
+      "unique-paths-obstacles",
+      "min-path-sum",
+      "maximal-square",
+      "dungeon-game"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "one-directional moves"
+      ],
+      [
+       "The core idea",
+       "anchor, direction, memory"
+      ],
+      [
+       "The invariant and template",
+       "rolling rows"
+      ],
+      [
+       "A thinking trace",
+       "dungeon game"
+      ],
+      [
+       "Traps and variations",
+       "overflow, two walkers"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-3",
+     "title": "Knapsack",
+     "summary": "Items outside, capacity inside: loop direction and loop order decide the semantics.",
+     "coding": [
+      "partition-equal-subset",
+      "target-sum",
+      "coin-change-ii",
+      "ones-and-zeroes"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "items, capacity, subsets"
+      ],
+      [
+       "The core idea",
+       "direction and order"
+      ],
+      [
+       "The invariant and template",
+       "0/1, unbounded, bitset"
+      ],
+      [
+       "A thinking trace",
+       "target sum"
+      ],
+      [
+       "Traps and variations",
+       "bases, pseudo-polynomial"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-4",
+     "title": "Two-sequence DP",
+     "summary": "Prefix pairs and the last characters: LCS, edit distance, palindromes, counting.",
+     "coding": [
+      "longest-common-subsequence",
+      "edit-distance",
+      "longest-palindromic-subsequence",
+      "distinct-subsequences"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "aligning two sequences"
+      ],
+      [
+       "The core idea",
+       "diagonal, above, left"
+      ],
+      [
+       "The invariant and template",
+       "the recurrence table"
+      ],
+      [
+       "A thinking trace",
+       "edit distance"
+      ],
+      [
+       "Traps and variations",
+       "indices, substrings, regex"
+      ],
+      [
+       "Practice on LeetCode",
+       "10 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Dynamic programming I: design the state and justify it."
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Dynamic programming II and backtracking",
+   "summary": "Interval DP, bitmask DP, tree and digit DP, and backtracking with pruning.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Interval DP",
+     "summary": "Condition on the event that makes the two sides independent.",
+     "coding": [
+      "burst-balloons",
+      "min-cost-cut-stick",
+      "palindrome-min-cuts"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "merge, split, remove"
+      ],
+      [
+       "The core idea",
+       "the splitting event"
+      ],
+      [
+       "The invariant and template",
+       "by increasing length"
+      ],
+      [
+       "A thinking trace",
+       "burst balloons"
+      ],
+      [
+       "Traps and variations",
+       "order, endpoints, stacking"
+      ],
+      [
+       "Practice on LeetCode",
+       "9 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "Bitmask DP",
+     "summary": "Tiny n, sets of items: the future depends on the set, not the order.",
+     "coding": [
+      "shortest-path-all-nodes",
+      "partition-k-subsets",
+      "travelling-salesman"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "n ≤ 20"
+      ],
+      [
+       "The core idea",
+       "set, not order"
+      ],
+      [
+       "The invariant and template",
+       "Held–Karp shape"
+      ],
+      [
+       "A thinking trace",
+       "k equal-sum subsets"
+      ],
+      [
+       "Traps and variations",
+       "precedence, memory, 3ⁿ"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-3",
+     "title": "Tree DP and digit DP",
+     "summary": "Post-order tuples, rerooting, and counting numbers digit by digit.",
+     "coding": [
+      "sum-of-distances-in-tree",
+      "number-of-digit-one",
+      "distinct-digit-numbers"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "trees; counts up to 10¹⁸"
+      ],
+      [
+       "The core idea",
+       "rerooting; tight flags"
+      ],
+      [
+       "The invariant and template",
+       "post-order; go(i, tight)"
+      ],
+      [
+       "A thinking trace",
+       "sum of distances"
+      ],
+      [
+       "Traps and variations",
+       "depth, leading zeros"
+      ],
+      [
+       "Practice on LeetCode",
+       "9 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-4",
+     "title": "Backtracking",
+     "summary": "Choose, explore, un-choose: one decision per level, no duplicates, early pruning.",
+     "coding": [
+      "permutations-ii",
+      "combination-sum-ii",
+      "n-queens-ii",
+      "word-search"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "all solutions; puzzles"
+      ],
+      [
+       "The core idea",
+       "decision, duplicates, pruning"
+      ],
+      [
+       "The invariant and template",
+       "restore exactly"
+      ],
+      [
+       "A thinking trace",
+       "combination sum II"
+      ],
+      [
+       "Traps and variations",
+       "snapshots, sudoku, Catalan"
+      ],
+      [
+       "Practice on LeetCode",
+       "12 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Advanced DP and search: pick the state and the order."
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Advanced data structures and algorithms",
+   "summary": "Segment and Fenwick trees; strings (KMP, Z, rolling hash); bit manipulation; and maths that replaces algorithms: counting and combinatorics, modular arithmetic, fast exponentiation and matrix powers, number theory.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Range queries: Fenwick and segment trees",
+     "summary": "O(log n) updates and queries over ranges; coordinate compression.",
+     "coding": [
+      "range-sum-updates",
+      "count-smaller-after-self",
+      "range-add-range-min"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "updates + range queries"
+      ],
+      [
+       "The core idea",
+       "power-of-two blocks"
+      ],
+      [
+       "The invariant and template",
+       "BIT, iterative segment tree"
+      ],
+      [
+       "A thinking trace",
+       "count smaller after self"
+      ],
+      [
+       "Traps and variations",
+       "indexing, lazy, offline"
+      ],
+      [
+       "Practice on LeetCode",
+       "7 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "String algorithms",
+     "summary": "Prefix function, Z-function, rolling hashes and the concatenation trick.",
+     "coding": [
+      "kmp-find",
+      "shortest-palindrome",
+      "longest-duplicate-substring"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "repeated substring comparisons"
+      ],
+      [
+       "The core idea",
+       "borders and hashes"
+      ],
+      [
+       "The invariant and template",
+       "pi, rolling hash, period"
+      ],
+      [
+       "A thinking trace",
+       "shortest palindrome"
+      ],
+      [
+       "Traps and variations",
+       "collisions, built-ins"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-3",
+     "title": "Bit manipulation",
+     "summary": "Think per bit: XOR as addition mod 2, counters mod k, lowest-bit tricks.",
+     "coding": [
+      "single-number-ii",
+      "counting-bits",
+      "subarray-xor-k"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "O(1) space, XOR, masks"
+      ],
+      [
+       "The core idea",
+       "per-bit arithmetic"
+      ],
+      [
+       "The invariant and template",
+       "the identity table"
+      ],
+      [
+       "A thinking trace",
+       "single number II"
+      ],
+      [
+       "Traps and variations",
+       "precedence, signs"
+      ],
+      [
+       "Practice on LeetCode",
+       "10 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-4",
+     "title": "Counting and combinatorics",
+     "summary": "Binomials, stars and bars, inclusion–exclusion, Catalan, modular inverses: formulas that replace DP.",
+     "coding": [
+      "ncr-mod",
+      "grid-paths-blocked",
+      "unique-bsts"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "how many ways, mod p"
+      ],
+      [
+       "The core idea",
+       "the counting toolbox"
+      ],
+      [
+       "The invariant and template",
+       "factorials and inverses"
+      ],
+      [
+       "A thinking trace",
+       "paths around blocks"
+      ],
+      [
+       "Traps and variations",
+       "symmetry, sequences, reflection"
+      ],
+      [
+       "Practice on LeetCode",
+       "8 problems"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-5",
+     "title": "Fast exponentiation and number theory",
+     "summary": "Repeated squaring, matrix powers for recurrences, gcd, sieves, counting with inclusion–exclusion.",
+     "coding": [
+      "fibonacci-huge",
+      "count-primes",
+      "nth-magical-number"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "n up to 10¹⁸"
+      ],
+      [
+       "The core idea",
+       "squaring halves the exponent"
+      ],
+      [
+       "The invariant and template",
+       "power, gcd, sieve"
+      ],
+      [
+       "A thinking trace",
+       "n-th magical number"
+      ],
+      [
+       "Traps and variations",
+       "overflow, inverses, cycles"
+      ],
+      [
+       "Practice on LeetCode",
+       "9 problems"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Advanced structures, strings, bits and maths: recognise the tool."
+    },
+    {
+     "type": "exam",
+     "id": "oa-2",
+     "title": "Mock online assessment 2: Parts 1–8",
+     "summary": "90 minutes, three unseen coding problems across all of Parts 1–8.",
+     "blocks": [
+      [
+       "What this is",
+       "Parts 1–8, three problems"
+      ],
+      [
+       "How to run a timed assessment",
+       "plan, order, partial credit"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Advanced graphs",
+   "summary": "Strongly connected components and 2-SAT, bridges and articulation points, Euler paths, and matching and flow: the graph tools hard OAs and quant firms reach for.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "9-1",
+     "title": "Strongly connected components and 2-SAT",
+     "summary": "Tarjan and Kosaraju, the condensation DAG, and satisfiability of two-literal clauses.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "cycles in dependency graphs"
+      ],
+      [
+       "First principles",
+       "low-links, condensation, 2-SAT"
+      ],
+      [
+       "Execution",
+       "iterative Tarjan, four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "finished components, depth, encoding"
+      ],
+      [
+       "Lab",
+       "a dependency analyser"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS §20.5, Tarjan 1972"
+      ]
+     ],
+     "coding": [
+      "count-scc",
+      "scc-max-coins",
+      "two-sat"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-2",
+     "title": "Bridges, articulation points and biconnectivity",
+     "summary": "Low-link values: which edges and vertices disconnect a network.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "single points of failure"
+      ],
+      [
+       "First principles",
+       "no cross edges, two criteria"
+      ],
+      [
+       "Execution",
+       "one DFS, three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "parallel edges, the root, > vs ≥"
+      ],
+      [
+       "Lab",
+       "a network fragility report"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Problem 20-2"
+      ]
+     ],
+     "coding": [
+      "critical-connections",
+      "articulation-points",
+      "max-bosses"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-3",
+     "title": "Euler paths and circuits",
+     "summary": "Degree conditions and Hierholzer's algorithm; itineraries and de Bruijn sequences.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "edges, not vertices"
+      ],
+      [
+       "First principles",
+       "degree conditions, Hierholzer, de Bruijn"
+      ],
+      [
+       "Execution",
+       "iterative Hierholzer, three traces"
+      ],
+      [
+       "Pitfalls",
+       "post-order, start vertex, pop(0)"
+      ],
+      [
+       "Lab",
+       "a sequencing engine"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Problem 20-3"
+      ]
+     ],
+     "coding": [
+      "reconstruct-itinerary",
+      "valid-arrangement-pairs",
+      "crack-the-safe"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-4",
+     "title": "Matching and maximum flow",
+     "summary": "Augmenting paths, max-flow min-cut, Dinic, and the problems that reduce to them.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "assign, route, separate"
+      ],
+      [
+       "First principles",
+       "residuals, cuts, Dinic, reductions"
+      ],
+      [
+       "Execution",
+       "Dinic, three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "reverse edges, splitting, infinity"
+      ],
+      [
+       "Lab",
+       "an allocation service"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CLRS Ch. 24–25, K&T Ch. 7"
+      ]
+     ],
+     "coding": [
+      "max-flow",
+      "max-bipartite-matching",
+      "project-selection"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p9-checkpoint",
+     "title": "Part 9 checkpoint",
+     "summary": "Advanced graphs: recognise the structure and prove the algorithm."
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "n": 10,
+   "title": "Hard-OA techniques",
+   "summary": "When the obvious DP is a factor of n too slow: monotonic-queue DP, divide-and-conquer and convex-hull optimisations, meet in the middle and bitsets, and offline query processing.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "10-1",
+     "title": "Monotonic-queue DP",
+     "summary": "Sliding-window minima inside a recurrence: O(nk) to O(n).",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "O(nk) to O(n)"
+      ],
+      [
+       "First principles",
+       "dominance, the deque invariant"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "window bounds, ordering, separability"
+      ],
+      [
+       "Lab",
+       "a route planner"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Laaksonen, CLRS §16.3"
+      ]
+     ],
+     "coding": [
+      "jump-game-vi",
+      "constrained-subsequence-sum",
+      "shortest-subarray-at-least-k"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-2",
+     "title": "Divide-and-conquer DP and the convex hull trick",
+     "summary": "Monotone optima and lines: O(n²) transitions in O(n log n).",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "O(kn²) partition DP"
+      ],
+      [
+       "First principles",
+       "quadrangle inequality, hulls, Knuth"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "precision, order, shared optima"
+      ],
+      [
+       "Lab",
+       "three schedulers"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yao 1980, cp-algorithms"
+      ]
+     ],
+     "coding": [
+      "frog-cht",
+      "min-square-partition",
+      "merge-piles-knuth"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-3",
+     "title": "Meet in the middle and bitsets",
+     "summary": "2ⁿ to 2ⁿᐟ², and 64 states per machine word.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "let the constraints choose"
+      ],
+      [
+       "First principles",
+       "halves, pairing, bitsets"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "empty set, memory, neighbours"
+      ],
+      [
+       "Lab",
+       "a portfolio picker"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Horowitz–Sahni 1974"
+      ]
+     ],
+     "coding": [
+      "closest-subset-sum",
+      "min-diff-equal-halves",
+      "distinct-subset-sums"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-4",
+     "title": "Offline queries and square-root decomposition",
+     "summary": "Sort the queries, not the data: sweeps, blocks and Mo's order.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "offline is allowed"
+      ],
+      [
+       "First principles",
+       "last occurrences, thresholds, Mo's"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "order, ties, block size"
+      ],
+      [
+       "Lab",
+       "an analytics query engine"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Laaksonen, cp-algorithms"
+      ]
+     ],
+     "coding": [
+      "distinct-in-ranges",
+      "edge-limited-paths",
+      "range-max-frequency"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p10-checkpoint",
+     "title": "Part 10 checkpoint",
+     "summary": "Hard-OA techniques: spot the speed-up and justify it."
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "n": 11,
+   "title": "Practical rounds",
+   "summary": "Rounds that look like real work: design a data structure to an API, build to a growing spec in 60 minutes, write iterators and streaming code, and review or debug someone else's code.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "11-1",
+     "title": "Design a data structure",
+     "summary": "LRU, LFU, time-based stores and snapshot arrays: the API is the spec.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "invariants across methods"
+      ],
+      [
+       "First principles",
+       "LRU, LFU, versioned values"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "out-of-sync structures, capacity 0"
+      ],
+      [
+       "Lab",
+       "a caching layer"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Shah et al. 2010"
+      ]
+     ],
+     "coding": [
+      "lru-cache",
+      "lfu-cache",
+      "time-map",
+      "snapshot-array"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-2",
+     "title": "Build to a spec: an in-memory database",
+     "summary": "A key-value store with nested transactions, judged on inputs and expected outputs.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the practical round"
+      ],
+      [
+       "First principles",
+       "the spec, undo logs, derived state"
+      ],
+      [
+       "Execution",
+       "three worked transcripts"
+      ],
+      [
+       "Pitfalls",
+       "drifting counts, boundaries"
+      ],
+      [
+       "Lab",
+       "Project C: the record store"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 7"
+      ]
+     ],
+     "coding": [
+      "kvdb-level-1",
+      "kvdb-level-2",
+      "kvdb-level-3",
+      "kvdb-level-4"
+     ],
+     "coding_pass": 0.5
+    },
+    {
+     "type": "chapter",
+     "id": "11-3",
+     "title": "Iterators and streaming APIs",
+     "summary": "Lazy iteration, merging streams and windowed state with bounded memory.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "inputs that don't fit"
+      ],
+      [
+       "First principles",
+       "the contract, stacks, windows, suffixes"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "eager, lying has_next, boundaries"
+      ],
+      [
+       "Lab",
+       "a log-processing toolkit"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Aho–Corasick 1975"
+      ]
+     ],
+     "coding": [
+      "nested-iterator",
+      "hit-counter",
+      "stream-checker"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-4",
+     "title": "Code review and debugging rounds",
+     "summary": "Read unfamiliar code, find the bug from symptoms, and fix it without breaking anything else.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "method over guessing"
+      ],
+      [
+       "First principles",
+       "infection chains, bug families, review order"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "symptom patches, many edits"
+      ],
+      [
+       "Lab",
+       "four bug reports"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Zeller, delta debugging"
+      ]
+     ],
+     "coding": [
+      "fix-lower-bound",
+      "fix-merge-intervals",
+      "fix-dijkstra",
+      "fix-sliding-window"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p11-checkpoint",
+     "title": "Part 11 checkpoint",
+     "summary": "Practical rounds: specs, invariants and debugging discipline."
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "n": 12,
+   "title": "The final loop",
+   "summary": "A hard online assessment over Parts 9–11, then a mock interview scored against the rubric.",
+   "items": [
+    {
+     "type": "exam",
+     "id": "oa-3",
+     "title": "Mock online assessment 3: hard",
+     "summary": "90 minutes, three hard unseen problems from Parts 9–11, partial credit per hidden test.",
+     "blocks": [
+      [
+       "What this is",
+       "Parts 9–11, three problems"
+      ],
+      [
+       "How to run a hard assessment",
+       "triage, brute force, constraints"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "mock-coding",
+     "title": "Mock interview: coding",
+     "summary": "A 45-minute coding round with an AI interviewer, scored against a rubric.",
+     "mock": {
+      "kind": "coding",
+      "label": "coding round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "10 problems"
+      ],
+      [
+       "After each mock",
+       "improve and repeat"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

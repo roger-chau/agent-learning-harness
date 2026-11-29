@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Grid DP is valid when…",
+   "options": [
+    "the grid is square",
+    "any moves",
+    "moves form a DAG (e.g. right/down)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Maximal square's transition:",
+   "options": [
+    "max of the neighbours",
+    "up + left",
+    "1 + min(up, left, diagonal)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "When a forward state needs two competing numbers…",
+   "options": [
+    "add more loops",
+    "try the backward direction",
+    "use a heap"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Rolling one row needs…",
+   "options": [
+    "care with update order (and saving the diagonal if needed)",
+    "recursion",
+    "two full tables"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Padding the table helps by…",
+   "options": [
+    "sorting",
+    "saving memory",
+    "removing boundary checks"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

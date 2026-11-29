@@ -1,0 +1,101 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> a portfolio's variance from a covariance matrix and split it into per-asset contributions that sum to the whole.</li>
+<li><strong>Interpret</strong> the eigendecomposition of a covariance matrix: what each principal portfolio is, its variance, and what the first components of equity and yield-curve data mean.</li>
+<li><strong>Build</strong> and use a factor model Σ = BFBᵀ + D: count its parameters, separate factor from specific risk, and neutralise exposures.</li>
+<li><strong>Diagnose</strong> when estimated components are noise, using the Marchenko–Pastur bounds.</li>
+</ul>
+<p><strong>Prerequisites:</strong> matrix multiplication and transposes, the variance of a sum, and regression (5.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every risk system, hedge and portfolio optimiser starts from a covariance matrix. A book that looks diversified across 200 names can be one bet on the market factor; a long–short portfolio that is neutral to the market can still be heavily exposed to momentum. Statistical arbitrage desks trade the residuals left after removing the first principal components, and fixed-income desks hedge level, slope and curvature rather than individual bonds. Interviewers ask "what is the first principal component of stock returns?", "how many parameters does a covariance matrix of 3,000 stocks have?" and "how much of this portfolio's risk comes from this position?". Getting these wrong means underestimating risk exactly when correlations rise.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Covariance and portfolio variance</h3>
+<p>For returns $r \in \mathbb{R}^N$ the covariance matrix has entries $\Sigma_{ij} = \operatorname{Cov}(r_i, r_j)$. For weights $w$, the portfolio return is $w^\top r$, so</p>
+<p>$$\sigma_p^2 = \operatorname{Var}(w^\top r) = w^\top \Sigma w = \sum_{i,j} w_i w_j \Sigma_{ij}.$$</p>
+<p>Because a variance can't be negative, $\Sigma$ is symmetric positive semi-definite. The correlation matrix is $R = D_\sigma^{-1}\Sigma D_\sigma^{-1}$ with $D_\sigma$ the diagonal of volatilities.</p>
+<h3>Risk contributions</h3>
+<p>$\sigma_p$ is homogeneous of degree 1 in $w$ (doubling every position doubles the risk), so Euler's theorem gives $\sigma_p = \sum_i w_i\,\partial\sigma_p/\partial w_i$ with $\partial\sigma_p/\partial w_i = (\Sigma w)_i/\sigma_p$, the <strong>marginal contribution</strong>. Asset $i$'s share of variance is</p>
+<p>$$c_i = \frac{w_i(\Sigma w)_i}{\sigma_p^2}, \qquad \sum_i c_i = 1.$$</p>
+<p>A hedge has $c_i &lt; 0$. Risk parity chooses $w$ so that all $c_i$ are equal.</p>
+<h3>Eigendecomposition: principal portfolios</h3>
+<p>The spectral theorem writes $\Sigma = Q\Lambda Q^\top$ with orthonormal eigenvectors $q_k$ (the columns of $Q$) and eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge 0$. Read each $q_k$ as a portfolio (normalised to unit length, not unit sum): its variance is $q_k^\top \Sigma q_k = \lambda_k$, and different $q_k$ are uncorrelated. Total variance $\operatorname{tr}\Sigma = \sum_k \lambda_k$, so component $k$ "explains" $\lambda_k/\sum_j \lambda_j$. That is principal component analysis (PCA).</p>
+<p>The <strong>equal-correlation</strong> model makes this concrete: $N$ assets with volatility $\sigma$ and pairwise correlation $\rho$ have $\Sigma = \sigma^2[(1-\rho)I + \rho\mathbf{1}\mathbf{1}^\top]$. Its top eigenvector is $\mathbf{1}/\sqrt N$ (the equal-weighted "market") with $\lambda_1 = \sigma^2(1 + (N-1)\rho)$; the other $N-1$ eigenvalues are all $\sigma^2(1-\rho)$. The market explains $(1+(N-1)\rho)/N \to \rho$ of the variance, and an equal-weighted portfolio's variance is $\sigma^2(\rho + (1-\rho)/N)$: diversification removes the $(1-\rho)/N$ part but never goes below $\rho\sigma^2$.</p>
+<p>In real equity data the first component has loadings of one sign (the market), and the next ones look like sectors or styles. For government bond yields, three components (level, slope and curvature) explain about 95% or more of the variation (Litterman and Scheinkman, 1991).</p>
+<h3>Factor models</h3>
+<p>A factor model writes $r = Bf + \varepsilon$: $K$ factor returns $f$ with covariance $F$, exposures $B$ ($N\times K$), and specific returns $\varepsilon$, uncorrelated with each other and with $f$, with variances $D$. Then</p>
+<p>$$\Sigma = BFB^\top + \operatorname{diag}(D).$$</p>
+<p>A full covariance matrix has $N(N+1)/2$ parameters: 4.5 million for 3,000 stocks. A 50-factor model has $NK + K(K+1)/2 + N \approx 154{,}000$. Portfolio risk splits cleanly: with factor exposures $x = B^\top w$, factor variance is $x^\top F x$ and specific variance $\sum_i D_i w_i^2$. Hedging means choosing positions that set chosen components of $x$ to zero. Factor models come in three kinds: <em>fundamental</em> (industries and styles with known exposures, factor returns estimated each day by cross-sectional regression), <em>statistical</em> (factors from PCA) and <em>macroeconomic</em> (observed series such as rates or oil, exposures from time-series regressions).</p>
+<h3>When components are noise</h3>
+<p>With $T$ observations of $N$ uncorrelated unit-variance series, sample correlation eigenvalues don't all equal 1: for $q = N/T \le 1$ they spread over $[(1-\sqrt q)^2, (1+\sqrt q)^2]$ (the Marchenko–Pastur law). With $N = 500$ stocks and $T = 1{,}000$ days, pure noise produces eigenvalues from 0.09 to 2.91, so only components above about 2.9 are distinguishable from noise (Laloux et al., 1999).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>Write the portfolio as weights $w$ and get $\Sigma$, directly or as $BFB^\top + D$.</li>
+<li>Compute $\Sigma w$ (through the factors, without forming $\Sigma$), then $\sigma_p^2 = w^\top\Sigma w$ and the contributions $c_i$.</li>
+<li>Split into factor and specific variance; list the largest factor exposures.</li>
+<li>For PCA, report eigenvalues as fractions of the total, compare them with the noise band, and interpret only those above it.</li>
+</ol>
+<h3>Worked example 1: two assets</h3>
+<p>$\sigma_1 = 20\%$, $\sigma_2 = 30\%$, $\rho = 0.5$, weights 60% and 40%. $\Sigma w = (0.6\cdot0.04 + 0.4\cdot0.03,\ 0.6\cdot0.03 + 0.4\cdot0.09) = (0.036, 0.054)$ (the covariance is $0.5 \cdot 0.2 \cdot 0.3 = 0.03$). $\sigma_p^2 = 0.6\cdot0.036 + 0.4\cdot0.054 = 0.0432$, so $\sigma_p = 20.8\%$. Contributions: $0.0216/0.0432 = 50\%$ and $0.0216/0.0432 = 50\%$: the 40% position carries half the risk.</p>
+<h3>Worked example 2: eigenvalues of a correlation matrix</h3>
+<p>For two assets with correlation $\rho$, $R = \begin{pmatrix}1&amp;\rho\\\rho&amp;1\end{pmatrix}$ has eigenvalues $1 \pm \rho$ with eigenvectors $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$. At $\rho = 0.6$: 1.6 and 0.4, so the "sum" portfolio explains 80% and the spread 20%. For 100 assets with $\rho = 0.3$: $\lambda_1 = 1 + 99 \cdot 0.3 = 30.7$, which is 30.7% of the total of 100; the equal-weighted volatility floor is $\sigma\sqrt{0.3 + 0.7/100} = 0.554\sigma$.</p>
+<h3>Worked example 3: a two-factor model</h3>
+<p>Exposures $B = \begin{pmatrix}1.2&amp;0\\0.8&amp;1\\1&amp;-0.5\end{pmatrix}$, $F = \begin{pmatrix}2&amp;0.3\\0.3&amp;1\end{pmatrix}$, $D = (1.5, 2, 1)$, $w = (0.5, 0.3, 0.2)$, in daily %² units.</p>
+<ul>
+<li>Exposures $x = B^\top w = (1.04, 0.2)$; $Fx = (2.14, 0.512)$; factor variance $x^\top Fx = 2.328$.</li>
+<li>Specific variance $1.5\cdot0.25 + 2\cdot0.09 + 1\cdot0.04 = 0.595$; total 2.923, so $\sigma_p = 1.71\%$, of which factor 1.53% and specific 0.77%.</li>
+<li>$\Sigma w = B(Fx) + D\circ w = (3.318, 2.824, 2.084)$; contributions $0.5\cdot3.318/2.923 = 56.8\%$, 29.0% and 14.3%.</li>
+</ul>
+<p>The judged problem <em>factor-risk</em> below asks you to implement exactly this for hundreds of assets.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Treating every component as signal.</strong> Compare eigenvalues with the Marchenko–Pastur band before interpreting the tenth component.</li>
+<li><strong>Eigenvector signs and scaling.</strong> Signs are arbitrary and eigenvectors have unit length, not unit sum. Rescale before calling one a tradable portfolio, and fix a sign convention before comparing across dates.</li>
+<li><strong>Covariance PCA on mixed volatilities.</strong> High-volatility assets dominate the first components. Use the correlation matrix when you want co-movement rather than size.</li>
+<li><strong>Reading contributions as weights.</strong> A small position in a volatile, correlated asset can carry most of the risk; a negative contribution marks a hedge.</li>
+<li><strong>Calm-period estimates.</strong> Correlations rise in sell-offs, the first eigenvalue grows, and diversification shrinks just when it's needed. Stress the model with crisis-period correlations.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: risk from a factor model</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>factor-risk</em> below to its specification. Then answer on paper: in worked example 3, how much of factor 1 would you short (as a pure factor portfolio) to make the portfolio's factor-1 exposure zero, and what are the new total and specific volatilities?</p>
+<p><strong>Self-grading rubric.</strong> The problem passes, including the 400-asset test within the time limit (it's O(NK + K²), not O(N²)). For the hedge: shorting 1.04 units of the factor-1 portfolio leaves $x = (0, 0.2)$, factor variance $0.04$, specific variance unchanged at 0.595, total $0.635$ and $\sigma_p \approx 0.80\%$; you can explain why the specific risk didn't move.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> $\sigma_p^2 = w^\top\Sigma w$; marginal risk $(\Sigma w)_i/\sigma_p$; variance shares $c_i = w_i(\Sigma w)_i/\sigma_p^2$ sum to 1. $\Sigma = Q\Lambda Q^\top$: eigenvectors are uncorrelated portfolios with variances $\lambda_k$; fraction explained $\lambda_k/\sum\lambda$. Equal correlation: $\lambda_1 = \sigma^2(1+(N-1)\rho)$, the rest $\sigma^2(1-\rho)$, diversification floor $\rho\sigma^2$. Factor model $\Sigma = BFB^\top + D$: $NK + K(K+1)/2 + N$ parameters; factor variance $x^\top Fx$ with $x = B^\top w$, specific $\sum D_iw_i^2$. Noise eigenvalues fill $[(1-\sqrt{N/T})^2, (1+\sqrt{N/T})^2]$.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Contributions computed, not just weights.</li>
+<li>Factor versus specific risk separated; largest exposures listed.</li>
+<li>PCA on correlations unless size matters; eigenvalues compared with the noise band.</li>
+<li>Never form $N\times N$ matrices you can push vectors through instead.</li>
+<li>Stress with crisis correlations.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Grinold, R. Kahn, <em>Active Portfolio Management</em>, 2nd ed., Chapter 3 (risk).</li>
+<li><strong>Required:</strong> L. Laloux, P. Cizeau, J.-P. Bouchaud, M. Potters, "Noise Dressing of Financial Correlation Matrices", <em>Physical Review Letters</em>, 1999.</li>
+<li><strong>Optional:</strong> R. Litterman, J. Scheinkman, "Common Factors Affecting Bond Returns", <em>Journal of Fixed Income</em>, 1991.</li>
+<li><strong>Optional:</strong> M. Avellaneda, J.-H. Lee, "Statistical Arbitrage in the US Equities Market", <em>Quantitative Finance</em>, 2010.</li>
+</ul>
+</section>

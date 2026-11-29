@@ -1,0 +1,137 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Estimate</strong> active series, samples per second and storage for a metrics platform, and find the label that will blow up its cardinality.</li>
+<li><strong>Calculate</strong> the compressed size of a time-series block under Gorilla's delta-of-delta and XOR encodings.</li>
+<li><strong>Aggregate</strong> correctly: merge histograms or sketches instead of averaging percentiles, and design rollups that keep later queries correct.</li>
+<li><strong>Design</strong> a log and trace pipeline: collection, buffering, indexing, sampling, retention and backpressure.</li>
+</ul>
+<p><strong>Prerequisites:</strong> estimation (3.1), partitioning (5.3), LSM-trees (6.1), and what a quantile is.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Telemetry is often the biggest data pipeline a company runs: every request produces log lines, spans and metric increments, so observability volume tends to grow faster than business data, and its bill with it. Two failure patterns recur. A single label carrying an unbounded value (a user id, a request id, a full URL) multiplies the number of time series until the metrics backend runs out of memory, typically during an incident, when everyone opens dashboards at once. And wrong aggregation, most often averaging per-host p99s, produces confident numbers that are simply false, so SLO reports and capacity decisions rest on fiction. "Design a metrics and alerting system" and "design a logging system" are standard interview prompts; the interviewer is looking for these numbers and these traps.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The data model and cardinality</h3>
+<p>A <strong>time series</strong> is identified by a metric name plus a set of label key–value pairs, for example <code>http_requests_total{service="cart", endpoint="/add", status="200", instance="10.0.3.7"}</code>; each <strong>sample</strong> is a (timestamp, float64) pair. The <strong>cardinality</strong> of a metric is its number of distinct label sets. Its upper bound is the product of the labels' cardinalities; real counts are lower because labels correlate (an instance belongs to one service). With scrape interval $\Delta$, ingestion is</p>
+<p>$$\text{samples/s} = \frac{\text{active series}}{\Delta}.$$</p>
+<p>Metric types matter for aggregation. <strong>Counters</strong> only increase (resetting on restart), and are queried as rates. <strong>Gauges</strong> go up and down. <strong>Histograms</strong> count observations into fixed buckets, producing one series per bucket plus a sum and a count. <strong>Summaries</strong> compute quantiles inside each client; those cannot be combined across clients.</p>
+<p>Every label multiplies: a histogram with 12 buckets costs 14 series per label set, and adding a <code>user_id</code> label with a million values multiplies everything by up to a million. Unbounded identifiers belong in logs and traces; a metric can point at an example trace through an <em>exemplar</em> without becoming a series per request.</p>
+
+<h3>Storage: an append-mostly engine</h3>
+<p>Writes arrive in time order and reads concentrate on the last few hours, so time-series databases (Gorilla, Prometheus, M3, VictoriaMetrics) keep recent samples per series in memory in compressed chunks, protect them with a write-ahead log, and flush immutable blocks (for example two hours each) to disk or object storage, where a compactor merges and downsamples them. It's an LSM-tree specialised for time. An <strong>inverted index</strong> maps each label pair to a sorted posting list of series ids, so a selector like <code>{service="cart", status=~"5.."}</code> is an intersection of posting lists, and its cost grows with cardinality.</p>
+
+<h3>Gorilla compression</h3>
+<p>A raw sample is 16 bytes. Gorilla (Pelkonen et al., 2015) exploits two regularities. <strong>Timestamps</strong> are nearly periodic, so it stores the <em>delta of deltas</em> $D = (t_i - t_{i-1}) - (t_{i-1} - t_{i-2})$, which is usually 0:</p>
+<ul>
+<li>$D = 0$: one bit <code>0</code>.</li>
+<li>$-63 \le D \le 64$: <code>10</code> plus 7 bits; $-255 \le D \le 256$: <code>110</code> plus 9 bits; $-2047 \le D \le 2048$: <code>1110</code> plus 12 bits; otherwise <code>1111</code> plus 32 bits.</li>
+</ul>
+<p><strong>Values</strong> change slowly, so consecutive doubles share their sign, exponent and leading mantissa bits. Gorilla XORs each value with the previous one. A zero XOR (same value) costs one bit <code>0</code>. Otherwise it writes <code>1</code>, and then either <code>0</code> plus the bits inside the previous value's window of meaningful bits (if the new XOR's leading and trailing zeros are at least the window's), or <code>1</code>, a 5-bit leading-zero count, a 6-bit length, and the meaningful bits, which become the new window. The first timestamp is stored as a 14-bit offset from the block header and the first value raw in 64 bits. On Facebook's production data the paper reports 1.37 bytes per sample, about 12× smaller than raw. Prometheus uses the same value encoding with wider timestamp buckets, because its timestamps are in milliseconds.</p>
+
+<h3>Quantiles don't average</h3>
+<p>The p99 of a union of request sets is not the mean, the weighted mean or the maximum of the parts' p99s: quantiles are not linear in the data. What does combine is a <strong>mergeable summary</strong>: fixed-bucket histograms merge by adding counts, and sketches such as t-digest, HDR histograms and DDSketch merge by design. From a merged histogram, a quantile is estimated by finding the bucket containing rank $qN$ and interpolating linearly inside it, so the error is bounded by that bucket's width. Put bucket boundaries near the thresholds you alert on. DDSketch uses logarithmic buckets $\gamma^{k}$ with $\gamma = (1+\alpha)/(1-\alpha)$, which guarantees relative error at most $\alpha$ for every quantile.</p>
+
+<h3>Rollups and retention</h3>
+<p>Old data is queried at coarse resolution, so it's downsampled: for example raw 10-second samples for 15 days, 5-minute rollups for a year. A rollup must keep <strong>min, max, sum and count</strong>: sum and count reproduce correctly weighted averages at any coarser level, and min and max preserve spikes that an average erases. A stored average or a per-window p99 can't be combined later. Histograms roll up by adding counts.</p>
+
+<h3>Collection, logs and traces</h3>
+<p><strong>Pull</strong> (the server scrapes each target) makes a dead target visible as a failed scrape and keeps targets ignorant of the backend, but needs service discovery and network reachability. <strong>Push</strong> (agents send to collectors) works through NAT and for short-lived jobs, but needs backpressure and makes silence ambiguous. Large systems put a durable queue such as Kafka between collection and storage to absorb bursts and replay after outages.</p>
+<p><strong>Logs</strong> are bulkier. A full-text inverted index (Elasticsearch, OpenSearch) answers arbitrary searches quickly but costs CPU at ingest and an index that can approach the size of the data. Indexing only a few low-cardinality labels and scanning compressed chunks in object storage at query time (Loki's approach) is far cheaper when queries are "this service, this hour". Compression of text logs is typically 5–10×. <strong>Sampling</strong> keeps all errors and a fraction of the rest, chosen by a hash of the trace id so that whole requests are kept or dropped together.</p>
+<p><strong>Traces</strong> are trees of spans sharing a trace id (Dapper, 2010). <em>Head-based</em> sampling decides at the root span: cheap, but it drops most rare errors before anyone knows they're errors. <em>Tail-based</em> sampling buffers all spans of a trace in collectors (routed by trace id) and decides when the trace completes, keeping errors and slow traces; the cost is memory and stateful routing.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples and the design</h2>
+<h3>Worked example 1: cardinality and ingest</h3>
+<p>A latency histogram with 10 buckets plus <code>+Inf</code>, <code>_sum</code> and <code>_count</code> (13 series per label set), labelled by service (30 services), endpoint (20 per service), status class (5) and instance (40 per service):</p>
+<ul>
+<li>Label sets: $30 \times 20 \times 5 \times 40 = 120{,}000$; series: $120{,}000 \times 13 = 1.56$ million.</li>
+<li>At a 15-second scrape interval: $1.56\times10^6 / 15 = 104{,}000$ samples/s for one metric.</li>
+<li>Add <code>customer_id</code> with 50,000 values: up to $7.8\times10^{10}$ series. The fix is not a bigger cluster; it's moving the identifier to logs or exemplars.</li>
+</ul>
+
+<h3>Worked example 2: a Gorilla block by hand</h3>
+<p>Block header 0; samples at 10, 25, 40, 55, 71 s with values 0.5, 0.5, 0.5, 0.75, 0.75.</p>
+<ul>
+<li>Sample 0: 14 bits (offset 10) + 64 bits (0.5 raw) = 78.</li>
+<li>Sample 1: deltas 15 and 10, $D = 5$ → 9 bits; value unchanged → 1 bit. Running total 88.</li>
+<li>Sample 2: $D = 15 - 15 = 0$ → 1; unchanged → 1. Total 90.</li>
+<li>Sample 3: $D = 0$ → 1. Value: 0.5 is <code>0x3FE0000000000000</code> and 0.75 is <code>0x3FE8000000000000</code>; the XOR is $2^{51}$: 12 leading zeros, 51 trailing, 1 meaningful bit. There's no window yet, so the cost is 2 + 5 + 6 + 1 = 14, and the window becomes (12, 51). Total 105.</li>
+<li>Sample 4: deltas 16 and 15, $D = 1$ → 9; unchanged → 1. Total <strong>115 bits</strong>.</li>
+</ul>
+<p>Short blocks are dominated by the first sample. A two-hour block of a gauge scraped exactly every 15 s that never changes (480 samples, first one 15 s after the header) costs $78 + 479 \times 2 = 1{,}036$ bits, about 0.27 bytes per sample. The judged problem <em>gorilla-bits</em> below makes you implement this cost model exactly.</p>
+
+<h3>Worked example 3: the averaging fallacy</h3>
+<p>Buckets (ms): ≤10, ≤20, ≤50, ≤100, ≤200, ≤500, ≤1000, overflow. Host A served 100,000 requests with counts 60,000 / 35,000 / 4,000 / 900 / 100 / 0 / 0 / 0; host B served 1,000 with 0 / 0 / 0 / 100 / 300 / 400 / 200 / 0.</p>
+<ul>
+<li>Host A's p99: rank 99,000 falls exactly at the top of the ≤50 bucket → 50 ms. Host B's p99: rank 990 lies in the ≤1000 bucket, 190 of its 200 → $500 + 500 \times 190/200 = 975$ ms.</li>
+<li>Average of p99s: 512.5 ms.</li>
+<li>Merged: 101,000 requests, rank 99,990. Cumulative counts reach 99,000 at ≤50 and 100,000 at ≤100, so $50 + 50 \times 990/1000 = 99.5$ ms.</li>
+</ul>
+<p>The average overstates the fleet's p99 fivefold; with other mixes it understates it. Only the merged histogram is meaningful. The judged problem <em>histogram-quantile</em> implements this estimator.</p>
+
+<h3>The design: a metrics platform</h3>
+<p><strong>Requirements.</strong> 20,000 hosts, about 500 series each (10 million active series), 10-second resolution, 15 days of raw data and a year of 5-minute rollups, alert evaluation every 30 s, dashboards over the last hour in under a second.</p>
+<p><strong>Estimates.</strong> $10^7/10 = 10^6$ samples/s. At about 1.4 bytes/sample that's 1.4 MB/s, 121 GB/day, 1.8 TB for 15 days; with replication factor 3, about 5.4 TB. One rollup point per series per 5 minutes is 30× fewer points than raw; at 4 values each (min, max, sum, count) that's $10^7 \times 4 / 300 \approx 133{,}000$ values/s, 7.5× fewer values than raw. The in-memory head (two hours) holds 720 samples per series, about 1 KB compressed, plus a few KB of labels and index per series: tens of GB in total, so it's sharded.</p>
+<p><strong>Architecture.</strong></p>
+<ol>
+<li>Agents scrape local targets and remote-write batches to a gateway that enforces per-tenant series limits (new series over the limit are rejected and counted).</li>
+<li>The gateway writes to Kafka, partitioned by a hash of the series' labels, so each series has one ordered stream.</li>
+<li>Ingesters consume partitions, keep the head block in memory behind a WAL, replicate each series to 3 ingesters, and flush two-hour blocks to object storage.</li>
+<li>A compactor merges blocks, builds the index for each block, and writes rollups.</li>
+<li>Queriers fan out to ingesters for recent data and to store gateways for old blocks; a query frontend splits long ranges by day and caches results aligned to step boundaries.</li>
+<li>The rule evaluator runs alerts against the queriers; an alert manager deduplicates, groups and routes notifications. Alert on symptoms (SLO error-budget burn rate), not on every cause.</li>
+</ol>
+<p><strong>Failure modes.</strong> An ingester dies: replicas serve its series, and the WAL replays on restart. A cardinality explosion: the gateway's limits contain it to one tenant, and a top-labels report finds the culprit. Kafka lag during an incident: queries show a freshness watermark rather than silently wrong "zero" values. The monitoring system's own health is watched by a separate, minimal meta-monitoring system.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Unbounded labels.</strong> Symptom: ingester memory grows without traffic growth; series churn is high. Diagnose with a top-cardinality report per metric and label. Fix: drop or hash the label at the gateway, move the identifier to logs or exemplars, and enforce per-tenant limits.</li>
+<li><strong>Averaging percentiles.</strong> Symptom: a fleet p99 that doesn't match user reports. Fix: export histograms or mergeable sketches and compute quantiles after merging. Client-side summaries can't be fixed after the fact.</li>
+<li><strong>Rolling up averages only.</strong> Symptom: last month's spikes have vanished from the dashboards. Fix: keep min, max, sum and count.</li>
+<li><strong>Rates across counter resets.</strong> A restart resets a counter to 0; naive differences go negative. Rate functions must detect a decrease and treat it as a reset.</li>
+<li><strong>Unbounded log ingestion.</strong> One service in a crash loop emits 100× its normal logs and starves everyone. Fix: per-source rate limits at the agent or pipeline, drop or sample debug logs first, and buffer to disk at the agent with a bounded size.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: implement and design</h2>
+<p><strong>Brief.</strong> First, implement the two judged problems below to their specifications. Then design a logging and tracing platform for 3,000 services emitting 2 million log lines/s at 400 bytes average, with 30 days searchable, a year archived, and incident queries (one service, last 6 hours) answered in under 5 seconds. Cover estimates (ingest bandwidth, daily volume before and after compression, index size), the pipeline from agent to store, the index choice, sampling and PII redaction, retention tiers and their cost, backpressure when the store slows down, and a log storm from one service.</p>
+<p><strong>Constraints.</strong> State every assumption as a number. Name the component you'd use at each stage and the property you need from it.</p>
+<p><strong>Self-grading rubric.</strong> Both problems pass. Ingest is 800 MB/s (about 69 TB/day raw) and your compressed and index sizes follow from a stated ratio. Sampling keeps every error and whole traces. Backpressure is bounded at every stage, and the storm case has a concrete limit. Retention tiers have a monthly storage figure.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Series = metric × label set; cardinality multiplies, so unbounded identifiers stay out of labels. Samples/s = active series ÷ scrape interval; storage = samples/s × bytes/sample × retention × replication, with Gorilla giving about 1.4 bytes/sample through delta-of-delta timestamps and XOR-encoded values. Time-series stores are LSM-like: in-memory head with a WAL, immutable time blocks, compaction and downsampling, and an inverted index over labels. Quantiles don't average: merge histograms or sketches, then interpolate within a bucket. Rollups keep min, max, sum and count. Logs: label index plus chunk scans is cheap, full-text indexing is fast and expensive; sample by trace id, keep all errors. Traces: tail-based sampling keeps the interesting ones.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Series count from label cardinalities, with the worst label named.</li>
+<li>Samples/s, bytes/sample, retention tiers, replication.</li>
+<li>Queue between collection and storage; per-tenant limits.</li>
+<li>Histograms or sketches for latency; no averaged percentiles.</li>
+<li>Rollups with min, max, sum, count.</li>
+<li>Log index choice justified by the query pattern; sampling by trace id.</li>
+<li>Meta-monitoring and freshness indicators.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Pelkonen et al., "Gorilla: A Fast, Scalable, In-Memory Time Series Database", VLDB 2015, Sections 4–4.1.</li>
+<li><strong>Required:</strong> A. Xu, S. Lam, <em>System Design Interview</em>, Vol. 2, Chapter 5 (Metrics monitoring and alerting system).</li>
+<li><strong>Optional:</strong> C. Masson, J. Rim, H. K. Lee, "DDSketch: A Fast and Fully-Mergeable Quantile Sketch with Relative-Error Guarantees", VLDB 2019.</li>
+<li><strong>Optional:</strong> B. Sigelman et al., "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure", Google Technical Report, 2010.</li>
+<li><strong>Optional:</strong> B. Beyer et al. (eds.), <em>Site Reliability Engineering</em>, Chapter 6 (Monitoring distributed systems).</li>
+<li><strong>Optional:</strong> Prometheus documentation, "Histograms and summaries".</li>
+</ul>
+</section>

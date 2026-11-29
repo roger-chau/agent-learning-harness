@@ -1,0 +1,76 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A loop has 6 memory ops and 1 memory unit, 4 ALU ops and 2 ALU units. ResMII?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "max(⌈6/1⌉, ⌈4/2⌉)."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A dependence cycle has total latency 7 and total distance 2. Its bound on II?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "⌈7/2⌉."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "How is a candidate II tested against the recurrences?",
+   "options": [
+    "II ≥ the number of ops",
+    "No positive cycle in the graph with weights lat − II·distance",
+    "II divides the trip count",
+    "II ≥ the largest latency"
+   ],
+   "answer": 1,
+   "explanation": "A longest-path check."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A value lives 10 cycles in a loop pipelined at II = 3. How many registers (versions) does modulo variable expansion need?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "⌈10/3⌉."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "N = 100 iterations, II = 4, schedule length 30. Approximate pipelined time in cycles?",
+   "answer": 426,
+   "tolerance": 0,
+   "explanation": "(N − 1)·II + L."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A reduction with one accumulator is bound by the add's latency. The fix:",
+   "options": [
+    "More ALUs",
+    "Several independent accumulators, combined at the end",
+    "A larger II",
+    "Unrolling without renaming"
+   ],
+   "answer": 1,
+   "explanation": "Raising the recurrence's distance lowers its bound."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "What is the tile-level counterpart of modulo variable expansion in a GEMM main loop?",
+   "options": [
+    "Ping-pong scheduling",
+    "A larger tile",
+    "Extra shared-memory stages (buffers) in flight",
+    "More registers per thread"
+   ],
+   "answer": 2,
+   "explanation": "Each stage in flight needs its own buffer."
+  }
+ ]
+}

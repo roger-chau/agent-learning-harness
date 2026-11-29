@@ -1,0 +1,116 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Wavefronts by layout",
+   "statement": "<p>A warp reads column 0 of a 64 × 64 BF16 tile (128-byte rows); lane l reads row l.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Wavefronts with no swizzle?",
+     "answer": 32,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With the 64-byte swizzle?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "With the 128-byte swizzle?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "The 64-byte swizzle XORs the chunk index with the row mod 4; the 128-byte one with the row mod 8.",
+    "Count lanes per bank with distinct words."
+   ],
+   "solution": "<p>32, 8 and 4: each doubling of the swizzle span halves the conflict. The 128-byte swizzle still leaves 4 lanes per bank (rows l, l + 8, l + 16, l + 24), because it permutes 16-byte chunks and these 2-byte reads share a word position.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Sizing TMA stages",
+   "statement": "<p>An FP8 GEMM on an H100 (8,192 dense FP8 FLOPs per cycle per SM) uses a 128 × 256 output tile and K slices of 128, both operands K-major. A CTA may use 227 KB (232,448 bytes) of shared memory and needs 32 KB for the epilogue.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes per stage (A box plus B box)?",
+     "answer": 49152,
+     "unit": "bytes",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Largest number of stages that fits?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Bytes per cycle per SM the stages must supply to keep the tensor cores busy?",
+     "answer": 48.0,
+     "unit": "B/cycle",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "The inner box dimension is 128 one-byte elements: exactly the 128-byte swizzle span.",
+    "A slice is 2 · 128 · 256 · 128 FLOPs."
+   ],
+   "solution": "<p>16,384 + 32,768 = 49,152 bytes; (232,448 − 32,768) / 49,152 = 4.06, so 4 stages; each slice takes 8,388,608 / 8,192 = 1,024 cycles, so 48 bytes per cycle, the same as BF16 with K slices of 64.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A cluster reduction",
+   "statement": "<p>A cluster of 8 CTAs splits K eight ways for one 128 × 128 FP32 output tile; each CTA ends with a 64 KB partial in shared memory and owns 1/8 of the output rows.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "KB each CTA reads from its peers over DSMEM?",
+     "answer": 56.0,
+     "unit": "KB",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "KB of partials written to global memory if the reduction goes through a global workspace instead?",
+     "answer": 512,
+     "unit": "KB",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "KB written to global memory in total with the DSMEM reduction?",
+     "answer": 64,
+     "unit": "KB",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Each CTA reads its 8 KB slice from each of the 7 others.",
+    "Only the final result reaches global memory."
+   ],
+   "solution": "<p>7 × 8 = 56 KB per CTA over DSMEM; a workspace would take 8 × 64 = 512 KB of partials (and reading them back); with DSMEM, only the 64 KB result is written. Cluster barriers before the reads and before exit make it correct.</p>"
+  }
+ ]
+}

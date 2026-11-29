@@ -1,0 +1,126 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Decide</strong> whether a periodic task set meets its deadlines under rate-monotonic, deadline-monotonic or EDF scheduling, using utilisation bounds, response-time analysis and the processor-demand test.</li>
+<li><strong>Calculate</strong> worst-case response times by iterating to a fixed point, including blocking and release jitter.</li>
+<li><strong>Explain</strong> priority inversion with the Mars Pathfinder incident, and compute blocking bounds under priority inheritance and priority ceilings.</li>
+<li><strong>Fix</strong> an unschedulable design by changing priorities, critical sections or task structure, and prove the fix.</li>
+</ul>
+<p><strong>Prerequisites:</strong> interrupt response times (8.1), mutexes (2.2), and the ceiling function.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A real-time system is correct only if its answers arrive on time: a flight controller that computes the right attitude correction 2 ms late is wrong. Average-case thinking fails here, because deadlines are missed in the worst case, which testing rarely hits: the instant when every task releases together and a low-priority task happens to hold a lock. The theory in this chapter turns "it seems fine on the bench" into a proof, and it's what RTOS-based firmware, automotive (AUTOSAR, ISO 26262) and avionics (DO-178C) teams use. In July 1997, NASA's Mars Pathfinder lander began resetting itself on Mars because of a priority inversion, and was fixed by changing one mutex option from Earth: the textbook case, and a favourite interview question.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The task model</h3>
+<p>Task $\tau_i$ releases a job every $T_i$ (its period, or minimum inter-arrival time for sporadic tasks); each job needs at most $C_i$ of processor time (its worst-case execution time, WCET) and must finish within $D_i$ of its release. Deadlines are <em>implicit</em> if $D_i = T_i$ and <em>constrained</em> if $D_i \le T_i$. Utilisation is $U = \sum_i C_i/T_i$; $U \le 1$ is necessary on one processor.</p>
+<h3>Fixed priorities</h3>
+<p><strong>Rate-monotonic</strong> (RM) priority gives shorter periods higher priority, and is optimal among fixed-priority assignments for implicit deadlines (Liu and Layland, 1973). For constrained deadlines, <strong>deadline-monotonic</strong> (DM, shorter $D$ first) is optimal (Leung and Whitehead, 1982). Two sufficient tests for RM with implicit deadlines:</p>
+<ul>
+<li>Liu–Layland: $U \le n(2^{1/n} - 1)$, which is 0.828 for $n = 2$, 0.780 for $n = 3$, and tends to $\ln 2 \approx 0.693$.</li>
+<li>Hyperbolic bound: $\prod_i (U_i + 1) \le 2$ (Bini, Buttazzo and Buttazzo, 2003), never worse than Liu–Layland.</li>
+</ul>
+<p>Failing a sufficient test proves nothing. The exact test is <strong>response-time analysis</strong> (RTA; Joseph and Pandya, 1986; Audsley et al., 1993). The worst case for $\tau_i$ is the <em>critical instant</em>: all higher-priority tasks release together with it. Its worst-case response time is the smallest fixed point of</p>
+<p>$$R_i = C_i + B_i + \sum_{j \in hp(i)} \left\lceil \frac{R_i + J_j}{T_j} \right\rceil C_j,$$</p>
+<p>where $hp(i)$ are the higher-priority tasks, $B_i$ the blocking by lower-priority tasks (below) and $J_j$ the release jitter (0 if releases are exact). Iterate from $R = C_i + B_i + \sum C_j$; the sequence rises until it stops (the answer) or passes $D_i$ (unschedulable). Add context-switch costs to each $C$.</p>
+<h3>EDF</h3>
+<p><strong>Earliest deadline first</strong> runs the job with the nearest absolute deadline, and is optimal on one processor: if any schedule meets all deadlines, EDF does. With implicit deadlines it schedules a set if and only if $U \le 1$. With constrained deadlines use the <strong>processor-demand</strong> test: for every $t$,</p>
+<p>$$h(t) = \sum_i \max\!\left(0, \left\lfloor \frac{t - D_i}{T_i} \right\rfloor + 1\right) C_i \;\le\; t,$$</p>
+<p>where $h(t)$ is the work that must finish by $t$. It suffices to check absolute deadlines up to $L_a = \max\!\left(D_{\max}, \sum_i (T_i - D_i)U_i/(1-U)\right)$ when $U &lt; 1$ (George, Rivierre and Spuri, 1996). EDF reaches 100% utilisation where RM may stop near 70–90%, but it overloads badly: in overload, deadlines are missed in a cascade instead of by the lowest-priority tasks first, and most RTOSes and interrupt controllers offer only fixed priorities.</p>
+<h3>Priority inversion</h3>
+<p>A high-priority task H blocks on a mutex held by low-priority L; a medium-priority M, which doesn't need the mutex, preempts L and runs for as long as it likes, so H waits for M: an unbounded inversion. On Pathfinder, a low-priority meteorological task held the mutex protecting the information bus, medium-priority communications work preempted it, and the high-priority bus manager missed its deadline, which a watchdog treated as a fault and reset the system. The VxWorks mutex had priority inheritance available but off; enabling it fixed the problem.</p>
+<ul>
+<li><strong>Priority inheritance</strong> (PIP): the holder runs at the highest priority of the tasks it blocks. Inversion becomes bounded, but a job can be blocked once per lower-priority task (or per resource), blocking chains form with nested locks, and deadlock is still possible.</li>
+<li><strong>Priority ceiling protocol</strong> (PCP; Sha, Rajkumar and Lehoczky, 1990): each resource's <em>ceiling</em> is the highest priority of any task that uses it, and a task may lock a resource only if its priority is higher than the ceilings of all resources locked by other tasks. A job is then blocked <em>at most once</em>, for at most one critical section of a lower-priority task, and deadlock is impossible. So $B_i$ = the longest critical section of a lower-priority task on a resource whose ceiling is at least $\tau_i$'s priority.</li>
+<li>The <strong>immediate ceiling</strong> variant (raise to the ceiling on locking; POSIX <code>PTHREAD_PRIO_PROTECT</code>, and the Stack Resource Policy for EDF) has the same bound and is simpler to implement.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>Tabulate $C, T, D$ and each task's critical sections; measure or bound WCETs (including context switches and ISR load).</li>
+<li>Assign DM priorities (RM if deadlines are implicit) and compute $U$.</li>
+<li>Compute resource ceilings and each $B_i$.</li>
+<li>Run RTA for every task, highest priority first.</li>
+<li>For any miss, change the cheapest thing (critical-section length, priority, task split, offloading to DMA or hardware) and rerun every task's analysis.</li>
+</ol>
+
+<h3>Worked example 1: when the bound is pessimistic</h3>
+<p>$\tau_1 = (1, 4)$, $\tau_2 = (2, 6)$, $\tau_3 = (3, 12)$ with implicit deadlines, RM priorities, no resources. $U = 0.25 + 0.333 + 0.25 = 0.833$, above the Liu–Layland bound 0.780, and $\prod (U_i+1) = 1.25 \times 1.333 \times 1.25 = 2.08 &gt; 2$: both inconclusive. RTA:</p>
+<ul>
+<li>$R_1 = 1$. $R_2$: $2 + \lceil 3/4 \rceil \cdot 1 = 3$, a fixed point: 3.</li>
+<li>$R_3$: start at $3 + 1 + 2 = 6$; then $3 + \lceil 6/4\rceil \cdot 1 + \lceil 6/6 \rceil \cdot 2 = 7$; $3 + 2 + 4 = 9$; $3 + 3 + 4 = 10$; $3 + \lceil 10/4 \rceil + \lceil 10/6 \rceil \cdot 2 = 10$. So $R_3 = 10 \le 12$: schedulable.</li>
+</ul>
+
+<h3>Worked example 2: blocking under priority ceilings</h3>
+<p>$\tau_1 = (2, 10)$ uses $S_1$ for 1; $\tau_2 = (3, 15)$ uses $S_2$ for 2; $\tau_3 = (5, 30)$ uses $S_1$ for 2 and $S_2$ for 3. Ceilings: $S_1$ has $\tau_1$'s priority, $S_2$ has $\tau_2$'s.</p>
+<ul>
+<li>$B_1$: lower-priority sections on resources with ceiling ≥ $\tau_1$: only $S_1$, held by $\tau_3$ for 2. $R_1 = 2 + 2 = 4$.</li>
+<li>$B_2$: both $S_1$ and $S_2$ qualify; $\tau_3$'s longest is 3. $R_2 = 3 + 3 + \lceil 8/10 \rceil \cdot 2 = 8$.</li>
+<li>$B_3 = 0$ (nothing lower). $R_3 = 5 + \lceil 10/10 \rceil \cdot 2 + \lceil 10/15 \rceil \cdot 3 = 10$.</li>
+</ul>
+<p>Notice that $\tau_2$ can be blocked by $\tau_3$'s use of $S_1$, a resource $\tau_2$ never touches: that's the price PCP pays to block at most once. The judged problem <em>rta-pcp</em> below implements exactly this analysis.</p>
+
+<h3>Worked example 3: EDF with constrained deadlines</h3>
+<p>$\tau_1 = (1, 4, 2)$, $\tau_2 = (2, 6, 5)$, $\tau_3 = (3, 12, 10)$ as $(C, T, D)$; $U = 0.833$. $L_a = \max(10, (2 \cdot 0.25 + 1 \cdot 0.333 + 2 \cdot 0.25)/0.167) = \max(10, 8) = 10$. Absolute deadlines up to 10 are 2, 5, 6, 10:</p>
+<ul>
+<li>$h(2) = 1$, $h(5) = 1 + 2 = 3$, $h(6) = 2 + 2 = 4$, $h(10) = 3 + 2 + 3 = 8$: all at most $t$, so EDF meets every deadline.</li>
+</ul>
+<p>Under DM, $\tau_3$'s response time is 10 (the same arithmetic as example 1), which also meets $D_3 = 10$, but with no slack at all.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Treating a sufficient test as exact.</strong> "U is above 0.69, so it won't work" is wrong; "U is below 1, so it will work" is wrong for fixed priorities. Run RTA.</li>
+<li><strong>Forgetting blocking and overheads.</strong> Symptom: a task set that passes on paper misses on target. Include $B_i$, context switches, ISR load (interrupts are the highest-priority "tasks") and tick granularity.</li>
+<li><strong>Plain mutexes in a priority-based system.</strong> Symptom: rare deadline misses or watchdog resets under load. Use inheritance or ceiling mutexes (FreeRTOS mutexes inherit; POSIX needs the protocol attribute set), and keep critical sections short.</li>
+<li><strong>Long critical sections in low-priority tasks.</strong> One slow SD-card write under a shared bus lock becomes $B$ for every task above it. Split the work into short locked chunks, or give the resource to a server task that others queue requests to.</li>
+<li><strong>Unbounded WCET.</strong> Loops over unbounded input, dynamic allocation and cache effects make $C$ unknowable. Bound loops, preallocate, and measure with margin (or use static WCET tools for certified systems).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: analyse a flight controller</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>rta-pcp</em> below. Then analyse this flight controller (times in µs; the SPI bus is shared by the IMU, the radio and the SD card):</p>
+<ul>
+<li>IMU read: $C = 150$, $T = 1000$, $D = 500$; holds SPI for 100.</li>
+<li>Attitude control: $C = 300$, $T = D = 1000$; holds the state structure for 50.</li>
+<li>Position control: $C = 800$, $T = D = 5000$; holds the state for 100.</li>
+<li>Telemetry: $C = 1500$, $T = D = 20000$; holds SPI for 400.</li>
+<li>Logging: $C = 4000$, $T = D = 50000$; holds the state for 1200 and SPI for 800.</li>
+</ul>
+<p>Find every miss, explain its cause, design a fix that keeps the same hardware, and prove it with a second analysis.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. $U = 0.765$. Before the fix: $B$ = 800, 1200, 1200, 1200, 0; the IMU (950) and attitude control (1800) miss, while position (3800), telemetry (7900) and logging (14650) meet. A fix that works: every SPI transaction at most 300 µs (chunked SD writes and radio frames) and the logger copying the state in at most 100 µs (a snapshot), giving 450, 750, 2000, 4750 and 14650. You note the chunking overhead and the reasoning behind each $B$.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Tasks are $(C, T, D)$; $U = \sum C/T \le 1$ is necessary. Fixed priorities: RM for implicit deadlines, DM for constrained; Liu–Layland $n(2^{1/n}-1)$ and the hyperbolic bound are sufficient only; RTA is exact: $R = C + B + \sum \lceil (R+J_j)/T_j \rceil C_j$ from the critical instant. EDF is optimal: $U \le 1$ for implicit deadlines, processor demand $h(t) \le t$ at deadlines up to $L_a$ for constrained ones; it overloads by cascading. Priority inversion is bounded by inheritance and, better, by ceilings: PCP blocks a job at most once, by the longest lower-priority critical section on a resource with ceiling at least its priority, and prevents deadlock.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>WCETs with overheads, ISR load and margin.</li>
+<li>Priorities by deadline; utilisation computed.</li>
+<li>Ceilings and $B_i$ for every task.</li>
+<li>RTA (or processor demand for EDF) for every task, after every change.</li>
+<li>Mutexes with inheritance or ceilings; short critical sections.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> G. Buttazzo, <em>Hard Real-Time Computing Systems</em>, 3rd ed., Springer, 2011, Chapters 4 (periodic scheduling) and 7 (resource access protocols).</li>
+<li><strong>Required:</strong> L. Sha, R. Rajkumar, J. Lehoczky, "Priority Inheritance Protocols: An Approach to Real-Time Synchronization", <em>IEEE Transactions on Computers</em>, 1990.</li>
+<li><strong>Optional:</strong> C. L. Liu, J. Layland, "Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment", <em>Journal of the ACM</em>, 1973.</li>
+<li><strong>Optional:</strong> M. Jones, "What really happened on Mars?" (1997), and the reply by G. Reeves, who led the Pathfinder flight software team.</li>
+<li><strong>Optional:</strong> N. Audsley, A. Burns, M. Richardson, K. Tindell, A. Wellings, "Applying new scheduling theory to static priority pre-emptive scheduling", <em>Software Engineering Journal</em>, 1993.</li>
+</ul>
+</section>

@@ -1,0 +1,107 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Choose</strong> a test oracle for a kernel (a higher-precision reference, exact arithmetic, a trusted library or a metamorphic relation) and justify it.</li>
+<li><strong>Calculate</strong> ULP distances and mixed absolute–relative errors, and recognise where each metric stops meaning anything.</li>
+<li><strong>Derive</strong> a tolerance from a rounding-error bound, and calibrate it against the errors actually observed.</li>
+<li><strong>Design</strong> an input suite that covers the sizes, values and special cases kernels typically get wrong.</li>
+</ul>
+<p><strong>Prerequisites:</strong> floating point and error accumulation (11.5), numerics and reproducibility (9.1), and the GEMM kernels of Part 4.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A numerical kernel can be off in two very different ways: by a few units in the last place everywhere, which is rounding and fine, or badly wrong in one corner tile when the matrix size isn't a multiple of the tile, which is a bug. A test with a loose fixed tolerance (say 10⁻²) lets the bug through. A test with a tight one (10⁻⁶) fails correct kernels at large K, and teams respond by loosening tolerances until the bugs pass too. The craft is to separate the two: tolerances that grow with the computation the way rounding errors do, and tests built so that bugs show up exactly, with rounding taken out of the picture.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Oracles</h3>
+<ul>
+<li><strong>A higher-precision reference</strong>, such as FP64 or an exactly rounded sum (<code>math.fsum</code>) on the same inputs, measures the kernel's error rather than the reference's.</li>
+<li><strong>Exact arithmetic.</strong> Choose inputs whose every intermediate is representable: small integers, powers of two, limited dynamic range. In FP32, integers are exact up to $2^{24}$, so a dot product of values in {−2, …, 2} with K ≤ 4,096 has partial sums of at most 16,384 and is exact in any summation order. Any difference from an integer reference is then a bug.</li>
+<li><strong>A trusted library</strong> (cuBLAS, cuDNN, or the previous release) catches regressions, but shares its rounding and none of your intent; use it alongside a higher-precision reference, not instead of one.</li>
+<li><strong>Metamorphic relations</strong> are properties that must hold without knowing the answer: scaling an input by $2^k$ scales the output by exactly $2^k$ (barring overflow and underflow); permuting the rows of A permutes the rows of C exactly; padding K with zeros changes nothing.</li>
+</ul>
+<h3>Metrics</h3>
+<p>The absolute error $|x - y|$ ignores scale; the relative error $|x - y|/|y|$ explodes near zero. The <strong>ULP distance</strong> counts the representable floats between $x$ and $y$: read each bit pattern as an integer, negating negative patterns' magnitudes so that the line is ordered (the judged problem below). One ULP at 1.0 in FP32 is $2^{-23} \approx 1.19 \times 10^{-7}$ relative. ULPs are the right unit for elementwise functions (CUDA's math library documents its maximum errors in ULPs), and the wrong one for sums: an exact result of 0 computed as $10^{-30}$ is hundreds of millions of ULPs away, yet perfectly accurate given inputs of size 1. A <strong>mixed tolerance</strong> $|x - y| \le a + r|y|$ handles both regimes. For reductions, the best scale is the magnitude that went in: $|x - y| \le c \cdot u \cdot f(n) \cdot \sum |t_i|$, with $t_i$ the summed terms.</p>
+<h3>Bounds and calibration</h3>
+<p>From 11.5, recursive summation of $n$ terms errs by at most about $(n - 1)u \sum |t_i|$, pairwise summation by about $\lceil \log_2 n \rceil u \sum |t_i|$, with $u = 2^{-24}$ in FP32. These worst cases assume every rounding error points the same way. On realistic data the errors partly cancel, behaving like a random walk: probabilistic analysis (Higham and Mary, 2019) gives bounds proportional to $\sqrt{n}\,u$ that hold with high probability, and observed errors are often thousands of times below the worst case. That suggests three layers:</p>
+<ol>
+<li>the deterministic bound as a hard ceiling: exceeding it proves a bug, and it never fails a correct kernel;</li>
+<li>an empirical check, calibrated on a trusted implementation, for example that the kernel's error against FP64 is within a small factor of cuBLAS's on the same inputs;</li>
+<li>exact tests, which catch indexing and boundary bugs that rounding-level tolerances could hide.</li>
+</ol>
+<p>Tensor cores round their inputs first: to TF32 ($u = 2^{-11}$), BF16 ($2^{-8}$) or FP16 ($2^{-11}$). That input rounding usually dominates, so tolerances must use the input format's $u$. To measure the accumulation alone, round the reference's inputs the same way.</p>
+<h3>The input suite</h3>
+<ul>
+<li><strong>Sizes:</strong> 1; small primes; the tile size and its neighbours; non-square shapes; very large K; and empty dimensions (K = 0 must give $C = \beta C$).</li>
+<li><strong>Values:</strong> random normal; a wide dynamic range; sums that cancel to near zero; constant matrices; NaN and Inf, which must propagate to the right positions and only those; subnormals, which flush-to-zero modes turn into zeros; signed zeros.</li>
+<li><strong>Layouts:</strong> padded leading dimensions, unaligned base pointers, every transpose combination.</li>
+<li><strong>Repeats:</strong> a kernel that uses floating-point atomics may differ between runs. Compare it against the bound, or against itself bitwise if it promises determinism.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: ULP distances</h3>
+<p>1.0 (0x3F800000) and the next float up (0x3F800001): 1 ULP. −1.0 and 1.0: 2 × 0x3F800000 = 2,130,706,432 ULPs. $10^{-30}$ (0x0DA24260) and $-10^{-30}$: 457,475,264 ULPs, for an absolute difference of $2 \times 10^{-30}$. That last pair is why sums and dot products need tolerances scaled by their inputs, not ULPs.</p>
+<h3>Worked example 2: calibrating a dot-product tolerance</h3>
+<p>FP32 dot products of length 4,096 with standard normal inputs, summed sequentially, against <code>math.fsum</code>: in one experiment of 20 trials, the worst-case bound $\gamma_{4096} \sum |a_i b_i|$ had a median of 0.64, while the observed errors had a median of $5.8 \times 10^{-5}$ and a maximum of $1.9 \times 10^{-4}$, thousands of times smaller. A tolerance at the bound would pass a kernel that dropped a whole term of size 0.5; a tolerance of 10⁻⁶ would fail almost every correct run. The probabilistic estimate $\sqrt{K}\,u \sum |a_i b_i|$, about 0.01 here, sits between them: it passes every correct run and still catches the dropped term. Comparing the observed error distribution with a trusted library's tightens it further.</p>
+<h3>Worked example 3: an exact GEMM test</h3>
+<p>Fill A and B with integers from {−2, …, 2}, with K = 4,096. Every product is at most 4 and every partial sum at most 16,384 in magnitude, below $2^{24}$, so FP32 accumulation is exact in any order and any tiling. Compare C bitwise with an integer GEMM. A kernel that reads one column past the end of the last partial tile now differs exactly, instead of hiding inside a tolerance. With BF16 inputs, the same values are exact too (BF16 represents integers up to 256 exactly).</p>
+<h3>Worked example 4: a metamorphic test</h3>
+<p>Multiply A by $2^{10}$: every product and sum is scaled exactly, so C must be exactly $2^{10}$ times the original. Suppose a fallback path converts partial results to FP16, whose largest value is 65,504. Values of about 100, scaled by 1,024, overflow to infinity there, and this test fails although every random-input test passed.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Fixed tolerances.</strong> A constant like 10⁻³ is too loose for small K and too tight for large K. Scale tolerances with the computation.</li>
+<li><strong>A reference that shares your rounding.</strong> A CPU loop in FP32 with the same order agrees with a buggy kernel's arithmetic, not with the truth. Use higher precision or exact data.</li>
+<li><strong>Only random-normal inputs.</strong> They never cancel exactly, never overflow, and never hit NaN. Add special values and adversarial cases.</li>
+<li><strong>Only tile-multiple sizes.</strong> Boundary handling is where most kernel bugs live. Test sizes of 1, primes, and tile sizes ± 1.</li>
+<li><strong>Bitwise comparison of nondeterministic kernels.</strong> Atomics reorder sums, so the test is flaky. Compare to a bound, or make the kernel deterministic (9.1).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: test a kernel properly</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>ulp-diff</em> below. Then:</p>
+<ol>
+<li>Sum $n = 2^{10}, 2^{12}, \dots, 2^{20}$ standard normal FP32 values sequentially, pairwise and with Kahan summation (in FP32, for example with NumPy), compare each with <code>math.fsum</code>, and plot the largest error relative to $\sum |x_i|$ over 10 trials against $(n - 1)u$, $\lceil \log_2 n \rceil u$ and $2u$.</li>
+<li>Write a test plan for your Part 4 GEMM: at least 10 cases, each with its inputs, its oracle and its tolerance rule.</li>
+<li>Write one metamorphic test that would have caught a bug you have actually had.</li>
+</ol>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) shows sequential errors growing roughly like $\sqrt{n}$, pairwise errors far smaller and growing slowly, Kahan errors flat near $u$, and every curve below its bound.</li>
+<li>(2) includes exact integer tests, edge sizes, special values (NaN, Inf, subnormals, signed zeros), a layout case, and tolerances proportional to $u$ and the magnitudes summed rather than constants.</li>
+<li>(3) states the relation, why it holds exactly, and the bug it exposes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Oracles: a higher-precision reference to measure error, exact integer or power-of-two data to make bugs bitwise, a trusted library for regressions, and metamorphic relations (exact scaling by $2^k$, permutation, zero padding) when no answer is known. Metrics: ULPs for elementwise functions (ordered-integer distance; 1 ULP at 1.0 is $2^{-23}$), mixed absolute–relative tolerances, and for reductions errors scaled by $u \sum |t_i|$. Worst-case bounds ($(n-1)u$, $\lceil \log_2 n \rceil u$) are hard ceilings; real errors grow more like $\sqrt{n}\,u$, so calibrate empirically. Tensor-core tests use the input format's $u$. Cover sizes 1, primes, tile ± 1 and K = 0, special values, layouts, and nondeterminism.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>A higher-precision or exact oracle for every kernel.</li>
+<li>Tolerances derived from $u$, the length and the input magnitudes.</li>
+<li>Exact tests for indexing and boundaries.</li>
+<li>At least one metamorphic test.</li>
+<li>Special values and edge sizes in the suite.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> N. J. Higham, <em>Accuracy and Stability of Numerical Algorithms</em>, 2nd ed., SIAM, 2002, Chapters 3 and 4 (basics and summation).</li>
+<li><strong>Required:</strong> N. J. Higham, T. Mary, "A New Approach to Probabilistic Rounding Error Analysis", <em>SIAM Journal on Scientific Computing</em> 41(5), 2019.</li>
+<li><strong>Optional:</strong> B. Dawson, "Comparing Floating Point Numbers, 2012 Edition", Random ASCII blog, 2012.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>CUDA Math API</em>, the tables of maximum ULP errors for single- and double-precision functions.</li>
+</ul>
+</section>

@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Point estimate from bounds [a, b]:",
+   "options": [
+    "b",
+    "(a + b)/2",
+    "√(ab)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Seconds per year ≈",
+   "options": [
+    "10⁶",
+    "10⁸",
+    "π × 10⁷"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Independent factor errors…",
+   "options": [
+    "don't matter",
+    "always add",
+    "partly cancel"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "The most common Fermi mistake:",
+   "options": [
+    "units",
+    "rounding",
+    "using logs"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A good Fermi answer ends with…",
+   "options": [
+    "five significant figures",
+    "no number",
+    "an order of magnitude and its uncertainty"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

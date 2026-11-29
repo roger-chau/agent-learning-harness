@@ -209,11 +209,11 @@
      "prompt": "Which assumption does Little's law need?",
      "options": [
       "Exponentially distributed arrival times",
+      "Constant latency for every request",
       "First-come, first-served ordering",
-      "A steady state: on average, requests leave as fast as they arrive",
-      "Constant latency for every request"
+      "A steady state: on average, requests leave as fast as they arrive"
      ],
-     "answer": 2
+     "answer": 3
     }
    ],
    "hints": [

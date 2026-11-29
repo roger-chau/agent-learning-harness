@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "In mma.m16n8k16 with 16-bit inputs, how many A elements does each lane hold?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "256 elements over 32 lanes, in 4 registers."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Lane 13's c2 in the m16n8 accumulator is at (row, column):",
+   "options": [
+    "(13, 2)",
+    "(11, 3)",
+    "(11, 2)",
+    "(3, 2)"
+   ],
+   "answer": 2,
+   "explanation": "g = 3 and t = 1: row g + 8, column 2t."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In ldmatrix.x4, which lanes supply the row addresses of matrix 2?",
+   "options": [
+    "16 to 23",
+    "8 to 15",
+    "2, 6, 10, …, 30",
+    "All 32"
+   ],
+   "answer": 0,
+   "explanation": "Lanes 8m to 8m + 7 address matrix m."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Row stride 64 bytes, no swizzle: the conflict degree of one ldmatrix phase (8 rows of 16 bytes at column 0)?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Chunks 0, 4, 8, …, 28 take two values mod 8."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "B is stored K × N with n contiguous (16-bit). To get b0 and b1 (consecutive k, same n) into one register:",
+   "options": [
+    "ldmatrix without .trans",
+    "ldmatrix with .trans",
+    "It can't be done",
+    "A shuffle after an ordinary load"
+   ],
+   "answer": 1,
+   "explanation": "Without .trans a register gets two n values at one k."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why can the accumulator of S = Q·Kᵀ feed P·V as the A operand without moving data between lanes?",
+   "options": [
+    "Because the softmax reorders it",
+    "Because P is symmetric",
+    "Two adjacent m16n8 accumulator tiles hold, per lane, exactly the elements of an m16n8k16 A fragment",
+    "Tensor cores accept any register layout"
+   ],
+   "answer": 2,
+   "explanation": "Convert to FP16 and pack pairs."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "K per instruction for an 8-bit mma.sync (32 bytes of each row)?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "The 32-byte rule."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "An FP8 B operand is stored N-major for Hopper's wgmma. It:",
+   "options": [
+    "Must be transposed to K-major first: wgmma's transpose covers only 16-bit types",
+    "Uses wgmma's transpose bit",
+    "Works as is",
+    "Uses ldmatrix.trans"
+   ],
+   "answer": 0,
+   "explanation": "8-bit operands must be K-major."
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A strategy has a 6% annual mean return and 15% annual volatility. How many years of data until its sample mean is two standard errors from zero?",
+   "answer": 25,
+   "tolerance": "1%",
+   "explanation": "t = μ√T/σ = 2 needs T = (2σ/μ)² = (0.30/0.06)² = 25 years."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Would sampling the strategy's returns daily rather than monthly shorten that?",
+   "options": [
+    "No: the standard error of the mean depends on the calendar span, not the number of observations within it",
+    "Yes, by a factor of about √21",
+    "Yes, by a factor of 21",
+    "Only if returns are normal"
+   ],
+   "answer": 0,
+   "explanation": "Daily means are 21 times smaller and their noise √21 times smaller, so the annualised precision is unchanged. Variances, by contrast, do improve with frequency."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Approximate relative standard error of a volatility estimated from 1,000 daily returns, in %?",
+   "answer": 2.236,
+   "tolerance": "2%",
+   "explanation": "About 1/√(2T) = 1/√2000 ≈ 2.2%."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "You estimate a 600-stock covariance matrix from 250 days of returns. Why is it singular?",
+   "options": [
+    "Because some stocks have zero volatility",
+    "After demeaning, it's built from 250 vectors, so its rank is at most 249",
+    "Because covariances are always singular",
+    "Because daily returns aren't normal"
+   ],
+   "answer": 1,
+   "explanation": "S = (1/T) Σ yₜyₜᵀ is a sum of T rank-one matrices whose vectors sum to zero. Many portfolios have zero sample variance, which an optimiser will happily exploit."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "In the Ledoit–Wolf formula, d² = 0.8 and b̄² = 0.2. Shrinkage intensity ρ?",
+   "answer": 0.25,
+   "tolerance": "1%",
+   "explanation": "ρ = min(b̄², d²)/d² = 0.2/0.8 = 0.25."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Shrinking S towards μI (μ = tr S / N) does what to its eigenvalues and eigenvectors?",
+   "options": [
+    "Leaves the eigenvalues unchanged and rotates the eigenvectors",
+    "Makes the matrix diagonal",
+    "Pulls every eigenvalue towards μ and leaves the eigenvectors unchanged",
+    "Sets all eigenvalues to μ"
+   ],
+   "answer": 2,
+   "explanation": "ρμI + (1 − ρ)S has the same eigenvectors as S and eigenvalues ρμ + (1 − ρ)λₖ, so the dispersion shrinks and the condition number falls."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "σ₁ = 20%, σ₂ = 25%. Minimum-variance weight on asset 1 if the estimated correlation is 0.9?",
+   "answer": 1.4,
+   "tolerance": "1%",
+   "explanation": "w₁ = (0.0625 − 0.045)/(0.1025 − 0.09) = 1.4: a leveraged position, versus 1.0 at ρ = 0.8."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Correlations computed from 1-second returns of two related stocks come out far below those from daily returns. Most likely cause?",
+   "options": [
+    "Correlations really are lower intraday",
+    "Non-synchronous trading (the Epps effect): prices update at different moments, so short-interval returns miss co-movement",
+    "A bug in the covariance code",
+    "Shrinkage was applied"
+   ],
+   "answer": 1,
+   "explanation": "Synchronise prices, use longer intervals, or apply estimators designed for asynchronous data."
+  },
+  {
+   "id": "q9",
+   "type": "numeric",
+   "prompt": "Exponentially weighted volatility with λ = 0.97 per day. Half-life of the weights, in days?",
+   "answer": 22.757,
+   "tolerance": "1%",
+   "explanation": "ln 0.5 / ln 0.97 ≈ 22.8 days, about twice RiskMetrics' 0.94."
+  }
+ ]
+}

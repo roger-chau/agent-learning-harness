@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "An LFU cache evicts the least frequently used key, ties broken by least recent use. Which structure gives O(1) for every operation?",
+   "options": ["A min-heap keyed by (count, last use)", "A hash map to nodes, a doubly linked LRU list per use count, and a minf variable", "A balanced BST keyed by (count, last use)", "A single LRU list with counts stored in nodes"],
+   "answer": 1,
+   "explanation": "Buckets of LRU lists by count make 'touch' a move from bucket f to f + 1, and minf finds the eviction bucket without searching. A heap or BST gives O(log n) per operation; a single list needs a scan to find the minimum count."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In a practical round with four levels, you've finished level 2 with 25 minutes left and level 3 adds nested transactions. What's the best first move?",
+   "options": ["Rewrite the store with snapshots so rollback is easy", "Submit level 2 (bank the points), then add an undo log through the existing single write path", "Skip to level 4", "Polish level 2's code style first"],
+   "answer": 1,
+   "explanation": "Scoring is per level, so bank what works. If writes already go through one function, an undo log is a small addition: append the old state there. Rewriting under time pressure risks losing levels you already pass."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A nested-list iterator passes [1,[2,3]] but crashes in next() on [[], [[]], 4]. What's missing?",
+   "options": ["The constructor should remove empty lists recursively", "next must flatten the rest of the list", "Frames should store copies of lists", "has_next must normalise: pop exhausted frames and descend until it reaches an integer or the stack empties"],
+   "answer": 3,
+   "explanation": "The bug is reporting 'there's more' before checking whether what's left contains any integer. Normalising in has_next (and calling it from next) handles any chain of empty lists in amortised O(1)."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Bug report: 'shortest distances are sometimes too large'. The Dijkstra code sets visited[v] = True when v is pushed. What's your first move as a debugger?",
+   "options": ["Switch to Bellman–Ford", "Reproduce on a minimal graph where a node is first reached expensively and later cheaply (0→1:4, 0→2:1, 2→1:1)", "Add a visited check on pop as well", "Increase the integer width"],
+   "answer": 1,
+   "explanation": "Reproduce and minimise first, with a hypothesis that predicts exactly this failure (premature commitment at push). The minimal graph confirms it and becomes the regression test. Swapping algorithms hides the defect; adding a second check without understanding it leaves the first."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "A snapshot array of length 1,000 receives 500 set() calls, then 10,000 snap() calls, then 500 more set() calls. With per-index histories, at most how many history records exist (not counting the initial (0, 0) record per index)?",
+   "answer": 1000,
+   "explanation": "Each set adds at most one record (writes in the same snapshot overwrite). 500 + 500 = 1,000 records; snap() adds none. Copying the array per snapshot would store 10⁷ values."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "In the record store, a field written with SET_TTL at time 0 with TTL 5 is overwritten at time 2 by a plain SET. At time 5 its old heap entry pops. What should happen?",
+   "options": ["Re-push the entry with the new expiry", "Decrement COUNT for the old value", "Delete the field", "Nothing: the field no longer holds that write (its write id differs), so the entry is stale"],
+   "answer": 3,
+   "explanation": "Lazy deletion: the heap may contain entries for writes that were overwritten, deleted or rolled back. Only an entry whose write id matches the field's current state represents a real expiry."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which of these review comments are blocking for an interval-merge function? Select all that apply.",
+   "options": ["It doesn't merge intervals that touch at an endpoint, as the spec requires", "It uses a for loop instead of a while loop", "It doesn't sort by start, so non-adjacent overlaps are missed", "It overwrites the merged end with the new end instead of taking the max"],
+   "answer": [0, 2, 3],
+   "explanation": "Each of those produces wrong output on valid input. Loop style is a matter of taste, not correctness."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "A stream checker must answer on each character whether the stream ends with one of 10⁴ words (each ≤ 50 characters), for 10⁹ characters. What's the memory bound of the reversed-trie design?",
+   "options": ["O(10⁹)", "O(50 · 10⁹)", "O(10⁴ · 10⁹)", "O(total word length + 50), independent of the stream length"],
+   "answer": 3,
+   "explanation": "Only the last 50 characters can participate in a match, so the buffer is bounded by the longest word; the trie holds the dictionary. Stream length doesn't appear, which is the point of a streaming design."
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Decompose</strong> an offer into base, bonus, sign-on and equity, and state what is guaranteed and what is not.</li>
+<li><strong>Calculate</strong> year-by-year and four-year compensation under different vesting schedules, refreshers and share-price paths.</li>
+<li><strong>Value</strong> private-company stock options by scenarios, accounting for strike price, preferences and dilution.</li>
+<li><strong>Identify</strong> the tax events for RSUs and options (US rules, in outline) and the withholding gap they often leave.</li>
+</ul>
+<p><strong>Prerequisites:</strong> offers and negotiation (2.1), expected value, and compound growth.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Two offers with the same "total compensation" headline can differ by hundreds of thousands of dollars over four years, because of vesting schedules, refreshers, sign-on timing and the risk in the equity. Recruiters quote first-year numbers; front-loaded or back-loaded vesting changes what that first year means; private-company options can be worth a lot or nothing. Doing the arithmetic yourself, in a model you trust, is the only way to compare offers and to know what to ask for in a counter. This chapter isn't tax or financial advice; it teaches the mechanics so you can ask the right questions.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Components</h3>
+<ul>
+<li><strong>Base salary:</strong> guaranteed, usually rises with annual reviews and promotions.</li>
+<li><strong>Annual bonus:</strong> a target percentage of base, paid on company and individual performance. At trading firms the discretionary bonus can be the largest component and varies widely; ask how it is determined and for historical ranges.</li>
+<li><strong>Sign-on bonus:</strong> one-off cash, sometimes split over two years, often repayable if you leave within a year.</li>
+<li><strong>Equity:</strong> restricted stock units (RSUs) at public companies; stock options (and sometimes RSUs) at private ones. Vesting schedule, cliff, refreshers and, for options, strike price and exercise window all matter.</li>
+<li><strong>Benefits:</strong> retirement matching, health insurance, relocation, and the value of a level or title.</li>
+</ul>
+<h3>Vesting arithmetic</h3>
+<p>A grant fixes a number of shares on its grant date: dollar value divided by the share price then. Each vest is worth its shares at the vest-date price. With price growth $g$ a year, the fraction $f_y$ vesting in year $y$ of a grant worth $G$ is worth $f_yG(1+g)^y$. Common schedules: even (25% a year, often monthly or quarterly after a one-year cliff, though some employers have dropped the cliff); back-loaded (Amazon's widely reported 5/15/40/40, typically offset by sign-on cash in years 1–2); front-loaded (schedules such as 33/33/22/12 have been widely reported at Google). Refreshers granted each year, each with its own schedule, layer on top: four years in, a steady-state employee may be vesting from four or five grants at once.</p>
+<h3>Private-company equity</h3>
+<p>Options give the right to buy common shares at the strike price. Their value depends on: the chance of a liquidity event (acquisition or IPO); the price common shareholders receive, which is below the headline preferred price because investors' liquidation preferences are paid first; dilution from future funding rounds; and the exercise window after you leave (often 90 days, sometimes extended to years). Value them by scenarios: probability × (common price − strike) × shares, summed over outcomes, and compare with the "paper value" at the latest preferred price, which is usually far higher.</p>
+<h3>Taxes, in outline (US)</h3>
+<ul>
+<li><strong>RSUs</strong> are ordinary income at vest, at the vest-date value. Employers often withhold federal tax at the 22% supplemental rate (37% above $1M), which can be well below a high earner's marginal rate: budget for the difference.</li>
+<li><strong>NSOs</strong> (non-qualified options): the spread at exercise is ordinary income.</li>
+<li><strong>ISOs</strong> (incentive options): no regular income tax at exercise, but the spread can trigger alternative minimum tax; holding the shares more than two years from grant and one year from exercise qualifies the gain for long-term capital gains treatment.</li>
+<li><strong>Early exercise and 83(b):</strong> exercising unvested options early and filing an 83(b) election within 30 days starts the capital-gains clock and taxes the (small) spread now.</li>
+</ul>
+<p>Rules differ by country and change over time; check current rules or ask a tax professional.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>Write down every component, with its schedule and conditions.</li>
+<li>Model four years: cash by year (base with expected raises, bonus at target, sign-on), equity by year (each grant's vests, refreshers at a realistic size).</li>
+<li>Run flat, up and down share-price paths (for example 0%, +20% and −20% a year).</li>
+<li>Value private equity by scenarios; discount for risk and illiquidity.</li>
+<li>Compare totals and the year-by-year shape, then list what you'd counter on (2.1).</li>
+</ol>
+<h3>Worked example 1: two offers over four years</h3>
+<p>Offer A: base $175k with 3% raises, no bonus, sign-on $90k then $70k, RSUs worth $360k vesting 5/15/40/40, no refreshers in the first four years. Offer B: base $185k with 3% raises, 15% target bonus, sign-on $30k, RSUs worth $320k vesting evenly, refreshers of $60k a year vesting evenly. With a flat share price:</p>
+<table>
+<tr><th>Year</th><th>A</th><th>B</th></tr>
+<tr><td>1</td><td>$283,000</td><td>$322,750</td></tr>
+<tr><td>2</td><td>$304,250</td><td>$314,132</td></tr>
+<tr><td>3</td><td>$329,658</td><td>$335,706</td></tr>
+<tr><td>4</td><td>$335,227</td><td>$357,478</td></tr>
+<tr><td>Total</td><td>$1,252,135</td><td>$1,330,067</td></tr>
+</table>
+<p>At +20% a year, A's back-loaded grant benefits more: $1.539M against $1.559M. At −20%, B's cash-heavier package holds up better: $1.074M against $1.172M. B also builds refreshers that continue after year 4. The judged problem <em>offer-comp</em> below computes these tables.</p>
+<h3>Worked example 2: startup options by scenario</h3>
+<p>20,000 options with a $2 strike; the latest preferred price is $8, so the "paper value" is $120,000. Scenarios over the vesting period: 60% the company fails (worth 0); 30% an acquisition at which common receives $5 a share after preferences and dilution; 10% an IPO at $40. Expected value: $20{,}000 \times (0.3 \times 3 + 0.1 \times 38) = \$94{,}000$, about $23,500 a year before tax, with a 60% chance of nothing. Because your salary already depends on the same company, a risk-averse valuation should be lower still.</p>
+<h3>Worked example 3: the withholding gap</h3>
+<p>$100,000 of RSUs vest; the employer withholds 22% federal ($22,000), but your marginal federal rate is 35%. You owe about $13,000 more when you file. Set aside the difference, or sell enough shares at each vest.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Comparing year-one numbers.</strong> Front-loaded and back-loaded schedules distort year one. Compare four-year totals and the shape.</li>
+<li><strong>Ignoring refreshers.</strong> Ask how refreshers are sized (some employers tie them to the initial grant) and model them.</li>
+<li><strong>Valuing options at the preferred price.</strong> Common shareholders sit behind liquidation preferences and are diluted. Use scenarios.</li>
+<li><strong>Forgetting the exercise window.</strong> A 90-day window after leaving can force you to pay a large exercise cost and tax bill to keep vested options.</li>
+<li><strong>Under-withholding.</strong> RSU withholding at 22% leaves high earners with a tax bill.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your offer model</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>offer-comp</em> below, then use it for two real or realistic offers: flat, +20% and −20% share-price paths, a note on what's guaranteed, and the counter you'd make for each.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your model's year-by-year totals for worked example 1 match the table; each offer's guaranteed and variable parts are separated; private equity, if any, is valued by scenarios with stated probabilities; the counter targets the component with the most room (often sign-on or initial equity, or level).</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Offers are base + bonus + sign-on + equity + benefits; know what's guaranteed. A grant fixes shares at the grant-date price; each vest is worth its shares at the vest-date price: $f_yG(1+g)^y$. Schedules can be even, back-loaded (5/15/40/40) or front-loaded (33/33/22/12); refreshers layer on top. Value private options by scenarios net of strike, preferences and dilution. US outline: RSUs taxed as income at vest (withholding often 22%); NSO spread taxed at exercise; ISOs risk AMT; 83(b) within 30 days. Compare four-year totals under several price paths.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every component and its conditions written down.</li>
+<li>Four-year model with refreshers and three price paths.</li>
+<li>Private equity valued by scenarios.</li>
+<li>Tax events and withholding gaps planned for.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> levels.fyi, company pages for vesting schedules and level bands (check dates on every data point).</li>
+<li><strong>Required:</strong> US Internal Revenue Service, Publication 525, "Taxable and Nontaxable Income" (the sections on restricted property and stock options).</li>
+<li><strong>Optional:</strong> J. Levy, J. Wallin and contributors, "The Open Guide to Equity Compensation" (open-source guide).</li>
+</ul>
+</section>

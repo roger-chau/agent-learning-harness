@@ -1,0 +1,91 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What does plain tracing do with <code>if x.sum() &gt; 0</code>?",
+   "options": [
+    "Raises an error",
+    "Captures both branches",
+    "Records the branch taken for the traced input and bakes it in",
+    "Breaks the graph"
+   ],
+   "answer": 2,
+   "explanation": "Silently wrong for inputs that take the other branch."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "What does JAX's jit do with a Python if on a traced value?",
+   "options": [
+    "Breaks the graph",
+    "Raises an error: use lax.cond",
+    "Specialises on the value",
+    "Bakes in a branch"
+   ],
+   "answer": 1,
+   "explanation": "Abstract values have no contents."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "What is a guard?",
+   "options": [
+    "A barrier between kernels",
+    "A condition on the inputs under which a compiled graph is valid",
+    "A mask on a load",
+    "A check that the graph is acyclic"
+   ],
+   "answer": 1,
+   "explanation": "Failing every guard triggers a recompile."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Batch sizes 8, 8, 16, 32, 1 under automatic dynamic shapes with 0 and 1 specialised: compilations?",
+   "answer": 3,
+   "tolerance": 0,
+   "explanation": "8 (static), 16 (dynamic), 1 (specialised)."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why are sizes 0 and 1 specialised even with dynamic shapes?",
+   "options": [
+    "They don't fit in registers",
+    "To save compile time",
+    "Broadcasting and empty tensors behave differently at those sizes",
+    "They are rare"
+   ],
+   "answer": 2,
+   "explanation": "Size 1 broadcasts; size 0 is empty."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Which keeps the function in one graph?",
+   "options": [
+    "if h.sum() > 0: h = h * 2",
+    "h.sum().item()",
+    "print(h.sum())",
+    "torch.where(h.sum() > 0, h * 2, h)"
+   ],
+   "answer": 3,
+   "explanation": "The others need Python to see a value."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "What do dynamic dimensions cost the generated kernels?",
+   "options": [
+    "Masks and run-time index arithmetic instead of constants",
+    "Nothing",
+    "64-bit indexing always",
+    "A recompile per call"
+   ],
+   "answer": 0,
+   "explanation": "Bucketing shapes recovers some of it."
+  }
+ ]
+}

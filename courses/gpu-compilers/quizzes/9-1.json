@@ -1,0 +1,95 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Fusing a producer P into its only consumer saves, in traffic:",
+   "options": [
+    "|P|",
+    "2·|P|: P is neither written nor read back",
+    "Nothing unless P is large",
+    "The consumer's output"
+   ],
+   "answer": 1,
+   "explanation": "Plus one launch."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why is a pointwise producer rarely fused into a GEMM's operand (a prologue)?",
+   "options": [
+    "It always creates a cycle",
+    "GEMMs can't read registers",
+    "Each operand tile is reloaded by many CTAs, so the producer would be recomputed on every reload",
+    "Tensor cores can't apply functions"
+   ],
+   "answer": 2,
+   "explanation": "Epilogues run once per output element; prologues run once per load."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "GEMM + bias + ReLU (inputs 8,192 + 8,192 + 64 bytes, each output 4,096, launch 2,048): fused cost?",
+   "answer": 22592,
+   "tolerance": 0,
+   "explanation": "Read the three inputs, write one output, one launch."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Kernels A and B are each legal, and A → C → B passes through a third kernel C. Merging A and B:",
+   "options": [
+    "Is legal only for pointwise ops",
+    "Is legal: both are legal",
+    "Is illegal: the merged kernel would have to run both before and after C",
+    "Is legal if C is small"
+   ],
+   "answer": 2,
+   "explanation": "Legality is a property of the whole plan."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Under a pure traffic model, a legal merge of two kernels:",
+   "options": [
+    "Doubles the launches",
+    "Can increase it when they share an input",
+    "Never increases the cost",
+    "Always halves it"
+   ],
+   "answer": 2,
+   "explanation": "Shared inputs are read once and internal tensors vanish. The real costs (registers, recomputation, parallelism) are outside the model."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Softmax whose two reductions have different labels (can't share a kernel): the best plan in 9.1's model:",
+   "options": [
+    "One kernel",
+    "Max, subtract and exp together, then the rest",
+    "Five kernels",
+    "Max alone, then the rest in one kernel that reads x again"
+   ],
+   "answer": 3,
+   "explanation": "Re-reading the input beats writing and reading exp(x − m)."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which are real costs of fusing that a pure traffic model misses?",
+   "options": [
+    "Fewer programs when a big pointwise op joins a reduction's grid",
+    "Recomputing a duplicated producer",
+    "Extra launches",
+    "Register pressure in long epilogues"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Fusion removes launches; it doesn't add them."
+  }
+ ]
+}

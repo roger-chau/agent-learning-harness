@@ -1,0 +1,61 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "A dependent chain",
+   "statement": "<p>Three dependent instructions, 4 cycles each.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "One warp: cycle at which the last result is ready?",
+     "answer": 12,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "One warp: idle issue cycles before the last issue?",
+     "answer": 6,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Four warps, round robin: idle issue cycles before the last issue?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "One warp issues at cycles 0, 4, 8."
+   ],
+   "solution": "<p>One warp: ready at 12, 6 idle cycles. Four warps fill every slot: 0 idle, last result at 15.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Hiding a load",
+   "statement": "<p>Each warp issues one global load (400 cycles) and then 20 independent instructions that don't need it, and then one that does.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Warps needed per scheduler so the load latency is fully covered by other warps' independent work (W − 1)·21 ≥ 400, rounded up?",
+     "answer": 21,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "While one warp waits, the others' 21 instructions each fill slots."
+   ],
+   "solution": "<p>(W − 1) × 21 ≥ 400 needs W − 1 ≥ 19.05, so W = 21.</p>"
+  }
+ ]
+}

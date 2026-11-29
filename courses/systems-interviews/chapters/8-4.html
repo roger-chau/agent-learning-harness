@@ -1,0 +1,107 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Trace</strong> a secure boot chain from the boot ROM to the application, stating what each stage verifies, with which key, and where that key is anchored.</li>
+<li><strong>Design</strong> a power-fail-safe A/B firmware update with boot counting, health checks and automatic fallback, and implement its state machine.</li>
+<li><strong>Evaluate</strong> anti-rollback protection and its cost: why it can remove your fallback image.</li>
+<li><strong>Plan</strong> a fleet rollout: staged percentages, halting criteria from canary statistics, and bandwidth.</li>
+</ul>
+<p><strong>Prerequisites:</strong> what cryptographic hashes and signatures guarantee, flash memory basics (erase blocks, page writes), and watchdog timers.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A connected device must accept new firmware for its whole life, from a server you control, over links that drop, on batteries that die mid-write, and it must never run firmware you didn't sign. Get the update path wrong and a bad release bricks thousands of devices that need a truck roll or a return; get boot security wrong and an attacker with a USB cable or a compromised update server owns the fleet. Regulation now makes secure updates a requirement rather than good practice: the EU Cyber Resilience Act for connected products, and UN Regulations 155 and 156 for vehicle cybersecurity and software updates. "Design over-the-air updates for a million devices" and "how does secure boot work?" are standard embedded-systems questions.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The root and chain of trust</h3>
+<p>Trust has to start in something an attacker can't change. On almost every SoC and secure MCU that is the <strong>boot ROM</strong>, mask-programmed at manufacture, plus a <strong>hash of the vendor's public key</strong> burnt into one-time-programmable fuses. The ROM loads the first-stage bootloader, checks that the public key shipped with it hashes to the fused value, and verifies the bootloader's signature with that key: a hash of the image (SHA-256) signed with ECDSA P-256, Ed25519 or RSA. Each stage then verifies the next before jumping to it, so a chain of signatures links the ROM to the application:</p>
+<p>ROM → first-stage bootloader → second-stage bootloader (U-Boot, MCUboot) → kernel or RTOS image → root file system (on Linux, dm-verity checks every block read against a hash tree whose signed root hash the kernel verifies).</p>
+<p>Private signing keys live in a hardware security module, never on devices or build machines; the fuses can usually hold several key hashes so that a compromised key can be revoked by burning a revocation bit. <strong>Verified boot</strong> refuses to run an image that fails its check. <strong>Measured boot</strong> runs it but records it: each stage extends a TPM register, $\text{PCR} \leftarrow H(\text{PCR} \,\|\, H(\text{next stage}))$, so a remote server can later check exactly what booted (attestation). Encryption of images is a separate, optional property: signatures provide authenticity, not confidentiality.</p>
+
+<h3>Anti-rollback</h3>
+<p>A signed old image is still validly signed, so an attacker can try to install a release with a known vulnerability. Each image therefore carries a <strong>security version</strong>, and the device keeps a <strong>monotonic counter</strong> that never decreases: fuse bits burnt one per increment (so increments are scarce), an eMMC replay-protected memory block (RPMB), or a TPM counter. Boot refuses any image whose security version is below the counter. The counter must only rise after the new image has proven itself, because raising it makes every older image, including your fallback, unbootable.</p>
+
+<h3>A/B updates</h3>
+<p>The device has two slots. It runs from one while it downloads into the other, verifies the download, and then flips an <strong>active</strong> flag. The new image boots in a <em>trial</em> state with a tries counter that the bootloader decrements on every boot; an independent hardware watchdog turns hangs into resets so that crashes consume tries. The application marks itself <strong>successful</strong> only after health checks (it can reach the update server, its peripherals initialise). If the tries run out first, the bootloader marks the slot unbootable and falls back to the other slot. Android's A/B system (a bootloader control interface with active, unbootable, successful flags and a tries count) and MCUboot's test-then-confirm upgrades both work this way.</p>
+<p>Variants trade flash for safety. A/B costs two full slots. MCUboot's swap modes keep the new image in a secondary area and swap it into the primary sector by sector, recording progress so a power cut resumes the swap; overwrite-only mode saves space and loses the fallback. A small recovery image instead of a second full slot can re-download firmware when the main one fails.</p>
+
+<h3>Power-fail safety</h3>
+<p>Flash erases in blocks and programs in pages; a power cut mid-operation leaves a block partially written. The rules: never erase the only good image; make every metadata update atomic, by keeping two copies with sequence numbers and CRCs and writing the older one; and make every long operation resumable from recorded progress.</p>
+
+<h3>The attacks beyond software</h3>
+<ul>
+<li><strong>Debug ports.</strong> JTAG/SWD left open in production bypasses everything. Lock them (permanent readout protection, or authenticated debug).</li>
+<li><strong>Check-then-use on external flash.</strong> If the bootloader verifies an image in external flash and then reads it again to execute, an attacker can swap the flash contents in between. Copy to internal memory, then verify the copy you will run.</li>
+<li><strong>Fault injection.</strong> A voltage or clock glitch at the right instant can skip the branch after a signature check. Countermeasures: check twice and compare, encode success as a multi-bit constant rather than 0/1, add random delays, and use the chip's glitch detectors.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a microcontroller's chain</h3>
+<p>A Cortex-M33 with TrustZone and MCUboot: the ROM verifies MCUboot against the fused key hash; MCUboot reads the application's header and trailer, hashes header plus image, verifies the ECDSA signature in the image's metadata, compares the image's security counter with the hardware counter, and jumps. The application runs a self-test, connects to the server, then calls the confirm API. If it doesn't, the next reset reverts to the previous image.</p>
+
+<h3>Worked example 2: the update state machine, traced</h3>
+<p>Slot 0 runs version 5 (successful); rollback index 5; 3 tries per trial. The judged problem <em>ab-boot</em> below models exactly these rules.</p>
+<ul>
+<li><strong>A bad update.</strong> Install 6 → slot 1, active. Boot → slot 1 (tries 2). It crashes before confirming; the watchdog resets it. Boot → slot 1 (tries 1); boot → slot 1 (tries 0); boot → slot 1 can't (no tries, not successful), so it's marked unbootable and slot 0 boots. Mark successful → rollback index stays 5.</li>
+<li><strong>A good update.</strong> Install 6, boot slot 1, mark successful → index 6. Installing 5 is now refused. Installing 7 targets slot 0, since that's the slot not running.</li>
+<li><strong>The trade-off.</strong> After version 6 is confirmed (index 6), slot 1 gets corrupted. Boot: slot 1 fails verification; slot 0 holds 5 &lt; 6 and is refused. No slot boots: the device needs recovery. Rollback protection removed the fallback. That's acceptable only if recovery exists (a recovery image, or a serial or USB download mode in ROM), and it's why counters are raised only for security-relevant releases.</li>
+</ul>
+
+<h3>Worked example 3: rolling out to a fleet</h3>
+<p>A million devices, a 20 MB image. Full images cost $10^6 \times 20$ MB = 20 TB of egress; binary deltas of about 2 MB cut it to 2 TB, at the cost of requiring a known base version on each device. Stage the rollout: 1% canary, then 10%, then everyone, halting automatically if the confirmed-boot rate drops. How much does a clean canary prove? With zero failures in $n$ devices, the 95% upper confidence bound on the failure rate is about $3/n$ (the "rule of three"): 10,000 clean canaries mean the rate is below about 0.03%, that is, at most about 300 bad devices across the fleet, so weigh that against the cost of a bad device.</p>
+
+<h3>Design checklist for "design OTA updates"</h3>
+<ol>
+<li>Trust: key hierarchy, HSM signing, key rotation and revocation, and repository security (The Update Framework or Uptane protect against a compromised server or mirror).</li>
+<li>Device: slots or swap, trial boots with tries, watchdog, health checks before confirming, anti-rollback counter raised after confirmation.</li>
+<li>Transport: resumable downloads, deltas, verification before the switch.</li>
+<li>Fleet: staged rollout, halting criteria, telemetry of confirmed versions, and a recovery path for devices that fall back.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Confirming too early.</strong> An image that confirms itself at startup and then can't reach the network is a brick that can't be updated. Confirm after the update path itself works.</li>
+<li><strong>Raising the rollback counter at install time.</strong> A failed trial then leaves no bootable slot. Raise it after confirmation.</li>
+<li><strong>Non-atomic metadata.</strong> Symptom: devices brick when power fails during an update. Double-buffer the metadata with sequence numbers and CRCs.</li>
+<li><strong>Verify-then-reload from external flash.</strong> Verify what you execute, in memory the attacker can't change.</li>
+<li><strong>Production devices with test keys or open debug.</strong> Make provisioning (fusing keys, locking debug) a tested factory step with an audit trail.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: implement and design</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>ab-boot</em> to its specification. Then write a design for over-the-air updates of 500,000 battery-powered sensors on a cellular link: 4 MB of flash, a 1.2 MB firmware image, data billed per megabyte, and devices that may lose power at any moment. Cover the flash layout, the boot chain and keys, the update state machine, anti-rollback policy, transfer size (full versus delta), rollout stages with halting criteria, and recovery.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. The flash layout fits in 4 MB with the bootloader, two slots (or a swap scheme) and metadata, and you justify the choice. Every step survives power loss at any point. Confirmation happens after a successful check-in with the server. The counter rises only after confirmation, and you say what happens to a device whose new image then fails. Your canary size follows from a stated acceptable failure rate using the rule of three, and the data cost is computed.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Trust starts in the boot ROM and a fused public-key hash; each stage verifies the next stage's signature before running it, through to dm-verity for the file system. Verified boot refuses; measured boot records in TPM PCRs for attestation. Anti-rollback: images carry security versions, the device a monotonic counter, raised only after the new image is confirmed, which removes older fallbacks. A/B updates download into the inactive slot, verify, flip active, boot on trial with a tries count and a watchdog, confirm after health checks, and fall back automatically. Metadata updates are atomic; long operations resumable. Lock debug, verify what you execute, harden checks against glitches. Fleets roll out in stages with halting criteria; zero failures in n canaries bounds the rate below about 3/n.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Root key hash fused; keys in an HSM; revocation and rotation planned.</li>
+<li>Every stage verifies the next; nothing reads an image twice.</li>
+<li>Trial boot, watchdog, late confirmation, automatic fallback.</li>
+<li>Rollback counter raised after confirmation; recovery path for when no slot boots.</li>
+<li>Power-fail-safe metadata; resumable transfers; staged rollout with halts.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> MCUboot documentation, "Bootloader design" (image format, swap modes, image trailer, security counters).</li>
+<li><strong>Required:</strong> Android Open Source Project, "A/B (seamless) system updates" and "Android Verified Boot: rollback protection".</li>
+<li><strong>Optional:</strong> Trusted Firmware-A documentation, "Trusted Board Boot".</li>
+<li><strong>Optional:</strong> J. Samuel, N. Mathewson, J. Cappos, R. Dingledine, "Survivable Key Compromise in Software Update Systems", ACM CCS 2010 (The Update Framework).</li>
+<li><strong>Optional:</strong> NIST SP 800-193, "Platform Firmware Resiliency Guidelines", 2018.</li>
+</ul>
+</section>

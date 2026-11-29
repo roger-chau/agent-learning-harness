@@ -1,0 +1,168 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Trace</strong> interrupt entry, preemption, pending-bit coalescing and return on a Cortex-M-style NVIC, and compute when each handler finishes.</li>
+<li><strong>Diagnose</strong> races between interrupt handlers and the main loop (hoisted loads, torn reads, lost updates) and pick the right fix for each.</li>
+<li><strong>Write</strong> a correct single-producer, single-consumer ring buffer between an ISR and the main loop.</li>
+<li><strong>Calculate</strong> an interrupt's worst-case response time and the worst-case depth of the interrupt stack.</li>
+</ul>
+<p><strong>Prerequisites:</strong> synchronisation and memory ordering (2.2), C pointers and bit operations, and what a stack frame holds.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>On a microcontroller without an operating system, the main loop and the interrupt handlers are the concurrency: an ISR can run between any two instructions of the main loop, and a higher-priority ISR between any two instructions of a lower one. The resulting bugs are timing-dependent: a counter that is wrong once a day, a sensor sample that goes missing under load, a flag that works in a debug build and hangs in release. In products they show up as field failures that can't be reproduced on the bench, and in safety-critical systems they matter more: expert testimony in the 2013 Bookout v. Toyota trial reported, among its findings, shared variables without protection and a stack that could overflow in engine-control firmware. Firmware interviews probe exactly this: what <code>volatile</code> does and doesn't do, how to share data with an ISR, and how long an interrupt can wait.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>What happens on an interrupt</h3>
+<p>A peripheral asserts an interrupt request (IRQ). The interrupt controller, the NVIC on ARM Cortex-M, sets that IRQ's <strong>pending bit</strong>. If the IRQ is enabled and more urgent than whatever is running, the core finishes (or abandons and restarts) the current instruction, pushes an <strong>exception frame</strong> (R0–R3, R12, LR, PC and xPSR: 8 words, 32 bytes; 26 words, 104 bytes, when floating-point context must also be saved), fetches the handler's address from the <strong>vector table</strong>, and runs it. Because the hardware saves the caller-saved registers, a handler can be an ordinary C function. On a Cortex-M3 or M4 with zero-wait-state memory, entry takes 12 cycles. Returning to another pending handler skips the unstack-restack pair (<strong>tail-chaining</strong>, 6 cycles), and a more urgent IRQ arriving during stacking takes over the entry (<strong>late arrival</strong>).</p>
+<h3>Priorities, preemption and pending bits</h3>
+<ul>
+<li>Each IRQ has a configurable priority; a <em>lower number is more urgent</em>. A pending IRQ preempts only if it is <em>strictly</em> more urgent than the current execution priority. Equal priority never preempts; among equally urgent pending IRQs, the lower IRQ number runs first.</li>
+<li>Priority grouping can split the field into a preemption priority and a subpriority; only the former decides preemption, the latter only orders pending IRQs.</li>
+<li>There is one pending bit per IRQ, so requests that arrive while it is already set <strong>coalesce</strong>: events are lost silently if the handler can't keep up, unless the peripheral queues them (a FIFO or a count register).</li>
+<li>An IRQ whose handler is running can be pending again, and runs once more after it returns.</li>
+</ul>
+<p>Since the stack only grows by strictly more urgent handlers, nesting depth is at most the number of distinct preemption priority levels in use. That bounds the stack: worst case = main's peak + for each level, (frame size + the deepest handler at that level).</p>
+
+<h3>Three ways shared data goes wrong</h3>
+<ol>
+<li><strong>The compiler caches it.</strong> In <code>while (!ready) {}</code> with an ordinary <code>ready</code> written only by an ISR, the compiler may load <code>ready</code> once and spin forever, because nothing in the loop changes it. <code>volatile</code> forces every access to be performed, in program order relative to other volatile accesses. It does <em>not</em> make anything atomic, it doesn't order non-volatile accesses around it, and it emits no hardware barrier.</li>
+<li><strong>A read tears.</strong> A 64-bit counter on a 32-bit core is read as two loads. If the ISR increments it from <code>0x1_FFFFFFFF</code> between them, main can read low word <code>0xFFFFFFFF</code> then high word <code>2</code>: a value 2³² − 1 ahead of the truth.</li>
+<li><strong>An update is lost.</strong> <code>count++</code> is load, add, store. If the ISR modifies <code>count</code> between main's load and store, main's store overwrites the ISR's update. <code>flags |= BIT</code> has the same problem.</li>
+</ol>
+<h3>The tools</h3>
+<ul>
+<li><strong>Single writer.</strong> If only one context writes a variable and the bus reads it in one access (an aligned 32-bit word on a 32-bit core), readers need only <code>volatile</code> or, better, C11 <code>_Atomic</code>/<code>std::atomic</code> loads, which also express the ordering you need.</li>
+<li><strong>Critical sections.</strong> Mask interrupts around the shared access: save PRIMASK, disable, restore (not blindly re-enable, so nesting works). BASEPRI masks only priorities at or below a threshold, leaving the most urgent interrupts running; RTOSes use it, which is why ISRs above the threshold must not call RTOS functions. Every masked microsecond adds to the worst-case latency of every masked IRQ.</li>
+<li><strong>Exclusive access.</strong> ARMv7-M has LDREX/STREX, and C11 <code>atomic_fetch_add</code> compiles to a loop of them. The exclusive monitor is cleared on exception entry and return, so if an ISR runs between them the STREX fails and the loop retries. ARMv6-M (Cortex-M0/M0+) lacks them: mask interrupts instead.</li>
+<li><strong>Queues.</strong> For a stream of data, a single-producer, single-consumer ring buffer needs no locking at all: the producer alone writes <code>head</code>, the consumer alone writes <code>tail</code>, and ordering ensures the data is written before <code>head</code> publishes it.</li>
+</ul>
+
+<h3>How long can an interrupt wait?</h3>
+<p>The worst-case response time $R_i$ of IRQ $i$ (from request to handler completion) has the same shape as the real-time analysis in 8.3:</p>
+<p>$$R_i = C_i + B_i + \sum_{j \in hp(i)} \left\lceil \frac{R_i}{T_j} \right\rceil C_j,$$</p>
+<p>where $C_i$ is the handler's worst-case execution time including entry and exit, $hp(i)$ the more urgent IRQs with minimum inter-arrival times $T_j$, and $B_i$ the longest time $i$ can be held off by anything else: the longest stretch with interrupts masked, or an equal-priority handler that is already running. Solve by iteration from $R_i = C_i + B_i + \sum C_j$ until it stops changing.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure for every shared variable</h3>
+<ol>
+<li>List who writes and who reads it, and whether any access is a read-modify-write.</li>
+<li>Check its width against the bus: will one access read or write it whole?</li>
+<li>Single writer, single-access width: atomic (or volatile) loads and stores. Several writers or wider data: a critical section, LDREX/STREX, or split ownership (each writer has its own copy, readers combine them). Streams: an SPSC queue.</li>
+<li>Add the critical section's length to the latency budget of every IRQ it masks, then check the response times.</li>
+</ol>
+
+<h3>Worked example 1: tracing the NVIC</h3>
+<p>UART is IRQ 0 at priority 2, the timer IRQ 1 at priority 1, the ADC IRQ 2 at priority 2. Requests (time, IRQ, cycles): (0, UART, 10), (3, timer, 4), (5, ADC, 6), (8, UART, 5), (9, UART, 5).</p>
+<ul>
+<li>0: UART starts. 3: the timer is more urgent and preempts it, with 7 UART cycles left. 5: the ADC pends; priority 2 doesn't beat the running timer.</li>
+<li>7: the timer finishes. The ADC (priority 2) isn't strictly more urgent than the preempted UART (priority 2), so the UART resumes.</li>
+<li>8: UART is requested again while its handler is active, so it pends. 9: another UART request finds the pending bit set: <strong>lost</strong>.</li>
+<li>14: the UART finishes. ADC and UART are both pending at priority 2; the lower IRQ number wins, so the UART runs 14–19, then the ADC 19–25.</li>
+</ul>
+<p>Completion times: 14, 7, 25, 19, and lost. The judged problem <em>nvic-sim</em> below asks you to implement exactly this model.</p>
+
+<h3>Worked example 2: a tear-proof 64-bit time</h3>
+<pre><code>volatile uint32_t overflows;   /* incremented by the timer's overflow ISR */
+
+uint64_t now(void) {
+    uint32_t hi, lo;
+    do {
+        hi = overflows;
+        lo = TIMER-&gt;CNT;          /* free-running 32-bit hardware counter */
+    } while (hi != overflows);    /* the ISR ran in between: read again */
+    return ((uint64_t)hi &lt;&lt; 32) | lo;
+}</code></pre>
+<p>The retry costs nothing in the common case and needs no masking. It assumes the overflow interrupt can run while <code>now()</code> does; if the caller might have interrupts masked, also check the timer's pending overflow flag, or time can jump back by 2³².</p>
+
+<h3>Worked example 3: an ISR-to-main ring buffer</h3>
+<pre><code>#include &lt;stdatomic.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdint.h&gt;
+
+#define N 64u                          /* a power of two */
+static uint8_t buf[N];
+static _Atomic uint32_t head;          /* written only by the ISR */
+static _Atomic uint32_t tail;          /* written only by main */
+
+bool rb_put(uint8_t b) {               /* called from the UART RX ISR */
+    uint32_t h = atomic_load_explicit(&amp;head, memory_order_relaxed);
+    uint32_t t = atomic_load_explicit(&amp;tail, memory_order_acquire);
+    if (h - t == N) return false;      /* full: count an overrun */
+    buf[h % N] = b;
+    atomic_store_explicit(&amp;head, h + 1, memory_order_release);   /* publish after the data */
+    return true;
+}
+
+bool rb_get(uint8_t *out) {            /* called from the main loop */
+    uint32_t t = atomic_load_explicit(&amp;tail, memory_order_relaxed);
+    uint32_t h = atomic_load_explicit(&amp;head, memory_order_acquire);
+    if (h == t) return false;          /* empty */
+    *out = buf[t % N];
+    atomic_store_explicit(&amp;tail, t + 1, memory_order_release);   /* free the slot after reading */
+    return true;
+}</code></pre>
+<p>The indices run freely and wrap modulo 2³²; because N divides 2³², <code>h - t</code> is always the fill level and <code>h % N</code> the slot. The release store of <code>head</code> keeps the compiler (and, on multi-core parts, the hardware) from publishing the index before the byte. On a single-core Cortex-M the orderings cost little; on a part where the consumer is another core or a DMA engine they become real barriers, and 8.2 adds the cache.</p>
+
+<h3>Worked example 4: response time and stack depth</h3>
+<p>An ADC handler takes 6 µs (with entry and exit) and must finish within 25 µs of the conversion, before the next one overwrites the data register. More urgent: motor control, 2 µs every 50 µs, and a timer, 4 µs every 100 µs. The main loop masks interrupts for up to 15 µs; a UART handler at the ADC's priority takes 10 µs. So $B = \max(15, 10) = 15$.</p>
+<ul>
+<li>$R^{(0)} = 6 + 15 + 2 + 4 = 27$; $R^{(1)} = 21 + \lceil 27/50 \rceil \cdot 2 + \lceil 27/100 \rceil \cdot 4 = 27$. Converged: 27 µs, which misses 25 µs.</li>
+<li>Shorten the critical section to 5 µs: $B = 10$, and $R = 16 + 2 + 4 = 22$ µs, which meets it. (Or let DMA collect the samples.)</li>
+</ul>
+<p>Stack: main peaks at 1,200 bytes; the deepest handlers are 128 bytes at motor priority, 256 at timer priority and 320 at ADC/UART priority. With 32-byte basic frames the worst case is $1200 + (128+32) + (256+32) + (320+32) = 2000$ bytes; if handlers use the FPU and frames are extended (104 bytes), it's 2,216. Add margin and fill the stack with a pattern to measure the high-water mark on target.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Treating <code>volatile</code> as a lock.</strong> Symptom: rare lost counts. <code>volatile</code> fixes hoisted loads only. Fix the read-modify-write with a critical section, LDREX/STREX, or single ownership.</li>
+<li><strong>Clearing the interrupt flag last.</strong> Symptom: every interrupt runs the handler twice, the second time with nothing to do. The write that clears the peripheral's flag can still be in a write buffer at exception return, so the NVIC sees the line asserted and re-pends the IRQ. Clear early, and read the register back (or execute DSB) before returning.</li>
+<li><strong>Unnested critical sections.</strong> <code>__disable_irq(); f(); __enable_irq();</code> breaks when <code>f</code> does the same thing, because its enable unmasks interrupts inside the caller's critical section. Save and restore PRIMASK.</li>
+<li><strong>Long or blocking ISRs.</strong> Calling <code>printf</code>, <code>malloc</code> or a shared bus driver from an ISR risks reentrancy bugs and blows the latency budget of everything below it. Capture the data, push it to a queue, and do the work in the main loop.</li>
+<li><strong>Lost events from coalescing.</strong> Symptom: an encoder count drifts under load. A pending bit stores one event. Use the peripheral's counter or FIFO, raise the handler's priority, or shorten it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: simulate, then budget</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>nvic-sim</em> below to its specification. Then, for a board with these interrupts, compute every handler's worst-case response time and the worst-case stack depth, and propose the cheapest change that meets all deadlines:</p>
+<ul>
+<li>Motor PWM update: priority 0, 3 µs, every 50 µs, deadline 10 µs; stack 96 B.</li>
+<li>Encoder capture: priority 1, 2 µs, every 20 µs, deadline 20 µs; stack 64 B.</li>
+<li>CAN receive: priority 2, 12 µs, every 250 µs, deadline 100 µs; stack 400 B.</li>
+<li>UART receive: priority 2, 5 µs, every 87 µs, deadline 87 µs; stack 160 B.</li>
+<li>Main loop: masks interrupts for at most 20 µs; stack peak 1,500 B; 32-byte frames.</li>
+</ul>
+<p><strong>Self-grading rubric.</strong> The problem passes all tests. Each response time is iterated to a fixed point with $B$ stated and justified. Check your numbers: with PRIMASK masking for 20 µs, the motor update takes 23 µs (deadline 10) and the encoder 25 µs (deadline 20), while CAN (39 µs) and UART (32 µs) meet theirs. The worst-case stack is 1,500 + 128 + 96 + 432 = 2,156 bytes. A fix that works: BASEPRI masking only priority 2 and below, or a critical section of at most 7 µs; either way you re-run all four analyses.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> An interrupt sets a pending bit; the NVIC starts the most urgent pending IRQ if it is strictly more urgent than the current priority, stacking 8 words (26 with FP context) in 12 cycles on M3/M4, tail-chaining in 6. Equal priority never preempts; one pending bit per IRQ means repeats coalesce and are lost. Nesting depth ≤ number of preemption levels, so stack = main + Σ per level (frame + deepest handler). Shared data fails three ways: hoisted loads (fix: volatile/atomic), torn wide reads (fix: retry loop or masking), lost read-modify-writes (fix: critical section, LDREX/STREX, single ownership). Critical sections save and restore PRIMASK; BASEPRI masks only up to a level. Streams go through an SPSC ring buffer with release/acquire on the indices. Worst-case response: $R = C + B + \sum \lceil R/T_j \rceil C_j$.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every shared variable: writers, readers, width, read-modify-write?</li>
+<li>Flags polled in loops are atomic or volatile.</li>
+<li>Critical sections save and restore, and their length is in the latency budget.</li>
+<li>Interrupt flags cleared early, with a read-back before return.</li>
+<li>ISRs short; work deferred through queues.</li>
+<li>Response times iterated; stack sized per priority level and measured on target.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Yiu, <em>The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</em>, 3rd ed., Chapters 7–8 (exceptions, the NVIC, exception handling in detail).</li>
+<li><strong>Required:</strong> J. Regehr, "Safe and Structured Use of Interrupts in Real-Time and Embedded Software", in <em>Handbook of Real-Time and Embedded Systems</em>, 2007.</li>
+<li><strong>Optional:</strong> ARM, <em>ARMv7-M Architecture Reference Manual</em>, sections on exception entry and return and on the exclusive monitor.</li>
+<li><strong>Optional:</strong> J. Ganssle, <em>The Art of Designing Embedded Systems</em>, 2nd ed., the chapters on interrupts and reentrancy.</li>
+</ul>
+</section>

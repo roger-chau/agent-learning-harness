@@ -1,0 +1,77 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Where does a warp reconverge after a divergent branch in block B, on the stack model?",
+   "options": [
+    "At the next barrier",
+    "At ipdom(B)",
+    "At the end of the enclosing loop",
+    "At the syntactic end of the if"
+   ],
+   "answer": 1,
+   "explanation": "The earliest block every path must reach."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Four lanes iterate a loop 0, 1, 2 and 3 times. How many block executions (entry, head, body, exit)?",
+   "answer": 9,
+   "tolerance": 0,
+   "explanation": "Entry, 4 head, 3 body, exit."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "An if with a return in one arm: where do the other lanes reconverge with the returning ones?",
+   "options": [
+    "Nowhere: returning lanes finish; the branch's ipdom is the virtual exit",
+    "At the next barrier",
+    "At the return",
+    "At the end of the if"
+   ],
+   "answer": 0,
+   "explanation": "They leave the warp's masks."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Expected branch cost per warp: arms 8 and 8, overhead 2, p = 0.5, 32 independent lanes?",
+   "answer": 17.99999999627471,
+   "tolerance": "0.5%",
+   "explanation": "Essentially always divergent."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which branch should usually stay a branch?",
+   "options": [
+    "A 3-instruction diamond on tid parity",
+    "A rare 50-instruction error path",
+    "min/max written as a branch",
+    "A select between two loaded values"
+   ],
+   "answer": 1,
+   "explanation": "Predication would make every warp pay for the rare path."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which require care when if-converting? Select all that apply.",
+   "options": [
+    "Barriers",
+    "Stores",
+    "Loads that may fault",
+    "Integer additions"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Additions can always run unconditionally."
+  }
+ ]
+}

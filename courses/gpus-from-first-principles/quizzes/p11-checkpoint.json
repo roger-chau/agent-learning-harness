@@ -1,0 +1,95 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "An inference server copies each request's 4 MB input from a malloc'd buffer, launches 200 small kernels and copies 4 MB back. Which two changes help most?",
+   "options": [
+    "Pinned buffers with asynchronous copies, and capturing the kernels in a CUDA graph",
+    "Zero-copy for everything",
+    "Managed memory and more streams",
+    "Dynamic parallelism for the 200 kernels"
+   ],
+   "answer": 0,
+   "explanation": "Pinned memory makes copies fast and overlappable; graphs remove per-kernel launch overhead."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Unified memory, GPU capacity 3 pages, accesses 1, 2, 3, 4, 1, 2 (all GPU, LRU). Number of faults?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "1, 2, 3 fault; 4 evicts 1; 1 evicts 2; 2 evicts 3: six faults."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A dynamic-parallelism kernel passes a pointer to its __shared__ array to a child grid. What happens?",
+   "options": [
+    "The child shares the parent's shared memory",
+    "It works only for read-only data",
+    "It's copied automatically",
+    "Undefined behaviour: shared memory isn't visible to child grids"
+   ],
+   "answer": 3,
+   "explanation": "Only global memory can be shared with children."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Ring all-reduce of 4 GB on 8 GPUs at 200 GB/s per link (bandwidth term). Time in ms?",
+   "answer": 35.0,
+   "tolerance": "1%",
+   "explanation": "1.75 × 4/200 = 35 ms."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "1,000 ranks, Amdahl parallel fraction 0.999. Speedup?",
+   "answer": 500.2501,
+   "tolerance": "0.5%",
+   "explanation": "1/(0.001 + 0.000999) ≈ 500."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "E5M2 largest finite value?",
+   "answer": 57344,
+   "tolerance": 0,
+   "explanation": "1.75 × 2¹⁵."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A 3D stencil scales well to 16 GPUs with slabs but poorly beyond. Best structural change?",
+   "options": [
+    "Reduce the halo width below the stencil radius",
+    "Use managed memory for halos",
+    "Use more MPI barriers",
+    "Switch to a block (cube) decomposition to cut halo surface per rank"
+   ],
+   "answer": 3,
+   "explanation": "The stencil's radius sets the halo; the decomposition sets how much surface each rank has."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which are true of low-precision formats on GPUs? Select all that apply.",
+   "options": [
+    "Converting through fp32 first can change ties",
+    "Block-scaled formats give each small block its own scale",
+    "E4M3 has no infinities",
+    "Tensor cores multiply fp16/bf16 inputs and accumulate in fp32",
+    "bf16 has more precision than fp16"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "bf16 has less precision (7 vs 10 mantissa bits) and more range."
+  }
+ ]
+}

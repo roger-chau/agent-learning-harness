@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "47 × 53 =",
+   "options": [
+    "2,451",
+    "2,491",
+    "2,500"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "17% of 340 =",
+   "options": [
+    "54",
+    "57.8",
+    "60.2"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "5/8 =",
+   "options": [
+    "0.58",
+    "0.6",
+    "0.625"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Fermi point estimate from 10 and 1,000:",
+   "options": [
+    "100",
+    "505",
+    "1,000"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "2, 6, 12, 20, 30 →",
+   "options": [
+    "36",
+    "40",
+    "42"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "12-coin problem needs…",
+   "options": [
+    "3 weighings",
+    "2",
+    "4"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Ropes: both ends lit →",
+   "options": [
+    "unknown",
+    "same time",
+    "half the time"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Pirates (5): top keeps…",
+   "options": [
+    "50",
+    "98",
+    "100"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

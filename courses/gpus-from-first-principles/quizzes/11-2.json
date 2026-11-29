@@ -1,0 +1,83 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A parent kernel writes results to global memory and then launches a child grid that reads them. Is that safe?",
+   "options": [
+    "Yes: global writes made before the launch are visible to the child",
+    "Only with a device-side cudaDeviceSynchronize",
+    "No: children can't read the parent's global memory",
+    "Only for shared memory"
+   ],
+   "answer": 0,
+   "explanation": "Visibility at launch is guaranteed for global memory. Shared and local memory are never visible to children."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Under CUDA 12's dynamic-parallelism model, how should a parent run work that needs its children's results?",
+   "options": [
+    "Put that work in a tail launch (or a later kernel), which runs after the parent grid and all its work complete",
+    "Use __syncthreads()",
+    "Call cudaDeviceSynchronize in device code",
+    "Spin-wait on a flag in global memory"
+   ],
+   "answer": 0,
+   "explanation": "Device-side synchronization was removed; tail launches express the continuation."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Each of 100,000 threads launches a one-block child grid. What's the likely result?",
+   "options": [
+    "The same speed as one big launch",
+    "Huge launch overhead, possibly exhausting the pending-launch buffer, and an under-filled GPU",
+    "A compile error",
+    "Optimal load balance"
+   ],
+   "answer": 1,
+   "explanation": "Launch once per block from one thread, with enough work per child grid, or avoid device launches."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A complete quadtree of depth 6 (root at depth 0, every node split down to depth 6). How many device launches does the dynamic-parallelism build make (one per internal node)?",
+   "answer": 1365,
+   "tolerance": 0,
+   "explanation": "Internal nodes are at depths 0–5: (4⁶ − 1)/3 = 1,365 launches, each of only four blocks."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Bezier curves need data-dependent numbers of segments. Which design avoids device launches entirely?",
+   "options": [
+    "Count segments per curve, scan the counts into offsets, then launch one thread per segment",
+    "Launch a child grid per curve",
+    "Recursion on the host",
+    "One thread per curve looping over its segments with no balancing"
+   ],
+   "answer": 0,
+   "explanation": "Count–scan–fill keeps every thread busy and needs only two kernels and a scan."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "When is dynamic parallelism a good fit? Select all that apply.",
+   "options": [
+    "Very uneven recursion where level-by-level processing would mostly handle empty work",
+    "Each launch creates thousands of threads of work",
+    "Avoiding a host round trip per level of a deep tree",
+    "Every child grid has one warp",
+    "Work whose size is known before the first launch"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Tiny children and statically known work favour other designs."
+  }
+ ]
+}

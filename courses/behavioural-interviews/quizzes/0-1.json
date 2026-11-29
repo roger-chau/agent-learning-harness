@@ -1,0 +1,83 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which bullet is strongest?",
+   "options": [
+    "Helped the team improve data pipeline performance significantly",
+    "Responsible for the nightly ETL pipeline",
+    "Cut nightly ETL runtime from 6 h to 40 min by rewriting it in Spark, saving 60% of compute cost",
+    "Worked with Spark, Kafka, Airflow, Python, SQL"
+   ],
+   "answer": 2,
+   "explanation": "Action, method and a measured result with a baseline; and every part of it invites a probing question you can answer."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Where should your strongest evidence for the target role go?",
+   "options": [
+    "In the top third of the page, at the start of bullets",
+    "In a cover letter",
+    "Spread evenly so nothing stands out",
+    "In a skills list at the bottom"
+   ],
+   "answer": 0,
+   "explanation": "Screens are seconds long and readers scan the left edge and the top of the page."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A bullet claims you 'improved throughput 10×', but the gain came mostly from a teammate's change. What should you do?",
+   "options": [
+    "State your own contribution honestly, with the number that belongs to it",
+    "Keep it; interviewers won't check",
+    "Remove all numbers",
+    "Say 'we' everywhere"
+   ],
+   "answer": 0,
+   "explanation": "Interviewers probe every line; claims you can't defend cost more than they gain."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "prompt": "Which formatting choices help a résumé get through screens and parsers? Select all that apply.",
+   "options": [
+    "One column with clear section headings",
+    "A photo in the header (US and UK roles)",
+    "Two columns with icons for each skill",
+    "Standard fonts",
+    "Reverse chronological experience"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "Multi-column layouts and graphics parse badly; photos are unusual and unhelpful in US and UK tech hiring."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "You apply to both GPU kernel roles and backend roles. Best approach?",
+   "options": [
+    "A master document of bullets, from which you select and order a version per role family",
+    "List every technology you know to cover both",
+    "Two completely different résumés written from scratch each time",
+    "One generic résumé for everything"
+   ],
+   "answer": 0,
+   "explanation": "Tailoring is selection and ordering, not rewriting."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Ladders' 2018 eye-tracking study measured the average initial résumé screen at about how many seconds?",
+   "answer": 7.4,
+   "tolerance": "3%",
+   "explanation": "About 6 seconds in the 2012 study, 7.4 seconds in 2018."
+  }
+ ]
+}

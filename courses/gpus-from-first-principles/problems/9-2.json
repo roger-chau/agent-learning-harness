@@ -100,10 +100,10 @@
      "prompt": "Shared array sized <code>blockDim.x / 32</code> for per-warp partials on CDNA is…",
      "options": [
       "right",
-      "too big but works",
-      "fine for correctness, but loops that assume 8 partials read garbage"
+      "fine for correctness, but loops that assume 8 partials read garbage",
+      "too big but works"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [
@@ -150,11 +150,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "hand-written warp shuffles with 32-lane masks",
       "a library primitive (CUB / hipCUB / your own parameterised by warpSize)",
-      "atomics only"
+      "atomics only",
+      "hand-written warp shuffles with 32-lane masks"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -195,10 +195,10 @@
      "type": "single",
      "prompt": "Is it safe on Volta+ NVIDIA GPUs?",
      "options": [
-      "Yes",
-      "No: independent thread scheduling may interleave lanes"
+      "No: independent thread scheduling may interleave lanes",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
@@ -227,15 +227,15 @@
      "type": "multi",
      "prompt": "What must change per target, in the compiler?",
      "options": [
-      "Layouts for matrix instructions",
-      "Warp/wavefront width",
+      "The kernel's Python source",
       "Shared-memory size limits",
-      "The kernel's Python source"
+      "Layouts for matrix instructions",
+      "Warp/wavefront width"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -255,10 +255,10 @@
      "type": "single",
      "prompt": "Best first test on AMD?",
      "options": [
-      "Check it compiles",
-      "Run the full correctness suite, including warp-size-sensitive sizes (e.g. 33, 65, 1000 elements)"
+      "Run the full correctness suite, including warp-size-sensitive sizes (e.g. 33, 65, 1000 elements)",
+      "Check it compiles"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -277,10 +277,10 @@
      "type": "single",
      "prompt": "A reduction written for fixed 32 on a sub-group of 16…",
      "options": [
-      "works",
-      "reads lanes that don't exist or misses data"
+      "reads lanes that don't exist or misses data",
+      "works"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

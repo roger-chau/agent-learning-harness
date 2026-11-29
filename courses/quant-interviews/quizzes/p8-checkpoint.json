@@ -1,0 +1,90 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A portfolio holds two assets, 50% each, with σ = 30% and 10% and ρ = 0. What fraction of the variance comes from the 30%-volatility asset?",
+   "answer": 0.9,
+   "tolerance": "1%",
+   "explanation": "Variances 0.25·0.09 = 0.0225 and 0.25·0.01 = 0.0025: 0.0225/0.025 = 90%."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Equal correlation ρ = 0.5 across 9 assets of equal volatility. Ratio of the largest to the smallest eigenvalue of the correlation matrix?",
+   "answer": 10,
+   "tolerance": "1%",
+   "explanation": "λ₁ = 1 + 8·0.5 = 5, the others 1 − 0.5 = 0.5: a ratio of 10."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A risk model estimated on 2 years of daily data for 800 stocks feeds an unconstrained optimiser. What's the most important fix?",
+   "options": [
+    "Use more decimal places",
+    "Regularise the covariance (shrinkage or a factor model) before optimising: T < N makes it singular",
+    "Rebalance less often",
+    "Optimise on correlations instead"
+   ],
+   "answer": 1,
+   "explanation": "504 observations for 800 stocks gives a rank-deficient matrix with zero-variance portfolios the optimiser will find."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Ledoit–Wolf: d² = 0.5 and b̄² = 0.7. Shrinkage intensity?",
+   "answer": 1,
+   "tolerance": "1%",
+   "explanation": "b² = min(0.7, 0.5) = 0.5, so ρ = 1: the data are so noisy that the target is used outright."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Uncorrelated assets with volatilities 10% and 20%. Minimum-variance weight on the 10% asset?",
+   "answer": 0.8,
+   "tolerance": "1%",
+   "explanation": "Weights ∝ 1/σ²: 100 and 25, so 0.8."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Mean–variance weights jump from 20% to 60% after a 0.5% revision in one expected return. Which response addresses the cause?",
+   "options": [
+    "Shrink the expected returns (or use an equilibrium prior) and regularise Σ, then add turnover-aware constraints",
+    "Use daily instead of monthly data for the means",
+    "Revise the forecast back",
+    "Increase the risk aversion only"
+   ],
+   "answer": 0,
+   "explanation": "The amplification comes from Σ⁻¹ acting on noisy μ. Risk aversion scales all weights but doesn't fix the direction of the error."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Ridge with singular values d = (3, 0.5) and λ = 0.25. Shrinkage factor on the weaker direction?",
+   "answer": 0.5,
+   "tolerance": "1%",
+   "explanation": "0.25/(0.25 + 0.25) = 0.5; the strong direction keeps 9/9.25 ≈ 97%."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which are signs that a sample covariance matrix is unreliable for optimisation? Select all that apply.",
+   "options": [
+    "N/T close to or above 1",
+    "A huge condition number",
+    "Optimised portfolios with far lower in-sample risk than realised risk",
+    "Many eigenvalues inside the Marchenko–Pastur noise band",
+    "All volatilities between 10% and 40%"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "A plausible range of volatilities says nothing about the matrix's conditioning."
+  }
+ ]
+}

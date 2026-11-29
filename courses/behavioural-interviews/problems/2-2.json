@@ -1,0 +1,97 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "A back-loaded offer",
+   "statement": "<p>Base $170k (no raises, no bonus), sign-on $80k in year 1 and $60k in year 2, RSUs worth $400k vesting 5/15/40/40, flat share price.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Year-1 total?",
+     "answer": 270000,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Year-3 total?",
+     "answer": 330000,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Four-year total?",
+     "answer": 1220000,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Vests: 20k, 60k, 160k, 160k."
+   ],
+   "solution": "<p>Years: 270k, 290k, 330k, 330k; total $1.22M.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Price paths",
+   "statement": "<p>A $200k grant vesting evenly over four years.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Total vested value over four years if the price rises 15% a year?",
+     "answer": 287119.06,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "If it falls 15% a year?",
+     "answer": 135431.56,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Each year's quarter is worth 50,000 × (1 + g)^y."
+   ],
+   "solution": "<p>Up: $287,119; down: $135,432.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Options by scenario",
+   "statement": "<p>40,000 options, strike $1.50; the last preferred price was $6. Scenarios: 50% zero, 35% acquisition paying common $3, 15% IPO at $20.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Paper value at the preferred price?",
+     "answer": 180000.0,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected value by scenario?",
+     "answer": 132000.0,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "(price − strike) per share in each scenario."
+   ],
+   "solution": "<p>Paper $180,000; expected $132,000.</p>"
+  }
+ ]
+}

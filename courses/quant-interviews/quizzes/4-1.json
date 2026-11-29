@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A market is centred on…",
+   "options": [
+    "fair value given your information",
+    "zero",
+    "the last trade"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Width increases with…",
+   "options": [
+    "your confidence",
+    "uncertainty and counterparty information",
+    "time of day"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Being long, you should skew…",
+   "options": [
+    "down",
+    "up",
+    "not at all"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A trade against you is…",
+   "options": [
+    "evidence about value",
+    "irrelevant",
+    "noise always"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Refusing to quote is…",
+   "options": [
+    "safe",
+    "the worst answer",
+    "expected"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

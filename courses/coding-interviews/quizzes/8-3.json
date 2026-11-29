@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "x & −x gives…",
+   "options": [
+    "x",
+    "the highest set bit",
+    "the lowest set bit"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "x & (x − 1) == 0 (x > 0) tests…",
+   "options": [
+    "prime",
+    "even",
+    "power of two"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Prefix XOR works because…",
+   "options": [
+    "XOR is monotone",
+    "XOR is commutative only",
+    "XOR is its own inverse"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Every element thrice except one:",
+   "options": [
+    "XOR all",
+    "sort only",
+    "count bits mod 3"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Total Hamming distance per bit:",
+   "options": [
+    "c",
+    "n²",
+    "c · (n − c)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

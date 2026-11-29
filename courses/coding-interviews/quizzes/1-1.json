@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The signal for a hash map is…",
+   "options": [
+    "the input is sorted",
+    "the brute force searches for a matching element",
+    "contiguous ranges"
+   ],
+   "answer": 1,
+   "explanation": "Searching → hashing."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Expected cost of a hash-map lookup?",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "answer": 0,
+   "explanation": "Expected; O(n) worst case."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In two-sum, why query before inserting?",
+   "options": [
+    "No reason",
+    "So an element can't pair with itself",
+    "It's faster"
+   ],
+   "answer": 1,
+   "explanation": "Invariant: seen = elements before i."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Anagram grouping key?",
+   "options": [
+    "length",
+    "first letter",
+    "sorted letters or letter counts"
+   ],
+   "answer": 2,
+   "explanation": "Canonical form."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Longest consecutive is O(n) because…",
+   "options": [
+    "sets are sorted",
+    "each element is walked at most once, starting only at run starts",
+    "of binary search"
+   ],
+   "answer": 1,
+   "explanation": "Amortised."
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "ddmin's result is guaranteed to be:",
+   "options": [
+    "Unique for a given input",
+    "A single item",
+    "1-minimal: removing any single item stops the bug reproducing",
+    "The smallest failing subset"
+   ],
+   "answer": 2,
+   "explanation": "It is not a global minimum."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "ddmin on 8 items where the bug needs items 2 and 5: how many distinct tests?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "Halves, quarters, complements, then singletons."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>x + 1 &gt; x</code> for int x = INT_MAX returns 0 at −O0 and 1 at −O2. This is:",
+   "options": [
+    "A hardware bug",
+    "A miscompile at −O0",
+    "Undefined behaviour in the program, not a compiler bug",
+    "A miscompile at −O2"
+   ],
+   "answer": 2,
+   "explanation": "The compiler may assume signed overflow never happens."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "EMI testing mutates:",
+   "options": [
+    "Code that the given input never executes, so the output on that input must not change",
+    "The input data",
+    "Floating-point flags",
+    "The compiler's passes"
+   ],
+   "answer": 0,
+   "explanation": "Equivalence modulo inputs."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Alive2 checks:",
+   "options": [
+    "That an LLVM IR transformation refines the original, for all inputs, with an SMT solver",
+    "That tests are flaky",
+    "That programs have no races",
+    "That kernels are fast"
+   ],
+   "answer": 0,
+   "explanation": "Translation validation of each transformation."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "In FP32, (a + b) − a with a = 10⁸ and b = 1, evaluated left to right?",
+   "answer": 0,
+   "tolerance": 0,
+   "explanation": "10⁸ + 1 rounds to 10⁸; fast-math may reassociate to 1."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "An interestingness test that accepts any failure:",
+   "options": [
+    "Removes the need for validity checks",
+    "Guarantees 1-minimality",
+    "Is the most efficient",
+    "Lets the reduction slide to a different bug"
+   ],
+   "answer": 3,
+   "explanation": "Match the crash signature or the exact wrong output."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which can make two compilations of a program legitimately give different results?",
+   "options": [
+    "A data race in the kernel",
+    "Nothing, if the program is UB-free, race-free and compiled without fast-math",
+    "Undefined behaviour in the program",
+    "Fast-math reassociation"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "In the last case a difference is a real bug."
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Route",
+   "statement": "<p>Five tokens, three experts, top-2, capacity 3. Logits: (2, 1, 0), (2, 0, 1), (0, 2, 1), (2, 1.5, 0), (1, 2, 0.5).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many tokens does expert 0 accept?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "How many assignments are dropped?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The first token in expert 2's list?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "First choices: experts 0, 0, 1, 0, 1.",
+    "Second choices are placed only after every first choice."
+   ],
+   "solution": "<p>Expert lists [[0, 1, 3], [2, 4, 0], [1, 2]]. First choices fill expert 0 with tokens 0, 1 and 3 and give expert 1 tokens 2 and 4; among second choices, token 0 takes expert 1's last slot, so token 3's (expert 1) and token 4's (expert 0) are dropped: 2 in all.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Verify by hand",
+   "statement": "<p>Weights p₀ = (2, 1, 1), p₁ = (1, 3, 0), p₂ = (1, 1, 2); q₀ = (1, 1, 2), q₁ = (1, 1, 0); drafts (0, 1); u = (700,000, 900,000); v = (500,000, 800,000, 300,000); random numbers are fractions of 2²⁰ = 1,048,576.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many tokens are emitted?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The last emitted token?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Draft 0: p₀(0)/q₀(0) = 0.5 / 0.25 = 2, always accepted.",
+    "Draft 1: p₁(1)/q₁(1) = 0.75 / 0.5 = 1.5, always accepted; then a bonus from p₂."
+   ],
+   "solution": "<p>Both drafts are accepted (their ratios exceed 1), so the bonus comes from p₂ = (0.25, 0.25, 0.5) with v = 300,000/1,048,576 = 0.286, which falls in token 1's interval [0.25, 0.5): output [0, 1, 1].</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Choosing k",
+   "statement": "<p>A draft model with acceptance rate α = 0.7 costs c = 0.04 of a target step.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected tokens per pass at k = 3?",
+     "answer": 2.5329999999999995,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Speedup at k = 3?",
+     "answer": 2.2616071428571423,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The best k from 1 to 12?",
+     "answer": 6,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Speedup = (1 − α^(k+1)) / ((1 − α)(kc + 1))."
+   ],
+   "solution": "<p>2.533 tokens and 2.262× at k = 3; the best is k = 6, at 2.467×.</p>"
+  }
+ ]
+}

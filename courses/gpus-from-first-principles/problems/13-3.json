@@ -1,0 +1,132 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "An MXFP8 block",
+   "statement": "<p>A 32-value block: 3.0, −0.75, 210.0, 0.002, then 28 values of 1.0. Quantise it to MXFP8 with the OCP rule.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The scale exponent?",
+     "answer": -1,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The E4M3 code for 210.0?",
+     "answer": 125,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The E4M3 code for −0.75?",
+     "answer": 188,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "The decoded value of 0.002?",
+     "answer": 0.001953125,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "⌊log₂ 210⌋ = 7.",
+    "In [256, 512), E4M3's step is 32.",
+    "0.002 / X falls in E4M3's subnormal range, where the step is 2⁻⁹."
+   ],
+   "solution": "<p>Exponent 7 − 8 = -1, so X = 0.5. 210 / X = 420 rounds to 416 (code 125), decoding to 208. −0.75 / X = −1.5 is code 188. 0.002 / X = 0.004 is about 2.05 × 2⁻⁹, rounding to 2 × 2⁻⁹ (code 2), which decodes to 0.00195312, 2.3% low.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "An NVFP4 block",
+   "statement": "<p>Sixteen values with largest magnitude 4.4 (take the per-tensor scale as 1): 4.4, −1.0, 0.3, 2.2, −3.3, 0.9, 1.5, −0.1, 2.9, 0.05, −2.6, 3.8, 0.7, −1.9, 1.2, 0.0.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The block scale's E4M3 code?",
+     "answer": 52,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The decoded block scale?",
+     "answer": 0.75,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The E2M1 code for 4.4?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "The decoded value of 3.8?",
+     "answer": 4.5,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "4.4 / 6 = 0.733; E4M3's step in [0.5, 1) is 0.0625.",
+    "Divide each value by the decoded scale, then round to E2M1's grid 0, 0.5, 1, 1.5, 2, 3, 4, 6."
+   ],
+   "solution": "<p>The scale rounds to 0.75 (code 52). 4.4 / 0.75 = 5.87 rounds to 6 (code 7), decoding to 4.5. 3.8 / 0.75 = 5.07 rounds to 6 as well, decoding to 4.5: an 18% error, because E2M1 has nothing between 4 and 6.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Bytes and bandwidth",
+   "statement": "<p>A 405-billion-parameter model served on 8 GPUs, each with 8 TB/s of memory bandwidth, weights split evenly.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Weight bytes in MXFP8, in GB?",
+     "answer": 417.65625,
+     "unit": "GB",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "In NVFP4, in GB?",
+     "answer": 227.8125,
+     "unit": "GB",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Minimum time per decoding step in NVFP4, reading every weight once across the 8 GPUs, in ms?",
+     "answer": 3.5595703125,
+     "unit": "ms",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "MXFP8 is 8.25 bits per element, NVFP4 4.5."
+   ],
+   "solution": "<p>417.7 GB and 227.8 GB; 227.8 GB / 64 TB/s = 3.56 ms.</p>"
+  }
+ ]
+}

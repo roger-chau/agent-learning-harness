@@ -263,6 +263,14 @@ textarea.field { resize: vertical; min-height: 48px; line-height: 1.5; }
 
 /* ---------- Topic cards ---------- */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }
+.track-group + .track-group { margin-top: 40px; }
+.track-head { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; margin: 0 0 14px; color: var(--ink-2); }
+.track-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); flex: none; }
+.track-dot.t-indigo { background: var(--indigo); }
+.track-dot.t-saffron { background: var(--saffron); }
+.track-dot.t-mint { background: var(--mint-ink); }
+.track-dot.t-teal { background: var(--primary); }
+.track-dot.t-rose { background: var(--rose-ink); }
 @media (max-width: 400px) { .card-grid { grid-template-columns: 1fr; } }
 .course-card {
   display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule);

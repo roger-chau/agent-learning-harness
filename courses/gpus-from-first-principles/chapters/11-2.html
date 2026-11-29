@@ -1,0 +1,95 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Write</strong> a kernel that launches child grids, and state what parent and child can see of each other's memory and when.</li>
+<li><strong>Explain</strong> the CUDA 12 model of dynamic parallelism: implicit completion of children, tail launches and fire-and-forget streams.</li>
+<li><strong>Estimate</strong> when device-side launches pay off, from launch counts, child-grid sizes and their overheads.</li>
+<li><strong>Replace</strong> dynamic parallelism with a two-pass or queue-based design when that's faster.</li>
+</ul>
+<p><strong>Prerequisites:</strong> grids and blocks (1.2), scan (3.2), compaction (3.5), and recursion.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Many problems don't know their parallelism in advance: adaptive meshes refine where the solution changes fast, quadtrees and octrees split where points cluster, curves need more segments where they bend, and recursive algorithms (quicksort, divide-and-conquer) spawn work as they go. Without device-side launches, the host must wait for each level, read back how much work was generated, and launch the next, paying a round trip per level. Dynamic parallelism (PMPP Chapter 21) lets the GPU launch the work itself; used carelessly, it floods the GPU with tiny grids and is slower than the host loop it replaced.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Launching from a kernel</h3>
+<p>Device code launches a kernel with the same <code>&lt;&lt;&lt;grid, block, shmem, stream&gt;&gt;&gt;</code> syntax. The launching grid is the <strong>parent</strong>, the launched one a <strong>child</strong>; children can launch their own children, up to a nesting depth of 24. Code is compiled with relocatable device code (<code>-rdc=true</code>) and linked against the device runtime.</p>
+<h3>Semantics</h3>
+<ul>
+<li><strong>Asynchrony.</strong> A device launch returns immediately; the child may run any time after. A parent grid is not complete until all the children it launched have completed, so the host sees the whole tree finish together.</li>
+<li><strong>Memory.</strong> Global memory written by the parent before the launch is visible to the child; the child's writes are visible to whatever runs after the child completes. Shared and local memory are private: pointers to them must not be passed to a child.</li>
+<li><strong>Waiting (CUDA 12).</strong> Device-side <code>cudaDeviceSynchronize</code> was deprecated and removed in the revised dynamic-parallelism model, so a parent can no longer block mid-kernel until its children finish. Work that needs the children's results goes into a <strong>tail launch</strong> (<code>cudaStreamTailLaunch</code>): it starts after the parent grid and all its work complete. <code>cudaStreamFireAndForget</code> launches a child independently of the parent's other work.</li>
+<li><strong>Limits.</strong> Outstanding device launches are held in a pending-launch buffer of limited size (configurable with <code>cudaDeviceSetLimit</code>); exceeding it fails launches.</li>
+</ul>
+<h3>Costs</h3>
+<p>A device launch still costs microseconds of setup, and a child grid of a few warps leaves most of the GPU idle while it runs. Dynamic parallelism pays off when each launch creates enough work (thousands of threads), when the alternative is a host round trip per level, and when the work's shape really is data-dependent. It loses to designs that batch work by level or by size.</p>
+<h3>Alternatives</h3>
+<ul>
+<li><strong>Count, scan, fill:</strong> one pass computes how much work each item generates, a scan turns counts into offsets (3.2), and a second pass writes the work. PMPP's Bezier-curve example can be done this way with no child launches at all.</li>
+<li><strong>Level-synchronous host loops:</strong> one launch per level of a tree, each processing every node at that level; fine when levels are few and wide.</li>
+<li><strong>Persistent kernels with work queues:</strong> a fixed grid pulls tasks from a global queue (with atomics) and pushes new ones, balancing irregular work without launches.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the quadtree</h3>
+<p>PMPP builds a quadtree over points: a block handles a node, counts how many of its points fall in each quadrant, reorders them so each quadrant's points are contiguous, and launches a child grid of four blocks, one per quadrant, unless the node has few enough points or is at the maximum depth.</p>
+<pre><code>__global__ void build(Node* nodes, Point* pts, Point* tmp, int depth, Params prm) {
+    Node&amp; n = nodes[blockIdx.x];
+    if (depth == prm.max_depth || n.count &lt;= prm.min_points) return;   // leaf
+    count_quadrants(n, pts);          // block-wide counts
+    scan_and_scatter(n, pts, tmp);    // stable reorder into four contiguous ranges
+    __syncthreads();
+    if (threadIdx.x == 0)
+        build&lt;&lt;&lt;4, blockDim.x&gt;&gt;&gt;(children_of(n), tmp, pts, depth + 1, prm);
+}</code></pre>
+<p>Six points, at most one per leaf: the root and two of its children (those holding two points each) split, giving 1, 4 and 8 nodes at depths 0, 1 and 2, from three launches of four-block grids, one per internal node. The judged problem <em>quadtree-partition</em> below computes the node counts and the final point order this algorithm produces.</p>
+<h3>Worked example 2: is it worth it?</h3>
+<p>A uniform million-point set with 64 points per leaf at most and depth up to 10: the tree has about 16,000 leaves and about 5,000 internal nodes, each launching a four-block grid of maybe 128 threads. That's 5,000 launches of 512 threads: tiny grids and microseconds of overhead each. A level-by-level version launches 10 grids of thousands of blocks instead, and is typically much faster. Dynamic parallelism shines when the tree is very uneven, so that a level-by-level loop would mostly process empty work, or when levels are many.</p>
+<h3>Worked example 3: Bezier tessellation without child launches</h3>
+<p>Each curve needs a number of segments that depends on its curvature. Pass 1: one thread per curve computes its segment count. A scan gives each curve its output offset and the total. Pass 2: one thread per output segment (found by binary search on the offsets) computes its point. Two kernels and a scan, every thread busy, no launches from the device.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Passing shared or local memory to children.</strong> The child can't see it; results are garbage. Pass global memory.</li>
+<li><strong>Expecting a mid-kernel wait.</strong> In CUDA 12's model the parent can't block on its children. Restructure the dependent work as a tail launch or a later kernel.</li>
+<li><strong>One thread launching per element.</strong> Launches from many threads multiply overhead and can exhaust the pending-launch buffer. Launch once per block, from one thread.</li>
+<li><strong>Tiny child grids.</strong> Symptom: low occupancy and long gaps in the timeline. Batch work per level or use a work queue.</li>
+<li><strong>Unbounded recursion.</strong> Data that never meets the stopping rule (duplicate points in a quadtree) recurses to the depth limit. Always cap depth.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: trees and launch budgets</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>quadtree-partition</em> below. Then, for 100,000 uniform points and for 100,000 points in five tight clusters (in your own environment), count the internal nodes (the number of device launches) and the nodes per level, with at most 32 points per leaf and depth 12.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your counts show a nearly complete tree for uniform points and a deep, narrow one for clusters; you identify which case suits dynamic parallelism and which a level-by-level loop, with the number of launches and the work per launch as evidence.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Kernels can launch kernels; children run asynchronously and complete before their parent counts as complete. Parent writes before a launch are visible to the child; shared and local memory never are. In CUDA 12, parents don't wait mid-kernel: use tail launches for continuations. Nesting depth ≤ 24 and a bounded pending-launch buffer. Device launches cost microseconds and small children waste the GPU, so launch big grids from one thread per block, and prefer count–scan–fill, level-synchronous loops or work queues when the shape allows.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Launch count and child-grid size estimated before choosing dynamic parallelism.</li>
+<li>Only global memory passed to children.</li>
+<li>Continuations expressed as tail launches or later kernels.</li>
+<li>Depth capped; pending-launch limit sized.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Hwu, D. Kirk, I. El Hajj, <em>Programming Massively Parallel Processors</em>, 4th ed., Chapter 21 (CUDA dynamic parallelism).</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, the chapter on CUDA dynamic parallelism (including the CDP2 changes).</li>
+<li><strong>Optional:</strong> J. Wang, S. Yalamanchili, "Characterization and Analysis of Dynamic Parallelism in Unstructured GPU Applications", IISWC 2014.</li>
+</ul>
+</section>

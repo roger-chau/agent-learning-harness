@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "CuTe layout (4, 8):(8, 1). The offset of coordinate (2, 3)?",
+   "answer": 19,
+   "tolerance": 0,
+   "explanation": "2·8 + 3·1."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "CuTe layout (4, 8):(1, 4). The offset of coordinate (2, 3)?",
+   "answer": 14,
+   "tolerance": 0,
+   "explanation": "2·1 + 3·4."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A linear layout's basis contains a zero vector. What does that mean?",
+   "options": [
+    "A broadcast: several hardware positions hold the same element, and the layout isn't invertible",
+    "A register is unused",
+    "The tensor has a zero element",
+    "The layout is the identity"
+   ],
+   "answer": 0,
+   "explanation": "Toggling that input bit doesn't change the element."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A conversion maps every warp bit to itself but sends register bits to lane bits. How is it implemented?",
+   "options": [
+    "A round trip through shared memory",
+    "A global-memory copy",
+    "Register renaming only",
+    "Warp shuffles"
+   ],
+   "answer": 3,
+   "explanation": "Data moves between lanes, not between warps."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "In the 128-byte swizzle as a linear map on offset bits, what is the image of bit 8 (value 256)?",
+   "answer": 288,
+   "tolerance": 0,
+   "explanation": "e₈ ⊕ e₅: bit 8 also flips bit 5."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why do linear layouts need power-of-two sizes?",
+   "options": [
+    "Tensor cores require it",
+    "To avoid bank conflicts",
+    "CuTe requires it",
+    "They act on the bits of indices and offsets"
+   ],
+   "answer": 3,
+   "explanation": "Pad other shapes, or use integer layouts."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A and B are invertible linear layouts. Is A ∘ B invertible?",
+   "options": [
+    "Only if both are permutations",
+    "No",
+    "Only if A = B",
+    "Yes: a product of invertible matrices is invertible"
+   ],
+   "answer": 3,
+   "explanation": "Over any field."
+  }
+ ]
+}

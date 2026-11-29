@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "47 × 53 is fastest as…",
+   "options": [
+    "50² − 3²",
+    "47 × 50 + 47 × 3 only",
+    "long multiplication"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "x% of y equals…",
+   "options": [
+    "x·y",
+    "y% of x",
+    "x/y"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "× 25 is…",
+   "options": [
+    "× 20 + × 5 always",
+    "× 5 × 5 only",
+    "× 100 ÷ 4"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "3/8 =",
+   "options": [
+    "0.35",
+    "0.375",
+    "0.38"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Stuck on a question in a speed test:",
+   "options": [
+    "restart",
+    "skip",
+    "persist"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

@@ -7,8 +7,8 @@
    "prompt": "Amdahl's law says…",
    "options": [
     "speedup is limited by the fraction not accelerated",
-    "parallel speedup is unlimited",
-    "GPUs are always faster"
+    "GPUs are always faster",
+    "parallel speedup is unlimited"
    ],
    "answer": 0,
    "explanation": "1/((1 − p) + p/s)."
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "The first decomposition question is…",
    "options": [
-    "what are the outputs and are they independent?",
     "how many registers?",
-    "which GPU?"
+    "which GPU?",
+    "what are the outputs and are they independent?"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Output-centric by default."
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Dynamic parallelism is best for…",
    "options": [
     "data-dependent subdivision with substantial child work",
-    "every loop",
-    "replacing all host launches"
+    "replacing all host launches",
+    "every loop"
    ],
    "answer": 0,
    "explanation": "Launch overhead is real."
@@ -43,8 +43,8 @@
    "prompt": "Unified memory performance depends on…",
    "options": [
     "avoiding repeated page faults, e.g. with prefetch",
-    "nothing: it's free",
-    "FP64"
+    "FP64",
+    "nothing: it's free"
    ],
    "answer": 0,
    "explanation": "Faults are expensive."
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Before optimising a kernel, estimate…",
    "options": [
-    "the whole application's time budget",
     "only the kernel's FLOPs",
+    "the whole application's time budget",
     "the code length"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Optimise what dominates."
   }
  ]

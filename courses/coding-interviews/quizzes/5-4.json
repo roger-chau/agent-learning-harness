@@ -1,0 +1,64 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A greedy is justified by…",
+   "options": [
+    "intuition",
+    "passing samples",
+    "a proof: exchange, stays ahead, or bound and construct"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Coin change with {1, 3, 4} for 6:",
+   "options": [
+    "greedy works",
+    "greedy fails (4 + 1 + 1 vs 3 + 3)"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Jump game II is…",
+   "options": [
+    "DP over pairs",
+    "BFS over contiguous layers",
+    "a heap problem"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Candy uses…",
+   "options": [
+    "sorting",
+    "a heap",
+    "two passes, one constraint direction each"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "If you can't prove a greedy in an OA…",
+   "options": [
+    "submit",
+    "stress-test it against a brute force",
+    "give up"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

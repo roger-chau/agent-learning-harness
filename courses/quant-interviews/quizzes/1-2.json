@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Posterior odds =",
+   "options": [
+    "prior odds × likelihood ratio",
+    "likelihood only",
+    "prior + likelihood"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Base-rate neglect ignores…",
+   "options": [
+    "the prior",
+    "the likelihood",
+    "the evidence"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Monty Hall switching wins 2/3 because…",
+   "options": [
+    "doors are random",
+    "the host knowingly avoids the car",
+    "symmetry"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Independent tests combine by…",
+   "options": [
+    "multiplying likelihood ratios",
+    "averaging",
+    "adding probabilities"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The way information was revealed is…",
+   "options": [
+    "irrelevant",
+    "a trick",
+    "part of the evidence"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

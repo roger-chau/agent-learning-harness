@@ -12,31 +12,31 @@
      "type": "single",
      "prompt": "FFMA",
      "options": [
-      "FP32 fused multiply-add",
+      "integer multiply",
       "FP16 multiply",
-      "integer multiply"
+      "FP32 fused multiply-add"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "LDG.E.128",
      "options": [
-      "a 128-byte load",
       "a 128-bit (16-byte) global load per thread",
+      "a 128-byte load",
       "a load of 128 elements"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "LDL / STL",
      "options": [
-      "shared memory",
+      "constant memory",
       "local memory: usually register spills",
-      "constant memory"
+      "shared memory"
      ],
      "answer": 1
     },
@@ -46,8 +46,8 @@
      "prompt": "ISETP",
      "options": [
       "integer compare that sets a predicate",
-      "store",
-      "special function"
+      "special function",
+      "store"
      ],
      "answer": 0
     }
@@ -96,22 +96,22 @@
      "type": "single",
      "prompt": "What does the SASS contain?",
      "options": [
+      "an FFMA",
       "one FMUL",
-      "F2F conversions to double, a DMUL, and a conversion back",
-      "an FFMA"
+      "F2F conversions to double, a DMUL, and a conversion back"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "<code>x * 0.5f</code>",
+      "<code>-O3</code>",
       "<code>#pragma unroll</code>",
-      "<code>-O3</code>"
+      "<code>x * 0.5f</code>"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -176,9 +176,9 @@
      "type": "single",
      "prompt": "Matters most if the spills are…",
      "options": [
-      "in the prologue",
+      "in the epilogue",
       "inside the hot loop",
-      "in the epilogue"
+      "in the prologue"
      ],
      "answer": 1
     }
@@ -228,10 +228,10 @@
      "prompt": "Why?",
      "options": [
       "ptxas spilled 80",
-      "Virtual registers are SSA-style names; values not live at the same time share physical registers",
-      "PTX is wrong"
+      "PTX is wrong",
+      "Virtual registers are SSA-style names; values not live at the same time share physical registers"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -251,8 +251,8 @@
      "prompt": "Means",
      "options": [
       "exit the kernel for lanes where P0 is true",
-      "exit the whole warp always",
-      "a breakpoint"
+      "a breakpoint",
+      "exit the whole warp always"
      ],
      "answer": 0
     }
@@ -273,15 +273,15 @@
      "type": "multi",
      "prompt": "Which are red flags?",
      "options": [
-      "LDL/STL inside the loop",
-      "F2F or DMUL in an FP32 kernel",
       "Mostly FFMA",
+      "Many I2L / 64-bit adds per element",
       "LDG.E.128",
-      "Many I2L / 64-bit adds per element"
+      "LDL/STL inside the loop",
+      "F2F or DMUL in an FP32 kernel"
      ],
      "answer": [
-      0,
       1,
+      3,
       4
      ]
     }

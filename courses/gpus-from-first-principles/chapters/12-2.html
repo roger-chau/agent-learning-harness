@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Trace</strong> a global load from the load/store unit through the coalescer, the sectored L1, L2 slices and DRAM.</li>
+<li><strong>Simulate</strong> a sectored, set-associative L1 and count sector hits, sector misses and tag misses for warp access patterns.</li>
+<li><strong>Calculate</strong> the bytes that must be in flight to reach a bandwidth, with Little's law, and what that demands per SM and per warp.</li>
+<li><strong>Configure</strong> the L1/shared-memory split and cache operators for a kernel's access pattern.</li>
+</ul>
+<p><strong>Prerequisites:</strong> DRAM transactions and sectors (2.2), coalescing (2.3), GPU caches (2.4), and shared memory banks (2.5).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most kernels are limited by the memory system, and the profiler describes it in the memory pipeline's own units: sectors per request, L1 and L2 hit rates, wavefronts, MSHR-limited throughput. A kernel can be "coalesced" and still waste bandwidth through partial-line fills, conflict misses in a small cache, or too few loads in flight to cover DRAM latency. This chapter turns those metrics into a model you can compute by hand.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The path of a load</h3>
+<ol>
+<li>The <strong>load/store unit</strong> computes 32 addresses for the warp.</li>
+<li>The <strong>coalescer</strong> reduces them to the distinct 32-byte sectors touched, grouped by 128-byte line. One instruction may need several passes (<strong>wavefronts</strong>) if it touches many lines or, for shared memory, has bank conflicts.</li>
+<li>The <strong>L1</strong> looks up each line's tag. L1 lines are 128 bytes but valid per 32-byte sector, and a miss fetches only the missing sectors. Each outstanding miss occupies a miss status holding register (<strong>MSHR</strong>) until the data returns; when they run out, new misses stall.</li>
+<li>Misses go over the crossbar to the <strong>L2</strong>, which is split into slices by address (and on A100 and H100 into two partitions, with extra latency to the far one), and from there to DRAM (HBM).</li>
+</ol>
+<p>Global stores are written through to L2 rather than kept dirty in L1. Read-only data can use the non-coherent path (<code>__ldg</code>, or <code>const __restrict__</code> pointers), and PTX cache operators (<code>.ca</code>, <code>.cg</code>, <code>.cs</code>, <code>.lu</code>) choose whether loads allocate in L1, bypass it, or are marked as streaming.</p>
+<h3>One SRAM, two uses</h3>
+<p>L1 and shared memory share each SM's on-chip SRAM: 192 KB per SM on A100 (up to 164 KB as shared memory) and 256 KB on H100 (up to 228 KB). The <strong>carve-out</strong> is set per kernel (<code>cudaFuncAttributePreferredSharedMemoryCarveout</code>), so a kernel that uses little shared memory gets a larger L1. Shared memory is 32 banks of 4 bytes; a warp's request takes as many wavefronts as the most-conflicted bank's distinct words (2.5).</p>
+<h3>Little's law for memory</h3>
+<p>Sustained bandwidth = bytes in flight / latency. To reach a GPU's DRAM bandwidth $B$ with latency $L$, the whole chip needs $B \cdot L$ bytes outstanding: at 3 TB/s and 600 ns, about 1.8 MB, or roughly 14 KB per SM on a 132-SM part, which is about 110 coalesced 128-byte warp loads per SM in flight. With at most 64 resident warps per SM, that's two independent loads per warp at full occupancy, or more at lower occupancy. MSHR capacity per SM caps it from above.</p>
+<h3>Translation</h3>
+<p>Every access also needs a virtual-to-physical translation. GPU TLBs map large pages (commonly 2 MB), so most kernels never notice, but random accesses spread over a footprint larger than the TLBs' reach add page-walk latency on top of cache misses.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: coalesced loads</h3>
+<p>A warp loads 32 consecutive 4-byte words (bytes 0–127): 4 sectors in one line, a tag miss and 4 sector misses. The same load again: 4 sector hits. The next 128 bytes: another tag miss and 4 misses. Totals for the three loads: 12 sectors requested, 4 hits, 8 misses, 2 tag misses.</p>
+<h3>Worked example 2: a stride of 32 bytes</h3>
+<p>Lane $l$ loads byte $32l$: 32 sectors in 8 lines, all misses on a cold cache. A second load at byte $32l + 4$ touches the same 32 sectors: all hits. Efficiency per instruction is still poor (4 useful bytes per 32-byte sector), but the second load costs no extra DRAM traffic, a case a line-granular model would describe correctly only by luck.</p>
+<h3>Worked example 3: a partly filled line</h3>
+<p>With a one-line cache, eight lanes read bytes 0–31 (one sector: a tag miss and a sector miss), eight lanes then read bytes 64–95 (a tag hit but a sector miss), and finally a full warp reads bytes 0–127: sectors 0 and 2 hit, sectors 1 and 3 miss. Six sectors requested, two hits, four misses, one tag miss. The judged problem <em>l1-sectors</em> below simulates exactly this cache for thousands of warp loads.</p>
+<h3>Worked example 4: is there enough in flight?</h3>
+<p>A streaming kernel with 32 warps per SM, each issuing one 128-byte load per loop iteration and waiting for it: 4 KB in flight per SM, against about 14 KB needed. It reaches roughly 30% of peak bandwidth. Unrolling to four independent loads per iteration (16 KB in flight) gets close to peak without changing occupancy.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Reading "coalesced" as "efficient".</strong> Check sectors per request and the L2 and DRAM bytes, not just the access pattern.</li>
+<li><strong>Too few loads in flight.</strong> Symptom: low bandwidth with low issue activity and long-scoreboard stalls. Add independent loads per thread (unroll) or more warps.</li>
+<li><strong>A shared-memory-heavy kernel starving L1.</strong> The carve-out takes from L1. Measure with both settings if the kernel also relies on cached global loads.</li>
+<li><strong>Conflict misses in L1.</strong> Power-of-two strides map many lines to few sets. Pad arrays or change the access order.</li>
+<li><strong>Caching streams that are read once.</strong> They evict useful data. Use streaming cache hints or bypass L1.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: simulate the L1</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>l1-sectors</em> below. Then use it to compare a warp reading a 64 × 64 tile of 4-byte values row by row with the same tile read column by column (lane = row), for a 4-way cache with 64 sets, and report sectors requested and misses for each.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Row-wise reads request 4 sectors per warp load and miss each sector once; column-wise reads request 32 sectors per load, and whether later columns hit depends on whether the 64 rows' lines (8 KB) stay resident in the cache (32 KB here, so they do); you state the sector efficiency of each pattern.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Load path: LSU → coalescer (distinct 32 B sectors per 128 B line, in wavefronts) → sectored L1 (fills per sector, MSHRs per miss) → crossbar → L2 slices → DRAM. Stores write through to L2. L1 and shared memory share one SRAM with a per-kernel carve-out (A100 192 KB, H100 256 KB per SM). Little's law: bytes in flight = bandwidth × latency, about 14 KB per SM for 3 TB/s at 600 ns, so plan independent loads per warp. Large pages keep TLB effects rare except for scattered huge footprints.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Sectors per request and hit rates read, not just "coalesced".</li>
+<li>Bytes in flight per SM estimated against Little's law.</li>
+<li>Carve-out and cache hints chosen per kernel.</li>
+<li>Strides and padding checked for conflict misses.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Best Practices Guide</em>, the chapter on memory optimisations.</li>
+<li><strong>Required:</strong> NVIDIA, <em>Nsight Compute Profiling Guide</em>, the memory workload analysis sections (sectors, wavefronts, the memory chart).</li>
+<li><strong>Optional:</strong> W. Luo et al., "Benchmarking and Dissecting the Nvidia Hopper GPU Architecture", IPDPS 2024.</li>
+<li><strong>Optional:</strong> T. Aamodt, W. Fung, T. Rogers, <em>General-Purpose Graphics Processor Architectures</em>, Morgan &amp; Claypool, 2018, Chapter 4 (memory system).</li>
+</ul>
+</section>

@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A topological order exists iff…",
+   "options": [
+    "the directed graph has no cycle",
+    "it's a tree",
+    "the graph is connected"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Kahn's algorithm starts from…",
+   "options": [
+    "nodes with in-degree 0",
+    "any node",
+    "the highest-degree node"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Minimum parallel rounds equals…",
+   "options": [
+    "the longest path (in nodes) of the DAG",
+    "the number of edges",
+    "the number of nodes"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "For the lexicographically smallest order, the frontier is…",
+   "options": [
+    "a stack",
+    "a min-heap",
+    "a queue"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The most common topological-sort bug is…",
+   "options": [
+    "counting nodes",
+    "using a heap",
+    "reversed edge direction"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

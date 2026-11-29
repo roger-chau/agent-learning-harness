@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Evaluate</strong> CuTe layouts (shape and stride) as functions from coordinates to offsets, including their composition.</li>
+<li><strong>Represent</strong> register, lane and warp distributions and swizzles as linear layouts over F₂.</li>
+<li><strong>Compute</strong> the conversion between two layouts by inverting a bit matrix, and classify its cost.</li>
+<li><strong>Diagnose</strong> layouts that aren't invertible (broadcasts, non-power-of-two shapes) and what a compiler must do with them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> shared-memory swizzles (<em>GPUs from First Principles</em> 13.1), linear algebra over a field, and chapter 3.1.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A tile compiler moves the same data through many arrangements: rows in global memory, a swizzled pattern in shared memory, fragments in registers for the tensor cores, another arrangement for the epilogue. Each arrangement is a <strong>layout</strong>, a function saying where every element lives, and the compiler's hardest questions are about pairs of them. Can this load feed that MMA directly? Does this conversion need shared memory or only shuffles? Which swizzle avoids bank conflicts for both the writer and the reader? Ad hoc code for each pair of layouts was a long-running source of bugs in tile compilers; treating layouts as algebraic objects that compose, invert and convert is what made them robust. CUTLASS's CuTe and Triton's linear layouts are two versions of that idea.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>CuTe layouts: shape and stride</h3>
+<p>A CuTe <strong>layout</strong> is a pair (shape, stride) mapping a coordinate to an offset: for shape (s₀, s₁, …) and stride (d₀, d₁, …), coordinate (c₀, c₁, …) maps to Σ cᵢ dᵢ. A 4 × 8 row-major tile is (4, 8):(8, 1); column-major is (4, 8):(1, 4). Shapes nest hierarchically, so ((2, 2), 8):((1, 16), 2) describes a tile of tiles in one object. Layouts also map a flat index to a coordinate (by the shape, colexicographically), so a layout is a function from integers to integers, and functions <strong>compose</strong>: (A ∘ B)(i) = A(B(i)). Tiling, partitioning a tile among threads, and swizzling are all compositions with suitable layouts.</p>
+<h3>Linear layouts over F₂</h3>
+<p>When every size is a power of two, a different algebra applies. Write the hardware index as bits (register bits, then lane bits, then warp bits) and the tensor offset as bits too. A <strong>linear layout</strong> is a map that is linear over F₂, the field of bits with XOR as addition: it is determined by a basis, the image bᵢ of each single input bit, and L(x) = ⊕_{i : xᵢ = 1} bᵢ. This covers far more than it seems:</p>
+<ul>
+<li>A blocked distribution (each thread holds a few consecutive elements, threads tile the rest) maps each input bit to one offset bit: a permutation of bits.</li>
+<li>A swizzle is linear: the 128-byte swizzle XORs offset bits 4–6 with bits 7–9, so the basis image of bit 7 is e₇ ⊕ e₄, and so on.</li>
+<li>Tensor-core fragment layouts (Part 8) are linear too.</li>
+</ul>
+<p>Composition is a matrix product over F₂, and an invertible layout has an inverse computed by Gauss–Jordan elimination with XOR. A layout that sends some input bit to 0 is a <strong>broadcast</strong>: several hardware positions hold the same element, and the map isn't invertible.</p>
+<h3>Converting layouts</h3>
+<p>If data sits in layout A and an operation needs layout B, the hardware index that must receive what index x holds is C(x) = B⁻¹(A(x)). C is linear, so its basis decides its cost. If C leaves lane and warp bits alone and only permutes register bits, every thread already has its data and only renames registers. If it moves data across lane bits but not warp bits, the exchange stays within warps (shuffles). If it touches warp bits, data crosses warps and must go through shared memory, ideally with a swizzle chosen so the stores and loads are conflict-free.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: CuTe, both ways</h3>
+<p>Offset 13 in a 4 × 8 tile: row-major (4, 8):(8, 1) has 13 = 8 · 1 + 1 · 5, coordinate (1, 5); column-major (4, 8):(1, 4) has 13 = 1 + 4 · 3, coordinate (1, 3). Composing a thread-partitioning layout with either gives each thread's offsets in that storage order without rewriting the partitioning code.</p>
+<h3>Worked example 2: a blocked layout as a basis</h3>
+<p>A 16 × 16 row-major tile (offset bits 0–3 are the column, 4–7 the row) on 64 threads: each thread holds 4 consecutive columns (2 register bits), a warp covers 4 column groups × 8 rows (5 lane bits), and 2 warps stack rows (1 warp bit). Register bits map to column bits 0–1, lane bits to column bits 2–3 and row bits 0–2, the warp bit to row bit 3: the basis is (1, 2, 4, 8, 16, 32, 64, 128), the identity.</p>
+<h3>Worked example 3: converting to columns-per-thread</h3>
+<p>Target B: each thread holds 4 consecutive <em>rows</em>, lanes cover 16 columns × 2 rows, warps as before. B's basis is (16, 32, 1, 2, 4, 8, 64, 128). Inverting and composing gives C = (4, 8, 16, 32, 1, 2, 64, 128): the register bits go to lane bits and the first lane bits to register bits, while the warp bit is fixed. Class 1: a within-warp exchange, implementable with shuffles, no shared memory.</p>
+<h3>Worked example 4: the swizzle's basis</h3>
+<p>Over 10 offset bits, the 128-byte swizzle's basis is eᵢ for i ∉ {7, 8, 9}, and e₇ ⊕ e₄, e₈ ⊕ e₅, e₉ ⊕ e₆. It is its own inverse (applying the XOR twice restores the offset), which is why one formula serves both the writer and the reader.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Non-power-of-two shapes.</strong> Linear layouts need powers of two. Pad the tile (masking the extra elements) or fall back to CuTe-style integer layouts.</li>
+<li><strong>Broadcast layouts.</strong> After a reduction or a broadcast, several threads hold one element and the layout has a zero basis vector. A conversion out of it is fine; a conversion into it must pick one source per element.</li>
+<li><strong>Row-major versus column-major offsets.</strong> The same distribution has different bases under different storage orders. Fix the offset convention before comparing layouts.</li>
+<li><strong>Assuming conversions are free.</strong> A conversion through shared memory costs a store, a barrier and a load; tile compilers try hard to choose layouts that avoid them, and profiles show the ones they couldn't.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: convert layouts</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>linear-layout</em> below. Then, for a 32 × 32 tile on 4 warps, write the bases of three layouts of your choice and find one conversion of each class (registers only, within warps, across warps). Finally, compose the 128-byte swizzle with worked example 2's layout and check that it is still invertible.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>Each of your three conversions has the class you intended, and you can say which bits make it so.</li>
+<li>The composed layout is invertible, and you can explain why composing with any invertible linear map preserves that.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A CuTe layout (shape):(stride) maps coordinates to Σ cᵢdᵢ; layouts are functions and compose. With power-of-two sizes, a layout is a linear map over F₂ from hardware-index bits (register, lane, warp) to offset bits, given by the images of single bits; distributions, swizzles and MMA fragments are all such maps. Compose by matrix product, invert by Gauss–Jordan with XOR. The conversion from A to B is B⁻¹ ∘ A: identity on lane and warp bits means register renaming, identity on warp bits means shuffles, anything else means shared memory. Zero basis vectors mean broadcast and non-invertibility.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>One offset convention fixed before comparing layouts.</li>
+<li>Conversions classified before they are emitted.</li>
+<li>Swizzles expressed as layouts and composed, not hand-coded.</li>
+<li>Broadcasts and non-power-of-two tiles handled explicitly.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA CUTLASS documentation, "CuTe Layouts" and "CuTe Layout Algebra".</li>
+<li><strong>Required:</strong> K. Zhou, M. Lezcano-Casado et al., "Linear Layouts: Robust Code Generation of Efficient Tensor Computation Using F₂", ASPLOS 2026 (arXiv:2505.23819).</li>
+<li><strong>Optional:</strong> Triton source, the <code>LinearLayout</code> class and its conversions to and from the other layout encodings.</li>
+</ul>
+</section>

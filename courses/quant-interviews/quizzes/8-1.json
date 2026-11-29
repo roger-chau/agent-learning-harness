@@ -1,0 +1,103 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "σ₁ = 20%, σ₂ = 30%, ρ = 0.5, weights 60% and 40%. Portfolio volatility in %?",
+   "answer": 20.785,
+   "tolerance": "0.5%",
+   "explanation": "Σw = (0.036, 0.054); wᵀΣw = 0.0432; √0.0432 = 20.8%. Each asset contributes half of the variance."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "50 assets, all with the same volatility and pairwise correlation 0.25. What fraction of total variance does the first principal component explain?",
+   "answer": 0.265,
+   "tolerance": "1%",
+   "explanation": "λ₁/tr Σ = (1 + 49·0.25)/50 = 13.25/50 = 0.265, tending to ρ = 0.25 as N grows."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Many assets, each with 30% volatility and pairwise correlation 0.2. Volatility of the equal-weighted portfolio as N → ∞, in %?",
+   "answer": 13.416,
+   "tolerance": "0.5%",
+   "explanation": "Variance → ρσ², so volatility → σ√ρ = 30% × 0.447 = 13.4%: the part diversification can't remove."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "What does the first principal component of a large universe of daily stock returns usually look like?",
+   "options": [
+    "Loadings of the same sign on almost every stock: the market",
+    "A long–short portfolio of two sectors",
+    "A single stock with the highest volatility",
+    "Random loadings with no interpretation"
+   ],
+   "answer": 0,
+   "explanation": "Most stocks co-move with the market, so the direction of largest variance loads on all of them with one sign. Later components look like sectors and styles."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "How many free parameters does the covariance matrix of 1,000 assets have?",
+   "answer": 500500,
+   "tolerance": 0,
+   "explanation": "N(N + 1)/2 = 1,000 × 1,001 / 2 = 500,500. A 20-factor model needs 20,000 + 210 + 1,000 = 21,210."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "In a risk report, one position has a negative variance contribution cᵢ. What does that mean?",
+   "options": [
+    "A computational error",
+    "It is short, and all shorts show negative contributions",
+    "It is hedging the rest of the portfolio: increasing it slightly reduces total risk",
+    "It has negative volatility"
+   ],
+   "answer": 2,
+   "explanation": "cᵢ = wᵢ(Σw)ᵢ/σ² is negative when the position and its covariance with the portfolio have opposite signs. A short in a stock that moves against the book contributes positively."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Pure noise: 200 uncorrelated series, 800 observations each. Upper edge of the Marchenko–Pastur band for the sample correlation eigenvalues?",
+   "answer": 2.25,
+   "tolerance": "1%",
+   "explanation": "q = 200/800 = 0.25, √q = 0.5, (1 + 0.5)² = 2.25. Sample eigenvalues below about 2.25 can't be told apart from noise."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Why might you run PCA on the correlation matrix rather than the covariance matrix?",
+   "options": [
+    "Covariance PCA lets the highest-volatility assets dominate the first components; correlations measure co-movement independent of size",
+    "Eigenvalues of covariance matrices are always equal",
+    "Correlation matrices always have fewer components",
+    "Covariance matrices aren't positive semi-definite"
+   ],
+   "answer": 0,
+   "explanation": "Use covariances when size matters (risk in dollars), correlations when you're after structure."
+  },
+  {
+   "id": "q9",
+   "type": "multi",
+   "prompt": "Which statements about the unit-length eigenvectors of a covariance matrix are true? Select all that apply.",
+   "options": [
+    "Their weights sum to 1",
+    "Their signs are arbitrary",
+    "Read as portfolios, they are uncorrelated with each other",
+    "Each one's variance equals its eigenvalue",
+    "The eigenvalues sum to the total variance tr Σ"
+   ],
+   "answer": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Eigenvectors have unit length, not unit sum; rescale before calling one a fully invested portfolio."
+  }
+ ]
+}

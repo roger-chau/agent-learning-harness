@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Choose</strong> between hash and range partitioning from the access patterns.</li>
+<li><strong>Implement</strong> a consistent-hash ring with virtual nodes, and calculate how many keys move when a node joins or leaves.</li>
+<li><strong>Calculate</strong> the load imbalance from the number of virtual nodes, and decide how many to use.</li>
+<li><strong>Diagnose</strong> hot keys and hot partitions, and choose a mitigation (splitting, salting, caching).</li>
+</ul>
+<p><strong>Prerequisites:</strong> hashing (Coding Interviews 1.1), replication (5.1), basic probability (variance of a sum).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Once data outgrows one machine, every key needs a home, and the rule that assigns homes decides three things: whether load is even, how much data moves when the cluster changes, and which queries touch one node versus all of them. <code>hash(key) mod N</code> looks fine until you add a server and nearly every key moves at once: a self-inflicted outage for a cache tier. Range partitioning makes scans cheap and sequential keys (timestamps, auto-increment ids) pile onto one hot node. Interviewers ask "what happens when you add a node?" and "what if one key gets 10% of the traffic?" in almost every storage design.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Range partitioning</strong> assigns contiguous key ranges to partitions. Range scans touch few partitions, and partitions can split when they grow. Monotonic keys hit the last range only, so the write load isn't spread. <strong>Hash partitioning</strong> applies a hash first, spreading load evenly but turning a range scan into a query to every partition.</p>
+<p><strong>Mod-N moves almost everything.</strong> With $h(k)\bmod N$, going from $N$ to $N+1$ servers keeps a key in place only if $h \bmod N = h \bmod (N+1)$, which happens for about $1/(N+1)$ of keys. So a fraction $N/(N+1)$ of all keys move.</p>
+<p><strong>Consistent hashing</strong> (Karger et al., 1997) maps both servers and keys onto a ring of hash values; a key belongs to the first server clockwise from it. Adding a server takes over only the arc between it and its predecessor: an expected $1/(N+1)$ of keys move, the minimum possible. Removing one hands its arc to its successor.</p>
+<p><strong>Virtual nodes.</strong> With one point per server, arc lengths vary wildly (the largest is about $\ln N / N$ of the ring, not $1/N$). Giving each server $v$ points (virtual nodes) makes its share the sum of $v$ arcs. The share's standard deviation relative to the mean falls roughly as $1/\sqrt{v}$: 100 virtual nodes give about 10% imbalance, 1,000 about 3%. Virtual nodes also spread a failed server's load across many successors instead of dumping it on one, and let bigger machines take more points. The cost is metadata: the ring has $N v$ entries.</p>
+<p><strong>Rendezvous (highest-random-weight) hashing</strong> is the alternative: a key goes to the server with the highest $h(\text{key}, \text{server})$. It needs no ring and gives the same minimal movement, at $O(N)$ per lookup.</p>
+<p><strong>Hot keys.</strong> No partitioning scheme spreads a single key. If one key gets a fraction $f$ of traffic, its partition carries at least $f$ of the total. Options: cache it in front (reads), split it by salting the key with a suffix and fanning reads across the salted copies (writes like counters), or give it a dedicated partition.</p>
+<p><strong>Secondary indexes.</strong> A <em>local</em> index (each partition indexes its own rows) makes writes cheap and queries scatter–gather to every partition; a <em>global</em> index (partitioned by the indexed value) makes queries targeted and writes touch several partitions, usually asynchronously.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure</h3>
+<ol>
+<li>List the queries: point lookups, range scans, secondary-key lookups. Range scans on the primary key argue for range partitioning; otherwise hash.</li>
+<li>Pick the key: avoid monotonic keys for range partitioning (prefix with a hash bucket if necessary).</li>
+<li>Choose consistent hashing with virtual nodes for elastic clusters; size $v$ from the imbalance you can tolerate.</li>
+<li>Estimate the hottest key's traffic and plan a mitigation.</li>
+<li>Say what moves when a node joins or fails, and how fast it's copied.</li>
+</ol>
+<h3>Worked example 1: what moves</h3>
+<p>A cache tier of 9 servers holds 90 million keys. Adding a 10th with mod-N: $9/10$ of keys, 81 million, change server and miss. With consistent hashing: about $1/10$, 9 million. At a 50,000/s refill rate from the database, that's about 27 minutes of extra misses versus 3 minutes.</p>
+<h3>Worked example 2: how many virtual nodes?</h3>
+<p>Target: no server above 110% of the mean load with high probability. Relative standard deviation ≈ $1/\sqrt{v}$; for three standard deviations under 10%: $3/\sqrt v \le 0.1$, so $v\ge 900$. With 20 servers that's 18,000 ring entries, a few hundred kilobytes: cheap.</p>
+<h3>Worked example 3: a hot counter</h3>
+<p>A "likes" counter for a viral post receives 200,000 increments per second; one partition handles 20,000 writes per second. Salt: write to <code>post:123:like:{r}</code> with $r$ uniform in 0..15, spreading the counter across up to 16 partitions (12,500/s each); a read sums the 16 shards. Reads become 16× more expensive, so cache the sum for a second.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Mod-N for an elastic tier.</strong> Symptom: a miss storm and database overload every time the tier is resized. Fix: consistent or rendezvous hashing.</li>
+<li><strong>Too few virtual nodes.</strong> Symptom: one server at 2× average load, and a failure that doubles a neighbour's load. Fix: hundreds of virtual nodes per server.</li>
+<li><strong>Monotonic keys with range partitioning.</strong> Symptom: all writes on the last partition. Fix: hash-prefix the key, or partition by something else.</li>
+<li><strong>Assuming partitioning fixes hot keys.</strong> It can't; plan caching or salting for the top keys explicitly.</li>
+<li><strong>Edge case: replication on a ring.</strong> Replicas are usually the next $N-1$ <em>distinct physical</em> servers clockwise, skipping other virtual nodes of the same server; otherwise two "replicas" can live on one machine.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a sharding plan</h2>
+<p><strong>Brief.</strong> Implement the ring exactly as specified in the coding problem below (a deterministic hash, virtual nodes, wrap-around), then use it to measure: the fraction of 10⁵ keys that move when you add one server to 10, and the max-to-mean load ratio for 10, 100 and 1,000 virtual nodes. Compare with the formulas above.</p>
+<p><strong>Self-grading rubric.</strong> The coding problem passes; your measured movement is within 20% of $1/(N+1)$; your imbalance falls roughly as $1/\sqrt v$; you can explain the two most surprising numbers.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Range partitioning favours scans and suffers on monotonic keys; hash partitioning favours even load and makes scans scatter. Mod-N moves $N/(N+1)$ of keys on a resize; consistent hashing moves about $1/(N+1)$. Virtual nodes cut imbalance roughly as $1/\sqrt v$ and spread failover load. Hot keys defeat any partitioning; cache or salt them. Local secondary indexes scatter queries; global ones scatter writes.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Queries listed: point, range, secondary.</li>
+<li>Key choice avoids hot ranges.</li>
+<li>Virtual node count from the imbalance target.</li>
+<li>Hot-key plan with numbers.</li>
+<li>What moves on join and failure, and how long it takes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> D. Karger et al., "Consistent hashing and random trees: distributed caching protocols for relieving hot spots on the World Wide Web", <em>STOC</em> 1997.</li>
+<li><strong>Required:</strong> Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 6 (Partitioning).</li>
+<li><strong>Optional:</strong> D. Thaler, C. Ravishankar, "Using name-based mappings to increase hit rates", <em>IEEE/ACM Transactions on Networking</em> 6(1), 1998 (rendezvous hashing).</li>
+<li><strong>Optional:</strong> J. Lamping, E. Veach, "A fast, minimal memory, consistent hash algorithm", 2014 (jump consistent hash).</li>
+</ul>
+</section>

@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "The co-rank of k is…",
    "options": [
+    "k / 2",
     "the number of the first k outputs that come from A",
-    "the rank of k in A",
-    "k / 2"
+    "the rank of k in A"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "j = k − i come from B."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Co-rank is found by…",
    "options": [
-    "a linear scan",
     "a binary search over i",
+    "a linear scan",
     "a prefix sum"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "O(log) per thread."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Splitting the output evenly guarantees…",
    "options": [
-    "equal work per thread regardless of the data",
     "no divergence",
+    "equal work per thread regardless of the data",
     "coalesced reads"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Work balance, not access pattern."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "The tiled merge improves…",
    "options": [
-    "load balance",
     "coalescing of reads by staging tiles in shared memory",
+    "load balance",
     "the co-rank search"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "Scattered reads become coalesced tile loads."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Stability in a merge means…",
    "options": [
-    "equal keys keep their input order (A's before B's)",
+    "deterministic timing",
     "the merge never fails",
-    "deterministic timing"
+    "equal keys keep their input order (A's before B's)"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Needed for stable merge sort."
   }
  ]

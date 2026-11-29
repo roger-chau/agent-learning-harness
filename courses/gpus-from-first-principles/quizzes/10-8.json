@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "Why gather instead of scatter?",
    "options": [
-    "No atomics and deterministic results",
     "Fewer FLOPs",
+    "No atomics and deterministic results",
     "Less memory"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Private accumulation."
   },
   {
@@ -31,8 +31,8 @@
    "prompt": "Cutoff binning changes…",
    "options": [
     "the algorithm's complexity",
-    "the precision",
-    "the launch"
+    "the launch",
+    "the precision"
    ],
    "answer": 0,
    "explanation": "Work proportional to neighbourhoods."
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Fast intrinsic maths should be validated by…",
    "options": [
+    "the compiler",
     "an application-level error metric",
-    "intuition",
-    "the compiler"
+    "intuition"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Image quality, energies."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "With few outputs and huge inputs, use…",
    "options": [
-    "split the inputs and reduce partial results",
     "a thread per output",
-    "atomics only"
+    "atomics only",
+    "split the inputs and reduce partial results"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Split-K."
   }
  ]

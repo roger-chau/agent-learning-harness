@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In a fused kernel over [M, N], the strides of a bias b[N] broadcast over rows are:",
+   "options": [
+    "(N, 1)",
+    "(1, 0)",
+    "(0, 1)",
+    "(1, N)"
+   ],
+   "answer": 2,
+   "explanation": "Stride 0 along the broadcast dimension."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A warp reads 32 FP32 values that are each in a different 32-byte sector: by what factor does the traffic exceed a coalesced read?",
+   "answer": 8.0,
+   "tolerance": 0,
+   "explanation": "1,024 bytes fetched for 128 used."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A row of 32,768 FP32 values is too long for a persistent reduction. The online softmax:",
+   "options": [
+    "Is less accurate than three passes",
+    "Merges the max and the sum into one pass, leaving 2 reads and 1 write",
+    "Requires atomics",
+    "Needs no reads"
+   ],
+   "answer": 1,
+   "explanation": "Running max with a rescaled running sum."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "How many shuffle steps does a full-warp reduction take?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "log₂ 32."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The combine for two partial softmax states (m, s) and (m′, s′), with M = max(m, m′), is:",
+   "options": [
+    "(M, s + s′)",
+    "(M, s·e^(m−M) + s′·e^(m′−M))",
+    "(max(s, s′), M)",
+    "(m + m′, s + s′)"
+   ],
+   "answer": 1,
+   "explanation": "Rescale each sum to the new maximum."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "With BLOCK = 1,024 and 32-bit arithmetic, from which pid does pid · BLOCK overflow?",
+   "answer": 2097152,
+   "tolerance": 0,
+   "explanation": "2³¹ / 1,024."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why avoid float atomics to combine a split reduction when results must be bitwise reproducible?",
+   "options": [
+    "Atomics are always slower",
+    "Atomics can't add floats",
+    "They lose the mask",
+    "The arrival order varies, and float addition isn't associative"
+   ],
+   "answer": 3,
+   "explanation": "Use a second kernel with a fixed order."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "A view's size-1 dimension has a nonzero stride. The kernel should:",
+   "options": [
+    "Use the stride: it's part of the view",
+    "Transpose it",
+    "Treat it as a broadcast (stride 0, index always 0)",
+    "Reject the view"
+   ],
+   "answer": 2,
+   "explanation": "With only one index, the stride is irrelevant, but using it with a broadcast index reads out of bounds."
+  }
+ ]
+}

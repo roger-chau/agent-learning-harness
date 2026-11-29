@@ -1,0 +1,89 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Derive</strong> Glosten–Milgrom bid and ask quotes as conditional expectations, and update them after each trade.</li>
+<li><strong>Solve</strong> the one-period Kyle model for the informed trader's intensity and the price-impact coefficient λ.</li>
+<li><strong>Estimate</strong> the cost of a large order with the square-root impact law.</li>
+<li><strong>Measure</strong> adverse selection in fills with markouts, and separate temporary from permanent impact.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Bayes' rule (1.2), adverse selection in trading games (4.2), regression (5.2), and the order book (9.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Spreads and impact are the two costs every trade pays, and both exist because some traders know more than others. A market maker who ignores adverse selection quotes too tight and loses to informed flow; a fund that ignores impact sizes positions its alpha can't pay for. Research interviews ask candidates to derive the Glosten–Milgrom spread or Kyle's λ, and execution and portfolio teams use the square-root law daily to estimate costs and capacity. Getting impact wrong by a factor of two can turn a profitable strategy into a losing one at scale.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Glosten–Milgrom: spreads from information</h3>
+<p>An asset is worth $V_H$ or $V_L$, with the market maker's probability $p$ on $V_H$. Each arriving trader is informed with probability $\mu$ (buys if $V_H$, sells if $V_L$) or uninformed (buys or sells with probability ½). A competitive, risk-neutral market maker earns zero expected profit on each trade, so the ask is the expected value <em>given that the next trade is a buy</em> and the bid given a sell:</p>
+<p>$$\text{ask} = E[V \mid \text{buy}], \quad P(V_H \mid \text{buy}) = \frac{p\,(\mu + \frac{1-\mu}{2})}{p\,(\mu + \frac{1-\mu}{2}) + (1-p)\frac{1-\mu}{2}},$$</p>
+<p>and symmetrically for the bid. At $p = \tfrac12$ the spread is exactly $\mu(V_H - V_L)$: the market maker loses to informed traders and recovers it from uninformed ones. After each trade, $p$ becomes the posterior, so prices are martingales and converge to the true value; the spread narrows as uncertainty resolves.</p>
+<h3>Kyle: impact from information</h3>
+<p>In Kyle's (1985) one-period model, the value is $v \sim N(p_0, \sigma_v^2)$. An insider who knows $v$ submits $x$; noise traders submit $u \sim N(0, \sigma_u^2)$; the market maker sees only total flow $y = x + u$ and sets $p = E[v \mid y]$. The linear equilibrium is</p>
+<p>$$x = \beta(v - p_0),\ \ \beta = \frac{\sigma_u}{\sigma_v}; \qquad p = p_0 + \lambda y,\ \ \lambda = \frac{\sigma_v}{2\sigma_u}.$$</p>
+<p>The insider trades more when there's more noise to hide in, the price absorbs half of the private information ($\operatorname{Var}(v \mid y) = \sigma_v^2/2$), and the insider's expected profit is $\sigma_u\sigma_v/2$. Kyle's λ, the price change per unit of signed order flow, is the canonical measure of market depth.</p>
+<h3>The square-root law</h3>
+<p>Empirically, the average price impact of a <em>metaorder</em> (a large order executed as many child orders) of $Q$ shares is concave in its size:</p>
+<p>$$\frac{\Delta P}{P} \approx Y\,\sigma_{\text{daily}}\sqrt{\frac{Q}{V_{\text{daily}}}},$$</p>
+<p>with $Y$ of order 1, remarkably stable across assets, periods and execution styles (Tóth et al., 2011). Impact depends on the fraction of daily volume, not on market capitalisation or the time taken, to first order. Part of it decays after the metaorder ends (temporary), and part remains (permanent, reflecting information).</p>
+<h3>Measuring adverse selection</h3>
+<p>The <strong>markout</strong> of a fill at horizon $h$ is the mid-price move over the next $h$ seconds, signed against you: for a passive buy, $m_h = p_{\text{mid}}(t+h) - p_{\text{fill}}$. Averaging markouts by fill size, queue position, counterparty type or time of day shows where your fills are toxic. The spread you earn minus the average markout is the real edge.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a Glosten–Milgrom sequence</h3>
+<p>$V_L = 99$, $V_H = 101$, $p = 0.5$, $\mu = 0.2$. P(buy | high) = 0.6, P(buy | low) = 0.4.</p>
+<ul>
+<li>Initial quotes: $P(V_H \mid \text{buy}) = 0.3/0.5 = 0.6$, so the ask is $99 + 2 \times 0.6 = 100.2$ and the bid 99.8. Spread $0.4 = \mu(V_H - V_L)$.</li>
+<li>A buy arrives: $p$ becomes 0.6, and the new quotes are $[100.0, 100.385]$.</li>
+<li>Another buy: $p = 0.692$, quotes $[100.2, 100.543]$. Then a sell brings $p$ back to 0.6.</li>
+</ul>
+<p>The judged problem <em>glosten-milgrom</em> below runs this for thousands of trades.</p>
+<h3>Worked example 2: Kyle's λ</h3>
+<p>$\sigma_v = \$2$, noise trading $\sigma_u = 10{,}000$ shares. Then $\beta = 5{,}000$ shares per dollar of mispricing, $\lambda = 2/20{,}000 = \$0.0001$ per share (a 10,000-share net order moves the price $1), and the insider expects to make $\$10{,}000$. Double the noise trading and the insider trades twice as much, λ halves, and profit doubles.</p>
+<h3>Worked example 3: the cost of a large order</h3>
+<p>A stock with 2% daily volatility. With $Y = 1$: trading 1% of daily volume costs about $0.02\sqrt{0.01} = 20$ bp, 4% costs 40 bp, 10% costs 63 bp. A $50M order in a stock trading $500M a day (10%) costs about $316,000 in impact, and splitting it into smaller pieces on the same day doesn't change that much, because the law concerns the whole metaorder.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Linear impact for large orders.</strong> Extrapolating a small-order λ linearly overstates the cost of large orders (and understates that of small ones). Use the square-root form across sizes.</li>
+<li><strong>Confusing spread with cost.</strong> A tight spread with toxic flow can be more expensive than a wide one. Measure markouts.</li>
+<li><strong>Measuring impact without controlling for alpha.</strong> If you buy because you expect a rise, the subsequent rise isn't all impact. Use the price path of trades made for reasons unrelated to short-term forecasts, or model both.</li>
+<li><strong>Quoting with stale information.</strong> In Glosten–Milgrom terms, a market maker who doesn't update $p$ after a run of buys is the uninformed side's victim.</li>
+<li><strong>Forgetting that impact decays.</strong> Post-trade reversion is temporary impact; judging execution right at the end of the metaorder overstates its cost.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: quotes and costs</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>glosten-milgrom</em> below. Then answer: in worked example 1, how many consecutive buys does it take for the bid to exceed 100.8, and what happens to the spread along the way?</p>
+<p><strong>Self-grading rubric.</strong> The problem passes, including 4,000-trade histories where the posterior converges. Each buy multiplies the odds of $V_H$ by 1.5, and a sell divides them by 1.5, so the bid after $n$ buys equals the ask after $n - 2$. The bid first exceeds 100.8 after 7 consecutive buys (100.839, when $p = 0.945$). The spread shrinks at every step, from 0.40 to 0.086, because the market maker has less left to learn.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Glosten–Milgrom: quotes are conditional expectations given the next trade's side; spread μ(V_H − V_L) at p = ½; prices are martingales and converge. Kyle: β = σ_u/σ_v, λ = σ_v/(2σ_u), half the information enters the price, insider profit σ_uσ_v/2. Square-root law: impact ≈ Yσ√(Q/V) with Y ≈ 1. Markouts measure adverse selection; edge = spread earned − markout. Impact has a temporary part that reverts and a permanent part that doesn't.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Quotes updated on every trade; inventory and information both priced.</li>
+<li>Impact estimated with the square-root law, as a fraction of daily volume.</li>
+<li>Markouts by size, queue position and time of day.</li>
+<li>Alpha and impact separated before judging execution.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> L. Glosten, P. Milgrom, "Bid, Ask and Transaction Prices in a Specialist Market with Heterogeneously Informed Traders", <em>Journal of Financial Economics</em>, 1985.</li>
+<li><strong>Required:</strong> A. Kyle, "Continuous Auctions and Insider Trading", <em>Econometrica</em>, 1985.</li>
+<li><strong>Optional:</strong> B. Tóth, Y. Lempérière, C. Deremble, J. de Lataillade, J. Kockelkoren, J.-P. Bouchaud, "Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets", <em>Physical Review X</em>, 2011.</li>
+<li><strong>Optional:</strong> Bouchaud et al., <em>Trades, Quotes and Prices</em>, the chapters on the Kyle model and on the impact of metaorders.</li>
+</ul>
+</section>

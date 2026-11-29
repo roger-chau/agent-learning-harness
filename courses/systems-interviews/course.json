@@ -1,0 +1,1574 @@
+{
+ "title": "Systems & Design Interviews",
+ "tagline": "C++, operating systems, distributed systems and design rounds",
+ "description": "The rounds where you reason about machines rather than algorithms: C++ ownership and undefined behaviour, memory and concurrency, low-latency engineering, distributed-systems fundamentals, storage and networking internals, system and ML-systems design, and embedded and firmware rounds. Every design is driven by numbers you estimate out loud.",
+ "chips": [
+  "C++",
+  "Concurrency",
+  "Distributed systems",
+  "Estimation",
+  "Design docs",
+  "Embedded"
+ ],
+ "companions": [
+  {
+   "title": "Designing Data-Intensive Applications",
+   "by": "Kleppmann"
+  },
+  {
+   "title": "Operating Systems: Three Easy Pieces",
+   "by": "Arpaci-Dusseau & Arpaci-Dusseau"
+  },
+  {
+   "title": "C++ Concurrency in Action, 2nd ed.",
+   "by": "Williams"
+  },
+  {
+   "title": "Database Internals",
+   "by": "Petrov"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "Raft core",
+   "runs": "Part 5",
+   "summary": "The RequestVote and AppendEntries rules implemented to the paper's spec, judged on message traces."
+  },
+  {
+   "id": "B",
+   "title": "Design casebook",
+   "runs": "Parts 3, 7",
+   "summary": "Design docs with estimates, alternatives and failure modes, reviewed against a rubric."
+  },
+  {
+   "id": "Capstone",
+   "title": "The design mock",
+   "runs": "Part 9",
+   "summary": "A 45-minute design round with an AI interviewer, scored on five dimensions."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "What systems rounds test",
+   "summary": "The systems loops at backend, infrastructure, GPU/ML, embedded and trading firms: what each asks, how it's scored, and how to prepare.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "Systems rounds by role",
+     "summary": "What backend, infrastructure, GPU/ML, embedded and HFT loops ask, the rubric, and a study plan.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the wrong round"
+      ],
+      [
+       "First principles",
+       "the rubric, round types"
+      ],
+      [
+       "Execution",
+       "a plan, a worked loop"
+      ],
+      [
+       "Pitfalls",
+       "breadth without depth"
+      ],
+      [
+       "Lab",
+       "your preparation plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "The tail at scale"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "C++ for interviews",
+   "summary": "Lifetimes and ownership, move semantics, templates and the cost of abstraction, undefined behaviour and the STL cost model.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Lifetimes, RAII and ownership",
+     "summary": "Every resource has one owner whose destructor frees it; rule of zero/three/five; smart pointers.",
+     "blocks": [
+      [
+       "The signal",
+       "who owns this?"
+      ],
+      [
+       "The core idea",
+       "RAII and storage durations"
+      ],
+      [
+       "The invariant and template",
+       "a minimal unique_ptr"
+      ],
+      [
+       "A thinking trace",
+       "what's wrong with this class?"
+      ],
+      [
+       "Traps and variations",
+       "dangling, invalidation, cycles"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Move semantics and value categories",
+     "summary": "Moves steal from expiring objects; std::move is a cast; noexcept and vector growth; forwarding.",
+     "blocks": [
+      [
+       "The signal",
+       "copies you didn't ask for"
+      ],
+      [
+       "The core idea",
+       "value categories"
+      ],
+      [
+       "The invariant and template",
+       "forwarding and sinks"
+      ],
+      [
+       "A thinking trace",
+       "slow vector growth"
+      ],
+      [
+       "Traps and variations",
+       "const moves, emplace, SSO"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-3",
+     "title": "Templates and the cost of abstraction",
+     "summary": "Compile-time vs run-time polymorphism, concepts, constexpr, CRTP, type erasure.",
+     "blocks": [
+      [
+       "The signal",
+       "static vs dynamic"
+      ],
+      [
+       "The core idea",
+       "decide at compile time"
+      ],
+      [
+       "The invariant and template",
+       "CRTP, concepts, constexpr"
+      ],
+      [
+       "A thinking trace",
+       "cost of a virtual call"
+      ],
+      [
+       "Traps and variations",
+       "bloat, lookup, std::function"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-4",
+     "title": "Undefined behaviour and the STL",
+     "summary": "The optimiser assumes UB never happens; sanitizers; container costs beyond big-O.",
+     "blocks": [
+      [
+       "The signal",
+       "works in debug only"
+      ],
+      [
+       "The core idea",
+       "UB as an assumption"
+      ],
+      [
+       "The invariant and template",
+       "the STL cost model"
+      ],
+      [
+       "A thinking trace",
+       "an overflow check that vanishes"
+      ],
+      [
+       "Traps and variations",
+       "erase, map[], padding, aliasing"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "C++: lifetimes, moves, abstraction costs and UB."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "OS, concurrency and low latency",
+   "summary": "The memory hierarchy and virtual memory, synchronisation and memory ordering, lock-free structures, and low-latency trading systems.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Memory hierarchy and virtual memory",
+     "summary": "Latency numbers, cache lines, TLBs, huge pages and NUMA; estimate before you measure.",
+     "blocks": [
+      [
+       "The signal",
+       "why is this slow?"
+      ],
+      [
+       "The core idea",
+       "latency numbers"
+      ],
+      [
+       "The invariant and template",
+       "three regimes"
+      ],
+      [
+       "A thinking trace",
+       "a hash map that slows as it grows"
+      ],
+      [
+       "Traps and variations",
+       "AoS/SoA, mmap, fork"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Synchronisation and memory ordering",
+     "summary": "Happens-before, mutexes and condition variables, atomics, acquire/release, deadlock.",
+     "blocks": [
+      [
+       "The signal",
+       "thread-safe X"
+      ],
+      [
+       "The core idea",
+       "happens-before"
+      ],
+      [
+       "The invariant and template",
+       "bounded queue, publishing"
+      ],
+      [
+       "A thinking trace",
+       "double-checked locking"
+      ],
+      [
+       "Traps and variations",
+       "volatile, lost wakeups, TSO"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Lock-free structures and false sharing",
+     "summary": "One writer per variable; SPSC rings; CAS, ABA and memory reclamation.",
+     "blocks": [
+      [
+       "The signal",
+       "no locks on the hot path"
+      ],
+      [
+       "The core idea",
+       "single writers, separate lines"
+      ],
+      [
+       "The invariant and template",
+       "SPSC ring buffer"
+      ],
+      [
+       "A thinking trace",
+       "lock-free but slower"
+      ],
+      [
+       "Traps and variations",
+       "wait-free, reclamation, Disruptor"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-4",
+     "title": "Low-latency systems and the order book",
+     "summary": "Tick-to-trade budgets, tails and honest measurement; a matching engine.",
+     "coding": [
+      "order-book-matching"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "microseconds matter"
+      ],
+      [
+       "The core idea",
+       "the budget is in the tails"
+      ],
+      [
+       "The invariant and template",
+       "measuring latency"
+      ],
+      [
+       "A thinking trace",
+       "designing a matching engine"
+      ],
+      [
+       "Traps and variations",
+       "ticks, order types, clocks"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "OS, concurrency and low latency."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "System design",
+   "summary": "A five-step method with estimation, the building blocks and their trade-offs, classic designs, and performance-bottleneck design.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "The method and estimation",
+     "summary": "Requirements, numbers, API, high level, deep dive; let the numbers choose.",
+     "blocks": [
+      [
+       "The signal",
+       "design X in 45 minutes"
+      ],
+      [
+       "The core idea",
+       "five steps, key numbers"
+      ],
+      [
+       "The invariant and template",
+       "envelope formulas"
+      ],
+      [
+       "A thinking trace",
+       "URL shortener sizing"
+      ],
+      [
+       "Traps and variations",
+       "buzzwords, failure, driving"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Building blocks",
+     "summary": "Load balancers, caches, databases, queues; replication, partitioning, consistent hashing, CAP.",
+     "blocks": [
+      [
+       "The signal",
+       "the same dozen parts"
+      ],
+      [
+       "The core idea",
+       "replicate and partition"
+      ],
+      [
+       "The invariant and template",
+       "caching patterns"
+      ],
+      [
+       "A thinking trace",
+       "the hot partition"
+      ],
+      [
+       "Traps and variations",
+       "exactly-once, 2PC, clocks"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-3",
+     "title": "Classic designs",
+     "summary": "Rate limiter, news feed, distributed KV store: algorithms, fan-out and quorums.",
+     "coding": [
+      "token-bucket-limiter"
+     ],
+     "blocks": [
+      [
+       "The signal",
+       "three classics"
+      ],
+      [
+       "The core idea",
+       "three decisions"
+      ],
+      [
+       "The invariant and template",
+       "quorum arithmetic"
+      ],
+      [
+       "A thinking trace",
+       "the news feed"
+      ],
+      [
+       "Traps and variations",
+       "cursors, conflicts, more classics"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-4",
+     "title": "Designing for performance",
+     "summary": "Find the bottleneck resource; Little's law; the tail at scale; a metrics pipeline.",
+     "blocks": [
+      [
+       "The signal",
+       "performance-first designs"
+      ],
+      [
+       "The core idea",
+       "bottleneck, Little, tails"
+      ],
+      [
+       "The invariant and template",
+       "metrics pipeline"
+      ],
+      [
+       "A thinking trace",
+       "sizing ingestion"
+      ],
+      [
+       "Traps and variations",
+       "retry storms, herds, USE/RED"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "System design: method, numbers and trade-offs."
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "ML systems design",
+   "summary": "LLM inference from first principles, LLM serving design, training parallelism, and GPU cluster scheduling.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "LLM inference from first principles",
+     "summary": "Prefill is compute-bound, decode is memory-bound; KV cache sizing; batching.",
+     "blocks": [
+      [
+       "The signal",
+       "why is generation slow?"
+      ],
+      [
+       "The core idea",
+       "prefill vs decode"
+      ],
+      [
+       "The invariant and template",
+       "the inference envelope"
+      ],
+      [
+       "A thinking trace",
+       "users per H100"
+      ],
+      [
+       "Traps and variations",
+       "quantisation, speculation, TP"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "Designing LLM serving",
+     "summary": "Continuous batching, paged KV, TTFT/TPOT SLOs, chunked and disaggregated prefill.",
+     "blocks": [
+      [
+       "The signal",
+       "serve N requests/min"
+      ],
+      [
+       "The core idea",
+       "the scheduler packs KV memory"
+      ],
+      [
+       "The invariant and template",
+       "serving architecture"
+      ],
+      [
+       "A thinking trace",
+       "meeting a TTFT SLO"
+      ],
+      [
+       "Traps and variations",
+       "HOL blocking, fairness, cold starts"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-3",
+     "title": "Training at scale",
+     "summary": "6PT FLOPs, 16 bytes/param, data/ZeRO/tensor/pipeline parallelism, all-reduce cost.",
+     "blocks": [
+      [
+       "The signal",
+       "train a 70B model"
+      ],
+      [
+       "The core idea",
+       "memory, FLOPs, bytes"
+      ],
+      [
+       "The invariant and template",
+       "training envelopes"
+      ],
+      [
+       "A thinking trace",
+       "a 7B pre-training plan"
+      ],
+      [
+       "Traps and variations",
+       "activations, stragglers, MoE"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-4",
+     "title": "GPU cluster scheduling",
+     "summary": "Gang scheduling, topology, fragmentation, failures; allocation × goodput × MFU.",
+     "blocks": [
+      [
+       "The signal",
+       "10,000 shared GPUs"
+      ],
+      [
+       "The core idea",
+       "gangs, topology, failures"
+      ],
+      [
+       "The invariant and template",
+       "what to measure"
+      ],
+      [
+       "A thinking trace",
+       "big jobs waiting"
+      ],
+      [
+       "Traps and variations",
+       "checkpoints, power, mixing"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "ML systems: inference, serving, training and clusters."
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Distributed systems fundamentals",
+   "summary": "Replication and consistency models, consensus with Raft, partitioning, transactions and isolation anomalies, and time and ordering: the theory behind every design answer.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Replication and consistency models",
+     "summary": "Leaders, quorums and what linearisable, sequential, causal and eventual actually promise.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the promise readers see"
+      ],
+      [
+       "First principles",
+       "topologies, quorums, models, CAP"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "CAP myths, lost writes"
+      ],
+      [
+       "Lab",
+       "a replication plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 5, 9"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "Consensus: Raft from first principles",
+     "summary": "Terms, elections, log matching and commitment, implemented to the paper's rules.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "consensus under questioning"
+      ],
+      [
+       "First principles",
+       "terms, votes, logs, commitment"
+      ],
+      [
+       "Execution",
+       "three worked traces"
+      ],
+      [
+       "Pitfalls",
+       "up-to-date, truncation, Figure 8"
+      ],
+      [
+       "Lab",
+       "Project A: the Raft core"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Ongaro & Ousterhout 2014"
+      ]
+     ],
+     "coding": [
+      "raft-request-vote",
+      "raft-append-entries",
+      "raft-commit-rule"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-3",
+     "title": "Partitioning and consistent hashing",
+     "summary": "Hash and range partitioning, virtual nodes, hot keys and rebalancing.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every key needs a home"
+      ],
+      [
+       "First principles",
+       "ranges, hashes, rings, hot keys"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "mod-N, few vnodes, replicas"
+      ],
+      [
+       "Lab",
+       "a sharding plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Karger et al. 1997, DDIA Ch. 6"
+      ]
+     ],
+     "coding": [
+      "consistent-hash-ring"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-4",
+     "title": "Transactions and isolation anomalies",
+     "summary": "Dirty reads to write skew: which isolation level prevents which anomaly, and what it costs.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "races that pass tests"
+      ],
+      [
+       "First principles",
+       "anomalies, levels, precedence graphs"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "phantoms, retries, naming"
+      ],
+      [
+       "Lab",
+       "find and fix the race"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 7, Berenson 1995"
+      ]
+     ],
+     "coding": [
+      "conflict-serializable"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-5",
+     "title": "Time, clocks and ordering",
+     "summary": "Lamport and vector clocks, hybrid logical clocks, and bounded clock uncertainty.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "clocks disagree"
+      ],
+      [
+       "First principles",
+       "drift, Lamport, vectors, TrueTime"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "wall-clock durations, LWW, leases"
+      ],
+      [
+       "Lab",
+       "vector clocks from a trace"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Lamport 1978, Spanner 2012"
+      ]
+     ],
+     "coding": [
+      "vector-clocks"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Distributed systems: name the guarantee and the mechanism that provides it."
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Storage and networking internals",
+   "summary": "What happens under the boxes in your diagram: B-trees and LSM-trees, write-ahead logs and recovery, caching, and TCP, load balancing and tail latency.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "B-trees vs LSM-trees",
+     "summary": "Read, write and space amplification, computed rather than recited.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "engines decide the bill"
+      ],
+      [
+       "First principles",
+       "amplification, B-trees, LSMs, filters"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "compaction debt, tombstones"
+      ],
+      [
+       "Lab",
+       "storage engine sizing"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "O'Neil 1996, Petrov"
+      ]
+     ],
+     "coding": [
+      "bloom-filter"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Durability: write-ahead logs and recovery",
+     "summary": "fsync, group commit, checkpoints and what survives a crash.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "what OK means"
+      ],
+      [
+       "First principles",
+       "layers, WAL, group commit, recovery"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "fsync errors, directories"
+      ],
+      [
+       "Lab",
+       "a durable append-only log"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "ARIES 1992, Pillai 2014"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-3",
+     "title": "Caching in depth",
+     "summary": "Cache patterns, invalidation, stampedes, hit-rate maths and TTLs.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the most useful box"
+      ],
+      [
+       "First principles",
+       "miss rates, Zipf, patterns, stampedes"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "cold starts, synchronised expiry"
+      ],
+      [
+       "Lab",
+       "a caching plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Memcache at Facebook"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-4",
+     "title": "Networking for designers",
+     "summary": "TCP, HTTP/2 and 3, L4 and L7 load balancing, tail latency and hedged requests.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "designs fail on the wire"
+      ],
+      [
+       "First principles",
+       "RTTs, BDP, HOL, LB, tails, retries"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "pinned connections, storms"
+      ],
+      [
+       "Lab",
+       "a latency budget"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "The tail at scale"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Storage and networking: estimate the cost of each layer."
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "The design casebook",
+   "summary": "Five designs worked end to end, each with requirements, estimates, data model, alternatives, failure modes and a design doc you write.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Rate limiter and API gateway",
+     "summary": "Token buckets at fleet scale: where the counters live and what happens when they're wrong.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "easy locally, hard globally"
+      ],
+      [
+       "First principles",
+       "algorithms, placement, atomicity"
+      ],
+      [
+       "Execution",
+       "the worked design"
+      ],
+      [
+       "Pitfalls",
+       "boundaries, races, fallbacks"
+      ],
+      [
+       "Lab",
+       "your design doc"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Xu Ch. 4, Stripe"
+      ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Requirements: what is limited (tokens per minute), for whom, accuracy target, latency budget.",
+       "Estimates: keys, requests/s, state size, store load.",
+       "Algorithm when cost is known only at completion (reserve, then reconcile), and how streaming affects it.",
+       "Where counters live, atomicity, and the failure policy.",
+       "Two alternatives you rejected and why."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "A Dynamo-style key-value store",
+     "summary": "Partitioning, replication, quorums, hinted handoff and anti-entropy.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "fundamentals with nothing to hide behind"
+      ],
+      [
+       "First principles",
+       "quorums, hints, versions, repair"
+      ],
+      [
+       "Execution",
+       "the worked design"
+      ],
+      [
+       "Pitfalls",
+       "false guarantees, LWW"
+      ],
+      [
+       "Lab",
+       "your design doc"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Dynamo 2007"
+      ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Requirements and estimates: concurrent sessions, write rate, storage, latency.",
+       "N, W, R and what they guarantee for this workload.",
+       "TTL handling and its effect on the storage engine and compaction.",
+       "Conflict policy and why it suits session data.",
+       "Failure modes (node, zone, partition) and one rejected alternative."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "7-3",
+     "title": "Chat, feeds and fan-out",
+     "summary": "Push vs pull, the celebrity problem, ordering and delivery guarantees.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "recipients per write"
+      ],
+      [
+       "First principles",
+       "push, pull, ordering, delivery"
+      ],
+      [
+       "Execution",
+       "the worked design"
+      ],
+      [
+       "Pitfalls",
+       "celebrities, client clocks"
+      ],
+      [
+       "Lab",
+       "your design doc"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Xu Ch. 11–12"
+      ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Estimates: posts/s, feed reads/s, follower distribution, and the push and pull costs.",
+       "The hybrid threshold and why.",
+       "Ranking on the read path, with a latency budget.",
+       "Cache sizing for precomputed feeds.",
+       "Celebrity, inactive-user and new-user cases; failure modes."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "7-4",
+     "title": "Payments and idempotency",
+     "summary": "Exactly-once effects from at-least-once delivery: keys, ledgers and reconciliation.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "timeouts and money"
+      ],
+      [
+       "First principles",
+       "keys, ledgers, outbox"
+      ],
+      [
+       "Execution",
+       "the worked design"
+      ],
+      [
+       "Pitfalls",
+       "races, floats, edits"
+      ],
+      [
+       "Lab",
+       "your design doc"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Stripe, Xu Vol. 2 Ch. 11"
+      ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Idempotency for payout requests: where the keys come from and how duplicates are detected.",
+       "Ledger entries for each state (requested, sent, confirmed, returned); show that each transaction sums to zero.",
+       "Reconciliation against bank reports and the mismatch workflow.",
+       "Failure modes at each external call and how recovery resolves them.",
+       "What the seller sees at each step."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "7-5",
+     "title": "Metrics and logging pipelines",
+     "summary": "High-cardinality time series, sampling, aggregation and retention.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "cardinality and false numbers"
+      ],
+      [
+       "First principles",
+       "series, Gorilla, mergeable quantiles"
+      ],
+      [
+       "Execution",
+       "three worked examples and the design"
+      ],
+      [
+       "Pitfalls",
+       "labels, averaged p99s"
+      ],
+      [
+       "Lab",
+       "two judged problems and a design"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Gorilla, Xu Vol. 2 Ch. 5"
+      ]
+     ],
+     "coding": [
+      "gorilla-bits",
+      "histogram-quantile"
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Estimates: ingest bandwidth, daily volume before and after compression, and index size.",
+       "The pipeline from agent to store, and where buffering and backpressure happen.",
+       "The index choice (full text or labels) and the latency of an incident query.",
+       "Sampling, PII redaction and retention tiers, with monthly storage.",
+       "Failure modes: a log storm from one service, a slow store, a lost agent."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "The casebook: choose components from the numbers."
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Embedded and firmware rounds",
+   "summary": "The questions embedded and firmware teams ask: interrupts, DMA and caches, real-time scheduling, and boot chains with secure boot and updates.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Interrupts and bare-metal concurrency",
+     "summary": "ISRs, shared state, volatile, atomics and critical sections without an OS.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "timing-dependent bugs"
+      ],
+      [
+       "First principles",
+       "NVIC, races, the tools"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "volatile, late clears, nesting"
+      ],
+      [
+       "Lab",
+       "simulate, then budget"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yiu Ch. 7–8, Regehr"
+      ]
+     ],
+     "coding": [
+      "nvic-sim"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "DMA, caches and memory-mapped I/O",
+     "summary": "Coherence by hand: clean, invalidate, barriers and alignment.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "\"works with the cache off\""
+      ],
+      [
+       "First principles",
+       "maintenance, MMIO, barriers"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "alignment, W1C, missing DSB"
+      ],
+      [
+       "Lab",
+       "simulate, then write the driver"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "AN4839, ARM AN321"
+      ]
+     ],
+     "coding": [
+      "dma-coherence"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-3",
+     "title": "Real-time scheduling",
+     "summary": "Rate-monotonic and EDF analysis, priority inversion and inheritance.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "late is wrong"
+      ],
+      [
+       "First principles",
+       "RM, DM, EDF, ceilings"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "bounds, blocking, WCET"
+      ],
+      [
+       "Lab",
+       "analyse a flight controller"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Buttazzo, Sha et al. 1990"
+      ]
+     ],
+     "coding": [
+      "rta-pcp"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-4",
+     "title": "Boot chains, secure boot and updates",
+     "summary": "ROM to kernel, chains of trust, A/B updates and rollback protection.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "updates that never brick"
+      ],
+      [
+       "First principles",
+       "chain of trust, rollback, A/B"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "early confirm, early counters"
+      ],
+      [
+       "Lab",
+       "implement and design"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "MCUboot, Android A/B"
+      ]
+     ],
+     "coding": [
+      "ab-boot"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Embedded: reason about time, memory and trust."
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "The design mock",
+   "summary": "A full design round with an AI interviewer.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "mock-design",
+     "title": "Mock interview: system design",
+     "summary": "A 45-minute design round with an AI interviewer.",
+     "mock": {
+      "kind": "system-design",
+      "label": "system design round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "8 designs"
+      ],
+      [
+       "After each mock",
+       "improve and repeat"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Read</strong> MLIR: operations, values, regions, blocks, attributes and types, in generic and custom form.</li>
+<li><strong>Trace</strong> a matmul's progressive lowering from linalg on tensors to NVVM, and say what each level keeps and drops.</li>
+<li><strong>Calculate</strong> the loops and slices that tiling creates, and the buffers that bufferization allocates.</li>
+<li><strong>Evaluate</strong> where in a stack of dialects a transformation belongs.</li>
+</ul>
+<p><strong>Prerequisites:</strong> SSA (Part 1), tile languages (7.1), and fusion (Part 9). Triton's TTIR and TTGIR are MLIR dialects, so you have already read MLIR without the name.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most ML and GPU compilers written or rewritten since about 2020 are built on MLIR: Triton, IREE, Mojo, parts of XLA and the PyTorch-to-MLIR bridges. MLIR's premise is that a compiler shouldn't have one IR at one level, but a stack of <strong>dialects</strong>, each a vocabulary of operations, with each transformation done at the level where it is easiest. Tiling and fusion are easy on structured operations whose loops are implicit, vectorisation on virtual vectors, and instruction selection on target-specific operations. Lower too early and the structure a transformation needed is gone; reimplement a transformation by hand where a dialect already expresses it and you write a worse version of existing infrastructure.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The core</h3>
+<p>Everything is an <strong>operation</strong>: a name qualified by its dialect, SSA operands and results, <strong>attributes</strong> (compile-time data such as constants and affine maps), types, and optional <strong>regions</strong>. A region is a list of blocks; blocks take arguments, which play the role of phis. In generic form: <code>%r = "arith.addf"(%a, %b) : (f32, f32) -&gt; f32</code>; dialects also define custom forms, such as <code>%r = arith.addf %a, %b : f32</code>. Types include <code>tensor&lt;128x256xf32&gt;</code> (an immutable value), <code>memref&lt;128x256xf32&gt;</code> (a buffer with a layout) and <code>vector&lt;8xf16&gt;</code>. A <strong>conversion</strong> rewrites operations from one dialect into another until everything is legal for a target.</p>
+<h3>The dialects that matter here</h3>
+<table>
+<tr><th>Dialect</th><th>What it expresses</th></tr>
+<tr><td>linalg</td><td>Structured operations: loops implicit in indexing maps and iterator types</td></tr>
+<tr><td>tensor, bufferization, memref</td><td>Values, the conversion to buffers, buffers with strided layouts</td></tr>
+<tr><td>scf, affine</td><td>Structured loops and conditionals; affine loop nests</td></tr>
+<tr><td>arith, math</td><td>Scalar and elementwise arithmetic</td></tr>
+<tr><td>vector</td><td>Virtual vectors, transfers and contractions</td></tr>
+<tr><td>gpu</td><td>Launches, thread and block ids, barriers, address spaces</td></tr>
+<tr><td>nvgpu, nvvm</td><td>NVIDIA features (ldmatrix, mma.sync, TMA, wgmma) and NVVM intrinsics</td></tr>
+<tr><td>llvm</td><td>LLVM IR inside MLIR, ready for translation</td></tr>
+</table>
+<h3>linalg.generic</h3>
+<p>A linalg operation states its loops through <strong>indexing maps</strong> from the iteration space to each operand, plus an <strong>iterator type</strong> per loop. A matmul is maps (d0, d1, d2) → (d0, d2), (d2, d1) and (d0, d1) with iterators [parallel, parallel, reduction]. From that alone a transformation can tile any loop, know which tiles can run in parallel, fuse a producer into a consumer's tile by composing maps, and pick the dimension to vectorise. That is why pipelines keep linalg until tiling and fusion are done.</p>
+<h3>Bufferization</h3>
+<p>Tensors are values and memrefs are memory. Operations are written in <strong>destination-passing style</strong>: each takes an <code>outs</code> operand that its result will occupy. One-shot bufferization converts the whole function, deciding per operand whether a result can be written in place over the destination's buffer. It can when no later operation reads the destination's old value; otherwise it allocates and copies.</p>
+<h3>Progressive lowering of a matmul</h3>
+<p>linalg.matmul on tensors → tiled into a parallel loop over output tiles and a sequential loop over k (scf.forall and scf.for, with tensor slices) → bufferised to memrefs → loops mapped to GPU blocks and threads → the inner tile vectorised (vector.contract) → contractions lowered to nvgpu or nvvm MMA operations → everything converted to llvm and nvvm → PTX. Triton follows the same shape with its own dialects on top (tt, then ttg) and MLIR's llvm and nvvm dialects at the bottom.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: reading a linalg.generic</h3>
+<pre><code>#id  = affine_map&lt;(d0, d1) -&gt; (d0, d1)&gt;
+#col = affine_map&lt;(d0, d1) -&gt; (d1)&gt;
+%y = linalg.generic {indexing_maps = [#id, #col, #id],
+                     iterator_types = ["parallel", "parallel"]}
+       ins(%x, %b : tensor&lt;128x256xf32&gt;, tensor&lt;256xf32&gt;)
+       outs(%init : tensor&lt;128x256xf32&gt;) {
+^bb0(%xv: f32, %bv: f32, %acc: f32):
+  %s = arith.addf %xv, %bv : f32
+  %zero = arith.constant 0.0 : f32
+  %r = arith.maximumf %s, %zero : f32
+  linalg.yield %r : f32
+} -&gt; tensor&lt;128x256xf32&gt;</code></pre>
+<p>Two parallel loops; x and the result use the identity map, while the bias uses (d0, d1) → (d1), a broadcast over rows. The body is the scalar computation for one point. <code>%acc</code> is the destination's element, unused here because nothing accumulates. This is bias plus ReLU, and fusing it into a matmul's epilogue is a matter of matching maps.</p>
+<h3>Worked example 2: tiling</h3>
+<p>Tile a 1,024³ matmul with 128 × 128 output tiles and k steps of 32. The parallel loops become an scf.forall over 8 × 8 = 64 tiles. Inside it is an scf.for of 1,024 / 32 = 32 steps that extracts a 128 × 32 slice of A and a 32 × 128 slice of B, runs linalg.matmul on the slices into the 128 × 128 accumulator slice, and inserts the result back. The op inside is still a linalg.matmul, so it can be tiled again (to warps), vectorised or mapped to MMA instructions.</p>
+<h3>Worked example 3: in place or a copy</h3>
+<pre><code>%e = tensor.empty() : tensor&lt;1024x1024xf32&gt;
+%z = linalg.fill ins(%zero : f32) outs(%e : tensor&lt;1024x1024xf32&gt;) -&gt; tensor&lt;1024x1024xf32&gt;
+%c = linalg.matmul ins(%a, %b : tensor&lt;1024x1024xf16&gt;, tensor&lt;1024x1024xf16&gt;)
+                   outs(%z : tensor&lt;1024x1024xf32&gt;) -&gt; tensor&lt;1024x1024xf32&gt;</code></pre>
+<p>Bufferised: one allocation for %e, the fill writes zeros into it, and the matmul accumulates into the same buffer, since nothing reads %z afterwards. If a later operation read %z (say, to add it to %c), writing the matmul in place would destroy the value it needs. The bufferizer then allocates a second 4 MiB buffer and copies.</p>
+<h3>Worked example 4: what each level forgets</h3>
+<p>After tiling the loops are explicit but the tile is still a structured op, so it can be fused and vectorised. After bufferisation the program is memory, so aliasing questions appear and value-based rewrites get harder. After vector lowering, the shapes are fixed to the hardware's. After conversion to llvm and nvvm, the loops are branches, so nothing tile-level is possible any more. Each transformation belongs above the first level that forgets what it needs.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Lowering too early.</strong> Converting linalg to loops before tiling and fusion forces you to recover the structure from loops, which is dependence analysis. Keep structured ops as long as transformations need them.</li>
+<li><strong>Unexpected copies.</strong> A tensor used after an op that wants to overwrite it forces a copy. Inspect the bufferised IR for <code>memref.copy</code>; reorder uses or give the op a fresh destination.</li>
+<li><strong>Dialect soup.</strong> A pass that accepts five dialects at once is hard to test. Prefer conversions with a clear legal target, checked by the verifier.</li>
+<li><strong>Trusting custom syntax.</strong> When a printout is unclear, print in generic form (<code>--mlir-print-op-generic</code>) to see the actual operands, attributes and regions.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: lower a matmul</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then, on paper or with <code>mlir-opt</code> if you have it: (1) write a 512 × 512 × 512 FP16 matmul with an FP32 accumulator as linalg.matmul on tensors, then as linalg.generic with explicit maps; (2) write what it looks like after tiling to 64 × 64 output tiles with k steps of 32 (the loops, slices and op on the slices); (3) list the dialects present after bufferisation, after GPU mapping and after conversion to LLVM.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem set passes.</li>
+<li>(1) The generic has maps (d0, d2), (d2, d1) and (d0, d1) with iterators [parallel, parallel, reduction].</li>
+<li>(2) 8 × 8 parallel tiles, 16 k steps, slices of 64 × 32 and 32 × 64, and a linalg.matmul on them.</li>
+<li>(3) memref, scf, linalg and arith after bufferisation; gpu added after mapping; only llvm and nvvm at the end.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> MLIR is operations with operands, results, attributes, types and regions; dialects are vocabularies, and conversions move between them. linalg states loops as indexing maps and iterator types, so tiling, fusion and vectorisation are map manipulations. Tensors are values and memrefs buffers; destination-passing style plus one-shot bufferisation write results in place unless the destination's old value is read later. A matmul lowers from linalg on tensors to tiles (scf.forall and scf.for with slices) to buffers to GPU mapping to vector contractions to MMA operations to llvm and nvvm. Put each transformation above the first level that forgets what it needs.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Tiling and fusion done while operations are still structured.</li>
+<li>Bufferised IR checked for copies.</li>
+<li>Each pass has a clear input and output dialect set.</li>
+<li>Generic form used when the custom form hides something.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> C. Lattner et al., "MLIR: Scaling Compiler Infrastructure for Domain Specific Computation", CGO 2021.</li>
+<li><strong>Required:</strong> the MLIR documentation on the linalg dialect and on bufferization (mlir.llvm.org).</li>
+<li><strong>Optional:</strong> N. Vasilache et al., "Composable and Modular Code Generation in MLIR: A Structured and Retargetable Approach to Tensor Compiler Construction", arXiv 2022.</li>
+</ul>
+</section>

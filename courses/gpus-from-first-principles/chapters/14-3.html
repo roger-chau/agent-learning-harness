@@ -1,0 +1,115 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Route</strong> tokens to experts with top-k gating and a capacity limit, and lay them out for a grouped GEMM.</li>
+<li><strong>Estimate</strong> an MoE layer's tokens per expert and what that does to GEMM efficiency, load balance and weight traffic.</li>
+<li><strong>Implement</strong> speculative decoding's verification exactly, and show that it preserves the target model's distribution.</li>
+<li><strong>Calculate</strong> the expected tokens per step and the speedup of speculative decoding, and choose the draft length.</li>
+</ul>
+<p><strong>Prerequisites:</strong> GEMM (Part 4), scan and compaction (3.2, 3.5), collectives and expert parallelism (11.4), decode attention (14.1), and quantised GEMM (14.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Two techniques shape most large-model serving today. <strong>Mixture-of-experts</strong> (MoE) models replace each feed-forward layer with many experts and use only a few per token: Mixtral 8×7B picks 2 of 8 experts, and DeepSeek-V3 picks 8 of 256 routed experts (plus one shared), so only 37 of its 671 billion parameters are active per token. <strong>Speculative decoding</strong> lets a small model propose several tokens that the large model checks in one pass, typically generating 2 to 3 times faster with exactly the same output distribution. Both change the GPU's work: MoE turns one large GEMM into many small, unevenly sized ones, and speculative decoding turns several memory-bound GEMVs into one GEMM with a few rows, which costs almost the same. Getting either wrong costs quality (dropped tokens, a changed distribution) or the speedup itself.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Routing and capacity</h3>
+<p>A router computes a logit per expert for each token, keeps the top $k$, and computes gate weights from the selected logits (for example a softmax over them). Training systems often give each expert a <strong>capacity</strong> $C = \lceil f \cdot T k / E \rceil$ for T tokens, E experts and a capacity factor $f$, and drop assignments beyond it (the token passes through the residual connection instead). GShard's priority rule places every token's first choice before any token's second choice, so overflow drops the least confident assignments. Inference systems usually avoid dropping altogether ("dropless" MoE), because a dropped assignment changes the output.</p>
+<h3>Executing an MoE layer</h3>
+<ol>
+<li><strong>Permute.</strong> Count assignments per expert (a histogram), take an exclusive prefix sum for each expert's offset (3.2), and scatter token indices into expert-contiguous order.</li>
+<li><strong>Grouped GEMM.</strong> One launch processes a list of problems, one per expert, each with its own M (tokens) but the same N and K: a persistent kernel walks the list of tiles, so small experts don't each pay a launch and a partial wave.</li>
+<li><strong>Combine.</strong> Gather each token's expert outputs back to its position and sum them, weighted by its gate weights.</li>
+</ol>
+<p>With balanced routing an expert receives $Tk/E$ tokens on average. At decode, that is tiny: a batch of 64 with 64 experts and top-2 gives 2 tokens per expert, and each expert's GEMM is really a GEMV. Worse, each token uses 2 of 64 experts, but the chance that an expert receives no token at all is about $(1 - k/E)^T = (62/64)^{64} = 0.13$, so 87% of the experts' weights are read every step. MoE decoding is even more bandwidth-bound than dense decoding, which is why it's spread across GPUs with expert parallelism and an all-to-all (11.4).</p>
+<h3>Speculative decoding</h3>
+<p>A draft model proposes tokens $x_1, \dots, x_k$, sampled from its distributions $q_i$. The target model then runs once over all of them and produces its distributions $p_1, \dots, p_{k+1}$ (the last for the position after the final draft). Verification walks the drafts:</p>
+<ul>
+<li>Accept $x_i$ with probability $\min(1, p_i(x_i) / q_i(x_i))$.</li>
+<li>At the first rejection, sample a replacement from the <strong>residual</strong> $r_i(t) \propto \max(0, p_i(t) - q_i(t))$ and stop.</li>
+<li>If every draft is accepted, sample a bonus token from $p_{k+1}$.</li>
+</ul>
+<p>The output distribution is exactly $p_i$. Token $t$ is emitted either by acceptance, with probability $q(t) \min(1, p(t)/q(t)) = \min(p(t), q(t))$, or by resampling, with probability $(1 - \alpha)\, r(t)$, where $\alpha = \sum_t \min(p(t), q(t))$ is the acceptance rate. Since $\sum_t \max(0, p - q) = 1 - \alpha$, the second term is $\max(0, p(t) - q(t))$, and the two add up to $p(t)$. ($1 - \alpha$ is the total variation distance between $p$ and $q$.)</p>
+<p>With per-position acceptance rates $\alpha_i$, the expected number of tokens per target pass is $1 + \alpha_1 + \alpha_1\alpha_2 + \dots + \alpha_1 \cdots \alpha_k$; with a constant $\alpha$, that is $(1 - \alpha^{k+1}) / (1 - \alpha)$. The target's pass over $k + 1$ positions costs about the same as one, because at small batch it is memory-bound (14.2): the weights and the KV cache are read once either way. If a draft step costs a fraction $c$ of a target step, the speedup is</p>
+<p>$$\frac{1 - \alpha^{k+1}}{(1 - \alpha)(kc + 1)}.$$</p>
+<p>At large batch the target's pass is compute-bound, the extra positions are no longer free, and the speedup shrinks or reverses.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: routing by hand</h3>
+<p>Four tokens, four experts, top-2, capacity 2. Token 0's logits (0.1, 2.0, 0.5, 1.0) choose experts 1 then 3; token 1's (3.0, 2.5, 0, 0) choose 0 then 1; token 2's (0, 2.2, 2.2, 0) choose 1 then 2 (the tie goes to the lower index); token 3's (1.0, 0.9, 0, 2.0) choose 3 then 0. First choices fill expert 1 with tokens 0 and 2, expert 0 with 1, expert 3 with 3. Second choices: token 0 joins expert 3; token 1's choice, expert 1, is full and is dropped; token 2 goes to expert 2; token 3 joins expert 0. Result: [[1, 3], [0, 2], [2], [3, 0]], the judged problem's first sample.</p>
+<h3>Worked example 2: capacity</h3>
+<p>T = 4,096 tokens, E = 64, k = 2, f = 1.25: C = ⌈1.25 × 128⌉ = 160 slots per expert for an average of 128. With an unbiased random router, f = 1.0 drops about 3% of assignments and f = 1.25 almost none; real routers are less balanced, which is what auxiliary load-balancing losses during training are for.</p>
+<h3>Worked example 3: acceptance and expected tokens</h3>
+<p>$p = (0.5, 0.3, 0.2)$ and $q = (0.3, 0.5, 0.2)$: $\alpha = 0.3 + 0.3 + 0.2 = 0.8$. The residual is $\max(0, p - q) = (0.2, 0, 0)$, so a rejection always emits token 0. Check exactness: token 0 is emitted with probability 0.3 + 0.2 × 1 = 0.5, token 1 with 0.3, token 2 with 0.2. With $k = 4$, a pass yields $(1 - 0.8^5)/0.2 = 3.36$ tokens on average.</p>
+<h3>Worked example 4: choosing k</h3>
+<p>With $c = 0.05$:</p>
+<table>
+<tr><th>α</th><th>k = 1</th><th>k = 2</th><th>k = 4</th><th>k = 8</th><th>Best k</th></tr>
+<tr><td>0.6</td><td>1.52</td><td>1.78</td><td>1.92</td><td>1.77</td><td>4 (1.92)</td></tr>
+<tr><td>0.8</td><td>1.71</td><td>2.22</td><td>2.80</td><td>3.09</td><td>8 (3.09)</td></tr>
+<tr><td>0.9</td><td>1.81</td><td>2.46</td><td>3.41</td><td>4.38</td><td>13 (4.67)</td></tr>
+</table>
+<p>The better the draft agrees with the target, the longer the draft should be; past the best $k$, extra draft steps cost more than the rarely accepted tokens they add.</p>
+<h3>Worked example 5: MoE weight traffic at decode</h3>
+<p>Batch 64, 64 experts, top-2: about 0.87 × 64 = 56 experts are touched per step, each reading its full weights for about 2 tokens. Compared with a dense model with the same active parameters, the MoE layer reads roughly 28 times the weights per step (56 experts against 2), though far less than a dense model with the same total parameters.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Dropping tokens at inference.</strong> A capacity limit copied from training silently changes outputs under load. Use dropless grouped GEMMs for serving.</li>
+<li><strong>One launch per expert.</strong> Many tiny GEMMs each pay a launch and a partial wave. Use a grouped GEMM over a problem list.</li>
+<li><strong>Gathering unpermuted rows.</strong> Reading each expert's tokens scattered across the batch makes uncoalesced loads. Permute into expert-contiguous order first.</li>
+<li><strong>A verification rule that doesn't match the sampler.</strong> Accepting when the draft equals the target's argmax is right only for greedy decoding. For sampling, apply the same temperature and top-p to both $p$ and $q$ before the rejection test, or the output distribution changes.</li>
+<li><strong>Forgetting rollback.</strong> Rejected drafts' KV-cache entries, in both models, must be discarded or overwritten before the next step.</li>
+<li><strong>Assuming the target pass is free at any batch.</strong> At large batch it's compute-bound; measure the speedup across batch sizes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: route and verify</h2>
+<p><strong>Brief.</strong> Implement the judged problems <em>moe-route</em> and <em>spec-decode</em> below. Then:</p>
+<ol>
+<li>With worked example 3's $p$ and $q$ and $k = 1$, run your <em>spec_decode</em> 200,000 times with fresh random drafts (sampled from $q$) and random numbers, and compare the distribution of the first emitted token with $p$, and the average number of tokens per step with $1 + \alpha$.</li>
+<li>With T = 4,096, E = 64 and k = 2, route logits drawn from N(0, 1) plus a per-expert bias drawn from N(0, 0.3²), and measure the fraction of assignments dropped at f = 1.0, 1.25 and 2.0, and the most-loaded expert's demand relative to the mean.</li>
+<li>Reproduce worked example 4's table.</li>
+</ol>
+<p><strong>Constraints.</strong> Use your judged implementations unchanged; fix the random seeds you use and report them.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Both problems pass.</li>
+<li>(1) matches $p$ = (0.5, 0.3, 0.2) to within about 0.005 per token (a few standard errors at this sample size), with about 1.80 tokens per step.</li>
+<li>(2) drops roughly 20–30% at f = 1.0, 13–20% at 1.25 and 3–8% at 2.0, with the busiest expert asked for about 3 to 4 times the mean, and you explain why biased routers need either a larger f or a load-balancing loss.</li>
+<li>(3) matches the table to two decimal places.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> MoE: top-k routing per token, gate weights from the selected logits, capacity $\lceil f T k / E \rceil$ with GShard's rank-first priority when dropping (training) or no dropping (serving); execute as permute (histogram, prefix sum, scatter), grouped GEMM over a problem list, and weighted combine. At decode, experts see about $Tk/E$ tokens each and a fraction $1 - (1 - k/E)^T$ of experts is touched, so weight traffic dominates. Speculative decoding: accept draft $x$ with probability $\min(1, p(x)/q(x))$, resample the first rejection from $\max(0, p - q)$, add a bonus token if all pass; the output is exactly $p$; $\alpha = \sum \min(p, q)$; expected tokens $(1 - \alpha^{k+1})/(1 - \alpha)$; speedup $(1 - \alpha^{k+1})/((1 - \alpha)(kc + 1))$, as long as the target's pass is memory-bound.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Dropless routing for serving; capacity and priority rule stated for training.</li>
+<li>Tokens permuted before a single grouped GEMM.</li>
+<li>Verification uses the same sampling transforms for $p$ and $q$.</li>
+<li>Rejected drafts rolled back in both KV caches.</li>
+<li>Draft length chosen from measured $\alpha$ and $c$, and speedup measured across batch sizes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Y. Leviathan, M. Kalman, Y. Matias, "Fast Inference from Transformers via Speculative Decoding", ICML 2023.</li>
+<li><strong>Required:</strong> D. Lepikhin et al., "GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding", ICLR 2021.</li>
+<li><strong>Optional:</strong> C. Chen et al., "Accelerating Large Language Model Decoding with Speculative Sampling", arXiv:2302.01318, 2023.</li>
+<li><strong>Optional:</strong> T. Gale, D. Narayanan, C. Young, M. Zaharia, "MegaBlocks: Efficient Sparse Training with Mixture-of-Experts", MLSys 2023.</li>
+<li><strong>Optional:</strong> DeepSeek-AI, "DeepSeek-V3 Technical Report", arXiv:2412.19437, 2024.</li>
+</ul>
+</section>

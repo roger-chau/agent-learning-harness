@@ -1,0 +1,114 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Decide</strong> from degrees alone whether an Euler circuit or path exists, in directed and undirected graphs, and prove the conditions.</li>
+<li><strong>Build</strong> an Euler path in $O(E)$ with an iterative Hierholzer's algorithm, including the lexicographically smallest one.</li>
+<li><strong>Model</strong> "use every item exactly once" problems (tickets, dominoes, pairs, combination locks) as edges, not vertices.</li>
+<li><strong>Construct</strong> a de Bruijn sequence and explain why its length is $k^n + n - 1$.</li>
+</ul>
+<p><strong>Prerequisites:</strong> graph representations and DFS (4.1), in- and out-degree, connectivity. 9.1 helps with the directed connectivity condition.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A <strong>Hamiltonian</strong> path (visit every <em>vertex</em> once) is NP-hard. An <strong>Euler</strong> path (use every <em>edge</em> once) is linear time. Many interview problems sound like the first and are secretly the second: "use every flight ticket exactly once", "arrange the pairs so each pair's end matches the next one's start", "the shortest string containing every 4-digit PIN". The modelling move is to make the items edges. Get it backwards and you write an exponential backtracking search that times out on 300 tickets; get it right and the solution is twenty lines. Real uses include genome assembly (de Bruijn graphs of reads), route inspection and test-sequence generation.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Definitions.</strong> An <em>Euler path</em> uses every edge exactly once; an <em>Euler circuit</em> is an Euler path that ends where it starts. Isolated vertices don't matter; "connected" below means the vertices with non-zero degree are connected.</p>
+<div class="callout key"><b>The degree conditions</b><strong>Undirected:</strong> a circuit exists iff every degree is even (and the edges are connected); a path exists iff exactly 0 or 2 vertices have odd degree, and it must start at one odd vertex and end at the other.<br><strong>Directed:</strong> a circuit exists iff in(v) = out(v) for every v (and the edges are connected, weakly suffices under balance); a path exists iff exactly one vertex has out − in = 1 (the start), exactly one has in − out = 1 (the end), and all others are balanced, or all are balanced.</div>
+<p><em>Necessity.</em> Each time a walk passes through a vertex it uses one edge in and one edge out, so interior visits consume degree in pairs. Only the endpoints can be unbalanced, by exactly one.</p>
+<p><em>Sufficiency, constructively (Hierholzer, 1873).</em> Start at the required start vertex and walk along unused edges until stuck. Under the degree conditions you can only get stuck at the end vertex (every other vertex you enter still has an unused exit). If unused edges remain, some vertex on your walk has one (connectivity); walk a closed tour from there and splice it in. Repeat until no edges are left.</p>
+<p><strong>The iterative form.</strong> Keep a stack, starting with the start vertex. Look at the top $v$: if it has an unused edge $v\to w$, consume it and push $w$; otherwise pop $v$ and append it to the output. The output, reversed, is the Euler path. Each edge is pushed and popped once: $O(E)$ with a per-vertex pointer into its adjacency list. Vertices are emitted in <em>post-order</em>: a vertex is written out only when all its edges are used, which is exactly what makes the splicing automatic.</p>
+<p><strong>Lexicographically smallest.</strong> Sort each adjacency list and always take the smallest unused edge. Greedy works because a dead end taken too early is emitted first in post-order, which after reversal puts it last, where a dead end belongs. The output is the smallest path in lexicographic order among all Euler paths.</p>
+<p><strong>De Bruijn sequences.</strong> To contain every length-$n$ string over $k$ symbols exactly once as a window, make one vertex per length-$(n-1)$ string and one edge per length-$n$ string $s$: from its prefix $s[0..n-2]$ to its suffix $s[1..n-1]$. Every vertex has in = out = $k$ and the graph is strongly connected, so an Euler circuit exists. Walking it writes one new symbol per edge: $k^n$ edges, plus the $n-1$ symbols of the start vertex, total $k^n+n-1$, which is optimal since there are $k^n$ windows and each new symbol creates at most one.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li><strong>Model:</strong> each item that must be used once is an edge. Its two ends are vertices.</li>
+<li><strong>Check degrees</strong> and pick the start vertex: the one with out − in = 1 (directed) or an odd vertex (undirected), else any vertex with an edge.</li>
+<li><strong>Run iterative Hierholzer</strong> and reverse the output.</li>
+<li><strong>Verify length:</strong> the path must have $E+1$ vertices. If it's shorter, the edges weren't connected.</li>
+</ol>
+<pre><code>def euler_path(adj, start):          # adj[v]: list of successors (sorted for lexicographic order)
+    ptr = {v: 0 for v in adj}
+    stack, out = [start], []
+    while stack:
+        v = stack[-1]
+        if ptr.get(v, 0) &lt; len(adj.get(v, [])):
+            w = adj[v][ptr[v]]; ptr[v] += 1
+            stack.append(w)
+        else:
+            out.append(stack.pop())
+    return out[::-1]</code></pre>
+<h3>Worked example 1: the itinerary</h3>
+<p>Tickets JFK→SFO, JFK→ATL, SFO→ATL, ATL→JFK, ATL→SFO. Start: JFK (all balanced here, and the problem fixes JFK). Sorted adjacency: ATL: [JFK, SFO], JFK: [ATL, SFO], SFO: [ATL]. Trace:</p>
+<table>
+<tr><th>Stack (top right)</th><th>Action</th><th>Out</th></tr>
+<tr><td>JFK</td><td>take JFK→ATL</td><td></td></tr>
+<tr><td>JFK ATL</td><td>take ATL→JFK</td><td></td></tr>
+<tr><td>JFK ATL JFK</td><td>take JFK→SFO</td><td></td></tr>
+<tr><td>JFK ATL JFK SFO</td><td>take SFO→ATL</td><td></td></tr>
+<tr><td>… SFO ATL</td><td>take ATL→SFO</td><td></td></tr>
+<tr><td>… ATL SFO</td><td>SFO has no edges left: pop</td><td>SFO</td></tr>
+<tr><td colspan="2">pop ATL, SFO, JFK, ATL, JFK in turn (all exhausted)</td><td>SFO ATL SFO JFK ATL JFK</td></tr>
+</table>
+<p>Reversed: JFK, ATL, JFK, SFO, ATL, SFO. Five tickets, six airports. Note how greed went JFK→ATL first even though it led back to JFK; the post-order handles any detour.</p>
+<h3>Worked example 2: a dead end that greed walks into</h3>
+<p>Tickets JFK→KUL, JFK→NRT, NRT→JFK. Greedy takes JFK→KUL first (KUL &lt; NRT) and gets stuck: KUL is popped first, so it lands <em>last</em> after reversal. Stack continues from JFK: NRT, JFK. Output post-order: KUL, JFK, NRT, JFK; reversed: JFK, NRT, JFK, KUL. Correct, and it's the only valid itinerary. A greedy walk that printed vertices on entry would have produced JFK, KUL and stopped.</p>
+<h3>Worked example 3: the safe</h3>
+<p>$n = 2$, $k = 2$: vertices "0" and "1"; edges 00 (0→0), 01 (0→1), 10 (1→0), 11 (1→1). Circuit from "0": 0 →(00) 0 →(01) 1 →(11) 1 →(10) 0. Writing the start "0" and then the last symbol of each edge: 0, 0, 1, 1, 0: "00110", length $2^2+1=5$, containing 00, 01, 11, 10.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Modelling items as vertices.</strong> Symptom: you're writing backtracking with a visited set and it times out. Ask "what must be used exactly once?" Those are edges.</li>
+<li><strong>Emitting on entry instead of on exit.</strong> Symptom: paths that stop early at a dead end. Hierholzer's correctness rests on post-order emission and a final reversal.</li>
+<li><strong>Wrong start vertex.</strong> In a directed path, starting anywhere but the out − in = 1 vertex fails. Symptom: output length &lt; E + 1. Always check the length.</li>
+<li><strong>Quadratic edge removal.</strong> Popping from the front of a Python list (<code>pop(0)</code>) or erasing from the middle of a vector is $O(\deg)$ per step. Use a per-vertex pointer, or sort descending and pop from the end.</li>
+<li><strong>Disconnected edges.</strong> Balanced degrees don't imply one component: two separate cycles have balanced degrees but no Euler circuit. The length check catches it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: sequencing engine</h2>
+<p><strong>Brief.</strong> Three customers need the same engine: an airline's itinerary rebuilder (lexicographically smallest), a logistics firm's chain-of-handoffs arranger (any valid order), and a hardware team's shortest test string for a $k$-symbol, length-$n$ keypad.</p>
+<p><strong>Constraints.</strong> One iterative Hierholzer routine; $O(E \log E)$ at worst (for sorting); no recursion.</p>
+<p><strong>Deliverables.</strong> The three coding problems below. The last two accept any valid answer.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including 10⁴ pairs and the largest keypad.</td></tr>
+<tr><td>Modelling</td><td>You can say, for each problem, what the vertices and edges are and why a path exists.</td></tr>
+<tr><td>Proof</td><td>You can explain why greedy-smallest plus post-order gives the lexicographically smallest itinerary.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Use-every-edge-once is easy; use-every-vertex-once is NP-hard, so make the items edges. Undirected: circuit iff all degrees even, path iff 0 or 2 odd vertices. Directed: circuit iff balanced; path iff one start (out − in = 1), one end (in − out = 1), rest balanced; plus connectivity of the edges. Hierholzer: stack, take an unused edge or pop to output; reverse; $O(E)$ with pointers. Sorted adjacency plus greedy gives the lexicographically smallest path. De Bruijn: vertices are $(n-1)$-strings, edges are $n$-strings, length $k^n+n-1$.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>What must be used exactly once? Make those the edges.</li>
+<li>Degree check, then the right start vertex.</li>
+<li>Post-order emission, then reverse.</li>
+<li>Pointers, not <code>pop(0)</code>.</li>
+<li>Output length = E + 1, or the edges weren't connected.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> CLRS (4th ed.), Problem 20-3, "Euler tour".</li>
+<li><strong>Required:</strong> Kleinberg &amp; Tardos, <em>Algorithm Design</em>, §8.5 (Hamiltonian cycle is NP-complete), for the contrast.</li>
+<li><strong>Optional:</strong> P. Compeau, P. Pevzner, G. Tesler, "How to apply de Bruijn graphs to genome assembly", <em>Nature Biotechnology</em> 29, 2011.</li>
+<li><strong>Practice:</strong> LeetCode 332 (Reconstruct Itinerary), 753 (Cracking the Safe), 2097 (Valid Arrangement of Pairs). CSES: Mail Delivery, Teleporters Path, De Bruijn Sequence.</li>
+</ul>
+</section>

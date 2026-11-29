@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "LOP3 immediate for a | b?",
+   "answer": 252,
+   "tolerance": 0,
+   "explanation": "0xF0 | 0xCC = 0xFC."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "LOP3 immediate for a & ¬c?",
+   "answer": 80,
+   "tolerance": 0,
+   "explanation": "¬0xAA = 0x55; 0xF0 & 0x55 = 0x50."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Fewest LOP3s for or(and(a,b),and(c,d)) as a tree?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "Four distinct inputs: cut one and."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "What does a PTX div.s32 with a run-time divisor become in SASS?",
+   "options": [
+    "A floating-point division",
+    "One IDIV instruction",
+    "A sequence that computes an approximate reciprocal, multiplies and corrects",
+    "A call into the driver"
+   ],
+   "answer": 2,
+   "explanation": "GPUs have no integer divider."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does a PTX add of a constant to an address often vanish in SASS?",
+   "options": [
+    "ptxas folds it into the load's immediate offset",
+    "It is dead code",
+    "Caches ignore it",
+    "The hardware adds it"
+   ],
+   "answer": 0,
+   "explanation": "LDG carries an offset field."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Where do you read a kernel's real register count?",
+   "options": [
+    "The source",
+    "The LLVM IR",
+    "ptxas -v output or the SASS",
+    "The PTX .reg declarations"
+   ],
+   "answer": 2,
+   "explanation": "Allocation happens in ptxas."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why is the majority function (a&b)|(a&c)|(b&c) a single LOP3?",
+   "options": [
+    "It has only three distinct inputs, and a LOP3 computes any function of three",
+    "It is linear",
+    "It has three gates",
+    "ptxas has a special instruction for it"
+   ],
+   "answer": 0,
+   "explanation": "Inputs are a set."
+  }
+ ]
+}

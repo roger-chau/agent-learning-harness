@@ -1,0 +1,106 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Quantify</strong> how precisely a sample estimates a mean, a volatility and a covariance matrix, and how much data each needs.</li>
+<li><strong>Explain</strong> why sample covariance matrices are badly conditioned when the number of assets is comparable to the number of observations.</li>
+<li><strong>Compute</strong> the Ledoit–Wolf shrinkage estimator and interpret its intensity.</li>
+<li><strong>Choose</strong> a remedy (shrinkage targets, eigenvalue clipping, exponential weighting, factor structure) for a given risk or optimisation problem.</li>
+</ul>
+<p><strong>Prerequisites:</strong> standard errors and the CLT (5.1), and covariance matrices and eigenvalues (8.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Optimisers invert the covariance matrix, and inversion turns the smallest, least reliable eigenvalues into the largest weights. Michaud called mean–variance optimisation "error maximisation": the optimiser seeks out the directions where the sample says risk is low, which are mostly where the sample is wrong. The result is portfolios whose realised risk is far above their forecast, and backtests that look better than live trading. Interviewers probe this with "how many years of data to estimate a Sharpe ratio?", "why is your sample covariance singular?" and "what does shrinkage do?".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Means are expensive, variances are cheap</h3>
+<p>With $T$ independent returns of volatility $\sigma$, the sample mean has standard error $\sigma/\sqrt T$. Measuring an 8% annual mean against 16% volatility to two standard errors needs $T = (2\sigma/\mu)^2 = 16$ years, whatever the sampling frequency, because sampling daily only splits each year's information into smaller pieces. Variance is different: for normal returns $\operatorname{SE}(\hat\sigma^2) \approx \sigma^2\sqrt{2/T}$, so the relative error of a volatility is about $1/\sqrt{2T}$: with 250 daily returns, about 4.5%. More frequent sampling does help variances.</p>
+<h3>Covariance matrices with too few observations</h3>
+<p>A sample covariance $S$ of $N$ assets estimates $N(N+1)/2$ numbers from $NT$ observations. $S$ is unbiased entry by entry, yet badly behaved as a matrix:</p>
+<ul>
+<li><strong>Rank.</strong> After demeaning, $S$ has rank at most $T-1$. With 500 stocks and a year of daily data it is singular: some portfolios have zero sample variance.</li>
+<li><strong>Spread eigenvalues.</strong> Even with $T &gt; N$, sample eigenvalues are more dispersed than the true ones: the largest too large, the smallest too small. For uncorrelated assets they fill the Marchenko–Pastur band $[(1-\sqrt{N/T})^2, (1+\sqrt{N/T})^2]$ (8.1).</li>
+<li><strong>Conditioning.</strong> The condition number $\lambda_{\max}/\lambda_{\min}$ explodes as $N/T \to 1$, and $S^{-1}$ amplifies noise in exactly the directions an optimiser loves.</li>
+</ul>
+<h3>Shrinkage</h3>
+<p>Shrinkage trades a little bias for a large reduction in variance: $\hat\Sigma = \rho\,\text{Target} + (1-\rho)S$. Ledoit and Wolf (2004) take the target $\mu I$ with $\mu = \operatorname{tr}(S)/N$ and choose $\rho$ to minimise expected squared error. With the scaled norm $\|A\|^2 = \sum_{ij}A_{ij}^2/N$ and demeaned observations $y_t$:</p>
+<ul>
+<li>$d^2 = \|S - \mu I\|^2$: how far the sample is from the target.</li>
+<li>$\bar b^2 = \frac{1}{T^2}\sum_t \|y_ty_t^\top - S\|^2$: how noisy $S$ is, estimated from the spread of the single-observation matrices around their mean.</li>
+<li>$b^2 = \min(\bar b^2, d^2)$ and $\rho = b^2/d^2$.</li>
+</ul>
+<p>Shrinking towards a multiple of the identity pulls every eigenvalue towards $\mu$ (the eigenvectors are unchanged), which fixes the dispersion and the conditioning at once. Other targets keep more structure: constant correlation, a single-index (market) model, or a full factor model.</p>
+<h3>Other remedies</h3>
+<ul>
+<li><strong>Eigenvalue clipping:</strong> keep eigenvalues above the noise band and replace the rest by their average, preserving the trace (Laloux et al., 1999).</li>
+<li><strong>Exponential weighting:</strong> weight observations by $\lambda^{\text{age}}$; RiskMetrics' daily $\lambda = 0.94$ has a half-life of $\ln 0.5/\ln 0.94 \approx 11$ days, adapting fast but with few effective observations.</li>
+<li><strong>Factor structure:</strong> estimate $K$ factors plus specific variances instead of $N(N+1)/2$ free entries (8.1).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: Ledoit–Wolf by hand</h3>
+<p>Four observations of two variables: (1, 2), (2, 1), (3, 4), (4, 3). Means 2.5 and 2.5; demeaned rows $(\mp1.5, \mp0.5)$ and $(\mp0.5, \mp1.5)$.</p>
+<ul>
+<li>$S = \begin{pmatrix}1.25&amp;0.75\\0.75&amp;1.25\end{pmatrix}$ (dividing by $T = 4$), $\mu = 1.25$.</li>
+<li>$d^2 = (0.75^2 + 0.75^2)/2 = 0.5625$.</li>
+<li>Each $\|y_t\|^2 = 2.5$, so the mean of $\|y_t\|^4$ is 6.25; $\|S\|_F^2 = 4.25$. Then $\bar b^2 = (6.25 - 4.25)/(NT) = 2/8 = 0.25$.</li>
+<li>$\rho = 0.25/0.5625 = 0.444$, and $\hat\Sigma = \begin{pmatrix}1.25&amp;0.417\\0.417&amp;1.25\end{pmatrix}$: the correlation shrinks from 0.6 to 0.33.</li>
+</ul>
+<p>The shortcut for $\bar b^2$: expanding $\|y_ty_t^\top - S\|^2$ and using $\sum_t y_t^\top S y_t = T\|S\|_F^2$ gives $\bar b^2 = (\overline{\|y\|^4} - \|S\|_F^2)/(NT)$, one pass over the data. The judged problem <em>ledoit-wolf</em> below implements the estimator.</p>
+<h3>Worked example 2: how estimation error moves weights</h3>
+<p>Two assets with $\sigma_1 = 20\%$, $\sigma_2 = 25\%$. The minimum-variance weight on asset 1 is $w_1 = (\sigma_2^2 - \rho\sigma_1\sigma_2)/(\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2)$:</p>
+<ul>
+<li>$\rho = 0.5$: $w_1 = 0.0375/0.0525 = 0.71$.</li>
+<li>$\rho = 0.8$: $w_1 = 0.0225/0.0225 = 1.00$.</li>
+<li>$\rho = 0.9$: $w_1 = 0.0175/0.0125 = 1.40$, a 40% short in asset 2.</li>
+</ul>
+<p>A correlation estimate of 0.9 when the truth is 0.8, well within sampling error for a year of data, turns a long-only answer into a leveraged long–short one.</p>
+<h3>Worked example 3: is there enough data?</h3>
+<p>$N = 500$, $T = 750$: $q = 0.67$, so noise eigenvalues of the correlation matrix span $(1 \pm 0.816)^2 = [0.03, 3.30]$. The smallest sample eigenvalue may be 30 times too small: an unconstrained optimiser will lever up those directions about thirtyfold. Shrink, clip or impose factor structure before optimising.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Trusting in-sample risk of optimised portfolios.</strong> Symptom: realised volatility well above forecast. Compare forecast and realised risk out of sample; shrink before optimising.</li>
+<li><strong>Estimating means from short samples.</strong> No sampling frequency fixes this. Use priors, shrink means towards a common value, or avoid relying on them (8.3).</li>
+<li><strong>Non-synchronous prices.</strong> Assets that trade at different times show artificially low correlations at high frequency (the Epps effect). Use returns over longer intervals, or synchronise.</li>
+<li><strong>Shrinking covariances of very different scales.</strong> A scaled-identity target drags high-variance assets towards the average. Shrink the correlation matrix, or use a target with the sample variances on its diagonal.</li>
+<li><strong>Mixing 1/T and 1/(T−1).</strong> It barely matters for estimates, but must be consistent inside formulas like Ledoit–Wolf's.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: implement and test shrinkage</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>ledoit-wolf</em> below. Then, in your own environment, simulate data from a known covariance (say a one-factor model with 50 assets), and for T = 25, 50, 200 and 1,000 compare the Frobenius error of S and of the Ledoit–Wolf estimate against the truth, and the out-of-sample variance of the minimum-variance portfolio built from each.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your table shows the shrinkage intensity falling as T grows, the shrunk estimate beating S most at small T, and the out-of-sample variance of the minimum-variance portfolio improving with shrinkage. You explain each trend with the bias–variance trade-off.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> SE of a mean is $\sigma/\sqrt T$ in calendar time, so means need decades; volatility's relative error is about $1/\sqrt{2T}$, so variances improve with frequency. A sample covariance has rank at most $T-1$, over-dispersed eigenvalues and a huge condition number when $N/T$ is not small; optimisers exploit its smallest eigenvalues. Ledoit–Wolf: $\hat\Sigma = \rho\mu I + (1-\rho)S$ with $\rho = \min(\bar b^2, d^2)/d^2$, $d^2 = \|S-\mu I\|^2$, $\bar b^2 = (\overline{\|y\|^4} - \|S\|_F^2)/(NT)$. Alternatives: structured targets, eigenvalue clipping, exponential weighting, factor models.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Is $T$ large relative to $N$? If not, never invert $S$ raw.</li>
+<li>Shrinkage or factor structure before optimising; intensity reported.</li>
+<li>Forecast versus realised risk checked out of sample.</li>
+<li>Means treated as the least reliable input.</li>
+<li>Prices synchronised before estimating correlations.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> O. Ledoit, M. Wolf, "A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices", <em>Journal of Multivariate Analysis</em>, 2004.</li>
+<li><strong>Required:</strong> R. Michaud, "The Markowitz Optimization Enigma: Is 'Optimized' Optimal?", <em>Financial Analysts Journal</em>, 1989.</li>
+<li><strong>Optional:</strong> O. Ledoit, M. Wolf, "Honey, I Shrunk the Sample Covariance Matrix", <em>Journal of Portfolio Management</em>, 2004.</li>
+<li><strong>Optional:</strong> J. Bun, J.-P. Bouchaud, M. Potters, "Cleaning Large Correlation Matrices: Tools from Random Matrix Theory", <em>Physics Reports</em>, 2017.</li>
+</ul>
+</section>

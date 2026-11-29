@@ -1,0 +1,90 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A take-home signal shows a rank IC of 0.06 with t = 9 on 5-day returns sampled daily, unneutralised. What do you check first?",
+   "options": [
+    "The model's hyperparameters",
+    "Whether a neural network does better",
+    "Overlap-adjusted t-statistics, neutralisation to known factors, and point-in-time data",
+    "Nothing; t = 9 is conclusive"
+   ],
+   "answer": 2,
+   "explanation": "Overlap inflates t by about √5; known factors and leaked data inflate the IC."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Annual Sharpe 1.0 over 4 years of daily data. Approximate 95% half-width of its confidence interval?",
+   "answer": 0.981,
+   "tolerance": "3%",
+   "explanation": "SE ≈ 1/√4 = 0.5, so ±0.98."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Daily turnover 1.2, costs 5 bp per unit traded. Annual cost drag in %?",
+   "answer": 15.12,
+   "tolerance": "0.5%",
+   "explanation": "1.2 × 5 × 252 = 1,512 bp."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Expected best of 10 unskilled strategies, in units of the cross-trial standard deviation of Sharpe ratios?",
+   "answer": 1.5746,
+   "tolerance": "1%",
+   "explanation": "About 1.57."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which validation suits a daily signal with 20-day labels?",
+   "options": [
+    "Random k-fold",
+    "Validation on the training set",
+    "Leave-one-out",
+    "Walk-forward, or k-fold with purging of overlapping labels and an embargo"
+   ],
+   "answer": 3,
+   "explanation": "Labels overlap by 19 days; anything else leaks."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Two signals with ICs 0.05 and 0.05 and correlation 0.8. Combined IC?",
+   "answer": 0.052705,
+   "tolerance": "1%",
+   "explanation": "0.05·√(2/1.8) ≈ 0.053: highly correlated signals add almost nothing."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Gross alpha 6%, cost coefficient such that costs are 3% at $200M. Profit-maximising size in $M?",
+   "answer": 355.5556,
+   "tolerance": "1%",
+   "explanation": "c = 0.03/√(2×10⁸); A₀ = (α/c)² = $800M; A* = 4/9 of that ≈ $356M."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which should appear next to a reported backtest Sharpe ratio? Select all that apply.",
+   "options": [
+    "The number of trials behind it",
+    "The out-of-sample period",
+    "Skewness, kurtosis and drawdown",
+    "Turnover and the cost assumption",
+    "The in-sample R² of the best model only"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "The last one adds nothing about whether the result will survive."
+  }
+ ]
+}

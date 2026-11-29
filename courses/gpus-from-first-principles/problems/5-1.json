@@ -20,11 +20,11 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
+      "Use a bigger grid",
       "Launch twice",
-      "Synchronise (or record events) before reading the clock",
-      "Use a bigger grid"
+      "Synchronise (or record events) before reading the clock"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -117,10 +117,10 @@
      "type": "single",
      "prompt": "Can you claim B is 3% faster?",
      "options": [
-      "Yes",
-      "Not from these numbers alone: the spreads overlap heavily; you need more runs or a statistical test"
+      "Not from these numbers alone: the spreads overlap heavily; you need more runs or a statistical test",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -139,9 +139,9 @@
      "type": "single",
      "prompt": "Effect on the comparison?",
      "options": [
-      "None",
+      "A looks faster",
       "B looks faster than it is, because it ran on a warmer, faster clock",
-      "A looks faster"
+      "None"
      ],
      "answer": 1
     },
@@ -171,15 +171,15 @@
      "prompt": "Select the real reasons.",
      "options": [
       "The kernel's code is loaded onto the device (or JIT-compiled from PTX)",
-      "The GPU's clock ramps up from idle",
-      "Caches are cold",
+      "Memory allocations made earlier are lazily committed",
       "The GPU must reboot",
-      "Memory allocations made earlier are lazily committed"
+      "Caches are cold",
+      "The GPU's clock ramps up from idle"
      ],
      "answer": [
       0,
       1,
-      2,
+      3,
       4
      ]
     }
@@ -208,10 +208,10 @@
      "type": "single",
      "prompt": "Which measures the kernel?",
      "options": [
-      "Host timer",
-      "Events"
+      "Events",
+      "Host timer"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -268,10 +268,10 @@
      "type": "single",
      "prompt": "Is this launch-bound?",
      "options": [
-      "Yes",
-      "No: the GPU never waits, since each kernel takes longer than issuing the next"
+      "No: the GPU never waits, since each kernel takes longer than issuing the next",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -291,15 +291,15 @@
      "prompt": "Which belong in an honest report?",
      "options": [
       "Warm-up count and repetitions",
-      "Median (or min) and spread",
-      "GPU model, driver, clocks or clock policy",
       "Only the best run, unlabelled",
-      "Problem sizes and data types"
+      "Problem sizes and data types",
+      "GPU model, driver, clocks or clock policy",
+      "Median (or min) and spread"
      ],
      "answer": [
       0,
-      1,
       2,
+      3,
       4
      ]
     }

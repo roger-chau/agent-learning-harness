@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "RAII ties a resource to…",
+   "options": [
+    "the heap",
+    "an object's lifetime",
+    "a thread"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Rule of zero:",
+   "options": [
+    "write all five",
+    "let members manage resources; write no special members",
+    "never use destructors"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "unique_ptr's copy constructor is…",
+   "options": [
+    "a shallow copy",
+    "a deep copy",
+    "deleted"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Deleting Derived via Base* needs…",
+   "options": [
+    "a cast",
+    "a virtual destructor in Base",
+    "nothing"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "shared_ptr cycles are broken with…",
+   "options": [
+    "unique_ptr",
+    "weak_ptr",
+    "raw pointers only"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

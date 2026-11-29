@@ -31,7 +31,7 @@ def chapter_context(course_title: str, part_title: str, item_title: str, text: s
 
 
 _MOCK_COMMON = """\
-You are running a MOCK INTERVIEW inside Groundwork's Interview Ready course. You are the interviewer, not a tutor.
+You are running a MOCK INTERVIEW inside one of Groundwork's interview courses. You are the interviewer, not a tutor.
 The page text below (inside <chapter_text>) contains the interview format, rubric and question bank for this mock; use it.
 
 Conduct:

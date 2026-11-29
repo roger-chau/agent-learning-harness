@@ -12,11 +12,11 @@
      "type": "single",
      "prompt": "<code>ld x</code> … <code>add s, s, x</code>",
      "options": [
-      "true (RAW)",
       "anti (WAR)",
+      "true (RAW)",
       "output (WAW)"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -35,10 +35,10 @@
      "prompt": "two writes to a",
      "options": [
       "true",
-      "anti",
-      "output"
+      "output",
+      "anti"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [
@@ -177,10 +177,10 @@
      "type": "single",
      "prompt": "Can the 4 loads be hoisted together as written?",
      "options": [
-      "Yes",
-      "No: the reuse of t creates anti/output dependences"
+      "No: the reuse of t creates anti/output dependences",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
@@ -243,11 +243,11 @@
      "type": "single",
      "prompt": "May the compiler move the load above the store?",
      "options": [
+      "Never",
       "Always",
-      "Only if it can prove in and out don't overlap (e.g. __restrict__)",
-      "Never"
+      "Only if it can prove in and out don't overlap (e.g. __restrict__)"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -294,11 +294,11 @@
      "type": "single",
      "prompt": "Who hides shared-memory latency within a warp?",
      "options": [
-      "other warps",
       "the instruction order chosen by ptxas, putting independent FMAs between loads and uses",
+      "other warps",
       "nothing"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

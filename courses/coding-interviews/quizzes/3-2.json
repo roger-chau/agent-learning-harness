@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Before writing a tree recursion, state…",
+   "options": [
+    "the contract: what f(node) returns",
+    "the height",
+    "the traversal order of every node"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Diameter: the recursion returns…, and records…",
+   "options": [
+    "height; left + right",
+    "diameter; height",
+    "size; depth"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Passing (low, high) bounds to children is…",
+   "options": [
+    "bottom-up",
+    "BFS",
+    "top-down information flow"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A balanced check that calls height() at every node is…",
+   "options": [
+    "O(n)",
+    "O(n²) in the worst case",
+    "O(log n)"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A leaf is a node with…",
+   "options": [
+    "no children",
+    "at most one child",
+    "no parent"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

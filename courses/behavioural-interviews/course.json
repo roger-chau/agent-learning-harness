@@ -1,0 +1,612 @@
+{
+ "title": "Behavioural Interviews & Offers",
+ "tagline": "From résumé to signed offer",
+ "description": "The non-technical half of getting hired, done with the same rigour: a résumé that survives a six-second screen, a pipeline and timeline you control, a six-story bank mapped to every competency, project deep dives three levels down, then offers, compensation maths and negotiation.",
+ "chips": [
+  "Résumé",
+  "STAR stories",
+  "Deep dives",
+  "Competencies",
+  "Comp maths",
+  "Negotiation"
+ ],
+ "companions": [
+  {
+   "title": "The Tech Resume Inside Out",
+   "by": "Orosz"
+  },
+  {
+   "title": "Cracking the Coding Interview, 6th ed. (behavioural chapters)",
+   "by": "McDowell"
+  },
+  {
+   "title": "Never Split the Difference",
+   "by": "Voss & Raz"
+  },
+  {
+   "title": "Getting to Yes",
+   "by": "Fisher, Ury & Patton"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "Story bank",
+   "runs": "Part 1",
+   "summary": "Six STAR stories and a one-page sheet per project, written by you and reviewed by the Ask panel."
+  },
+  {
+   "id": "B",
+   "title": "Offer model",
+   "runs": "Part 2",
+   "summary": "A four-year comparison of real offers: vesting, refreshers, risk and the counter you'll make."
+  },
+  {
+   "id": "Capstone",
+   "title": "The behavioural mock",
+   "runs": "Part 3",
+   "summary": "A scored mock interview that probes ownership, impact and judgement."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "The search",
+   "summary": "A résumé that survives a six-second screen, a pipeline with referrals and a timeline you control, and the recruiter screen.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "A résumé that survives the screen",
+     "summary": "Impact bullets with numbers, ordering, and the six-second test.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "seconds per page"
+      ],
+      [
+       "First principles",
+       "impact bullets, structure"
+      ],
+      [
+       "Execution",
+       "rewrites and a checklist"
+      ],
+      [
+       "Pitfalls",
+       "duties, inflation, layouts"
+      ],
+      [
+       "Lab",
+       "rewrite your résumé"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Orosz, Ladders 2018"
+      ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your five weakest current bullets, each followed by a rewrite: action, what, how, measured result.",
+       "Your target role family and the new order of roles and bullets, with the reason for each move.",
+       "One line from your résumé an interviewer will probe, and the three levels of detail you'd give."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "0-2",
+     "title": "Pipeline, referrals and timelines",
+     "summary": "How many applications, which channels, and how to line up offers.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "volume, channel, timing"
+      ],
+      [
+       "First principles",
+       "funnels, channels, timing"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "serial searching, spraying"
+      ],
+      [
+       "Lab",
+       "your pipeline plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "McDowell, Orosz"
+      ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your target list: 15–25 roles with channel, expected timeline and the next action for each.",
+       "Your assumed conversion rates and the expected number of offers, with the arithmetic.",
+       "A calendar that brings offers into a three-week window, and the weekly review you'll run."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "0-3",
+     "title": "Recruiter screens and your pitch",
+     "summary": "Tell me about yourself, why us, and the questions you ask.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the first gate"
+      ],
+      [
+       "First principles",
+       "pitch, why us, logistics"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "life stories, anchoring"
+      ],
+      [
+       "Lab",
+       "your screen kit"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "McDowell, McKenzie"
+      ]
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your 60–90-second pitch, written out (then timed aloud).",
+       "A specific 'why us' for two target employers.",
+       "Your answers to 'why are you leaving?' and 'what are your expectations?'.",
+       "Five questions you'll ask, and what each answer would change for you."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "The search: plan it like a project."
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Stories",
+   "summary": "A six-story bank, project deep dives three levels down, behavioural rounds by employer type, competencies, and the hardest questions about conflict and failure.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Your story bank",
+     "summary": "Six STAR stories that cover sixty questions; decisions, measurements, numbers.",
+     "writeup": {
+      "min_words": 400,
+      "prompts": [
+       "Story 1, a hard technical problem: Situation, Task, Action (your decisions and measurements), Result (numbers), Reflection.",
+       "Story 2, a failure or mistake and what you changed afterwards.",
+       "Story 3, a disagreement you handled.",
+       "Story 4, something you led or initiated.",
+       "Story 5, a deadline or trade-off under pressure.",
+       "Story 6, learning something hard quickly."
+      ]
+     },
+     "blocks": [
+      [
+       "The signal",
+       "tell me about a time…"
+      ],
+      [
+       "The core idea",
+       "six stories"
+      ],
+      [
+       "The invariant and template",
+       "the STAR card"
+      ],
+      [
+       "A thinking trace",
+       "a GPU story with numbers"
+      ],
+      [
+       "Traps and variations",
+       "we, vagueness, fake failures"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Project deep dives",
+     "summary": "Be ready three levels deep: overview, design, depths; a one-page sheet per project.",
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "One-liner: problem → approach → result with a number.",
+       "Five key numbers (baseline, final, peak, % of roofline, problem size) and how you measured each.",
+       "Three design decisions and the alternatives you rejected.",
+       "Two things that went wrong and how you found and fixed them.",
+       "Limits of your solution and what you'd do next."
+      ]
+     },
+     "blocks": [
+      [
+       "The signal",
+       "walk me through it"
+      ],
+      [
+       "The core idea",
+       "three levels"
+      ],
+      [
+       "The invariant and template",
+       "the project sheet"
+      ],
+      [
+       "A thinking trace",
+       "why that tile size?"
+      ],
+      [
+       "Traps and variations",
+       "over-claiming, baselines"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-3",
+     "title": "Behavioural rounds by employer",
+     "summary": "Same stories, different emphasis; a specific 'why us'; your questions for them.",
+     "blocks": [
+      [
+       "The signal",
+       "what each employer hears"
+      ],
+      [
+       "The core idea",
+       "emphasis by employer"
+      ],
+      [
+       "The invariant and template",
+       "a why-us answer"
+      ],
+      [
+       "A thinking trace",
+       "a time you were wrong"
+      ],
+      [
+       "Traps and variations",
+       "research, rambling, questions"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-4",
+     "title": "Competencies and leadership principles",
+     "summary": "Map your stories to the competencies each employer scores, including Amazon's principles.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "evidence, not stories"
+      ],
+      [
+       "First principles",
+       "rubrics, principles, re-angling"
+      ],
+      [
+       "Execution",
+       "the matrix and two examples"
+      ],
+      [
+       "Pitfalls",
+       "repeats, 'we', slogans"
+      ],
+      [
+       "Lab",
+       "your competency matrix"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Amazon LPs, Schmidt & Hunter"
+      ]
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Your competency matrix for one target employer: competencies as columns, stories as rows, scored 0/1/2.",
+       "The gaps, and one new story (situation, decisions, measured result, reflection) for the biggest gap.",
+       "One existing story re-angled for two different competencies: the opening decision of each version."
+      ]
+     }
+    },
+    {
+     "type": "chapter",
+     "id": "1-5",
+     "title": "Conflict, failure and influence",
+     "summary": "The hardest questions: disagreement, failure and leading without authority.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "how you behave when it's hard"
+      ],
+      [
+       "First principles",
+       "disagree, fail, influence"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "villains, humble-brags"
+      ],
+      [
+       "Lab",
+       "the three hardest stories"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Crucial Conversations, Getting to Yes"
+      ]
+     ],
+     "writeup": {
+      "min_words": 400,
+      "prompts": [
+       "A disagreement: both views stated fairly, the criteria, your evidence, how it was decided, and how you committed.",
+       "A failure: the cost, your own root cause, the change you made, and later evidence it stuck.",
+       "Influence without authority: the people, their goals, the levers you used, and the measured result.",
+       "For each: a reflection on what you'd do differently."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Offers",
+   "summary": "Offers and negotiation, compensation maths, and choosing between offers and teams.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Offers and negotiation",
+     "summary": "Components, alternatives, level first, one specific counter; exploding offers.",
+     "blocks": [
+      [
+       "The signal",
+       "an offer arrives"
+      ],
+      [
+       "The core idea",
+       "information and alternatives"
+      ],
+      [
+       "The invariant and template",
+       "the conversation"
+      ],
+      [
+       "A thinking trace",
+       "an exploding offer"
+      ],
+      [
+       "Traps and variations",
+       "anchoring, equity, non-competes"
+      ],
+      [
+       "Practice and reading",
+       "4 items"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Compensation maths",
+     "summary": "Base, bonus, RSUs and options: vesting schedules, refreshers, risk and tax-aware comparisons.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "same headline, different money"
+      ],
+      [
+       "First principles",
+       "components, vesting, options, tax"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "year one, paper value"
+      ],
+      [
+       "Lab",
+       "your offer model"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "levels.fyi, IRS Pub. 525"
+      ]
+     ],
+     "coding": [
+      "offer-comp"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Comparing offers and team matching",
+     "summary": "A four-year model, non-monetary factors, team matching and the first 90 days.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the team decides the growth"
+      ],
+      [
+       "First principles",
+       "value, factors, teams"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "year one, brand, reneging"
+      ],
+      [
+       "Lab",
+       "a decision memo"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Watkins, Fournier"
+      ]
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "The four-year model for both offers under flat, +20% and −20% share-price paths.",
+       "Your weighted matrix (weights fixed first), the deciding factor and the threshold at which the decision flips.",
+       "The team questions you asked and what you learned.",
+       "Your decision, what would change it, and a 90-day plan."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Stories and offers checkpoint",
+     "summary": "Behavioural and offers: stories, deep dives and negotiation."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "The behavioural mock",
+   "summary": "A scored mock interview.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "mock-behavioural",
+     "title": "Mock interview: behavioural",
+     "summary": "Open questions probed for ownership, impact and judgement.",
+     "mock": {
+      "kind": "behavioural",
+      "label": "behavioural round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "30 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "8 questions"
+      ],
+      [
+       "After each mock",
+       "improve and repeat"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

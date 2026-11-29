@@ -12,34 +12,34 @@
      "type": "single",
      "prompt": "Physical register allocation happens in…",
      "options": [
-      "the front end",
       "the NVVM back end",
-      "ptxas",
-      "the driver only"
+      "the driver only",
+      "the front end",
+      "ptxas"
      ],
-     "answer": 2
+     "answer": 3
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "PTX registers are…",
      "options": [
-      "the hardware's R0–R254",
       "unlimited typed virtual registers",
+      "the hardware's R0–R254",
       "64 per thread"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Inlining and loop unrolling are mostly done…",
      "options": [
+      "by ptxas only",
       "in the LLVM/NVVM optimiser",
-      "by the GPU at run time",
-      "by ptxas only"
+      "by the GPU at run time"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -58,11 +58,11 @@
      "type": "single",
      "prompt": "On an sm_86 GPU it runs…",
      "options": [
+      "not at all",
       "the sm_75 SASS directly",
-      "the PTX, JIT-compiled by the driver for sm_86",
-      "not at all"
+      "the PTX, JIT-compiled by the driver for sm_86"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
@@ -176,9 +176,9 @@
      "type": "single",
      "prompt": "Will the compiler turn <code>x / 3.0f</code> into <code>x * 0.333…f</code>?",
      "options": [
-      "Yes, always",
+      "Only for integers",
       "No: it isn't exactly equal for all x; it uses a correctly rounded division sequence",
-      "Only for integers"
+      "Yes, always"
      ],
      "answer": 1
     },
@@ -187,10 +187,10 @@
      "type": "single",
      "prompt": "<code>x / 4.0f</code>?",
      "options": [
-      "No",
-      "Yes: dividing by a power of two equals multiplying by its reciprocal exactly"
+      "Yes: dividing by a power of two equals multiplying by its reciprocal exactly",
+      "No"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -237,12 +237,12 @@
      "type": "single",
      "prompt": "…based on",
      "options": [
-      "GCC GIMPLE",
       "LLVM IR",
       "SPIR-V",
-      "PTX"
+      "PTX",
+      "GCC GIMPLE"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -261,11 +261,11 @@
      "type": "single",
      "prompt": "The SASS will contain…",
      "options": [
+      "FP64 instructions",
       "only 32-bit arithmetic",
-      "a widening multiply-add (IMAD.WIDE) or extra conversions to form the 64-bit address",
-      "FP64 instructions"
+      "a widening multiply-add (IMAD.WIDE) or extra conversions to form the 64-bit address"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -285,11 +285,11 @@
      "prompt": "Choose",
      "options": [
       "The programmer",
-      "ptxas",
+      "The hardware's out-of-order engine",
       "The driver at run time",
-      "The hardware's out-of-order engine"
+      "ptxas"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [

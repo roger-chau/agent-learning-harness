@@ -1,0 +1,101 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Name and reproduce</strong> the classic anomalies: dirty read, dirty write, read skew, lost update, write skew and phantoms.</li>
+<li><strong>Map</strong> each isolation level (read committed, snapshot isolation, serialisable) to the anomalies it prevents and the mechanism behind it.</li>
+<li><strong>Decide</strong> whether a schedule is conflict-serialisable using a precedence graph.</li>
+<li><strong>Fix</strong> an application-level race with the right tool: atomic update, <code>SELECT … FOR UPDATE</code>, a constraint, or a stronger isolation level.</li>
+</ul>
+<p><strong>Prerequisites:</strong> replication (5.1) and basic SQL. Graph cycle detection (Coding Interviews 4.2) is used for the precedence graph.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most production databases default to a level weaker than serialisable (PostgreSQL and Oracle to read committed; MySQL InnoDB to repeatable read, a snapshot-like level), so concurrency bugs are the application's problem. They are the expensive kind: a double-booked meeting room, two doctors both going off call, an account overdrawn by two simultaneous withdrawals that each checked the balance. Each passes every single-threaded test. Interviewers ask "what happens if two requests do this at the same time?" because the answer separates people who know what their database actually guarantees from people who assume "transactions" means "safe".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Serialisability</strong> is the gold standard: a concurrent execution is correct if its outcome equals that of <em>some</em> serial order of the same transactions. Weaker levels permit specific anomalies:</p>
+<table>
+<tr><th>Anomaly</th><th>What happens</th><th>Example</th></tr>
+<tr><td>Dirty read</td><td>T2 reads a value T1 wrote but hasn't committed (and may roll back)</td><td>Showing a transfer that's later aborted</td></tr>
+<tr><td>Dirty write</td><td>T2 overwrites T1's uncommitted write</td><td>Two buyers' updates interleaved on one invoice and its line items</td></tr>
+<tr><td>Read skew (non-repeatable read)</td><td>T1 reads x, T2 updates x and y and commits, T1 reads y: T1 sees a state that never existed</td><td>A backup seeing half of a transfer</td></tr>
+<tr><td>Lost update</td><td>Two read-modify-write cycles on the same item interleave; one increment vanishes</td><td>Two counter increments yield +1</td></tr>
+<tr><td>Write skew</td><td>Two transactions read an overlapping set, each writes a <em>different</em> item based on what it read, and together they break an invariant</td><td>Two doctors each see "another doctor is on call" and both leave</td></tr>
+<tr><td>Phantom</td><td>A query's result set changes because another transaction inserted a matching row</td><td>Two bookings for the same room and time slot</td></tr>
+</table>
+<p><strong>Levels and mechanisms.</strong></p>
+<table>
+<tr><th>Level</th><th>Prevents</th><th>Permits</th><th>Typical mechanism</th></tr>
+<tr><td>Read committed</td><td>Dirty reads and writes</td><td>Read skew, lost update, write skew, phantoms</td><td>Row write locks; reads see the last committed version</td></tr>
+<tr><td>Snapshot isolation (often called repeatable read)</td><td>The above, plus read skew; lost updates on the same row are usually detected</td><td>Write skew, phantoms affecting writes</td><td>MVCC: each transaction reads a consistent snapshot; first committer wins on write–write conflicts</td></tr>
+<tr><td>Serialisable</td><td>All of the above</td><td>Nothing</td><td>Actual serial execution, two-phase locking (2PL) with predicate locks, or serialisable snapshot isolation (SSI)</td></tr>
+</table>
+<p><strong>Why snapshot isolation allows write skew.</strong> Write–write conflict detection only catches two transactions writing the <em>same</em> row. In write skew each writes a different row, and each read a snapshot in which the invariant held. SSI (Cahill et al., 2008) adds tracking of read–write dependencies and aborts one transaction when a dangerous structure (two consecutive rw-antidependencies) appears.</p>
+<p><strong>Conflict serialisability.</strong> Two operations conflict if they come from different transactions, touch the same item, and at least one is a write. Build a <em>precedence graph</em> with an edge $T_i\to T_j$ whenever an operation of $T_i$ conflicts with and precedes an operation of $T_j$. The schedule is conflict-serialisable iff the graph is acyclic, and any topological order is an equivalent serial order. Two-phase locking (acquire all locks before releasing any) guarantees an acyclic graph.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for "is this safe under concurrency?"</h3>
+<ol>
+<li>Write the read set and write set of each transaction, and the invariant it relies on.</li>
+<li>Interleave two copies adversarially: both read first, then both write.</li>
+<li>Name the anomaly from the table; check whether your database's level prevents it.</li>
+<li>Fix with the narrowest tool: an atomic update (<code>UPDATE … SET n = n + 1</code>), an explicit lock on the rows the decision depends on (<code>SELECT … FOR UPDATE</code>), a unique or exclusion constraint, materialising the conflict (a row per time slot to lock), or serialisable isolation with retries.</li>
+</ol>
+<h3>Worked example 1: the on-call doctors</h3>
+<pre><code>T1: SELECT count(*) FROM doctors WHERE on_call   → 2
+T2: SELECT count(*) FROM doctors WHERE on_call   → 2
+T1: UPDATE doctors SET on_call = false WHERE name = 'alice';  COMMIT
+T2: UPDATE doctors SET on_call = false WHERE name = 'bob';    COMMIT
+→ nobody on call</code></pre>
+<p>Different rows written, so snapshot isolation's write–write check passes: write skew. Fixes: <code>SELECT … FROM doctors WHERE on_call FOR UPDATE</code> (both lock the same rows; the second waits and then sees count 1), or run at serialisable and retry on serialisation failure.</p>
+<h3>Worked example 2: a precedence graph</h3>
+<p>Schedule: R1(x), R2(x), W1(x), W2(y), R1(y), W3(x). Conflicts: R2(x) before W1(x) gives T2→T1. W2(y) before R1(y) gives T2→T1. R1(x), W1(x) before W3(x) give T1→T3; R2(x) before W3(x) gives T2→T3. Edges T2→T1, T1→T3, T2→T3: acyclic. Equivalent serial order: T2, T1, T3. Change R1(y) to come before W2(y) and you add T1→T2, making a cycle with T2→T1: not conflict-serialisable.</p>
+<h3>Worked example 3: lost update and the atomic fix</h3>
+<p>Two requests do <code>n = SELECT count; UPDATE … SET count = n + 1</code>. Interleaving both SELECTs first gives +1 instead of +2 under read committed. <code>UPDATE counters SET count = count + 1 WHERE id = ?</code> is atomic in every mainstream database: the row lock serialises the increments.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>"Repeatable read" means different things.</strong> In PostgreSQL it's snapshot isolation; in MySQL InnoDB it's snapshot reads plus locking for writes; in the SQL standard it's defined by anomalies. Say which database you mean.</li>
+<li><strong>Read-check-write in application code.</strong> The pattern behind lost updates and write skew. Symptom: rare invariant violations under load that never reproduce in tests. Fix: atomic statements, locks on the rows read, or constraints.</li>
+<li><strong>Locking rows that don't exist yet.</strong> <code>FOR UPDATE</code> can't lock a booking that hasn't been inserted (a phantom). Materialise conflicts (pre-create slot rows) or use exclusion constraints or serialisable isolation.</li>
+<li><strong>Serialisable without retries.</strong> SSI and 2PL abort transactions under contention; the application must retry them, ideally with backoff, and the transaction must be safe to retry (idempotent side effects).</li>
+<li><strong>Edge case: replicas.</strong> Isolation guarantees are about one database; reading from an asynchronous replica can show anomalies the primary's isolation level forbids (5.1).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: find and fix the race</h2>
+<p><strong>Brief.</strong> Implement the precedence-graph test in the coding problem below. Then, for a meeting-room booking service at read committed, write the two-transaction interleaving that double-books a room, name the anomaly, and give two fixes with their costs.</p>
+<p><strong>Self-grading rubric.</strong> The coding problem passes; your interleaving is concrete (statements and order); you identify it as a phantom/write-skew; your fixes include one that doesn't require serialisable isolation and you state what each costs (lock contention, retries).</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Serialisable = equivalent to some serial order. Read committed stops dirty reads and writes only. Snapshot isolation adds consistent snapshots (no read skew) and same-row conflict detection, but allows write skew. Serialisable comes from serial execution, 2PL or SSI, and requires retries. A schedule is conflict-serialisable iff its precedence graph is acyclic. In application code, replace read-check-write with atomic updates, row locks on what you read, constraints, or materialised conflicts.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Read set, write set, invariant for each transaction.</li>
+<li>Adversarial interleaving: both read, then both write.</li>
+<li>Name the anomaly; check your database's actual level.</li>
+<li>Narrowest fix; retries if serialisable.</li>
+<li>Don't forget replicas.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 7 (Transactions).</li>
+<li><strong>Required:</strong> H. Berenson et al., "A critique of ANSI SQL isolation levels", <em>SIGMOD</em> 1995.</li>
+<li><strong>Optional:</strong> M. Cahill, U. Röhm, A. Fekete, "Serializable isolation for snapshot databases", <em>SIGMOD</em> 2008.</li>
+<li><strong>Optional:</strong> The PostgreSQL documentation, "Transaction Isolation" (with its examples of serialisation failures).</li>
+</ul>
+</section>

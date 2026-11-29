@@ -7,8 +7,8 @@
    "prompt": "Level-synchronous BFS uses kernel boundaries as…",
    "options": [
     "barriers between levels",
-    "atomics",
-    "caches"
+    "caches",
+    "atomics"
    ],
    "answer": 0,
    "explanation": "A launch boundary is a grid-wide barrier."
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "A frontier queue makes BFS…",
    "options": [
-    "work-efficient: O(n + e)",
     "deterministic in order",
+    "work-efficient: O(n + e)",
     "free of atomics"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Only frontier vertices are expanded."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "Direction-optimising BFS switches to bottom-up when…",
    "options": [
+    "the source has degree 1",
     "the frontier is large",
-    "the graph is small",
-    "the source has degree 1"
+    "the graph is small"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Unvisited vertices find a parent quickly."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "High-degree vertices cause…",
    "options": [
+    "wrong results",
     "warp divergence and imbalance",
-    "bank conflicts",
-    "wrong results"
+    "bank conflicts"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "One lane works, 31 wait."
   }
  ]

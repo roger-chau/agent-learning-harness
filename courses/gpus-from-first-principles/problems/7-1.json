@@ -56,11 +56,11 @@
      "type": "single",
      "prompt": "Softmax of [1000, 1000] computed naively gives…",
      "options": [
-      "[0.5, 0.5]",
       "NaN (inf / inf)",
-      "[1, 0]"
+      "[1, 0]",
+      "[0.5, 0.5]"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -245,10 +245,10 @@
      "type": "single",
      "prompt": "For rows of 65,536 values, prefer…",
      "options": [
-      "a warp per row, all in registers",
-      "a block per row, looping, or online softmax across chunks"
+      "a block per row, looping, or online softmax across chunks",
+      "a warp per row, all in registers"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -267,11 +267,11 @@
      "type": "single",
      "prompt": "Replacing <code>erff</code> with a faster approximation will…",
      "options": [
+      "slow it down",
       "speed it up a lot",
-      "barely change it: memory sets the time",
-      "slow it down"
+      "barely change it: memory sets the time"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [

@@ -1,0 +1,89 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "bf16 has 7 stored mantissa bits. Its unit roundoff u?",
+   "answer": 0.00390625,
+   "tolerance": "0.5%",
+   "explanation": "2^−(M+1) = 2⁻⁸ ≈ 0.0039."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Largest finite FP8 E4M3 value (the FN variant on NVIDIA GPUs)?",
+   "answer": 448,
+   "tolerance": 0,
+   "explanation": "Exponent 1111 with mantissa 110: 1.75 × 2⁸; 1111.111 is NaN."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "fp16 bit pattern (as an integer) of 1.0?",
+   "answer": 15360,
+   "tolerance": 0,
+   "explanation": "0 01111 0000000000 = 0x3C00."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "65,520 converted to fp16 with round-to-nearest-even gives:",
+   "options": [
+    "65,504",
+    "+infinity: it's a tie between 65,504 and 2¹⁶, and the even neighbour overflows",
+    "NaN",
+    "65,536 as a finite value"
+   ],
+   "answer": 1,
+   "explanation": "2¹⁶ isn't representable as a finite fp16 value, so rounding to it means overflow."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Adding 1.0 to an fp32 accumulator repeatedly from 0: at what value does it stop changing?",
+   "answer": 16777216,
+   "tolerance": 0,
+   "explanation": "16,777,216: beyond 2²⁴ the spacing is 2, and x + 1 rounds back to x."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why does bf16 training usually work without loss scaling while fp16 needs it?",
+   "options": [
+    "bf16 has more mantissa bits",
+    "bf16 uses stochastic rounding",
+    "bf16 has fp32's exponent range, so small gradients don't underflow; fp16's range is much narrower",
+    "fp16 can't represent negative numbers"
+   ],
+   "answer": 2,
+   "explanation": "fp16's smallest normal is 6.1×10⁻⁵; gradients below it lose precision or flush to zero."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Error bound of pairwise summation of 2²⁰ terms, in units of u·Σ|xᵢ|?",
+   "answer": 20,
+   "tolerance": 0,
+   "explanation": "⌈log₂ n⌉ = 20, versus about a million for recursive summation."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which help with an activation tensor whose values are mostly small but have rare large outliers, stored in FP8? Select all that apply.",
+   "options": [
+    "Block scaling, so an outlier only affects its own block's scale",
+    "Per-tensor scaling chosen from the maximum",
+    "Accumulating products in FP8",
+    "E5M2 instead of E4M3 for more range",
+    "Keeping outlier channels in a wider format"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "A per-tensor scale fitted to the outlier crushes the small values; FP8 accumulation loses precision quickly."
+  }
+ ]
+}

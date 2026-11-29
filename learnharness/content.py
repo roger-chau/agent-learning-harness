@@ -36,6 +36,13 @@ def catalog() -> list[dict]:
     return json.loads((ROOT / "catalog.json").read_text())
 
 
+def migrations() -> dict:
+    """Courses that were split or renamed: {old_slug: {"items": {old_id: [slug, new_id]},
+    "coding": {problem_id: [slug, ...]}}}. Used to carry a learner's progress over."""
+    p = ROOT / "migrations.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
 @lru_cache(maxsize=32)
 def _course_cached(slug: str, mtime: float) -> dict:
     data = json.loads((ROOT / slug / "course.json").read_text())

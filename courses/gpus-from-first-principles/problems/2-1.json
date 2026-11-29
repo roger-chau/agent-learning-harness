@@ -304,20 +304,20 @@
      "prompt": "What limits it?",
      "options": [
       "Bandwidth",
-      "Compute",
       "Latency: too few requests in flight",
-      "Instruction cache"
+      "Instruction cache",
+      "Compute"
      ],
-     "answer": 2
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Which fix comes first?",
      "options": [
-      "Fewer FLOPs",
-      "More parallelism or more independent loads per thread",
       "Smaller data types",
+      "More parallelism or more independent loads per thread",
+      "Fewer FLOPs",
       "A bigger L2"
      ],
      "answer": 1
@@ -355,8 +355,8 @@
      "type": "single",
      "prompt": "Which roof binds?",
      "options": [
-      "Tensor compute",
       "DRAM bandwidth",
+      "Tensor compute",
       "L2 bandwidth"
      ],
      "answer": 2

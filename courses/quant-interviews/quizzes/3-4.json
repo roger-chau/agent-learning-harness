@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "n weighings distinguish at most…",
+   "options": [
+    "2ⁿ",
+    "3ⁿ cases",
+    "n²"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Pirate games are solved by…",
+   "options": [
+    "symmetry",
+    "simulation",
+    "backward induction"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The dominoes puzzle uses…",
+   "options": [
+    "an invariant (colour count)",
+    "induction",
+    "probability"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "100 prisoners succeed often because…",
+   "options": [
+    "communication",
+    "luck",
+    "outcomes become correlated"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "If stuck on a brainteaser…",
+   "options": [
+    "give up",
+    "explain what you tried and ask for a hint",
+    "stay silent"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In Tarjan's algorithm, DFS at v meets an edge v→w where w was visited earlier and has already been popped into a completed SCC. What should happen to low[v]?",
+   "options": [
+    "Nothing: the edge goes into a finished component that can't reach v",
+    "low[v] = min(low[v], idx[w])",
+    "Restart the DFS from w",
+    "low[v] = min(low[v], low[w])"
+   ],
+   "answer": 0,
+   "explanation": "If w could reach v, w and v would be in one SCC and w would still be on the stack. A popped w lives in a finished component downstream of v, so the edge is a condensation edge. Lowering low[v] with it would stop v's real root from being recognised and glue unrelated components together: the classic 'too few SCCs' bug."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "You number SCCs in the order Tarjan completes them (0, 1, 2, ...). Which statement is always true of a condensation edge C → D?",
+   "options": [
+    "Condensation edges can go either way",
+    "It depends on the DFS start vertex",
+    "number(C) > number(D)",
+    "number(C) < number(D)"
+   ],
+   "answer": 2,
+   "explanation": "A component completes only after everything reachable from its root has completed, so anything C points to (D) completed first and got a smaller number. Completion order is a reverse topological order; the start vertex changes which order you get, never the direction of the inequality."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "A directed graph's condensation has 7 components: 3 have in-degree 0, 2 have out-degree 0 (one component is both a source and a sink). What's the minimum number of edges to add to make the whole graph strongly connected?",
+   "answer": 3,
+   "explanation": "max(sources, sinks) = max(3, 2) = 3 when there's more than one component. Each new edge can give one source an incoming edge and one sink an outgoing edge, so you need at least 3, and 3 suffice. An isolated component that is both a source and a sink is counted in both totals."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "2-SAT with Tarjan numbering. For a variable x, comp[x] = 4 and comp[¬x] = 9. Which value do you assign, and why?",
+   "options": [
+    "The formula is unsatisfiable",
+    "Either: they're in different SCCs",
+    "x = false: the larger component number wins",
+    "x = true: x's component is later in topological order, so choosing x can't force ¬x"
+   ],
+   "answer": 3,
+   "explanation": "Tarjan numbers are reverse topological, so the smaller number (4) is later in topological order. If x ⇝ ¬x existed, x's component would come before ¬x's, i.e. have the larger number. Choosing the literal that's later topologically never implies its own negation. 'Either' is wrong: the choice must be consistent across variables, and the rule guarantees that."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "Which of these force a to be true, i.e. create a path ¬a ⇝ a in the implication graph? Select all that apply.",
+   "options": [
+    "The clause (a ∨ a)",
+    "The clauses (a ∨ b) and (a ∨ ¬b) together, via a path",
+    "The clause (¬a ∨ ¬a)",
+    "The unit clause (a)"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "(a) is (a ∨ a), whose implications are both ¬a → a. The pair (a∨b), (a∨¬b) gives ¬a → b → ... and ¬a → ¬b; with ¬b → a from the first clause, ¬a ⇝ a by a path, which forces a just as well. (¬a ∨ ¬a) forces a false: edge a → ¬a."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Your Python SCC solution passes every small test and fails on a hidden test that's a single path of 12,000 vertices with \"RecursionError: maximum recursion depth exceeded\". What's the robust fix?",
+   "options": [
+    "Fix the cross-edge test: only on-stack vertices may lower low",
+    "Switch the answer to 64-bit integers",
+    "Remove self-loops before running Tarjan",
+    "Rewrite the DFS with an explicit stack of (vertex, next edge) pairs"
+   ],
+   "answer": 3,
+   "explanation": "A path forces recursion depth n, past Python's default limit of 1000. Raising the limit with sys.setrecursionlimit can work on recent CPython but is fragile (deep native recursion can crash older or differently built interpreters), so the robust fix is an explicit stack. A path has no cross edges, small counts and no self-loops, so the other options don't explain an error that appears only with depth."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "'Collect coins; revisits allowed; maximise the total.' A teammate runs DFS with a visited set from every start and keeps the best sum along DFS paths. What's wrong?",
+   "options": [
+    "It double counts coins in self-loops only",
+    "It should use BFS instead of DFS",
+    "Nothing; it's exponential but correct",
+    "A visited-set DFS explores one path, but inside a cycle you can collect everything and still leave by any exit: condense, then DP"
+   ],
+   "answer": 3,
+   "explanation": "Within an SCC you can tour every vertex and exit anywhere, which no simple path captures; the visited set also blocks paths that re-enter through another branch. The correct model is the condensation: weight = SCC coin total, then longest path in the DAG. The DFS approach isn't 'correct but slow'; it gives wrong answers on graphs where the best route loops."
+  }
+ ]
+}

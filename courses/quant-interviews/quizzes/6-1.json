@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "(dW)² =",
+   "options": [
+    "dW",
+    "dt",
+    "0"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "E[∫ f dW] =",
+   "options": [
+    "0",
+    "f",
+    "∫ f dt"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "GBM median vs mean:",
+   "options": [
+    "equal",
+    "median higher",
+    "median lower by e^{−σ²T/2}"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "E[W_t⁴] =",
+   "options": [
+    "t²",
+    "t⁴",
+    "3t²"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Itô's lemma adds the term…",
+   "options": [
+    "nothing",
+    "f' dt",
+    "½ b² f'' dt"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

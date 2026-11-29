@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> the three ways to capture a graph from a framework program: tracing, bytecode capture with guards, and staging.</li>
+<li><strong>Calculate</strong> how many compilations a sequence of calls causes under guards, shape specialisation and dynamic shapes.</li>
+<li><strong>Diagnose</strong> graph breaks and recompilation storms from their symptoms.</li>
+<li><strong>Evaluate</strong> what a graph IR (FX, jaxpr, StableHLO) keeps, and what dynamic shapes cost the code generator.</li>
+</ul>
+<p><strong>Prerequisites:</strong> fusion (Part 9) and MLIR (Part 10), at the level of what a compiler wants as input; Python's execution model in outline.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An ML compiler's input is a graph of tensor operations, but users write Python that runs eagerly, one op at a time, with control flow, side effects and objects mixed in. Turning that into a graph is the compiler's front end, and its choices decide everything downstream: how much of the program the optimiser sees, which facts it may assume (shapes, dtypes, constant values), and when it must start again. A capture that breaks the program into twenty small graphs leaves no room for fusion. A capture that specialises on every new shape compiles for minutes in production. A capture that silently bakes in one branch of an if computes the wrong thing for the other branch's inputs.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Three ways to capture</h3>
+<ul>
+<li><strong>Tracing:</strong> run the function once on proxy values and record the tensor ops that happen. It is simple and complete for straight-line code, but data-dependent control flow is resolved once, for the traced input, and baked in. Python side effects happen at trace time only.</li>
+<li><strong>Staging with abstract values:</strong> JAX's <code>jit</code> traces with abstract values that carry shapes and dtypes but not contents. Python control flow on shapes is fine (it specialises); on values it is an error, and the program must use structured primitives (<code>lax.cond</code>, <code>lax.scan</code>). A new shape, dtype or static argument means a new trace.</li>
+<li><strong>Bytecode capture with guards:</strong> TorchDynamo hooks CPython's frame evaluation (PEP 523), interprets the bytecode symbolically, and extracts the tensor ops into an FX graph. Anything it can't capture becomes a <strong>graph break</strong>: the graph so far is compiled, the unsupported code runs in Python, and capture resumes after it. Every compiled graph comes with <strong>guards</strong>, conditions on the inputs (types, dtypes, shapes, Python constants, global flags) under which it is valid.</li>
+</ul>
+<h3>Guards, caches and recompilation</h3>
+<p>On each call the cached entries' guards are checked. One that passes runs its compiled code; if none passes, the function is compiled again and a new entry is added, up to a cache limit, after which the frame runs eagerly. Guards make capture sound: the compiled code is used only when the assumptions it was built on still hold.</p>
+<h3>Shapes</h3>
+<p>Specialising on exact shapes gives the code generator constants (exact tile counts, no masks, known strides) but recompiles for every new shape. A <strong>dynamic</strong> dimension is a symbol, such as s0, with guards on what the compiled code assumed about it (s0 ≥ 2, or s0 divisible by 16). The generated kernels then compute bounds and masks at run time. PyTorch's default policy, automatic dynamic shapes, compiles statically first and makes a dimension dynamic once a recompilation is caused by it changing. Sizes 0 and 1 stay specialised, because broadcasting treats them differently.</p>
+<h3>Graph IRs</h3>
+<p>An FX graph is a list of nodes calling Python-level ops. After AOTAutograd it is a graph of ATen ops with the backward traced jointly, and a partitioner decides what to save for the backward and what to recompute. A jaxpr is JAX's typed, first-order graph of primitives, lowered to StableHLO for XLA. Either way, by the time the graph reaches fusion it is functional (no mutation, or mutation made explicit) and every tensor has a shape, static or symbolic.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: counting compilations</h3>
+<p>Under the policy above, a function is called with inputs of shape [8, 128], [8, 128], [16, 128], [32, 128], [1, 128] and [64, 256]. The first call compiles with both sizes static (1). The second hits it. [16, 128] fails the guard on dimension 0, so the recompile makes it dynamic, with s0 ≥ 2 and dimension 1 still 128 (2). [32, 128] hits that entry. [1, 128] fails both entries, since 1 is specialised (3). [64, 256] changes dimension 1, so it compiles with both dimensions dynamic (4). Six calls, four compilations. With a 30-second compile, that is two minutes before the steady state.</p>
+<h3>Worked example 2: a graph break</h3>
+<pre><code>def f(x, w):
+    h = torch.relu(x @ w)
+    if h.sum() &gt; 0:          # a branch on a tensor's value
+        h = h * 2
+    return h.softmax(-1)</code></pre>
+<p>Dynamo can't decide the branch at compile time, so the function becomes a graph for the matmul, ReLU and sum, then a Python branch on the result, then a graph per branch for the rest. The matmul's epilogue can't fuse with the softmax across the break. Rewriting the branch as <code>torch.where(h.sum() &gt; 0, h * 2, h)</code> keeps one graph.</p>
+<h3>Worked example 3: what tracing bakes in</h3>
+<p>Trace the same function with plain tracing on an input whose sum is positive. The recorded graph always multiplies by 2. Called later with an input whose sum is negative, it still multiplies by 2, with no error. Dynamo avoids this by breaking the graph and JAX by refusing the branch; plain tracing gets it wrong silently.</p>
+<h3>Worked example 4: what dynamic shapes cost</h3>
+<p>A row softmax compiled for exactly 1,024 columns can use one unmasked block per row, a constant shift for indexing and a compile-time reduction tree. Compiled for s1 columns with s1 ≤ 4,096, it needs a block of 4,096 with masks, or a loop, plus run-time index arithmetic. That is typically a few per cent slower, and much slower when s1 is usually small. Common remedies are bucketing the shapes (compile for 1,024, 2,048 and 4,096 and pad to the next) or marking only the dimensions that really vary as dynamic.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Recompilation storms.</strong> A size, a Python scalar or a global flag that changes between calls fails a guard each time. PyTorch's recompilation logs (<code>TORCH_LOGS="recompiles"</code>) name the failing guard; make that input dynamic, constant, or a tensor.</li>
+<li><strong>Graph breaks in hot code.</strong> <code>.item()</code>, printing, data-dependent branches and unsupported library calls split graphs and block fusion. List them with Dynamo's explain tooling and move them out of the hot path.</li>
+<li><strong>Silent specialisation.</strong> Tracers bake in branches and Python values. Prefer capture that guards or refuses.</li>
+<li><strong>Dynamic everything.</strong> Marking every dimension dynamic avoids recompiles but costs kernel quality. Keep dynamic only what varies, and bucket where you can.</li>
+<li><strong>Side effects at trace time.</strong> Logging or random-number calls inside a traced function run once, during tracing.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: audit a capture</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then, if you have PyTorch 2: (1) compile a small model with <code>torch.compile</code> and run it on a sequence of batch sizes, with recompilation logging on; (2) predict the number of compilations before running, then compare; (3) add a data-dependent branch, count the graphs, and remove the break with <code>torch.where</code>. Without PyTorch, do (2) on paper for the sequence 4, 4, 9, 1, 16, 0, 9 in the batch dimension.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem set passes.</li>
+<li>(2) On paper: compilations for 4 (static), 9 (dynamic batch), 1 and 0 (each specialised), so 4 in all, with 16 and the second 9 hitting the dynamic entry.</li>
+<li>(3) The graph count drops back to one, and the output is unchanged on inputs for both branches.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Tracing records one execution and bakes in branches. Staging with abstract values (JAX) specialises on shapes and refuses value-dependent Python control flow. Bytecode capture (Dynamo) extracts graphs from CPython frames, breaks graphs at unsupported code, and guards every graph on the assumptions it used. A call that passes no guard recompiles, up to a cache limit. Static shapes make better kernels; dynamic dimensions are symbols with guards, costing masks and run-time indexing. Automatic dynamic shapes start static and generalise a dimension when it changes, and sizes 0 and 1 stay specialised. Graph IRs reach the optimiser functional and fully shaped.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Compilations predicted for the shapes production will see.</li>
+<li>Graph breaks listed and removed from hot paths.</li>
+<li>Recompiles logged, and their guards understood.</li>
+<li>Dynamic dimensions limited to those that vary; buckets considered.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Ansel et al., "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation", ASPLOS 2024: TorchDynamo, guards and AOTAutograd.</li>
+<li><strong>Required:</strong> R. Frostig, M. J. Johnson, C. Leary, "Compiling machine learning programs via high-level tracing", SysML 2018 (the design of JAX's jit).</li>
+<li><strong>Optional:</strong> the PyTorch documentation on dynamic shapes and on <code>torch.export</code>.</li>
+</ul>
+</section>

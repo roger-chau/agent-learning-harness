@@ -1,0 +1,53 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A lower-bound binary search returns n − 1 instead of n when the target exceeds every element. A teammate proposes adding `if target > nums[-1]: return len(nums)` at the top. What's wrong with that fix?",
+   "options": ["It should return -1", "It patches one symptom; the search space still can't represent 'past the end' (and the new line crashes on an empty list). Fix the bounds: hi = len(nums)", "It makes the search O(n)", "Nothing; it's the standard fix"],
+   "answer": 1,
+   "explanation": "The defect is the search space [0, n − 1]. The special case handles one input class and introduces a crash on [], a second bug. Using the half-open space [0, n] fixes every case at the origin."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A Dijkstra implementation marks a node visited when it's first pushed onto the heap. On which inputs does it fail?",
+   "options": ["Only with negative weights", "Only when there are parallel edges", "When a node is first reached by an expensive edge and later by a cheaper path through other nodes", "Only on disconnected graphs"],
+   "answer": 2,
+   "explanation": "Marking at push commits to the first distance found, like BFS. Dijkstra's correctness relies on finalising a node only when it's popped with the smallest key; until then a shorter path may still appear. Negative weights break Dijkstra in any form, which is a different problem."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A sliding window for 'longest substring with at most k distinct characters' uses `if len(count) > k:` to shrink the window by one step. What's the bug family and the fix?",
+   "options": ["Wrong invariant: one step may not restore ≤ k distinct; use while, and delete keys whose count reaches 0", "Overflow", "Off-by-one in the result", "Stale state between calls"],
+   "answer": 0,
+   "explanation": "The invariant 'the window has at most k distinct characters' must hold after every step; removing a single character doesn't guarantee it, and zero-count keys still count towards len(count). Both mistakes break the invariant, which is why the result is too small on inputs like 'abaccc' with k = 2."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "You've reproduced a failure on a 10,000-element input. What's the most efficient next step?",
+   "options": ["Read the whole function again carefully", "Rewrite the function from scratch", "Add print statements everywhere and rerun", "Shrink it: remove halves or chunks while it still fails, until you have a small input that shows the bug"],
+   "answer": 3,
+   "explanation": "A minimal failing input usually makes the cause obvious and becomes the regression test. Delta debugging automates exactly this halving. Rereading without a hypothesis and blanket printing are slow; rewriting throws away the information that the code is mostly right."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "Reviewing an interval-merge function that iterates the input once without sorting, uses `s < last_end` to merge and sets `last_end = e`. Which comments are blocking? Select all that apply.",
+   "options": ["Rename the loop variables for readability", "last_end must be max(last_end, e), or a contained interval shrinks the merge", "Input must be sorted by start first", "Touching intervals like [1,2],[2,3] should merge: use ≤"],
+   "answer": [1, 2, 3],
+   "explanation": "The first three each produce wrong output on valid inputs: unsorted overlaps, touching pairs, and nested intervals. Naming is worth a comment but isn't blocking."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Three edits together make a failing test pass. What should you do before calling it fixed?",
+   "options": ["Revert them and apply one at a time to find which is the fix; keep only what's needed and re-run the previously passing cases", "Delete the failing test", "Add more edits to be safe", "Ship it: the test passes"],
+   "answer": 0,
+   "explanation": "With several simultaneous changes you don't know which fixed the bug, and the others may have introduced regressions or masked the cause. One hypothesis, one change, one run; then confirm nothing that used to pass now fails."
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A class owning a raw new[] buffer needs…",
+   "options": [
+    "nothing",
+    "rule of three/five (or switch to vector: rule of zero)",
+    "a virtual destructor"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Returning a local by value in C++17…",
+   "options": [
+    "is elided or implicitly moved",
+    "always copies",
+    "dangles"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Make vector growth move instead of copy:",
+   "options": [
+    "reserve only",
+    "noexcept move constructor",
+    "virtual"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Hot-path polymorphism with a known type:",
+   "options": [
+    "virtual",
+    "templates/CRTP",
+    "std::function"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Signed overflow is…",
+   "options": [
+    "wrap-around",
+    "implementation-defined",
+    "undefined behaviour"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Holding a reference to v[0] across push_back is…",
+   "options": [
+    "unsafe (may dangle)",
+    "safe if const",
+    "safe"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "string_view to a temporary string:",
+   "options": [
+    "copies",
+    "dangles",
+    "extends its lifetime"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "A spin flag shared between threads must be…",
+   "options": [
+    "volatile",
+    "static",
+    "std::atomic"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

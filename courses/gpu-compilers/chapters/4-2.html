@@ -1,0 +1,91 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Read</strong> PTX and SASS for the same kernel, and say what ptxas changed between them.</li>
+<li><strong>Compute</strong> a LOP3 truth-table immediate for any function of three inputs.</li>
+<li><strong>Build</strong> a minimum LOP3 cover of a boolean expression tree, respecting the three-input limit.</li>
+<li><strong>Explain</strong> why PTX instruction counts mislead (integer division, 64-bit multiplies, address folding) and where to measure instead.</li>
+</ul>
+<p><strong>Prerequisites:</strong> tree-pattern selection (4.1) and the CUDA pipeline (0.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>PTX is where most compilers stop and where most people stop reading. But PTX is a virtual ISA, and ptxas is a full optimising back end: it selects the real instructions, folds address arithmetic into loads, allocates registers and schedules. An <code>and</code>, an <code>xor</code> and an <code>or</code> in PTX may become one SASS instruction; a single PTX <code>div.s32</code> becomes a sequence of more than a dozen, because GPUs have no integer divider. Reading performance from PTX gets both wrong. LOP3, NVIDIA's three-input logic instruction, is the cleanest case study of what the last selector does: any boolean function of three registers in one instruction, chosen by a covering problem like the one in 4.1, with a twist.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>PTX and SASS</h3>
+<p>PTX instructions are typed (<code>add.s32</code>, <code>fma.rn.f32</code>, <code>ld.global.v4.f32</code>), operate on virtual registers declared in bulk, and include high-level operations (<code>div</code>, <code>rem</code>, 64-bit arithmetic, special-function approximations). SASS instructions are what the SM executes: IMAD, IADD3, LEA, LOP3.LUT, SHF (funnel shift), PRMT (byte permute), ISETP and FSETP (compare to predicate), FFMA, LDG and STG (global memory, with an immediate offset field), LDS and STS (shared), S2R (read a special register such as the thread index), BAR, BRA and EXIT. ptxas:</p>
+<ul>
+<li>re-optimises the PTX (common subexpressions, dead code, constant propagation);</li>
+<li>expands operations the hardware lacks: integer division and remainder become multiply-and-correct sequences, 64-bit multiplies become several 32-bit IMADs;</li>
+<li>folds address arithmetic into memory instructions' offset fields;</li>
+<li>covers logic with LOP3 and byte manipulation with PRMT;</li>
+<li>allocates registers and schedules, encoding stalls and dependency barriers in each instruction (Part 6).</li>
+</ul>
+<h3>LOP3 and truth tables</h3>
+<p><code>LOP3.LUT d, a, b, c, imm</code> computes, for every bit position independently, f(a, b, c), where the 8-bit immediate is f's truth table: bit k of imm is f evaluated at the input bits given by k's binary digits. The immediate can be computed without writing the table: evaluate the expression bitwise on the constants a = 0xF0, b = 0xCC, c = 0xAA. Those three bytes list all eight combinations of three bits, one per bit position, so one evaluation computes all eight rows. Examples: a &amp; b is 0xC0; a ⊕ b ⊕ c is 0x96; the majority function is 0xE8; the bitwise select a ? b : c, (a &amp; b) | (¬a &amp; c), is 0xCA.</p>
+<h3>Covering logic with LOP3</h3>
+<p>A boolean expression with more than three distinct inputs needs several LOP3s. In the tree-covering model of 4.1, each LOP3 is a piece of the tree whose inputs are the distinct variables it reads plus the results of pieces cut off below it, at most three in all. The twist is that inputs are a <em>set</em>: a variable used twice counts once, so <code>(a &amp; b) | (a &amp; c) | (b &amp; c)</code>, five gates as written, is one LOP3. The DP of 4.1 carries over with each node's options keyed by input set, and the three-input limit keeps the options few.</p>
+<h3>Beyond tree covering</h3>
+<p>Tree covering takes the expression's shape as given. Boolean algebra allows reshaping: <code>xor(and(a,b), or(c,¬d), e)</code> needs three LOP3s as written (five distinct inputs, and no piece with the root can take fewer than four), but reassociated as <code>xor(xor(and(a,b), e), or(c,¬d))</code> it needs two: one LOP3 for f(a, b, e), one for f′(that, c, d). Real logic optimisation searches over such rewrites, which is the territory of synthesis tools rather than tree covering.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: three LUTs</h3>
+<p>a &amp; b: 0xF0 &amp; 0xCC = 0xC0 (192). The majority function: (0xC0) | (0xF0 &amp; 0xAA = 0xA0) | (0xCC &amp; 0xAA = 0x88) = 0xE8 (232). ¬a: 0x0F (15), one LOP3 with one input actually used.</p>
+<h3>Worked example 2: four inputs, two LOP3s</h3>
+<p><code>and(or(a,b), xor(c,d))</code> has four distinct inputs, so it can't be one LOP3. Cutting <code>xor(c,d)</code> into its own LOP3 leaves the root piece reading a, b and that result: two LOP3s. Cutting <code>or(a,b)</code> works equally well.</p>
+<h3>Worked example 3: what ptxas emits for division</h3>
+<p>A kernel computes <code>i / 7</code> for an unsigned 32-bit i. The PTX is one <code>div.u32</code>; the SASS is a high multiply by a precomputed reciprocal constant followed by a few shifts and adds (division by an invariant constant becomes multiplication, the Granlund–Montgomery technique). With a divisor known only at run time, the SASS becomes a longer sequence that computes an approximate reciprocal, multiplies and corrects. Either way, counting PTX instructions would have said "one".</p>
+<h3>Worked example 4: address folding</h3>
+<p>PTX computes <code>%rd5 = %rd4 + 48; ld.global.f32 %f1, [%rd5];</code>. SASS has no separate add: <code>LDG.E R1, [R4.64+0x30]</code> carries the 48 in its offset field. Unrolled loops with constant strides benefit most: one base register serves many loads.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Counting PTX instructions.</strong> Division, 64-bit arithmetic and special functions expand; logic and addresses contract. Count SASS in hot loops.</li>
+<li><strong>Integer division in inner loops.</strong> A run-time divisor costs a long sequence per division. Precompute reciprocals or restructure the index arithmetic (for example, iterate over the two coordinates instead of dividing a flat index).</li>
+<li><strong>64-bit indices where 32 would do.</strong> 64-bit multiplies and adds cost several instructions and more registers. Use 32-bit offsets with a 64-bit base where sizes allow.</li>
+<li><strong>Expecting the expression's shape to be optimal.</strong> LOP3 covering follows the tree it is given. Reassociating xor, and and or chains can reduce the count.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: cover with LOP3</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>lop3-cover</em> below. Then (1) compute by hand the LUTs for a ? b : c, a ⊕ (b | c) and ¬(a &amp; b &amp; c); (2) write a boolean expression with six inputs that your cover handles in two LOP3s, and one that needs three as written but two after reassociation; (3) if you have the CUDA toolkit, compile a small kernel with a logic expression and integer divisions and compare the PTX and SASS instruction counts.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) gives 0xCA, 0x1E and 0x7F.</li>
+<li>(2)'s second expression is correct both ways, and you show the reassociated tree.</li>
+<li>(3) names one PTX instruction that expanded and one sequence that contracted.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> PTX is typed, virtual and high-level; SASS is what runs. ptxas re-optimises, expands missing operations (integer division, 64-bit multiplies), folds address arithmetic into memory offsets, covers logic with LOP3 and bytes with PRMT, allocates registers and schedules. LOP3's immediate is the truth table: evaluate the function on a = 0xF0, b = 0xCC, c = 0xAA (and 0xC0, xor3 0x96, majority 0xE8, select 0xCA). Minimum LOP3 cover is tree DP with options keyed by input sets of size ≤ 3; reassociation can beat any cover of the given tree.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Performance read from SASS, not PTX.</li>
+<li>No run-time integer division in hot loops.</li>
+<li>32-bit offsets where possible.</li>
+<li>Logic chains reassociated when they straddle the three-input limit.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA Binary Utilities</em>, the instruction set reference tables for recent architectures and the <code>cuobjdump</code> and <code>nvdisasm</code> chapters.</li>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>, the <code>lop3</code> instruction.</li>
+<li><strong>Optional:</strong> T. Granlund, P. L. Montgomery, "Division by Invariant Integers using Multiplication", PLDI 1994.</li>
+<li><strong>Optional:</strong> H. S. Warren Jr., <em>Hacker's Delight</em>, 2nd ed., Addison-Wesley, 2012, the chapters on integer division by constants.</li>
+</ul>
+</section>

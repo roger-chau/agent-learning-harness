@@ -1,0 +1,69 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Copy or not",
+   "statement": "<p>A kernel processes a 512 MB buffer at 2 TB/s; the link moves 25 GB/s from pinned memory.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Copy time in ms?",
+     "answer": 20.48,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Kernel time in ms?",
+     "answer": 0.256,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Minimum number of kernel calls on the same data for the copy's share of total time to fall below 10%?",
+     "answer": 721,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Copy once, then k kernel calls: copy/(copy + k·kernel) < 0.1."
+   ],
+   "solution": "<p>Copy 20.48 ms; kernel 0.256 ms; 20.48/(20.48 + 0.256k) &lt; 0.1 needs k ≥ 721: keep data resident and the copy amortises.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Paging counts",
+   "statement": "<p>A GPU holds 4 pages; all start on the CPU. GPU accesses pages 1, 2, 3, 4, 5, 1, 2, 3, 4, 5 in order (LRU eviction).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Number of GPU faults?",
+     "answer": 10,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Number of evictions?",
+     "answer": 6,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Cyclic access to capacity + 1 pages."
+   ],
+   "solution": "<p>Every access faults (10); the first four fill the GPU, the other six each evict one page.</p>"
+  }
+ ]
+}

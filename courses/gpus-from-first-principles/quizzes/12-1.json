@@ -1,0 +1,92 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "How many warp instructions can one Volta-or-later SM issue per cycle?",
+   "options": [
+    "Unlimited",
+    "One",
+    "32, one per lane",
+    "Four: one per sub-partition scheduler"
+   ],
+   "answer": 3,
+   "explanation": "Each of the four processing blocks has its own scheduler issuing one warp instruction per cycle."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "How does the hardware know when a dependent FFMA can issue after another FFMA?",
+   "options": [
+    "The warp polls the register file",
+    "The compiler encodes a stall count in the first instruction's control bits, since the latency is fixed",
+    "A scoreboard checks every register every cycle",
+    "It doesn't; results are always ready next cycle"
+   ],
+   "answer": 1,
+   "explanation": "Variable-latency operations (loads, shared memory, SFU) use dependency barriers instead."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Nsight Compute shows most stalls as 'long scoreboard'. What does that indicate?",
+   "options": [
+    "Instruction-cache misses",
+    "Barrier waits",
+    "Too many fixed-latency stalls",
+    "Warps waiting for variable-latency results such as global loads: memory latency isn't hidden"
+   ],
+   "answer": 3,
+   "explanation": "Add independent loads per thread, more warps, or prefetch into shared memory."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "To keep one scheduler issuing every cycle through a 24-cycle dependence with 2 independent instructions per warp, how many warps are needed?",
+   "answer": 12,
+   "tolerance": 0,
+   "explanation": "W·I ≥ L: W ≥ 24/2 = 12."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Two warps run: an instruction writing r1 (10 cycles), then one reading r1 and writing r2 (4 cycles), round robin. Cycle at which the last result is ready?",
+   "answer": 15,
+   "tolerance": 0,
+   "explanation": "Cycle 0: warp 0's first; cycle 1: warp 1's first; cycle 10: warp 0's second (ready 14); cycle 11: warp 1's second (ready 15)."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why can greedy-then-oldest beat round robin on real GPUs even with identical warps?",
+   "options": [
+    "It issues two instructions per cycle",
+    "It skips memory instructions",
+    "It staggers warps so some compute while others wait, and keeps a warp's data in cache longer",
+    "It reduces register usage"
+   ],
+   "answer": 2,
+   "explanation": "Round robin keeps warps in step, so they stall together; GTO's staggering also helps locality (Rogers et al.)."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "What can make a warp ineligible to issue? Select all that apply.",
+   "options": [
+    "An operand still waiting on a dependency barrier",
+    "Another warp in the block has diverged",
+    "A compiler-encoded stall count not yet elapsed",
+    "The needed execution pipe is busy",
+    "Waiting at __syncthreads"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Divergence in a different warp doesn't affect this warp's eligibility."
+  }
+ ]
+}

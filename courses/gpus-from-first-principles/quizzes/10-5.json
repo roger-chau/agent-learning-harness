@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "CSR stores…",
    "options": [
-    "values and column indices by row, plus row offsets",
+    "only the diagonal",
     "a dense matrix",
-    "only the diagonal"
+    "values and column indices by row, plus row offsets"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "rowPtr has m + 1 entries."
   },
   {
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Vector CSR is better than scalar CSR when…",
    "options": [
-    "rows are long: lanes read consecutive entries",
+    "the matrix is dense",
     "rows have 1 entry",
-    "the matrix is dense"
+    "rows are long: lanes read consecutive entries"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Coalescing across a row."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "ELL's weakness is…",
    "options": [
-    "padding to the longest row",
+    "atomics",
     "no coalescing",
-    "atomics"
+    "padding to the longest row"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "One long row inflates everything."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "SpMV is limited by…",
    "options": [
-    "memory bandwidth",
     "FP32 compute",
-    "tensor cores"
+    "tensor cores",
+    "memory bandwidth"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "About 2 FLOPs per 8 bytes."
   }
  ]

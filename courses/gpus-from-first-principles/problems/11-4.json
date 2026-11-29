@@ -1,0 +1,61 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Gradient all-reduce",
+   "statement": "<p>A 13-billion-parameter model with fp32 gradients, 32 GPUs, 50 GB/s per ring link.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Gradient size in GB?",
+     "answer": 52,
+     "unit": "GB",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Ring all-reduce time in s (bandwidth term only)?",
+     "answer": 2.015,
+     "unit": "s",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "4 bytes per parameter."
+   ],
+   "solution": "<p>52 GB; 2 × 31/32 × 52/50 = 2.015 s.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Ring or tree",
+   "statement": "<p>α = 5 µs, β = 1/(50 GB/s), P = 64.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Ring all-reduce time for 1 MB, in µs?",
+     "answer": 669.375,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Binomial-tree all-reduce time for 1 MB, 2·log₂P·(α + nβ), in µs?",
+     "answer": 300.0,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Tree: reduce then broadcast, log₂P steps each, full message per step."
+   ],
+   "solution": "<p>Ring 669 µs; tree 300 µs: at 1 MB the tree still wins; for large messages the ring's bandwidth term wins.</p>"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> a basic block's dependence DAG and schedule it by list scheduling with critical-path priority.</li>
+<li><strong>Explain</strong> SASS control information: stall counts, yield, dependency barriers and wait masks, and why the compiler encodes them.</li>
+<li><strong>Compute</strong> the stalls and barrier assignments for a scheduled sequence, including what happens when the six barriers run out.</li>
+<li><strong>Evaluate</strong> the interaction of scheduling with register pressure and occupancy.</li>
+</ul>
+<p><strong>Prerequisites:</strong> liveness and pressure (5.1), warp schedulers and the scoreboard (<em>GPUs from First Principles</em> 12.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A warp issues in order. If the next instruction needs a result that isn't ready, the warp stalls, and only other warps can fill the gap. Scheduling within a warp decides how many gaps there are; occupancy decides how many other warps are there to fill them. On NVIDIA GPUs since Kepler, the compiler carries a further responsibility: the hardware doesn't check fixed-latency dependences at all. ptxas writes, into every instruction, how many cycles to wait before the next one and which barriers to set and wait on for memory operations. A wrong stall count is not a slowdown, it is a wrong answer, which is why this information belongs to the compiler's last pass and why understanding it explains so much of what profilers report as stall reasons.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The dependence DAG</h3>
+<p>Within a basic block, instruction j depends on i if j reads what i writes (true dependence), writes what i reads (anti), or writes what i writes (output); memory operations add dependences where they may alias. Anti and output dependences come from reusing registers, so scheduling before register allocation (on virtual registers) sees only true dependences and has the most freedom. Each edge carries the producer's latency.</p>
+<h3>List scheduling</h3>
+<p>Simulate cycles: keep a list of <strong>ready</strong> instructions (all predecessors issued and their results available), and each cycle issue the one with the highest priority. The standard priority is the <strong>height</strong>, the latency-weighted longest path to the end of the block: delaying an instruction with large height delays the whole block, delaying one with slack doesn't. List scheduling is a heuristic (optimal scheduling is NP-hard even for single-issue machines with latencies), but critical-path priority is hard to beat on blocks of realistic size.</p>
+<h3>Scheduling versus pressure</h3>
+<p>Issuing loads early hides their latency and lengthens their live ranges. A scheduler that ignores pressure can push MaxLive over an occupancy step (5.2); one that only minimises pressure serialises latency. Production schedulers switch priorities when pressure approaches a limit, and the capstone of this course makes you handle both at once.</p>
+<h3>Control information in SASS</h3>
+<p>Since Volta, each SASS instruction carries control bits written by ptxas:</p>
+<ul>
+<li>a <strong>stall count</strong> (0–15 cycles) before the warp may issue its next instruction, covering fixed-latency dependences (ALU results, for example);</li>
+<li>a <strong>yield</strong> hint allowing the scheduler to switch warps;</li>
+<li>a <strong>write barrier</strong> index: a variable-latency instruction (a memory load, a transcendental) sets one of six dependency barriers, which clears when its result is written;</li>
+<li>a <strong>read barrier</strong>, for instructions whose source registers must not be overwritten until they are read (stores);</li>
+<li>a <strong>wait mask</strong>: the barriers that must clear before this instruction issues;</li>
+<li><strong>reuse</strong> flags, keeping an operand in a small cache to avoid register-bank conflicts.</li>
+</ul>
+<p>Six barriers bound the number of variable-latency results that can be outstanding with separate consumers; a seventh forces an early wait. The judged problem below models the stalls and the barrier pool.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: heights decide</h3>
+<p>Latencies 4, 4, 1, 1, 4; instruction 2 needs 0 and 1, instruction 4 needs 2. Heights: 9, 9, 5, 1, 4. Schedule: 0 at cycle 0, 1 at 1, then 3 at 2 (the only ready one), 2 at 5 (when 1's result arrives), 4 at 6; length 10. Instruction 3 filled a stall that would otherwise have been empty.</p>
+<h3>Worked example 2: the long pole</h3>
+<p>Latencies 20, 1, 1, 1, 4: instruction 0 is a long load needed by the last instruction, after a chain 1 → 2 → 3. Height puts 0 first (24), the chain runs during its latency, and the final instruction issues at 20: length 24. Issuing the chain first would have given 3 + 20 + 4 = 27.</p>
+<h3>Worked example 3: stalls and barriers</h3>
+<p>A sequence of an ALU op (latency 4), a load, an op using the first (latency 4), an op using that (latency 1), a second load using it, and a consumer of both loads. Stalls: 1 after the first instruction, 3 after the load (so the third instruction issues 4 cycles after the first), 4, 1, 1. The loads set barriers 0 and 1; the consumer waits on both (mask 3).</p>
+<h3>Worked example 4: running out of barriers</h3>
+<p>Eight independent loads, then one instruction using all eight. The first six take barriers 0–5. The seventh finds none free, waits on barrier 0 (the oldest load), and reuses it; the eighth waits on barrier 1 and reuses it. The consumer waits on all six (mask 63). The seventh and eighth loads issue only after the first two complete, so their latency is no longer overlapped with the first six: a real stall the schedule can only avoid by consuming earlier loads before issuing more.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Scheduling after allocation only.</strong> Reused registers add anti and output dependences that forbid reordering. Schedule on virtual registers first, and again after allocation.</li>
+<li><strong>Barrier exhaustion.</strong> More than six loads outstanding with separate consumers forces early waits. Group consumers, or issue fewer loads ahead.</li>
+<li><strong>Hiding latency that occupancy already hides.</strong> With many warps, a perfect single-warp schedule buys little; with few, it matters a lot. Schedule for the occupancy the kernel actually has.</li>
+<li><strong>Reading stall reasons without control codes in mind.</strong> A profiler's "wait" stall is a fixed stall count; "long scoreboard" is a wait on a barrier for a memory load. They have different fixes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: schedule and encode</h2>
+<p><strong>Brief.</strong> Implement the judged problems <em>list-sched</em> and <em>control-codes</em> below. Then (1) schedule a block of your own with height priority and with source order, and compare lengths; (2) feed your schedule to your control-code generator, treating loads as variable-latency; (3) construct a block where issuing all loads first runs out of barriers, and reorder it so that it doesn't.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Both problems pass.</li>
+<li>(1) shows height priority no worse than source order, and you explain each cycle it saved.</li>
+<li>(3)'s reordered block has no barrier-forced waits, and you state what it cost in register pressure.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Dependence DAG: true, anti, output and memory edges, weighted by producer latency; schedule on virtual registers to see only true dependences. List scheduling issues, each cycle, the ready instruction of greatest height (latency-weighted path to the end). Early loads hide latency and raise pressure. SASS control information: stall count (0–15) for fixed-latency dependences, yield, write and read barriers (six) for variable-latency operations, wait masks, reuse flags; written by ptxas, unchecked by hardware for fixed latencies. Six barriers bound outstanding loads with separate consumers.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Heights computed and used as priority.</li>
+<li>Pressure watched while hoisting loads.</li>
+<li>No more than six loads outstanding without a consumer.</li>
+<li>Stall reasons mapped to stall counts or barriers before fixing.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> P. B. Gibbons, S. S. Muchnick, "Efficient Instruction Scheduling for a Pipelined Architecture", SIGPLAN Symposium on Compiler Construction, 1986.</li>
+<li><strong>Required:</strong> Z. Jia, M. Maggioni, B. Staiger, D. P. Scarpazza, "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking", arXiv:1804.06826, 2018, the chapter on instruction encoding and control information.</li>
+<li><strong>Optional:</strong> K. Cooper, L. Torczon, <em>Engineering a Compiler</em>, 3rd ed., the chapter on instruction scheduling.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>Kepler GK110 Architecture</em> whitepaper, on compiler-based scheduling.</li>
+</ul>
+</section>

@@ -1,0 +1,53 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Two servers' clocks drift apart at 50 ppm relative to each other and are resynchronised once a day. Worst-case divergence just before resynchronisation, in seconds?",
+   "answer": 4.32,
+   "tolerance": "2%",
+   "explanation": "50×10⁻⁶ × 86,400 s = 4.32 s. That's why systems resynchronise continuously (NTP polls every few minutes) and why nothing should depend on wall clocks agreeing exactly."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Event a has vector clock [2, 1, 0] and event b has [1, 2, 0]. What's their relationship?",
+   "options": ["a happened before b", "They're the same event", "Concurrent: neither vector is ≤ the other in every component", "b happened before a"],
+   "answer": 2,
+   "explanation": "a is ahead in component 0 and b in component 1, so neither dominates. Vector clocks characterise happens-before exactly: comparable means ordered, incomparable means concurrent."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Lamport timestamps L(a) = 3 and L(b) = 7. What can you conclude?",
+   "options": ["b did not happen before a; a may or may not have happened before b", "b happened before a", "a and b are concurrent", "a happened before b"],
+   "answer": 0,
+   "explanation": "The clock condition is one-way: a → b implies L(a) < L(b). So L(b) > L(a) rules out b → a, but a and b could still be concurrent. Detecting concurrency needs vector clocks."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A service measures request latency as end_wall_time − start_wall_time and occasionally reports negative latencies. Why, and what's the fix?",
+   "options": ["The metric overflowed", "Requests are concurrent", "The CPU is too fast", "NTP stepped the wall clock backwards mid-request; use a monotonic clock for durations"],
+   "answer": 3,
+   "explanation": "Wall clocks can jump when synchronisation corrects them. Monotonic clocks never go backwards and exist precisely for measuring intervals and timeouts."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does Spanner wait out its clock uncertainty (commit wait) before making a transaction's writes visible?",
+   "options": ["To avoid deadlocks", "To let replicas catch up", "To batch writes", "So that any transaction starting after this one commits gets a strictly larger timestamp, giving external consistency"],
+   "answer": 3,
+   "explanation": "The commit timestamp s is chosen at TT.now().latest. Waiting until TT.now().earliest > s guarantees true time has passed s, so a later-starting transaction's timestamp exceeds s. The cost is about 2ε of latency, a few milliseconds."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A process holding a 10-second lease pauses for 15 seconds in garbage collection, then writes to storage as if it still held the lease. What prevents the damage?",
+   "options": ["Synchronised clocks", "A fencing token: the storage rejects writes carrying an older token than one it has already seen", "Vector clocks on the lease", "A longer lease"],
+   "answer": 1,
+   "explanation": "The paused process can't know its lease expired. If each new lease comes with a larger token and storage refuses lower tokens, the stale holder's write is rejected. Longer leases only make the window rarer."
+  }
+ ]
+}

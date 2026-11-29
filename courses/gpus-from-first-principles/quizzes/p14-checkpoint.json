@@ -1,0 +1,79 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "KV bytes per token for Llama-3-70B (80 layers, 8 KV heads, head dimension 128, BF16)?",
+   "answer": 327680,
+   "tolerance": 0,
+   "explanation": "2 × 80 × 8 × 128 × 2."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Two splits with identical statistics (m, l) = (0, 1). The merged log-sum-exp?",
+   "answer": 0.6931471805599453,
+   "tolerance": "0.5%",
+   "explanation": "ln(1 + 1)."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Bits per weight for INT4 with groups of 128, an FP16 scale and a 4-bit zero?",
+   "answer": 4.15625,
+   "tolerance": 0,
+   "explanation": "4 + 20/128."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A 4-bit weight-only GEMM runs at batch 256 on an H100. What bounds it?",
+   "options": [
+    "Compute: its intensity (about 4 × 256 FLOPs per byte) is above the ridge, so dequantisation must be amortised over tiles",
+    "The KV cache",
+    "Memory bandwidth",
+    "Kernel launch overhead"
+   ],
+   "answer": 0,
+   "explanation": "The ridge is about 295 FLOPs per byte; 4-bit weights cross it near batch 74."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Expected tokens per target pass with α = 0.9 and k = 2?",
+   "answer": 2.7099999999999995,
+   "tolerance": "0.5%",
+   "explanation": "(1 − 0.9³)/0.1."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which verification rules emit exactly the target's distribution? Select all that apply.",
+   "options": [
+    "For greedy decoding, accept a draft iff it equals the target's argmax",
+    "Always accept, then fix errors later",
+    "Accept whenever p(x) > 0.5",
+    "Accept with probability min(1, p/q), resample a rejection from max(0, p − q)"
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": "Greedy decoding's target 'distribution' is a point mass on the argmax, which the greedy rule reproduces."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why is MoE decoding even more bandwidth-bound than dense decoding with the same active parameters?",
+   "options": [
+    "Experts can't use tensor cores",
+    "Routing is expensive",
+    "Each expert sees only a few tokens, yet most experts are touched every step, so most of the weights are read for very little work",
+    "MoE layers need more KV cache"
+   ],
+   "answer": 2,
+   "explanation": "With batch 64, top-2 and 64 experts, about 87% of experts are read each step."
+  }
+ ]
+}

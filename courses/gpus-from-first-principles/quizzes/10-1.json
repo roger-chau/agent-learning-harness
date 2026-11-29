@@ -6,12 +6,12 @@
    "type": "single",
    "prompt": "A tile of T × T outputs with filter radius R needs how many inputs?",
    "options": [
+    "T² + R²",
     "T²",
-    "(T + 2R)²",
     "(2R + 1)²",
-    "T² + R²"
+    "(T + 2R)²"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "The tile plus a halo of R on every side."
   },
   {
@@ -20,10 +20,10 @@
    "prompt": "Why put the filter in constant memory?",
    "options": [
     "It's larger",
-    "All lanes read the same element at once, and the constant cache broadcasts it",
-    "It's writable from the host only"
+    "It's writable from the host only",
+    "All lanes read the same element at once, and the constant cache broadcasts it"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "Broadcast reads of a small, read-only array."
   },
   {
@@ -48,11 +48,11 @@
    "type": "single",
    "prompt": "A separable 2R+1 filter costs per output…",
    "options": [
-    "(2R+1)² FMAs",
     "2(2R+1) FMAs plus an intermediate image pass",
+    "(2R+1)² FMAs",
     "2R FMAs"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "Two 1-D passes."
   },
   {
@@ -60,11 +60,11 @@
    "type": "single",
    "prompt": "Ghost cells are…",
    "options": [
-    "inputs outside the image, given a boundary value",
     "threads with no output",
-    "halo elements in shared memory"
+    "halo elements in shared memory",
+    "inputs outside the image, given a boundary value"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "The boundary policy (zero, clamp, mirror) defines them."
   }
  ]

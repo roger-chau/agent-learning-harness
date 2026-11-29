@@ -1,0 +1,103 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the odds that random search finds a good configuration within a budget, and the budget a target confidence needs.</li>
+<li><strong>Evaluate</strong> search strategies (exhaustive with pruning, random, evolutionary, model-guided, Bayesian) for a given space and budget.</li>
+<li><strong>Design</strong> a tuner that combines a cost model, a search and careful measurement, with results cached by shape and device.</li>
+<li><strong>Diagnose</strong> measurement noise, the winner's curse and transfer failures.</li>
+</ul>
+<p><strong>Prerequisites:</strong> analytical cost models (12.1) and benchmarking statistics (<em>GPUs from First Principles</em> 15.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An analytical model narrows the space, but the last factor of 1.2 to 2 usually comes from measuring. Real search spaces are products of choices (tiles, warps, stages, split factors, swizzles, cluster shapes, loop orders), with tens of thousands of points for a single fused kernel, each needing a compile and several timed runs. Tuners in Triton, TVM and the vendor libraries exist to spend that budget well. A badly designed tuner spends hours, or picks a configuration that was only lucky in one noisy measurement, or caches a choice that is wrong on the next GPU or shape.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Search spaces</h3>
+<p>A space is a product of discrete knobs with constraints: tiles divide shapes or are masked, shared memory and registers must fit, and some knobs only exist for some values of others. Constraints should be applied before measuring, because an infeasible point costs a compile for nothing. Structure helps: Ansor generates <strong>sketches</strong> (program structures, such as "tile, fuse the consumer, cache in shared memory") and then samples <strong>annotations</strong> (sizes, unroll factors) within each.</p>
+<h3>Strategies</h3>
+<ul>
+<li><strong>Exhaustive with pruning:</strong> rank everything with a model and time the top k. Good when the model ranks well and the space is enumerable.</li>
+<li><strong>Random:</strong> if a fraction q of the space is good, n independent draws miss every good point with probability (1 − q)ⁿ. It is a strong baseline, and an honest one.</li>
+<li><strong>Local and evolutionary:</strong> mutate and recombine the best points found so far. It exploits structure (good tiles tend to neighbour good tiles) and can get stuck.</li>
+<li><strong>Model-guided:</strong> fit a cost model to the measurements so far and use it to choose what to measure next. AutoTVM used gradient-boosted trees over loop features with simulated annealing; Ansor uses a learned model with evolutionary search.</li>
+<li><strong>Bayesian optimisation:</strong> a probabilistic surrogate with an acquisition function (expected improvement) that trades exploring uncertain regions against exploiting good ones. It suits expensive measurements and small budgets.</li>
+</ul>
+<h3>Learned cost models</h3>
+<p>Train on (program features, measured time) pairs, with a loss that rewards correct ordering (a pairwise ranking loss) rather than accurate times. Features are loop extents, memory footprints, intensities and the like. A model trained on one GPU and one set of operators transfers imperfectly; datasets such as TenSet exist to pre-train models that are fine-tuned with a few measurements on the new target.</p>
+<h3>Measurement</h3>
+<p>Timing must be repeatable: warm up, fix clocks if possible, flush or deliberately warm the L2 to match production, use device timers, and repeat. Noise creates the <strong>winner's curse</strong>. Among many configurations measured once, the fastest measured is biased towards one that got lucky, so re-measure the finalists and decide with a statistical test, not a single minimum. Results depend on the shape, dtype, GPU, driver and compiler version, so cache them under a key built from all of these.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: how far random search gets</h3>
+<p>A space of 2,000 feasible configurations, of which the best 1% (20) are within 5% of the optimum. With n = 100 random draws the chance of missing all 20 is about 0.99¹⁰⁰ = 0.37 (sampling without replacement makes it a little lower), so random search succeeds about 63% of the time. For 95% it needs ⌈ln 0.05 / ln 0.99⌉ = 299 draws. At 2 s of compile plus 0.2 s of timing per draw, that is 11 minutes for one shape.</p>
+<h3>Worked example 2: model plus measurement</h3>
+<p>Rank the 2,000 with an analytical model, time the top 30, and re-time the top 3 ten times each. That costs 30 × 2.2 + 3 × 10 × 0.02 = 66.6 s. It works if the true best is in the model's top 30, which is the property the model must have (12.1). The lesson: a model doesn't need to be accurate to save 90% of the budget, only to rank the good region near the top.</p>
+<h3>Worked example 3: the winner's curse</h3>
+<p>Ten configurations with identical true times of 100 µs, each measured once with 2% noise (standard deviation). The fastest measurement is expected about 1.5 standard deviations below the mean, near 97 µs. Rank by that and you report a 3% gain that doesn't exist. Re-measuring the winner 25 times brings its standard error to 0.4%, and the gain vanishes.</p>
+<h3>Worked example 4: a Triton autotuner</h3>
+<pre><code>@triton.autotune(
+    configs=[triton.Config({'BM': bm, 'BN': bn, 'BK': bk}, num_warps=w, num_stages=s)
+             for bm in (64, 128) for bn in (64, 128, 256) for bk in (32, 64)
+             for w in (4, 8) for s in (3, 4)],
+    key=['M', 'N', 'K'],
+    prune_configs_by={'early_config_prune': drop_infeasible},
+)
+@triton.jit
+def matmul(a, b, c, M, N, K, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
+    ...</code></pre>
+<p>There are 48 configurations. The key says to re-tune whenever (M, N, K) changes, and the pruning hook removes configurations that don't fit before anything is compiled. The tuning result is cached per key. For a serving workload with many distinct M, bucket M (round it up to a power of two) in the key, or the tuner runs on every new batch size.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Tuning on the wrong state.</strong> A kernel tuned with a warm L2, or at boost clocks that production can't sustain, picks the wrong configuration. Match the measurement to the deployment.</li>
+<li><strong>Single measurements.</strong> These cause the winner's curse. Re-measure finalists and use a test (15.3 of the GPU course).</li>
+<li><strong>Keys too fine or too coarse.</strong> Keying on exact shapes re-tunes forever; keying on nothing reuses a choice across shapes where it is wrong. Bucket.</li>
+<li><strong>Stale caches.</strong> A driver, compiler or GPU change can invalidate tuned choices. Include versions in the cache key.</li>
+<li><strong>Overfitting the benchmark.</strong> Tuning one microbenchmark shape can pick a configuration that is bad at neighbouring shapes. Validate on a spread.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: design a tuner</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then design, in about a page, a tuner for the fused kernels of a serving system that sees batch sizes from 1 to 512 and runs on two GPU models. Specify: the search space and its constraints; how the analytical model of 12.1 prunes it; the search used for what remains; the measurement protocol; the cache key and bucketing; and how you detect that a cached choice has gone stale. Estimate the tuning time per GPU.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem set passes.</li>
+<li>Feasibility constraints are applied before anything is compiled.</li>
+<li>Finalists are re-measured with a stated number of repetitions and a decision rule.</li>
+<li>The cache key includes shape buckets, dtype, GPU and software versions, with a justification for the bucket boundaries.</li>
+<li>The time estimate is arithmetic from your own numbers, not a guess.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Search spaces are constrained products of knobs: prune infeasible points first, and use structure (sketches, then annotations). Random search misses a fraction q of good points with probability (1 − q)ⁿ, so 95% needs n = ⌈ln 0.05 / ln(1 − q)⌉. A model that ranks the good region near the top lets you time only the top k. Evolutionary and model-guided searches exploit structure, and Bayesian optimisation suits small budgets. Learned models should be trained to rank, and they transfer imperfectly across targets. Measure like an experimentalist (warm-up, matched cache and clock state, repetitions, tests) and beware the winner's curse. Cache by shape bucket, dtype, device and versions.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Constraints applied before compiling.</li>
+<li>Budget computed from compile and timing costs.</li>
+<li>Finalists re-measured and compared statistically.</li>
+<li>Results cached under a key that includes software versions.</li>
+<li>The chosen configuration validated on neighbouring shapes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Chen et al., "Learning to Optimize Tensor Programs", NeurIPS 2018 (AutoTVM).</li>
+<li><strong>Required:</strong> L. Zheng et al., "Ansor: Generating High-Performance Tensor Programs for Deep Learning", OSDI 2020.</li>
+<li><strong>Optional:</strong> L. Zheng et al., "TenSet: A Large-scale Program Performance Dataset for Learned Tensor Compilers", NeurIPS 2021 Datasets and Benchmarks.</li>
+<li><strong>Optional:</strong> the Triton documentation for <code>triton.autotune</code>.</li>
+</ul>
+</section>

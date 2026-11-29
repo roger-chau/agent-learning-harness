@@ -2,7 +2,7 @@
 
 *For future GPU performance and GPU compiler engineers.*
 
-How a GPU really works and how to make code fast on it. The course starts from why throughput machines exist at all. It ends with a fused attention kernel you design, tune, profile and explain.
+How a GPU really works and how to make code fast on it. The course starts from why throughput machines exist at all, reaches a fused attention kernel you design, tune, profile and explain (Part 8), and then goes on: the rest of PMPP (Parts 10–11), the SM's microarchitecture (Part 12), Hopper and Blackwell (Part 13), inference kernels (Part 14), correctness and measurement (Part 15), and a second capstone, a serving engine's decode attention to an exact specification (Part 16).
 
 - **Practice environment:** a browser GPU simulator. You write CUDA-style kernels in the in-page terminal. The simulator runs them warp by warp and reports correctness, cycles, memory transactions, coalescing efficiency, divergence, bank conflicts and occupancy. An optional real-CUDA mode runs the same work with `nvcc` when your machine has an NVIDIA GPU.
 - **Companions:**
@@ -23,6 +23,7 @@ Every Part also has a **real-world scenario**: an open-ended brief (e.g. "this p
 | **B. Parallel primitives** | Parts 3 and 5 | Your own reduce / scan / histogram / compaction / radix-sort library, profiled and tuned. |
 | **C. GEMM, naive to tensor cores** | Parts 4–6 | A matrix multiply you take from naive to near-roofline, then inspect and hand-tune at the assembly level. |
 | **Capstone. Fused attention** | Part 8 | A FlashAttention-style kernel built on your GEMM tiles (C) and your reductions (B). |
+| **Capstone II. Paged decode attention** | Parts 13–16 | A serving engine's decode attention, exact on hidden inputs: paged caches, grouped-query heads, sliding windows, soft caps and split-KV merges, plus the CUDA design document. |
 
 ### Project A: Imaging kernels
 - **A1** (after Part 1): grayscale, 5×5 separable blur and Sobel on a real image. Borders must be correct, with zero divergence in interior tiles.
@@ -174,3 +175,48 @@ Paper: *FlashAttention 1–3* (IO-aware arithmetic: block sizes, HBM traffic, ba
 Scenario: *the metric that wouldn't match*: exact, bit-for-bit reproducible across 32- and 64-lane GPUs and block orders, and no slower.
 
 → **Final checkpoint**
+
+## Part 10: Parallel patterns (PMPP Ch 7, 8, 12–19, 21, 22)
+10.1 **Convolution.** Halo tiles, constant memory, and when caches already did the work.
+10.2 **Stencils.** 3-D halos, thread coarsening and register tiling.
+10.3 **Merge.** Co-rank and an even split of a sequential-looking merge.
+10.4 **Sorting networks and merge sort.** Bitonic sort in shared memory; merging runs across blocks.
+10.5 **Sparse matrices.** COO, CSR, ELL, JDS and hybrids; scalar versus vector SpMV.
+10.6 **Graph traversal.** Level-synchronous BFS, privatised frontiers, direction optimisation.
+10.7 **Convolution layers as GEMM.** im2col and implicit GEMM.
+10.8 **Case studies: MRI and electrostatics.** Gather versus scatter, coarsening, cutoff binning.
+10.9 **Computational thinking.** Decomposition, algorithm choice and the system around the kernel.
+
+Lab 10: convolution and SpMV on your GPU. → **Part 10 checkpoint**, then the **final exam** (three hours, cumulative).
+
+## Part 11: Beyond one kernel (PMPP Ch 20–22, App. A)
+11.1 **Unified memory and the host.** Pinned, zero-copy and managed memory; faults, prefetching, oversubscription. *Judged: um-paging.*
+11.2 **Dynamic parallelism.** Device-side launches, their costs, and the alternatives. *Judged: quadtree-partition.*
+11.3 **Programming a GPU cluster.** MPI ranks, halo exchange and overlap, strong-scaling limits. *Judged: halo-model.*
+11.4 **Collectives and distributed training.** The α–β model, ring and tree all-reduce, the parallelism axes. *Judged: ring-allreduce.*
+11.5 **Floating point from the bits up.** IEEE formats down to FP8 and FP4, rounding, error bounds. *Judged: fp-encode.*
+
+## Part 12: Inside the SM
+12.1 **Warp schedulers and the scoreboard.** Issue slots, fixed and variable latencies, dependency barriers. *Judged: warp-sched.*
+12.2 **The memory pipeline.** The coalescer, the sectored L1, MSHRs and Little's law. *Judged: l1-sectors.*
+12.3 **Microbenchmarking the GPU.** Pointer chases and measurements you can trust. *Judged: pchase-latency.*
+
+## Part 13: Hopper and Blackwell
+13.1 **Clusters, TMA and swizzled shared memory.** DSMEM, tensor maps, transaction barriers, multicast, XOR layouts. *Judged: smem-swizzle.*
+13.2 **Warpgroup MMA and warp-specialised pipelines.** wgmma, full and empty barriers, setmaxnreg, cooperative and ping-pong schedules. *Judged: tma-pipeline.*
+13.3 **Blackwell: tensor memory and block-scaled formats.** tcgen05, TMEM, CTA pairs, MXFP8 and NVFP4 to the bit. *Judged: mx-quantize.*
+
+## Part 14: Inference kernels
+14.1 **Decode attention.** KV-cache arithmetic, GQA grouping, Flash-Decoding's log-sum-exp merge, paged caches. *Judged: flash-decode.*
+14.2 **Quantised GEMV and GEMM.** INT4 groups, the ALU budget per weight, exponent-bias conversion, the GEMV–GEMM crossover. *Judged: int4-gemv.*
+14.3 **Mixture of experts and speculative decoding.** Routing with capacity, grouped GEMMs, exact draft verification. *Judged: moe-route, spec-decode.*
+
+## Part 15: Correctness and measurement
+15.1 **Races, the memory model and compute-sanitizer.** Hazards, barrier epochs, warp-synchronous code, message passing. *Judged: race-detect.*
+15.2 **Testing numerical kernels.** Oracles, ULPs, error bounds, exact and metamorphic tests. *Judged: ulp-diff.*
+15.3 **Benchmarking with statistics.** Warm-up, caches, clocks and drift; Mann–Whitney and Hodges–Lehmann; power; multiple comparisons. *Judged: bench-compare.*
+
+Each of Parts 11–15 ends with a checkpoint quiz.
+
+## Part 16: Capstone II: serving attention
+→ **Capstone II**: a serving engine's decode attention as an exact specification (paged caches with shared blocks and padded tables, grouped-query heads, sliding windows, soft caps, split-KV log-sum-exp outputs), passing every hidden test in Python or C++, plus a design document for the CUDA kernel covering mapping, traffic, the spec's traps, verification and measurement.

@@ -1,0 +1,95 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Avellaneda–Stoikov: s = 50, σ = 1, γ = 0.2, T − t = 1, inventory q = −2. Reservation price?",
+   "answer": 50.4,
+   "tolerance": "0.01%",
+   "explanation": "r = s − qγσ²(T − t) = 50 + 0.4 = 50.4: short inventory raises both quotes."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Same parameters with k = 2. Total spread?",
+   "answer": 1.153102,
+   "tolerance": "0.1%",
+   "explanation": "γσ²(T − t) + (2/γ)ln(1 + γ/k) = 0.2 + 10·ln 1.1 = 0.2 + 0.953 = 1.153."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "You're long inventory. How do the optimal quotes move relative to symmetric ones?",
+   "options": [
+    "Only the spread widens",
+    "Nothing changes",
+    "Both move down: the ask closer to the mid to sell, the bid farther away to buy less",
+    "Both move up"
+   ],
+   "answer": 2,
+   "explanation": "r = s − qγσ²(T − t) falls with q > 0, shifting both quotes down."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "As γ → 0, the Avellaneda–Stoikov spread tends to 2/k. For k = 1.5, what is it?",
+   "answer": 1.333333,
+   "tolerance": "0.5%",
+   "explanation": "(2/γ)ln(1 + γ/k) → 2/k = 1.333: the risk-neutral trade-off between fill rate and margin."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What is the main thing the basic Avellaneda–Stoikov model leaves out compared with real markets?",
+   "options": [
+    "Inventory",
+    "Risk aversion",
+    "Volatility",
+    "Adverse selection: its fills are independent of future price moves"
+   ],
+   "answer": 3,
+   "explanation": "Real fills cluster before adverse moves; measure markouts and widen or skew more for toxic flow."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Near the horizon (T − t → 0), what happens to the inventory skew?",
+   "options": [
+    "It vanishes: little time remains for the price to move, so inventory carries little risk",
+    "It flips sign",
+    "It doubles",
+    "It becomes infinite"
+   ],
+   "answer": 0,
+   "explanation": "The skew is proportional to T − t. In a continuous business, use a fixed risk horizon or the infinite-horizon solution with limits."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "Fill intensity A·e^{−kδ} with A = 140 and k = 1.5. Intensity at δ = 0.5?",
+   "answer": 66.1313,
+   "tolerance": "0.5%",
+   "explanation": "140·e^{−0.75} ≈ 66.1 fills per unit time; at δ = 1 it's about 31.2."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which are sensible inventory controls for a market maker? Select all that apply.",
+   "options": [
+    "Widening around scheduled news",
+    "Quoting tighter when flow becomes more informed",
+    "Hard limits that stop quoting the side that would grow inventory",
+    "Skewing quotes with inventory",
+    "Hedging in a correlated instrument"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Informed flow calls for wider (or skewed) quotes, not tighter ones."
+  }
+ ]
+}

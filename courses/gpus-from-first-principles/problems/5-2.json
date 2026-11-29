@@ -152,20 +152,20 @@
      "type": "single",
      "prompt": "Long scoreboard",
      "options": [
-      "Waiting on global/local memory",
       "Bank conflicts",
-      "Tensor units busy"
+      "Tensor units busy",
+      "Waiting on global/local memory"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "MIO throttle / short scoreboard",
      "options": [
-      "DRAM latency",
+      "Too many blocks",
       "Shared-memory pressure, often bank conflicts",
-      "Too many blocks"
+      "DRAM latency"
      ],
      "answer": 1
     },
@@ -174,11 +174,11 @@
      "type": "single",
      "prompt": "Math pipe throttle",
      "options": [
-      "Compute-bound: the math units are full",
+      "Launch overhead",
       "Divergence",
-      "Launch overhead"
+      "Compute-bound: the math units are full"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -226,11 +226,11 @@
      "prompt": "Diagnosis?",
      "options": [
       "Bandwidth-bound",
-      "Latency-bound",
       "Compute-bound",
+      "Latency-bound",
       "Issue-bound on overhead"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [
@@ -277,10 +277,10 @@
      "type": "single",
      "prompt": "Which section first?",
      "options": [
-      "Source counters",
+      "Instruction statistics",
       "Speed of Light (GPU throughput)",
       "Launch statistics",
-      "Instruction statistics"
+      "Source counters"
      ],
      "answer": 1
     }

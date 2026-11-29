@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "M = 4,352, N = 4,096 with 128 × 128 tiles on 132 SMs at 2 CTAs per SM: rounds?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "1,088 tiles, 9 per SM."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Wave quantisation makes run time as a function of M:",
+   "options": [
+    "A straight line",
+    "A parabola",
+    "A staircase",
+    "Constant"
+   ],
+   "answer": 2,
+   "explanation": "Partial rounds cost full ones."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Intensity of a 128 × 256 FP16 tile against L2, in FLOPs per byte (to 1 decimal)?",
+   "answer": 85.3,
+   "tolerance": "0.5%",
+   "explanation": "Above the ~82 an SM needs in 12.1's example."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A good use of an analytical model in a tuner:",
+   "options": [
+    "Prune the space to the top few, then measure",
+    "Replace measurement entirely, always",
+    "Nothing: models are always wrong",
+    "Pick the stage count only"
+   ],
+   "answer": 0,
+   "explanation": "It needs to rank, not to be exact."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Random search, q = 5%: draws for 95% (with replacement)?",
+   "answer": 59,
+   "tolerance": 0,
+   "explanation": "⌈ln 0.05 / ln 0.95⌉."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Tuning with a warm L2 for a kernel that runs cold in production:",
+   "options": [
+    "Has no effect",
+    "Is conservative",
+    "Can pick the wrong configuration",
+    "Is required for repeatability"
+   ],
+   "answer": 2,
+   "explanation": "Match the measurement to deployment."
+  }
+ ]
+}

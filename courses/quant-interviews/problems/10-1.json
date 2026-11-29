@@ -1,0 +1,82 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "A rank IC",
+   "statement": "<p>Signals for six stocks: 0.5, −1.2, 2.0, 0.1, −0.3, 1.1. Next-day returns (%): 0.4, −0.8, 0.9, 0.2, 0.1, −0.1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Spearman rank IC?",
+     "answer": 0.657143,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Ranks of the signals: 4, 1, 6, 3, 2, 5.",
+    "Ranks of the returns: 5, 1, 6, 4, 3, 2."
+   ],
+   "solution": "<p>d = (-1, 0, 0, -1, -1, 3), Σd² = 12: 1 − 6·12/210 = 0.657.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Honest t-statistics",
+   "statement": "<p>Mean IC 0.015, IC standard deviation 0.06, 750 daily observations, 5-day forward returns.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Naive t-statistic?",
+     "answer": 6.8465,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Approximate t-statistic with the overlap adjustment?",
+     "answer": 3.0619,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Effective N ≈ D/h."
+   ],
+   "solution": "<p>6.85 naively; with 150 effective observations, 3.06.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Scaling forecasts",
+   "statement": "<p>Daily IC 0.03; a stock's residual volatility is 30% a year; its score is z = +1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Daily residual volatility in % (252 days)?",
+     "answer": 1.8898,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Forecast daily return in basis points?",
+     "answer": 5.6695,
+     "unit": "bp",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "IC × σ × z."
+   ],
+   "solution": "<p>σ_daily = 1.890%; forecast 5.67 bp.</p>"
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A terminating rewrite system is confluent exactly when:",
+   "options": [
+    "Every rule shrinks the term",
+    "It has no constants",
+    "Every critical pair is joinable",
+    "Rules are applied innermost first"
+   ],
+   "answer": 2,
+   "explanation": "Newman's lemma with the critical-pair lemma."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Adding x · 2 → x + x to reassociation of constant multiplies breaks confluence because:",
+   "options": [
+    "(x · 2) · 3 reaches both x · 6 and (x + x) · 3",
+    "It doesn't terminate",
+    "It changes the value",
+    "x + x isn't canonical"
+   ],
+   "answer": 0,
+   "explanation": "Two normal forms of one term."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why does innermost rewriting with hash-consing visit each value once?",
+   "options": [
+    "The rules are linear",
+    "Values never change",
+    "The worklist is sorted",
+    "Rules only inspect a value and its operands, and those are already final"
+   ],
+   "answer": 3,
+   "explanation": "Confluence lets you pick this order."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Hash-consing two loads from the same address into one value is:",
+   "options": [
+    "Unsound if a store can intervene",
+    "Required for confluence",
+    "What MLIR's folders do",
+    "Always sound"
+   ],
+   "answer": 0,
+   "explanation": "Structural equality only works for pure operations."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why measure termination on trees rather than the DAG?",
+   "options": [
+    "Trees are smaller",
+    "Hash-consing hides rewrites",
+    "A rewrite can leave an inner op alive for other users, so the DAG need not shrink",
+    "DAGs have no size"
+   ],
+   "answer": 2,
+   "explanation": "Each output's term still shrinks."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Folding x + 0.0 → x for floats is:",
+   "options": [
+    "Wrong: −0.0 + 0.0 = +0.0",
+    "Fine only in FP16",
+    "Always fine",
+    "Required by IEEE"
+   ],
+   "answer": 0,
+   "explanation": "Fold with the IR's semantics."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "A naive driver rescans a 4,000-op chain after each of its 4,000 rewrites. About how many op visits (millions)?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "4,000 × 4,000."
+  }
+ ]
+}

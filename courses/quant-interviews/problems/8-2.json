@@ -1,0 +1,134 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Data for a Sharpe ratio",
+   "statement": "<p>A strategy's true annual Sharpe ratio is 0.8. Treat its yearly returns as independent, so the t-statistic of the mean after T years is about SR·√T.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Years needed for t = 2?",
+     "answer": 6.25,
+     "unit": "years",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "And for a Sharpe ratio of 0.4?",
+     "answer": 25,
+     "unit": "years",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Solve SR·√T = 2."
+   ],
+   "solution": "<p>(2/0.8)² = 6.25 years; halving the Sharpe ratio quadruples it to 25.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "The noise band",
+   "statement": "<p>100 uncorrelated series observed 400 times.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Lower edge of the Marchenko–Pastur band?",
+     "answer": 0.25,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Upper edge?",
+     "answer": 2.25,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "q = N/T."
+   ],
+   "solution": "<p>q = 0.25, √q = 0.5: [0.25, 2.25].</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Ledoit–Wolf by hand",
+   "statement": "<p>Observations (1, 1), (2, 3), (3, 2), (4, 5), (5, 4). Use the chapter's formulas (divide by T, scaled norm).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Sample variance of the first variable?",
+     "answer": 2.0,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Sample covariance?",
+     "answer": 1.6,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Shrinkage intensity ρ?",
+     "answer": 0.39375,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Shrunk covariance (off-diagonal)?",
+     "answer": 0.97,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Means are 3 and 3.",
+    "b̄² = (mean ‖y‖⁴ − ‖S‖²_F)/(NT)."
+   ],
+   "solution": "<p>Demeaned rows (−2, −2), (−1, 0), (0, −1), (1, 2), (2, 1): S = [[2, 1.6], [1.6, 2]], μ = 2, d² = (1.6² + 1.6²)/2 = 2.56. ‖yₜ‖⁴ = 64, 1, 1, 25, 25 (mean 23.2) and ‖S‖²_F = 13.12, so b̄² = (23.2 − 13.12)/10 = 1.008 and ρ = 1.008/2.56 = 0.394. Off-diagonal (1 − ρ)·1.6 = 0.97: the correlation falls from 0.8 to 0.485.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 2,
+   "title": "Sensitivity of minimum variance",
+   "statement": "<p>σ₁ = 15%, σ₂ = 20%.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Minimum-variance weight on asset 1 at ρ = 0.6?",
+     "answer": 0.8302,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "At ρ = 0.7?",
+     "answer": 0.9268,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "w₁ = (σ₂² − ρσ₁σ₂)/(σ₁² + σ₂² − 2ρσ₁σ₂)."
+   ],
+   "solution": "<p>0.830 and 0.927: a 0.1 change in an estimated correlation moves the weight by about 10 points.</p>"
+  }
+ ]
+}

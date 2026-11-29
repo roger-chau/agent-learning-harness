@@ -286,14 +286,14 @@
      "prompt": "Which accesses are fully coalesced (4 sectors per warp for floats)?",
      "options": [
       "<code>a[i]</code>",
-      "<code>a[2*i]</code>",
-      "<code>a[y*w + x]</code>, x from threadIdx.x, w a multiple of 32",
       "<code>a[x*h + y]</code>, x from threadIdx.x",
-      "a grid-stride loop over <code>a[i]</code>"
+      "<code>a[2*i]</code>",
+      "a grid-stride loop over <code>a[i]</code>",
+      "<code>a[y*w + x]</code>, x from threadIdx.x, w a multiple of 32"
      ],
      "answer": [
       0,
-      2,
+      3,
       4
      ]
     }

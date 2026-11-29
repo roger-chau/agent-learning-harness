@@ -248,10 +248,10 @@
      "type": "single",
      "prompt": "…is",
      "options": [
-      "an approximation (sparse or low-rank)",
-      "mathematically exact; only rounding differs (summation order)"
+      "mathematically exact; only rounding differs (summation order)",
+      "an approximation (sparse or low-rank)"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

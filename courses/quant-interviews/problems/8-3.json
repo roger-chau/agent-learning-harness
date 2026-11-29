@@ -1,0 +1,120 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Two-asset minimum variance",
+   "statement": "<p>σ₁ = 15%, σ₂ = 25%, ρ = 0.1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Weight on asset 1?",
+     "answer": 0.7581,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Portfolio volatility, in %?",
+     "answer": 13.4029,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "w₁ = (σ₂² − ρσ₁σ₂)/(σ₁² + σ₂² − 2ρσ₁σ₂)."
+   ],
+   "solution": "<p>w₁ = 0.7581; volatility 13.40%.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Reading the frontier",
+   "statement": "<p>For the chapter's three uncorrelated assets, A = 42.361, B = 3.2986, C = 0.31424.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected return of the minimum-variance portfolio, in %?",
+     "answer": 7.7869,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Volatility of the frontier portfolio with a 12% target, in %?",
+     "answer": 23.3544,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "m_mv = B/A.",
+    "σ²(m) = (Am² − 2Bm + C)/D with D = AC − B²."
+   ],
+   "solution": "<p>B/A = 7.79%. D = 2.4306; σ²(0.12) = 0.05454, σ = 23.35%.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Tangency, two assets",
+   "statement": "<p>Uncorrelated assets: excess returns 5% and 7%, volatilities 20% and 25%.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Tangency weight on asset 1?",
+     "answer": 0.5274,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Tangency Sharpe ratio?",
+     "answer": 0.3754,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Weights ∝ Σ⁻¹(μ − r_f).",
+    "Sharpe = √(Σ eᵢ²/σᵢ²) for uncorrelated assets."
+   ],
+   "solution": "<p>Σ⁻¹e = (1.250, 1.120), normalised (0.527, 0.473); Sharpe 0.375.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 3,
+   "title": "An error, amplified",
+   "statement": "<p>Two assets, both 20% volatility, correlation 0.9, utility weights w = Σ⁻¹μ/γ with γ = 5. Asset 1's expected return is revised up by 1 percentage point.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Change in asset 1's weight, in percentage points?",
+     "answer": 26.316,
+     "unit": "pp",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Change in asset 2's weight, in percentage points?",
+     "answer": -23.684,
+     "unit": "pp",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Decompose the change along (1, 1)/√2 and (1, −1)/√2.",
+    "Σ⁻¹ has eigenvalues 1/(0.04·1.9) and 1/(0.04·0.1)."
+   ],
+   "solution": "<p>Δμ = (0.01, 0) has components 0.00707 along each eigenvector. Along the spread, Σ⁻¹ multiplies by 250 and 1/γ by 0.2: 0.354, i.e. ±25 points per asset. Along the sum: 13.2 × 0.2 × 0.00707 = 0.0186, i.e. +1.3 points each. Totals: +26.3 and −23.7 points.</p>"
+  }
+ ]
+}

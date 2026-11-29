@@ -1,0 +1,103 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Encode</strong> and decode values in fp32, fp16, bf16, TF32 and the FP8 and FP4 formats, including subnormals, overflow and round-to-nearest-even.</li>
+<li><strong>Calculate</strong> each format's range, precision and unit roundoff, and the error bounds of recursive, pairwise and compensated summation.</li>
+<li><strong>Choose</strong> a precision and scaling scheme (per tensor, per block) for storage, compute and accumulation in a kernel.</li>
+<li><strong>Diagnose</strong> overflow, underflow and accumulation error in low-precision kernels.</li>
+</ul>
+<p><strong>Prerequisites:</strong> numerics and reproducibility (9.1), tensor cores and mixed precision (4.5), and binary representation of integers.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Modern GPU throughput comes from narrow formats: tensor cores run fp16 and bf16 at many times the fp32 rate, FP8 doubles that again on Hopper, and Blackwell adds FP4. Every halving of bits halves memory traffic too. The price is range and precision, and getting it wrong shows up as training runs that diverge, losses that become NaN, inference accuracy that quietly drops, or a sum that stops changing. PMPP's appendix on numerical considerations covers the IEEE basics; this chapter extends them to the formats GPU kernels actually use today.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Anatomy of a binary float</h3>
+<p>A value is $(-1)^s \times 1.f \times 2^{e - \text{bias}}$ for exponent fields $1 \ldots 2^E - 2$ (normal numbers), with an $M$-bit fraction $f$. The exponent field 0 holds zero and the <strong>subnormals</strong> $0.f \times 2^{1-\text{bias}}$, which fill the gap below the smallest normal number with evenly spaced values. In IEEE formats the all-ones exponent holds $\pm\infty$ (fraction 0) and NaNs. Between consecutive powers of two there are $2^M$ values, so the spacing (one <strong>ulp</strong>) at $1.0$ is $2^{-M}$ and rounding to nearest has relative error at most the <strong>unit roundoff</strong> $u = 2^{-(M+1)}$.</p>
+<table>
+<tr><th>Format</th><th>E / M</th><th>Bias</th><th>Largest finite</th><th>Smallest normal</th><th>u</th></tr>
+<tr><td>fp32</td><td>8 / 23</td><td>127</td><td>3.4×10³⁸</td><td>1.2×10⁻³⁸</td><td>6.0×10⁻⁸</td></tr>
+<tr><td>TF32 (tensor-core input)</td><td>8 / 10</td><td>127</td><td>≈3.4×10³⁸</td><td>1.2×10⁻³⁸</td><td>4.9×10⁻⁴</td></tr>
+<tr><td>bf16</td><td>8 / 7</td><td>127</td><td>3.39×10³⁸</td><td>1.2×10⁻³⁸</td><td>3.9×10⁻³</td></tr>
+<tr><td>fp16</td><td>5 / 10</td><td>15</td><td>65,504</td><td>6.1×10⁻⁵</td><td>4.9×10⁻⁴</td></tr>
+<tr><td>FP8 E5M2</td><td>5 / 2</td><td>15</td><td>57,344</td><td>6.1×10⁻⁵</td><td>0.125</td></tr>
+<tr><td>FP8 E4M3</td><td>4 / 3</td><td>7</td><td>448</td><td>2⁻⁶ ≈ 0.0156</td><td>0.0625</td></tr>
+<tr><td>FP4 E2M1</td><td>2 / 1</td><td>1</td><td>6</td><td>1</td><td>0.25</td></tr>
+</table>
+<p>bf16 keeps fp32's range with very little precision, fp16 the reverse; that's why bf16 trains without loss scaling while fp16 usually needs it. E4M3, as used on NVIDIA GPUs, gives up infinities so that only one pattern per sign is NaN, extending its range to 448; E5M2 keeps IEEE conventions. E2M1's eight non-negative values are 0, 0.5, 1, 1.5, 2, 3, 4 and 6.</p>
+<h3>Rounding and conversion</h3>
+<p>The default rounding is to nearest, ties to even (the neighbour whose last fraction bit is 0), which is unbiased on average. Converting down: scale the value by a power of two so the target's last bit has weight 1, round to an integer, and handle the carry into the next binade, the subnormal range and overflow (to infinity in IEEE formats, or saturation, as CUDA's saturating FP8 conversions do). Rounding twice (double → fp32 → bf16) can differ from rounding once. <strong>Stochastic rounding</strong> rounds up with probability proportional to the remainder, so that tiny updates aren't systematically lost, and is used in some low-precision training.</p>
+<h3>How errors accumulate</h3>
+<ul>
+<li><strong>Recursive summation</strong> of $n$ terms: error up to about $(n-1)u\sum|x_i|$. Once the running sum is large, small addends vanish: in fp32, $2^{24} + 1 = 2^{24}$.</li>
+<li><strong>Pairwise (tree) summation</strong>, the natural GPU reduction: about $\lceil\log_2 n\rceil u\sum|x_i|$.</li>
+<li><strong>Compensated (Kahan) summation</strong> carries the rounding error of each addition forward: about $2u\sum|x_i|$, independent of $n$.</li>
+<li><strong>Higher-precision accumulation:</strong> tensor cores multiply narrow inputs and accumulate in fp32. Accumulation precision still matters: DeepSeek-V3's technical report observed that FP8 matrix multiplication on H800 GPUs kept only about 14 bits of accumulation precision, and periodically promoted partial sums to fp32 on CUDA cores.</li>
+</ul>
+<h3>Scaling</h3>
+<p>Narrow formats need the data to fit their range. <strong>Per-tensor scaling</strong> multiplies a tensor by a factor chosen from its maximum absolute value (amax) so that it fills the format, and divides it back after the computation; NVIDIA's Transformer Engine tracks amax histories for FP8 training. <strong>Block scaling</strong> shares a scale among a small block of values, so an outlier only costs its own block: the OCP Microscaling (MX) formats give each block of 32 elements a shared power-of-two scale (an 8-bit exponent), and NVIDIA's NVFP4 gives each 16 FP4 values an E4M3 scale plus a per-tensor fp32 scale.</p>
+<h3>Stability</h3>
+<p>Some algorithms amplify rounding errors regardless of precision. PMPP's appendix uses Gaussian elimination: without pivoting, a tiny pivot creates huge multipliers and the solution is garbage; partial pivoting (swapping in the largest remaining entry) keeps the multipliers at most 1 in magnitude. The same thinking applies to softmax (subtract the maximum before exponentiating) and to variance (use Welford's update rather than $E[x^2] - E[x]^2$).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: encoding by hand</h3>
+<ul>
+<li>0.1 in fp16: $0.1 = 1.6 \times 2^{-4}$; the fraction $0.6 \times 2^{10} = 614.4$ rounds to 614; exponent field $-4 + 15 = 11$: bits <code>0 01011 1001100110</code> = 0x2E66, value 0.0999756 (relative error 2.4×10⁻⁴, within u).</li>
+<li>65,520 in fp16 lies exactly between 65,504 (fraction all ones) and $2^{16}$; ties go to the even neighbour, $2^{16}$, which overflows: infinity.</li>
+<li>17 in E4M3: $17 = 1.0625 \times 2^4$; the fraction $0.0625 \times 8 = 0.5$ is a tie between 16 and 18; ties to even give 16 (<code>0 1011 000</code>).</li>
+<li>1000 in E4M3 with saturation: 448 (<code>0 1111 110</code>).</li>
+</ul>
+<p>The judged problem <em>fp-encode</em> below asks for these bit patterns for thousands of values, including every boundary case.</p>
+<h3>Worked example 2: a sum that stops</h3>
+<p>Adding 1.0 to an fp32 accumulator $10^8$ times gives 16,777,216 ($2^{24}$), not $10^8$: past $2^{24}$ the ulp is 2, and $x + 1$ rounds back to $x$. A tree reduction of the same ones is exact, and Kahan summation recovers $10^8$. In bf16 the same stall happens at 256.</p>
+<h3>Worked example 3: choosing an FP8 scale</h3>
+<p>An activation tensor's values lie mostly in ±4 with an outlier of 1,000. Unscaled, E4M3 saturates the outlier at 448. A per-tensor scale of $448/1000$ fits the outlier but pushes values near 0.01 down to about 0.0045, below E4M3's smallest normal (0.0156), where only a few subnormal steps of 0.00195 remain. Block scaling with 32-element blocks lets the outlier's block use a small scale and every other block a scale fitted to ±4.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>fp16 overflow.</strong> Symptom: infinities, then NaNs, in activations or gradients above 65,504. Use bf16, scale the loss, or rescale before converting.</li>
+<li><strong>Accumulating in the storage format.</strong> A bf16 accumulator stalls almost immediately. Accumulate in fp32 (or compensated fp32).</li>
+<li><strong>Underflow of gradients.</strong> Small fp16 gradients flush to zero. Loss scaling multiplies them into range and divides afterwards.</li>
+<li><strong>Double rounding.</strong> Converting through an intermediate format changes ties. Round once, from the exact value, where it matters.</li>
+<li><strong>Exact comparisons.</strong> Compare against a higher-precision reference in ulps or relative error, never with equality (9.1).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: formats, bit by bit</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>fp-encode</em> below. Then, in your own environment, sum $10^6$ values drawn uniformly from [0, 1) in four ways (fp32 recursive, fp32 pairwise, fp32 Kahan, bf16 recursive with an fp32 accumulator) and compare each with a double-precision reference, in units of the fp32 ulp of the result.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes, including the boundary values. Your summation results show recursive fp32 with an error growing roughly with n, pairwise and Kahan close to the reference, and bf16 inputs adding a representation error per term that no accumulator removes; you relate each to its error bound.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Value = ±1.f × 2^(e − bias); subnormals below the smallest normal; IEEE formats reserve the top exponent for ∞/NaN, E4M3 doesn't (max 448). Unit roundoff $u = 2^{-(M+1)}$: fp32 6×10⁻⁸, fp16 4.9×10⁻⁴, bf16 3.9×10⁻³, E4M3 0.0625. Round to nearest even; watch carries, subnormals and overflow; avoid double rounding. Summation error: recursive ~(n−1)u, pairwise ~log₂n·u, Kahan ~2u. Accumulate wide; scale narrow formats per tensor or per block (MX: 32 elements with a power-of-two scale; NVFP4: 16 elements with an E4M3 scale). Stable algorithms (pivoting, max-subtracted softmax, Welford) matter at every precision.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Range and precision of every tensor's format checked against its data.</li>
+<li>Accumulators wider than storage.</li>
+<li>Scaling scheme chosen from the distribution (outliers favour blocks).</li>
+<li>Conversions round once, with defined overflow behaviour.</li>
+<li>Results compared in ulps against a higher-precision reference.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Hwu, D. Kirk, I. El Hajj, <em>Programming Massively Parallel Processors</em>, 4th ed., Appendix A (numerical considerations).</li>
+<li><strong>Required:</strong> D. Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic", <em>ACM Computing Surveys</em>, 1991.</li>
+<li><strong>Optional:</strong> P. Micikevicius et al., "FP8 Formats for Deep Learning", 2022.</li>
+<li><strong>Optional:</strong> Open Compute Project, "OCP Microscaling Formats (MX) Specification", version 1.0, 2023.</li>
+<li><strong>Optional:</strong> N. Higham, <em>Accuracy and Stability of Numerical Algorithms</em>, 2nd ed., SIAM, 2002, Chapter 4 (summation).</li>
+</ul>
+</section>

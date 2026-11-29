@@ -1,0 +1,113 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Point updates and range sums, 10⁵ each:",
+   "options": [
+    "prefix sums",
+    "Fenwick tree",
+    "sorting"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Range add and range min:",
+   "options": [
+    "sparse table",
+    "segment tree with lazy tags",
+    "BIT"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Find a pattern in O(n + m):",
+   "options": [
+    "KMP / Z-function",
+    "nested loops",
+    "sorting"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Longest repeated substring:",
+   "options": [
+    "KMP once",
+    "greedy",
+    "binary search + rolling hash"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Every number thrice except one, O(1) space:",
+   "options": [
+    "bit counts mod 3",
+    "hash map",
+    "sort"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "C(n, k) mod p for many queries:",
+   "options": [
+    "Pascal's triangle to 10⁶",
+    "floating point",
+    "factorials + inverse factorials"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "F(10¹⁸) mod p:",
+   "options": [
+    "DP to n",
+    "matrix exponentiation",
+    "Binet's formula in floats"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Paths in a 10⁵ × 10⁵ grid with 100 blocks:",
+   "options": [
+    "BFS",
+    "binomials + inclusion–exclusion",
+    "grid DP"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "Number of BST shapes on n keys:",
+   "options": [
+    "n!",
+    "2ⁿ",
+    "Catalan"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

@@ -4,7 +4,10 @@ A coding problem (courses/<slug>/coding/<id>.json) declares:
   entry:    {"python": "two_sum", "cpp": {"name": "twoSum", "ret": "vector<int>",
              "params": [["vector<int>", "nums"], ["int", "target"]]}}
   tests:    [{"args": [...], "expected": ..., "sample": true?}, ...]
-  compare:  "exact" | "unordered" | "float" | "nested_unordered"
+  compare:  "exact" | "unordered" | "float" | "nested_unordered" | "check"
+  checker:  for compare "check": Python source defining check(args, got, expected), for problems
+            with many correct answers (any valid assignment, any Euler path...). It returns True or
+            False, or a string explaining why the output is wrong, which the learner is shown.
   kind:     "function" (default) or "class" (Python only): tests are
             {"ops": [["Cls", *ctor_args], ["method", *args], ...], "expected": [null, out, ...]}
   time_limit_ms: per test (default 2000)
@@ -181,7 +184,34 @@ def _cpp_serialise(typ: str, v, out: list) -> None:
         raise ValueError(f"unsupported C++ type {typ}")
 
 
-def compare(mode: str, got, want) -> bool:
+def checker_fn(problem: dict):
+    """The problem's own validator for compare "check" (trusted course content, run in-process)."""
+    src = problem.get("checker")
+    if not src:
+        return None
+    ns: dict = {}
+    exec(src, ns)
+    return ns["check"]
+
+
+def verdict(mode: str, got, want, args=None, check=None) -> tuple[bool, str | None]:
+    """(passed, reason). A checker may explain a failure by returning a string instead of False."""
+    if mode != "check":
+        return compare(mode, got, want, args, check), None
+    if check is None:
+        return got == want, None
+    try:
+        v = check(json.loads(json.dumps(args)), got, want)
+    except Exception as e:  # malformed output usually ends up here
+        return False, f"output could not be checked: {type(e).__name__}: {e}"[:300]
+    if isinstance(v, str):
+        return False, v[:300]
+    return bool(v), None
+
+
+def compare(mode: str, got, want, args=None, check=None) -> bool:
+    if mode == "check":
+        return verdict(mode, got, want, args, check)[0]
     if mode == "float":
         def close(a, b):
             if isinstance(a, list) and isinstance(b, list):
@@ -213,7 +243,7 @@ def run(problem: dict, lang: str, code: str, tests: list[dict]) -> dict:
     raise ValueError("language must be python or cpp")
 
 
-def _collect(lines: str, tests: list[dict], mode: str, stderr: str, timed_out: bool) -> dict:
+def _collect(lines: str, tests: list[dict], mode: str, stderr: str, timed_out: bool, check=None) -> dict:
     by_k = {}
     fatal = None
     for line in lines.splitlines():
@@ -234,10 +264,12 @@ def _collect(lines: str, tests: list[dict], mode: str, stderr: str, timed_out: b
         elif "error" in rec:
             results.append({"pass": False, "error": rec["error"][:500], "ms": rec.get("ms")})
         else:
-            ok = compare(mode, rec["out"], t["expected"])
+            ok, why = verdict(mode, rec["out"], t["expected"], t.get("args"), check)
             r = {"pass": ok, "ms": rec.get("ms")}
             if not ok:
                 r["got"] = rec["out"]
+                if why:
+                    r["error"] = why
             results.append(r)
     return {"results": results}
 
@@ -254,10 +286,10 @@ def _run_python(problem: dict, code: str, tests: list[dict]) -> dict:
         try:
             p = subprocess.run([sys.executable, "-I", "harness.py", "solution.py", "tests.json"], cwd=d, capture_output=True,
                                text=True, timeout=limit, preexec_fn=_limits if os.name == "posix" else None)
-            return _collect(p.stdout, tests, problem.get("compare", "exact"), p.stderr, False)
+            return _collect(p.stdout, tests, problem.get("compare", "exact"), p.stderr, False, checker_fn(problem))
         except subprocess.TimeoutExpired as e:
             out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-            return _collect(out, tests, problem.get("compare", "exact"), "", True)
+            return _collect(out, tests, problem.get("compare", "exact"), "", True, checker_fn(problem))
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -313,9 +345,9 @@ def _run_cpp(problem: dict, code: str, tests: list[dict]) -> dict:
             with open(d / "input.txt") as fin:
                 p = subprocess.run(["./prog"], cwd=d, stdin=fin, capture_output=True, text=True, timeout=limit,
                                    preexec_fn=_limits if os.name == "posix" else None)
-            return _collect(p.stdout, tests, problem.get("compare", "exact"), p.stderr, False)
+            return _collect(p.stdout, tests, problem.get("compare", "exact"), p.stderr, False, checker_fn(problem))
         except subprocess.TimeoutExpired as e:
             out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
-            return _collect(out, tests, problem.get("compare", "exact"), "", True)
+            return _collect(out, tests, problem.get("compare", "exact"), "", True, checker_fn(problem))
     finally:
         shutil.rmtree(d, ignore_errors=True)

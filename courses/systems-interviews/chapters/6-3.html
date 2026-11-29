@@ -1,0 +1,100 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Compare</strong> cache-aside, read-through, write-through and write-back by consistency, latency and failure behaviour.</li>
+<li><strong>Calculate</strong> effective latency and backend load from hit rates, and estimate hit rates for skewed (Zipf) workloads.</li>
+<li><strong>Prevent</strong> stampedes with request coalescing, leases and probabilistic early expiration.</li>
+<li><strong>Diagnose</strong> stale-data bugs from invalidation races, and fix them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> LRU and LFU (Coding Interviews 11.1), partitioning (5.3), and the expected value of a mixture.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A cache is usually the single most effective performance component in a design, and the most common source of subtle bugs. "Add a cache" in an interview invites three follow-ups: what hit rate will it get and what does the database see on a miss; how do you keep it from serving stale data; and what happens when a hot key expires and ten thousand requests miss at once. Facebook's memcache paper describes all three at scale, and an expired hot key taking down a database is a recurring real-world incident.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Effective latency and load.</strong> With hit rate $h$, hit latency $t_h$ and miss latency $t_m$ (cache lookup plus backend), the mean latency is $h\,t_h+(1-h)\,t_m$ and backend load is $(1-h)\lambda$. The backend sees the <em>miss rate</em>: going from 99% to 98% hit rate doubles database load.</p>
+<p><strong>Skew decides the hit rate.</strong> Real key popularity is roughly Zipfian: the $i$-th most popular of $N$ keys has probability $\propto 1/i^{s}$, with $s$ near 1. For $s=1$, caching the top $C$ keys captures a fraction $H_C/H_N \approx \ln C / \ln N$ of requests (where $H$ is the harmonic number). With $N = 10^8$ keys and $C = 10^6$, that's about $\ln 10^6/\ln 10^8 = 0.75$: caching 1% of keys serves about three quarters of requests. More skew ($s&gt;1$) raises it further.</p>
+<p><strong>Patterns.</strong></p>
+<ul>
+<li><strong>Cache-aside:</strong> the application reads the cache; on a miss it reads the database and fills the cache. On writes it updates the database and deletes the cache entry. The application controls everything, and stale data is possible through races.</li>
+<li><strong>Read-through / write-through:</strong> the cache library talks to the database itself. Write-through writes both synchronously: consistent reads, slower writes.</li>
+<li><strong>Write-back:</strong> writes go to the cache and are flushed later. Fast writes, but data is lost if the cache dies before flushing; only for data that tolerates it or with a replicated cache.</li>
+</ul>
+<p><strong>The invalidation race.</strong> With cache-aside, reader R misses, reads the old value $v_1$ from the database; writer W updates the database to $v_2$ and deletes the cache key; then R sets the cache to $v_1$. The cache now holds stale data until its TTL. Deleting (not updating) on write narrows the window; <strong>leases</strong> close it: on a miss the cache hands the reader a token, a delete invalidates outstanding tokens, and a set with an invalidated token is rejected (Nishtala et al., 2013).</p>
+<p><strong>Stampedes.</strong> When a hot key expires, every concurrent request misses and hits the backend. Defences: <em>request coalescing</em> (one request per key fetches; others wait for its result, also called single-flight); <em>leases</em> (only the token holder refills; others wait briefly or get the stale value); <em>probabilistic early expiration</em>: each read refreshes early with probability rising as expiry approaches, e.g. refresh if $t_{\text{now}} - \beta\,\delta\ln(U) \ge t_{\text{expiry}}$ for uniform $U$ and recompute time $\delta$ (Vattani et al., 2015), so one request refreshes before the crowd notices.</p>
+<p><strong>TTLs</strong> bound staleness, and jittering them (±10%) stops many keys loaded together from expiring together.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for "add a cache"</h3>
+<ol>
+<li>Size it: working set from the skew, hit rate, memory needed.</li>
+<li>Compute backend load at that hit rate, and at a cold start (hit rate 0).</li>
+<li>Choose the pattern and the invalidation rule; state the staleness bound.</li>
+<li>Protect hot keys: coalescing or leases, early refresh, TTL jitter.</li>
+<li>Plan for cache failure: what load does the backend see, and how do you warm up?</li>
+</ol>
+<h3>Worked example 1: does the database survive?</h3>
+<p>200,000 reads/s; the database handles 20,000/s. At a 95% hit rate it sees 10,000/s: fine. If a cache node holding 1/10 of keys fails and its keys miss for 30 seconds, extra load is 200,000 × 0.1 × 0.95 = 19,000/s, nearly doubling the database's load to 29,000/s: over capacity. Mitigations: replicate hot shards, warm a replacement from a peer, or rate-limit refills.</p>
+<h3>Worked example 2: memory for a target hit rate</h3>
+<p>10⁸ product pages of 4 KB, Zipf with $s=1$. For an 80% hit rate: $\ln C/\ln 10^8 = 0.8$ gives $C = 10^{6.4}\approx 2.5\times10^6$ pages, about 10 GB. For 90%: $C = 10^{7.2} \approx 1.6\times10^7$ pages, 63 GB. The last 10 points of hit rate cost six times the memory.</p>
+<h3>Worked example 3: single-flight</h3>
+<pre><code>inflight = {}                      # key -> Future
+async def get(key):
+    v = cache.get(key)
+    if v is not None: return v
+    if key in inflight: return await inflight[key]
+    fut = inflight[key] = loop.create_future()
+    try:
+        v = await db.read(key); cache.set(key, v, ttl=jittered(300)); fut.set_result(v); return v
+    except Exception as e:
+        fut.set_exception(e); raise
+    finally:
+        del inflight[key]</code></pre>
+<p>One backend read per key per process, however many requests miss at once.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Updating the cache on write instead of deleting.</strong> Two concurrent writers can leave the older value in the cache. Delete on write and let the next read fill it (with leases if staleness matters).</li>
+<li><strong>Synchronised expiry.</strong> Keys loaded in one batch expire together, causing a periodic load spike. Jitter TTLs.</li>
+<li><strong>Cold start.</strong> A restarted cache sends 100% of reads to the backend. Symptom: the database falls over right after a cache deploy. Fix: warm from a peer, ramp traffic, or keep replicas.</li>
+<li><strong>Caching errors and misses.</strong> Not caching "not found" lets a stream of requests for a missing key hit the database every time (sometimes deliberately). Cache negative results with a short TTL.</li>
+<li><strong>Edge case: per-user data.</strong> Personalised responses have low hit rates; cache the shared components and assemble per user.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a caching plan</h2>
+<p><strong>Brief.</strong> A product-catalogue API serves 150,000 reads/s and 500 writes/s over 5×10⁷ items of 2 KB, with Zipf-like popularity. The database sustains 15,000 reads/s. Write a one-page plan: target hit rate and memory, pattern and invalidation, staleness bound, stampede protection for the top 100 items, and behaviour when one of 8 cache nodes fails.</p>
+<p><strong>Self-grading rubric.</strong> Every number is computed (hit rate → memory → backend load); the failure case is quantified; the invalidation scheme names the race it prevents; hot keys have explicit protection.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Backend load is the miss rate times traffic, so small hit-rate changes matter. Zipf ($s\approx1$) workloads get hit rate ≈ $\ln C/\ln N$ from the top $C$ keys. Cache-aside with delete-on-write is the default; leases close the read–write race. Stampedes: single-flight, leases, probabilistic early refresh, TTL jitter. Always compute cold-start and node-failure load, and cache negative results briefly.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Hit rate from skew; memory from hit rate.</li>
+<li>Backend load at the target hit rate, at cold start and with a node down.</li>
+<li>Invalidation rule and staleness bound.</li>
+<li>Hot-key stampede protection.</li>
+<li>Negative caching and TTL jitter.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Nishtala et al., "Scaling Memcache at Facebook", <em>NSDI</em> 2013.</li>
+<li><strong>Required:</strong> A. Vattani, F. Chierichetti, K. Lowenstein, "Optimal probabilistic cache stampede prevention", <em>VLDB</em> 2015.</li>
+<li><strong>Optional:</strong> L. Breslau et al., "Web caching and Zipf-like distributions: evidence and implications", <em>INFOCOM</em> 1999.</li>
+</ul>
+</section>

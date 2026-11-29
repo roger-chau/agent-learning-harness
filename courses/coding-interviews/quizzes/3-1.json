@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The most common linked-list bug is…",
+   "options": [
+    "using a dummy node",
+    "overwriting next before saving it",
+    "using recursion"
+   ],
+   "answer": 1,
+   "explanation": "Save, rewire, advance."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A dummy head node…",
+   "options": [
+    "makes lists sorted",
+    "doubles memory",
+    "removes special cases for the first node"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Fast and slow pointers find…",
+   "options": [
+    "duplicates",
+    "the maximum",
+    "the middle and cycles"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why does Floyd's reset step find the cycle start?",
+   "options": [
+    "luck",
+    "a + b is a multiple of the cycle length",
+    "the list is sorted"
+   ],
+   "answer": 1,
+   "explanation": "Walking a from the meeting point lands on the start."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "LRU cache in O(1) needs…",
+   "options": [
+    "a hash map and a doubly linked list",
+    "a heap",
+    "a sorted array"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

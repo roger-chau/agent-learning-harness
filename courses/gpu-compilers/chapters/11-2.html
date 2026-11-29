@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> tensor lifetimes from a schedule, and the lower bound on peak memory they imply.</li>
+<li><strong>Build</strong> an arena plan with greedy-by-size placement (the judged problem), and recognise fragmentation.</li>
+<li><strong>Evaluate</strong> in-place reuse, operator reordering and rematerialisation as ways to cut the peak.</li>
+<li><strong>Diagnose</strong> aliasing bugs and out-of-memory failures that a plan should have prevented.</li>
+</ul>
+<p><strong>Prerequisites:</strong> liveness and interval allocation (5.1 and 5.2: a register allocator solves the same problem in another unit), and graph capture (11.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>On an accelerator, memory capacity, not FLOPs, often decides the largest batch, the longest sequence or the biggest model that runs. Every intermediate tensor needs memory from the moment it is produced until its last use, and how the compiler orders operations and places tensors decides the peak. A plan that wastes 30% to fragmentation forces a smaller batch, and training with too little memory falls back to rematerialisation, paying with compute. Static planning also matters for CUDA graphs and other replayed executions, which need every address fixed in advance. An aliasing bug, where two tensors live at once in overlapping memory, corrupts results silently.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Lifetimes and the lower bound</h3>
+<p>Fix an execution order of the graph's operations. A tensor is live from the step that produces it to the step of its last use, so it is an interval. Two tensors whose intervals intersect can't share memory. The live bytes at a step are a lower bound on any placement's peak, and their maximum over steps is the bound. The order matters too: a schedule that runs a long branch to completion before starting another can halve the peak of one that interleaves them.</p>
+<h3>Placement</h3>
+<p>Placing intervals with sizes at offsets so that intersecting intervals don't overlap, while minimising the maximum offset plus size, is <strong>dynamic storage allocation</strong>, which is NP-hard. In the register-allocation analogue all sizes are 1 and the bound is always achievable for intervals; with real sizes it isn't. The practical heuristics are greedy:</p>
+<ul>
+<li><strong>Greedy by size:</strong> place the largest tensors first, each at the lowest offset that fits beside the already-placed tensors live at the same time. Big tensors get clean space, small ones fill gaps.</li>
+<li><strong>Greedy by breadth:</strong> handle the steps with the most live bytes first and place their tensors, so the peak step is packed tightly.</li>
+<li><strong>Online allocators:</strong> a caching allocator such as PyTorch's serves requests at run time from cached blocks. It needs no plan, but it fragments and can't know the future.</li>
+</ul>
+<h3>Changing the problem</h3>
+<ul>
+<li><strong>In-place reuse:</strong> an elementwise op may write its output over an input that dies at that op, if nothing else aliases the input. A chain of such ops then needs one buffer, not two.</li>
+<li><strong>Reordering:</strong> choosing the schedule to reduce peak live memory, subject to dependences. Like fusion, it can trade against parallelism.</li>
+<li><strong>Rematerialisation:</strong> free a tensor early and recompute it when needed. Training's activation checkpointing is the classic case: with n layers, checkpoint every √n layers and recompute each segment during the backward pass, for O(√n) activation memory at the cost of about one extra forward.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a plan that meets the bound</h3>
+<p>Four tensors with alignment 256: A [4,096 bytes, steps 0–1], B [4,096, 1–2], C [4,096, 2–3] and D [1,024, 0–3]. Greedy by size puts A at 0, B at 4,096 (it meets A at step 1), C at 0 (it meets B but not A), and D at 8,192. The peak is 9,216. At step 1, A, B and D are live: 9,216. The plan is optimal.</p>
+<h3>Worked example 2: fragmentation</h3>
+<p>With alignment 64: W [192 bytes, steps 2–3], X [256, 0–1], Y [256, 3–3] and Z [192, 0–2]. The bound is 448 (X and Z at steps 0 and 1, W and Y at step 3). Greedy by size places X at 0 and then Y at 0, since they never meet. Z meets X, so it goes to 256. W meets both Z (at step 2) and Y (at step 3), and 0 to 448 is taken by one or the other, so W goes to 448: peak 640, 43% over the bound. The optimum is 448: X at 0, Z at 256, W at 0 (X is dead by step 2) and Y at 192. Greedy's early choice of Y at 0 was locally free and globally costly.</p>
+<h3>Worked example 3: in place</h3>
+<p>A chain y₁ = gelu(x), y₂ = y₁ · s, y₃ = y₂ + b over 4,096-byte tensors, where each input dies at its consumer. Out of place, each step holds an input and an output: a peak of 8,192. In place, every output overwrites its input: 4,096. The condition is exactly "the input dies here and nothing else aliases it". A view of x kept for later breaks it.</p>
+<h3>Worked example 4: checkpointing</h3>
+<p>100 layers whose saved activations are 64 MiB each: storing all of them for the backward pass takes 6.25 GiB. Checkpointing every 10 layers stores 10 checkpoints (640 MiB). During the backward pass, each 10-layer segment is recomputed in turn, so at most one segment's 10 activations (another 640 MiB) are live: about 1.25 GiB at the peak, a fifth. The price is one extra forward pass, about a third more compute if the backward costs twice the forward.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Aliasing through views.</strong> A view shares its base's memory, so the base's lifetime must extend to the view's last use. Planning on the view alone frees memory that is still read.</li>
+<li><strong>In place over a live alias.</strong> Writing over an input that another tensor still views corrupts the other tensor. Check every alias, not just the direct operand.</li>
+<li><strong>Ignoring the schedule.</strong> A perfect placement for a bad order still has a high peak. Optimise the order first, then place.</li>
+<li><strong>Alignment and granularity.</strong> Rounding to 256 or 512 bytes adds up for many small tensors. Include it in the bound, or pack small tensors together.</li>
+<li><strong>Dynamic shapes.</strong> Symbolic sizes make offsets symbolic. Plan for the largest bucket or fall back to an allocator.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: plan the arena</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>arena-planner</em> below. Then: (1) on worked example 2, try greedy by breadth (place the tensors of the step with the most live bytes first, then the next step's) and compare; (2) write a brute force that tries every assignment of aligned offsets up to the greedy peak for up to 6 tensors, and measure greedy's gap on 200 random cases; (3) add in-place reuse to your planner for ops marked elementwise, and show the chain of worked example 3 dropping to one buffer.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Your greedy-by-breadth result on worked example 2, with the placement and a sentence on why it differs or doesn't.</li>
+<li>(2) The brute force never beats the lower bound, and you report how often and by how much greedy by size misses the optimum.</li>
+<li>(3) The chain's peak is 4,096, and a test with a live view of the input refuses the in-place write.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Under a fixed schedule tensors are intervals, and the maximum live bytes over steps bound any plan's peak. Placement is dynamic storage allocation (NP-hard). Greedy by size, largest first at the lowest fitting offset, usually comes close, and fragmentation is the gap. Reordering, in-place reuse (input dies at the op, no other alias) and rematerialisation change the problem: checkpointing every √n of n layers trades one extra forward for O(√n) activation memory. Views extend their base's lifetime. Static plans give fixed addresses, which replayed executions such as CUDA graphs need.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Peak compared with the lower bound for the chosen schedule.</li>
+<li>Schedule chosen with memory in mind before placement.</li>
+<li>In-place writes checked against every alias.</li>
+<li>Alignment included in the sizes.</li>
+<li>Rematerialisation considered when the bound itself is too high.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Y. Pisarchyk, J. Lee, "Efficient Memory Management for Deep Neural Net Inference", arXiv 2020 (greedy by size and by breadth).</li>
+<li><strong>Required:</strong> T. Chen, B. Xu, C. Zhang, C. Guestrin, "Training Deep Nets with Sublinear Memory Cost", arXiv 2016.</li>
+<li><strong>Optional:</strong> P. Jain et al., "Checkmate: Breaking the Memory Wall with Optimal Tensor Rematerialization", MLSys 2020.</li>
+</ul>
+</section>

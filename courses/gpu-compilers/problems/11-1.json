@@ -1,0 +1,77 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Counting compilations",
+   "statement": "<p>Under the policy of 11.1 (the first call compiles statically; a recompile caused by a changed size makes that dimension dynamic, valid for sizes ≥ 2; sizes 0 and 1 are always specialised), a function is called with these batch sizes, the other dimensions fixed.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "4, 4, 9, 1, 16, 0, 9?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "1, 1, 2, 3, 1, 4?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "64, 64, 64, 64?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "The first non-special size compiles statically; the next different non-special size makes the dimension dynamic."
+   ],
+   "solution": "<p>(a) 4, then 9 (dynamic), then 1 and 0: 4 compilations. (b) 1 (specialised), 2 (static: it's the first size of 2 or more), 3 (dynamic): 3 compilations. (c) 1. A workload that sweeps batch sizes pays at most two compiles plus the special sizes.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Graph breaks",
+   "statement": "<p>A function performs 12 tensor operations in sequence, with a call Dynamo can't capture after the 4th and another after the 9th.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many graphs?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The most tensor ops in one graph?",
+     "answer": 5,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "If the compiler could fuse every op in a graph into one kernel, how many kernels at least?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Each break ends the current graph."
+   ],
+   "solution": "<p>Graphs of 4, 5 and 3 ops. Fusion can't cross the breaks, so at least 3 kernels, against 1 for the unbroken function.</p>"
+  }
+ ]
+}

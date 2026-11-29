@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Burst balloons / merge stones:",
+   "options": [
+    "greedy",
+    "bitmask DP",
+    "interval DP"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Visit all of 12 nodes, shortest walk:",
+   "options": [
+    "BFS over (node, mask)",
+    "Dijkstra",
+    "DFS"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "TSP for 15 cities:",
+   "options": [
+    "greedy nearest neighbour",
+    "brute force",
+    "Held–Karp O(2ⁿn²)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Sum of distances for every node:",
+   "options": [
+    "interval DP",
+    "rerooting",
+    "BFS per node"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Count integers ≤ 10¹⁸ with a digit property:",
+   "options": [
+    "digit DP",
+    "bitmask DP over numbers",
+    "iterate"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "All distinct permutations of a multiset:",
+   "options": [
+    "generate all then dedupe (best)",
+    "sort + skip equal unused twins",
+    "DP"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "All combinations summing to a target (each once):",
+   "options": [
+    "heap",
+    "backtracking with start index and sibling skip",
+    "BFS"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Sudoku:",
+   "options": [
+    "DP",
+    "backtracking, most-constrained first",
+    "greedy"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}
