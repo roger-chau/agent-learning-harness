@@ -60,35 +60,38 @@
      "id": "0-1",
      "title": "Systems rounds by role",
      "summary": "What backend, infrastructure, GPU/ML, embedded and HFT loops ask, the rubric, and a study plan.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the wrong round"
       ],
       [
        "First principles",
-       "the theory"
+       "the rubric, round types"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "a plan, a worked loop"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "breadth without depth"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your preparation plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "The tail at scale"
       ]
      ]
     }
@@ -679,35 +682,38 @@
      "id": "5-1",
      "title": "Replication and consistency models",
      "summary": "Leaders, quorums and what linearisable, sequential, causal and eventual actually promise.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the promise readers see"
       ],
       [
        "First principles",
-       "the theory"
+       "topologies, quorums, models, CAP"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "CAP myths, lost writes"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a replication plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 5, 9"
       ]
      ]
     },
@@ -716,36 +722,44 @@
      "id": "5-2",
      "title": "Consensus: Raft from first principles",
      "summary": "Terms, elections, log matching and commitment, implemented to the paper's rules.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "consensus under questioning"
       ],
       [
        "First principles",
-       "the theory"
+       "terms, votes, logs, commitment"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked traces"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "up-to-date, truncation, Figure 8"
       ],
       [
        "Lab",
-       "build it yourself"
+       "Project A: the Raft core"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Ongaro & Ousterhout 2014"
       ]
+     ],
+     "coding": [
+      "raft-request-vote",
+      "raft-append-entries",
+      "raft-commit-rule"
      ]
     },
     {
@@ -753,36 +767,42 @@
      "id": "5-3",
      "title": "Partitioning and consistent hashing",
      "summary": "Hash and range partitioning, virtual nodes, hot keys and rebalancing.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "every key needs a home"
       ],
       [
        "First principles",
-       "the theory"
+       "ranges, hashes, rings, hot keys"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "mod-N, few vnodes, replicas"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a sharding plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Karger et al. 1997, DDIA Ch. 6"
       ]
+     ],
+     "coding": [
+      "consistent-hash-ring"
      ]
     },
     {
@@ -790,36 +810,42 @@
      "id": "5-4",
      "title": "Transactions and isolation anomalies",
      "summary": "Dirty reads to write skew: which isolation level prevents which anomaly, and what it costs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "races that pass tests"
       ],
       [
        "First principles",
-       "the theory"
+       "anomalies, levels, precedence graphs"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "phantoms, retries, naming"
       ],
       [
        "Lab",
-       "build it yourself"
+       "find and fix the race"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 7, Berenson 1995"
       ]
+     ],
+     "coding": [
+      "conflict-serializable"
      ]
     },
     {
@@ -827,44 +853,49 @@
      "id": "5-5",
      "title": "Time, clocks and ordering",
      "summary": "Lamport and vector clocks, hybrid logical clocks, and bounded clock uncertainty.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "clocks disagree"
       ],
       [
        "First principles",
-       "the theory"
+       "drift, Lamport, vectors, TrueTime"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "wall-clock durations, LWW, leases"
       ],
       [
        "Lab",
-       "build it yourself"
+       "vector clocks from a trace"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Lamport 1978, Spanner 2012"
       ]
+     ],
+     "coding": [
+      "vector-clocks"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p5-checkpoint",
      "title": "Part 5 checkpoint",
-     "summary": "Distributed systems: name the guarantee and the mechanism that provides it.",
-     "status": "planned"
+     "summary": "Distributed systems: name the guarantee and the mechanism that provides it."
     }
    ]
   },

@@ -1,0 +1,93 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> clock drift and explain why wall-clock timestamps can't order events across machines.</li>
+<li><strong>Compute</strong> Lamport and vector timestamps for a message trace, and decide from vector clocks whether two events are ordered or concurrent.</li>
+<li><strong>Explain</strong> hybrid logical clocks and Spanner's TrueTime commit wait, including the latency it costs.</li>
+<li><strong>Diagnose</strong> bugs caused by measuring durations or ordering writes with wall clocks.</li>
+</ul>
+<p><strong>Prerequisites:</strong> replication and conflicts (5.1); Raft terms (5.2) are an example of a logical clock.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Last write wins" with wall-clock timestamps silently drops data when clocks disagree, and they always disagree. A lease that assumes clocks agree to within a second can let two nodes believe they're the leader. A timeout measured with the wall clock can fire instantly, or never, when NTP steps the clock. And "show events in the order they happened" is ill-defined across machines unless you say which order you mean. Interviewers use "how do you order these events?" to see whether you reach for logical clocks and bounded uncertainty instead of trusting <code>time.time()</code>.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Physical clocks drift.</strong> A quartz oscillator is typically accurate to tens of parts per million (ppm): 50 ppm is 4.3 seconds per day. NTP over the internet keeps clocks within milliseconds to tens of milliseconds; on a good LAN, around a millisecond; PTP with hardware timestamping reaches microseconds. Synchronisation can step a clock backwards. Hence two rules: measure <em>durations</em> with a monotonic clock (<code>CLOCK_MONOTONIC</code>, <code>time.monotonic()</code>, <code>std::chrono::steady_clock</code>), and never assume two machines' wall clocks agree exactly.</p>
+<p><strong>Happens-before</strong> (Lamport, 1978): $a\to b$ if $a$ precedes $b$ on the same process, or $a$ is the sending of a message and $b$ its receipt, or by transitivity. Events with neither $a\to b$ nor $b\to a$ are <em>concurrent</em>: no information could have flowed between them.</p>
+<p><strong>Lamport clocks.</strong> Each process keeps a counter $L$: increment before each local event or send (and attach $L$ to messages); on receive, $L \leftarrow \max(L, L_{\text{msg}})+1$. Clock condition: $a\to b \Rightarrow L(a)&lt;L(b)$. The converse fails: $L(a)&lt;L(b)$ doesn't imply causality. Breaking ties by process id gives a total order consistent with causality, which is enough for mutual exclusion and deterministic tie-breaking, but not for detecting concurrency.</p>
+<p><strong>Vector clocks.</strong> Each process $i$ keeps a vector $V$ of $n$ counters. Before a local event or send, $V_i\mathrel{+}=1$ (attach $V$ to sends). On receive, take the component-wise max with the message's vector, then $V_i\mathrel{+}=1$. Then $a\to b \iff V(a)&lt;V(b)$ (component-wise $\le$ and not equal), and $a\parallel b$ iff neither vector dominates. Version vectors apply the same idea per replica to detect conflicting writes (Dynamo, Riak). The cost: $n$ entries per timestamp.</p>
+<p><strong>Hybrid logical clocks (HLC)</strong> (Kulkarni et al., 2014) carry (physical time, logical counter). They stay within the clock-synchronisation error of real time, are monotonic, and preserve the clock condition. CockroachDB uses them for MVCC timestamps.</p>
+<p><strong>TrueTime</strong> (Spanner, Corbett et al., 2012) exposes uncertainty explicitly: <code>TT.now()</code> returns an interval [earliest, latest] guaranteed to contain true time, with half-width $\varepsilon$ of a few milliseconds (GPS and atomic clocks in every datacentre). A transaction picks commit timestamp $s = $ <code>TT.now().latest</code> and then <em>waits</em> until <code>TT.now().earliest</code> &gt; $s$ before making its writes visible. That commit wait (about $2\bar\varepsilon$) guarantees that if T1 commits before T2 starts, $s_1 &lt; s_2$: external consistency (linearisability) from bounded clock uncertainty.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for "how do you order these events?"</h3>
+<ol>
+<li>Ask what order is needed: causal (replies after messages), total (a single log), or real time (linearisable reads).</li>
+<li>Causal: vector clocks or version vectors (or a causal broadcast layer). Total: a single sequencer or consensus log (5.2), or Lamport timestamps with tie-breaking. Real time: consensus, or bounded-uncertainty clocks with commit wait.</li>
+<li>For conflict detection on replicas: version vectors, and an explicit merge for concurrent versions.</li>
+<li>For timeouts and rate limits: monotonic clocks locally; leases only with a stated drift bound and margin.</li>
+</ol>
+<h3>Worked example 1: vector clocks on a trace</h3>
+<p>Three processes, vectors start at [0,0,0].</p>
+<table>
+<tr><th>Event</th><th>Process</th><th>Vector after</th></tr>
+<tr><td>a: local</td><td>P0</td><td>[1,0,0]</td></tr>
+<tr><td>b: send m1 to P1</td><td>P0</td><td>[2,0,0]</td></tr>
+<tr><td>c: local</td><td>P2</td><td>[0,0,1]</td></tr>
+<tr><td>d: receive m1</td><td>P1</td><td>max([0,0,0],[2,0,0]) then +1 → [2,1,0]</td></tr>
+<tr><td>e: send m2 to P2</td><td>P1</td><td>[2,2,0]</td></tr>
+<tr><td>f: receive m2</td><td>P2</td><td>max([0,0,1],[2,2,0]) then +1 → [2,2,2]</td></tr>
+</table>
+<p>a → f ([1,0,0] &lt; [2,2,2]). c and d are concurrent: [0,0,1] and [2,1,0] are incomparable. Lamport clocks for the same trace give c = 1 and d = 3, which wrongly suggests an order.</p>
+<h3>Worked example 2: drift and leases</h3>
+<p>A lease of 10 s is granted by a server whose clock may run 200 ppm fast relative to the holder's. Over 10 s the clocks can diverge by 2 ms, plus the synchronisation error at grant time (say 5 ms). The holder should stop acting as leaseholder at least 7 ms, and in practice a safety margin such as 100 ms, before its local view of the lease ends, measured with its monotonic clock from the moment it <em>sent</em> the request.</p>
+<h3>Worked example 3: commit wait</h3>
+<p>With $\varepsilon = 4$ ms, a transaction gets $s$ = latest = $t+4$ ms and must wait until earliest = $t' - 4 &gt; s$, i.e. until $t' &gt; t + 8$ ms: about 8 ms of commit wait, overlapped with the Paxos round to replicate the commit (which often takes that long anyway across zones).</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Durations from wall clocks.</strong> Symptom: negative or huge latencies in metrics, timeouts firing at random after NTP adjustments. Fix: monotonic clocks.</li>
+<li><strong>Last-writer-wins on timestamps from different machines.</strong> Symptom: an edit made later is lost because its machine's clock was behind. Fix: version vectors and explicit merges, or route writes through a single sequencer.</li>
+<li><strong>Reading causality from Lamport clocks.</strong> $L(a) &lt; L(b)$ doesn't mean $a$ caused $b$. Use vector clocks to detect concurrency.</li>
+<li><strong>Leases without margins.</strong> Two leaseholders at once when clocks drift or a process pauses (GC, VM migration). Fix: margins, fencing tokens (a monotonically increasing number the storage layer checks), and monotonic clocks.</li>
+<li><strong>Edge case: leap seconds and smearing.</strong> A clock that repeats a second or is smeared differently on different fleets produces non-monotonic or inconsistent wall times around the event.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: vector clocks from a trace</h2>
+<p><strong>Brief.</strong> Implement the vector-clock rules exactly as specified in the coding problem below, then use your output to answer, for five pairs of events from a trace you make up, whether they're ordered or concurrent, and compare with Lamport timestamps.</p>
+<p><strong>Self-grading rubric.</strong> The coding problem passes; you can state the receive rule (max, then increment) and why the increment comes after the max; you can give a pair where Lamport order and causality disagree.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Quartz drifts tens of ppm; NTP gives milliseconds, PTP microseconds; clocks can step backwards. Durations: monotonic clocks. Happens-before is the causal order; Lamport clocks respect it ($a\to b \Rightarrow L(a)&lt;L(b)$) but can't detect concurrency; vector clocks characterise it exactly at $n$ entries per stamp. HLC keeps logical ordering close to physical time. TrueTime bounds uncertainty by $\varepsilon$ and buys external consistency with about $2\varepsilon$ of commit wait. Leases need margins, monotonic clocks and fencing tokens.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Which order: causal, total or real time?</li>
+<li>Monotonic clocks for all durations and timeouts.</li>
+<li>No last-writer-wins across machines without accepting data loss.</li>
+<li>Leases: drift bound, margin, fencing token.</li>
+<li>State the uncertainty and its latency cost if you use physical time.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> L. Lamport, "Time, clocks, and the ordering of events in a distributed system", <em>Communications of the ACM</em> 21(7), 1978.</li>
+<li><strong>Required:</strong> J. Corbett et al., "Spanner: Google's globally-distributed database", <em>OSDI</em> 2012, Sections 3 (TrueTime) and 4.1.2 (commit wait).</li>
+<li><strong>Optional:</strong> S. Kulkarni et al., "Logical physical clocks", <em>OPODIS</em> 2014 (hybrid logical clocks).</li>
+<li><strong>Optional:</strong> Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 8, "Unreliable clocks" (including fencing tokens).</li>
+</ul>
+</section>

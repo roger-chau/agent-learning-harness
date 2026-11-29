@@ -1,0 +1,45 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A firmware team's loop includes 'a systems round'. Which preparation fits best?",
+   "options": ["C and memory, interrupts and concurrency, real-time scheduling, boot and update design", "URL shortener and news-feed designs", "LLM serving design", "Distributed consensus proofs"],
+   "answer": 0,
+   "explanation": "Embedded systems rounds probe mechanism depth on the machine itself: what happens when an interrupt fires, how DMA interacts with caches, whether a task set meets its deadlines. Classify the loop before preparing."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "You propose 'add a cache in front of the database'. The interviewer asks 'and how does that work?' twice. What are they testing?",
+   "options": ["Mechanism depth: eviction, invalidation, behaviour under a stampede", "Whether you know a cache vendor", "Communication style", "Whether caches are needed"],
+   "answer": 0,
+   "explanation": "Repeated 'how does that work' is the depth test: can you go a layer or two below the box? Prepare each component's internals and failure modes, not just its name."
+  },
+  {
+   "id": "q3",
+   "type": "multi",
+   "prompt": "Which rubric rows does a strong design answer cover? Select all that apply.",
+   "options": ["Requirements and scoping", "Quantitative estimates that drive choices", "Alternatives and failure modes", "Using as many components as possible"],
+   "answer": [0, 1, 2],
+   "explanation": "Scoping, numbers, depth, trade-offs with failure handling, and communication are the five rows. More components isn't better; every component needs a reason and a cost."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A job posting mentions 'inference serving' and 'CUDA'; the recruiter mentions a 'performance deep dive'. Where should most of your systems preparation go?",
+   "options": ["ML systems design and performance reasoning (rooflines, memory, batching), then networking and tail latency", "Embedded scheduling", "Payments and idempotency", "Database isolation levels"],
+   "answer": 0,
+   "explanation": "That's a GPU/ML infrastructure loop: quantitative reasoning about inference throughput, memory and latency dominates. The other topics are worth knowing but carry less weight here."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "After a practice design prompt, what's the most useful next step?",
+   "options": ["A written self-review against the rubric, ending with one concrete thing to fix next time", "Immediately start another prompt", "Read a reference solution and memorise it", "Count the components you used"],
+   "answer": 0,
+   "explanation": "Deliberate practice needs feedback. A short written review against the rubric (requirements missed, estimates off, where depth ran out) turns each prompt into an improvement; memorised reference designs don't transfer to new prompts."
+  }
+ ]
+}

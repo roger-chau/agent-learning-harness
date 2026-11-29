@@ -1,0 +1,99 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Identify</strong> what a backend, infrastructure, GPU/ML, embedded or trading-firm systems round is actually scoring.</li>
+<li><strong>Map</strong> each round type to the Parts of this course that prepare it.</li>
+<li><strong>Build</strong> a study plan from the job description and the loop you've been told about.</li>
+<li><strong>Evaluate</strong> your own answers against the five-row rubric interviewers use.</li>
+</ul>
+<p><strong>Prerequisites:</strong> none. If you haven't done the Coding Interviews course's Part 0, its "How interviews work" chapter covers the general shape of loops.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Systems round" means different things at different companies. A backend team wants a scalable service design; an infrastructure team wants you to debug a slow Linux box; a GPU or ML infrastructure team wants you to size an inference fleet; an embedded team asks what happens between an interrupt firing and your handler running; a trading firm asks why a C++ queue is slower than it should be. Preparing for the wrong one is the most common way strong engineers underperform. The fix is cheap: read the job description and the recruiter's description of the loop, and prepare for the round you'll actually get.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Every systems round grades the same five things,</strong> weighted differently:</p>
+<table>
+<tr><th>Rubric row</th><th>What strong looks like</th></tr>
+<tr><td>Requirements and scoping</td><td>You pin down the workload, the guarantees and the constraints before designing.</td></tr>
+<tr><td>Quantitative reasoning</td><td>You estimate (QPS, bytes, latency, cycles) and let the numbers choose the design.</td></tr>
+<tr><td>Mechanism depth</td><td>You can go one or two layers below every box you draw: what the cache, the queue or the interrupt controller actually does.</td></tr>
+<tr><td>Trade-offs and failure</td><td>You name alternatives, pick one for a stated reason, and say what breaks and how you'd detect it.</td></tr>
+<tr><td>Communication</td><td>You drive the conversation, check in, and adapt when the interviewer pushes.</td></tr>
+</table>
+<p><strong>Round types and their weighting.</strong></p>
+<table>
+<tr><th>Loop</th><th>Typical systems rounds</th><th>Heaviest rows</th><th>This course</th></tr>
+<tr><td>Backend / product infrastructure</td><td>System design (45–60 min), sometimes a low-level design</td><td>Scoping, trade-offs</td><td>Parts 3, 5–7</td></tr>
+<tr><td>Infrastructure / SRE / platform</td><td>Linux and networking troubleshooting, distributed-systems deep dive, design</td><td>Mechanism depth, failure</td><td>Parts 2, 5, 6</td></tr>
+<tr><td>GPU / ML infrastructure</td><td>ML systems design (serving, training, scheduling), performance reasoning</td><td>Quantitative reasoning</td><td>Parts 4, 2, 3 (and the GPU course)</td></tr>
+<tr><td>Embedded / firmware</td><td>C and memory, interrupts and concurrency, real-time scheduling, boot and update design</td><td>Mechanism depth</td><td>Parts 1, 2, 8</td></tr>
+<tr><td>Trading firms (HFT, quant dev)</td><td>C++ deep dive, low latency, lock-free structures, a market-data design</td><td>Mechanism depth, quantitative</td><td>Parts 1, 2 (and Quant Interviews, Part 7)</td></tr>
+</table>
+<p><strong>The depth test.</strong> Interviewers probe by asking "and how does that work?" until you run out of answers. Prepare each topic two layers deep: for "add a cache", be ready for eviction policy, invalidation, and what happens under a stampede; for "use a lock-free queue", be ready for memory ordering and false sharing.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Building your plan</h3>
+<ol>
+<li><strong>Collect signals:</strong> the job description, the recruiter's loop description ("one system design, one deep dive"), and the team's public talks or papers.</li>
+<li><strong>Classify</strong> the loop with the table above and list the rounds you expect.</li>
+<li><strong>Allocate time</strong>: about 60% to the heaviest round type, 25% to the second, 15% to behavioural preparation (the Behavioural Interviews &amp; Offers course).</li>
+<li><strong>Practise out loud</strong> with a timer: three design prompts per week, each followed by a written self-review against the rubric.</li>
+<li><strong>Finish with mocks</strong>: the design mock in Part 9 and, ideally, one with a person.</li>
+</ol>
+<h3>Worked example: a GPU-infrastructure loop</h3>
+<p>The job description mentions "inference serving", "CUDA" and "Kubernetes". The recruiter says: coding, system design, a "performance deep dive" and behavioural. Classification: GPU/ML infrastructure. Plan for four weeks: weeks 1–2 on Part 4 (LLM inference from first principles, serving design) plus the GPU course's roofline chapter; week 3 on Parts 2 (memory, concurrency) and 6 (networking and tail latency); week 4 on mocks, with two prompts ("design an LLM serving platform for 10⁴ requests per second", "why is p99 latency doubling under load?") and a written self-review after each.</p>
+<h3>A self-review template</h3>
+<pre><code>Prompt:                  minutes used:
+Requirements I asked about:          missed:
+Estimates I made (and how far off):
+Layers I could go below each box:    where I ran out:
+Alternatives I named, and why I chose:
+Failure modes I covered:             missed:
+One thing to fix next time:</code></pre>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Preparing generically.</strong> Practising URL shorteners for an embedded firmware loop. Symptom: you're surprised by the questions. Fix: classify the loop first.</li>
+<li><strong>Breadth without depth.</strong> Drawing fifteen boxes and failing the first "how does that work?". Fewer components, each defended two layers deep, scores better.</li>
+<li><strong>No numbers.</strong> Designs without estimates read as guesses. Even a rough QPS and storage figure changes the conversation.</li>
+<li><strong>Not driving.</strong> Waiting for the interviewer to choose what to discuss. Propose the agenda ("I'll do requirements, estimates, then the write path") and check in.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your preparation plan</h2>
+<p><strong>Brief.</strong> Pick a real job posting you'd apply to. Write a one-page plan: the loop classification with evidence, the rounds you expect, a week-by-week schedule mapped to this course's Parts, and three practice prompts you'll use.</p>
+<p><strong>Self-grading rubric.</strong> The classification cites at least two signals; every round maps to specific Parts; each week has a measurable output (prompts done, reviews written); the prompts match the loop type.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Systems rounds score requirements, numbers, mechanism depth, trade-offs and failure, and communication; companies weight them differently. Classify the loop (backend, infrastructure, GPU/ML, embedded, trading) from the job description and the recruiter, spend most of your time on the heaviest round type, prepare every component two layers deep, and practise aloud with written self-reviews.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Loop classified from at least two signals.</li>
+<li>Study time weighted towards the heaviest round.</li>
+<li>Every box you draw defended two layers down.</li>
+<li>Numbers in every answer.</li>
+<li>Self-review after every practice prompt.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Dean, L. Barroso, "The tail at scale", <em>Communications of the ACM</em> 56(2), 2013: the single best short paper for systems rounds.</li>
+<li><strong>Optional:</strong> A. Xu, <em>System Design Interview</em>, Vol. 1, Chapter 3 (the framework) as a contrast with this course's method.</li>
+<li><strong>Optional:</strong> The engineering blog of a company you're targeting: read two posts about systems they built and note the numbers they cite.</li>
+</ul>
+</section>

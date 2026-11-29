@@ -1,0 +1,105 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> why replicated state machines need consensus, and what FLP impossibility does and doesn't rule out.</li>
+<li><strong>Implement</strong> Raft's RequestVote and AppendEntries receiver rules and the leader's commitment rule exactly as specified.</li>
+<li><strong>Prove</strong> the log matching property and explain the "Figure 8" commitment restriction with a concrete trace.</li>
+<li><strong>Calculate</strong> fault tolerance and commit latency for a cluster, and choose cluster sizes.</li>
+</ul>
+<p><strong>Prerequisites:</strong> replication and quorums (5.1). Read the Raft paper alongside this chapter; the rules here are its Figure 2.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>etcd, Consul, CockroachDB, TiKV, Kafka's KRaft mode and many internal control planes run Raft. When an interviewer asks "how does your metadata service stay consistent when a node dies?", "use Raft" is the start of an answer, not the end: they'll ask what happens to a write the old leader accepted but didn't replicate, why a follower with a longer log can lose an election, or why the leader can't just commit an old-term entry once a majority has it. Getting these wrong in production loses acknowledged data; getting them right in an interview is one of the clearest signals of systems depth.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Replicated state machines.</strong> If every replica applies the same deterministic commands in the same order, they stay identical. Consensus is the problem of agreeing on that order despite crashes and message loss. <strong>FLP</strong> (Fischer, Lynch &amp; Paterson, 1985): in a fully asynchronous network, no deterministic protocol can guarantee consensus terminates if even one process may crash. Practical protocols keep <em>safety</em> (never disagree) unconditionally and rely on timeouts for <em>liveness</em> (eventually decide) when the network behaves reasonably.</p>
+<p><strong>Terms.</strong> Time is divided into numbered terms, each with at most one leader. Every message carries the sender's term; a server that sees a higher term adopts it and becomes a follower; messages with a lower term are rejected. Terms act as a logical clock that exposes stale leaders.</p>
+<p><strong>Election.</strong> A follower that hears nothing for a randomised timeout (e.g. 150–300 ms) increments its term, votes for itself and sends RequestVote. A server grants at most one vote per term, and only to a candidate whose log is <em>at least as up-to-date</em> as its own: the candidate's last term is higher, or the last terms are equal and the candidate's log is at least as long. A candidate with votes from a majority becomes leader. The up-to-date check is what makes elected leaders contain every committed entry (Leader Completeness), since a committed entry is on a majority and any winning candidate needed a vote from someone in that majority.</p>
+<p><strong>Log replication.</strong> The leader appends client commands to its log and sends AppendEntries with the index and term of the entry just before the new ones (<code>prevLogIndex</code>, <code>prevLogTerm</code>). The follower's receiver rules:</p>
+<ol>
+<li>If the leader's term &lt; currentTerm, reject.</li>
+<li>If the log has no entry at <code>prevLogIndex</code> with term <code>prevLogTerm</code>, reject (the leader will retry with an earlier index).</li>
+<li>For each new entry: if an existing entry at that index has a different term, delete it and everything after it; then append any entries not already present. Entries that already match are kept, even beyond the RPC's last entry (an old, delayed RPC must not truncate newer entries).</li>
+<li>If <code>leaderCommit</code> &gt; commitIndex, set commitIndex = min(leaderCommit, index of the last new entry).</li>
+</ol>
+<div class="callout key"><b>Log matching property</b>If two logs contain an entry with the same index and term, the logs are identical in all entries up to that index. Proof by induction: a leader creates at most one entry per index in a term, and rule 2 means a follower accepts an entry only if it already agrees on the previous one.</div>
+<p><strong>Commitment.</strong> The leader tracks <code>matchIndex</code> per follower. It may advance commitIndex to $N$ if a majority have <code>matchIndex</code> ≥ $N$ <em>and</em> <code>log[N].term == currentTerm</code>. Entries from earlier terms are committed only indirectly, when a current-term entry after them is committed. Without the term condition, an entry stored on a majority can still be overwritten (the paper's Figure 8): an entry created in term 2 ends up on a majority of servers while their leader is in term 4. If that leader crashes before a term-4 entry is committed, a server whose index 2 holds a term-3 entry can still win an election (its last term, 3, beats 2) and overwrite the term-2 entry everywhere. Counting replicas of an old-term entry would have declared it committed.</p>
+<p><strong>Cluster sizing.</strong> $2f+1$ servers tolerate $f$ crashes. A commit costs one round trip from the leader to a majority, plus a disk write (fsync) on each. Even cluster sizes add cost without adding tolerance: 4 servers tolerate 1 failure, like 3.</p>
+<p><strong>Reads.</strong> A leader that serves reads from its own state could be deposed without knowing. Linearisable reads need either a round of heartbeats confirming leadership (ReadIndex) or a time-based lease that assumes bounded clock drift.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Worked example 1: a vote</h3>
+<p>Server S: currentTerm 4, votedFor none, log terms [1, 1, 3] (last index 3, last term 3). Candidate C sends RequestVote(term 5, lastLogIndex 4, lastLogTerm 2). S adopts term 5 (it's higher) and clears its vote, then checks up-to-dateness: C's last term 2 &lt; S's last term 3, so C is <em>less</em> up-to-date even though its log is longer. Vote refused; S ends in term 5 having voted for nobody.</p>
+<h3>Worked example 2: AppendEntries with a conflict</h3>
+<p>Follower log terms [1, 1, 2, 2, 2] (indices 1–5), commitIndex 2. Leader (term 3) sends prevLogIndex 2, prevLogTerm 1, entries with terms [3, 3], leaderCommit 4.</p>
+<ul>
+<li>Rule 2: index 2 has term 1 = prevLogTerm: consistent.</li>
+<li>Rule 3: index 3 holds term 2, new entry term 3: conflict. Delete indices 3–5, append [3, 3]. Log: [1, 1, 3, 3].</li>
+<li>Rule 4: commitIndex = min(4, 2 + 2) = 4.</li>
+</ul>
+<p>If the same RPC arrives again (duplicated by the network), rule 3 finds indices 3 and 4 already match and changes nothing. If an <em>older</em> RPC with entries [3] at prevLogIndex 2 arrives after the follower has [1, 1, 3, 3, 3], index 3 matches, nothing is truncated, and the log keeps its five entries.</p>
+<h3>Worked example 3: the commitment rule</h3>
+<p>Five servers. Leader in term 4 has log terms [1, 2, 2, 4] and matchIndex for the four followers [4, 2, 2, 1] (its own is 4). For $N=4$: servers with matchIndex ≥ 4 are the leader and one follower: 2 of 5, no majority. For $N=3$: leader plus the follower at 4: still 2. For $N=2$: leader plus followers at 4, 2, 2: 4 of 5, a majority, but log[2].term = 2 ≠ 4, so it may not be committed directly. commitIndex stays put until index 4 (term 4) reaches a majority, at which point indices 1–4 commit together.</p>
+<h3>Procedure: talking through a Raft scenario</h3>
+<ol>
+<li>Write each server's (term, votedFor, log terms, commitIndex).</li>
+<li>Apply the term rule to each message first: reject stale terms, adopt higher ones.</li>
+<li>Then apply the specific RPC's rules in order.</li>
+<li>For commitment, check both the majority and the current-term condition.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Comparing log length before last term.</strong> A longer log from an older term is <em>less</em> up-to-date. Symptom: a stale server becomes leader and overwrites committed entries.</li>
+<li><strong>Truncating on every AppendEntries.</strong> Deleting everything after <code>prevLogIndex</code> unconditionally lets a delayed RPC erase newer entries. Only delete on a real conflict.</li>
+<li><strong>Committing old-term entries by counting.</strong> The Figure 8 bug. Only count replicas for entries of the current term.</li>
+<li><strong>Forgetting to persist.</strong> currentTerm, votedFor and the log must be on stable storage before replying; otherwise a restarted server can vote twice in a term.</li>
+<li><strong>Leader-local reads.</strong> Serving reads without confirming leadership returns stale data after a partition heals. Use ReadIndex or leases, and state the clock assumption for leases.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: Project A, the Raft core</h2>
+<p><strong>Brief.</strong> Implement the three rules that carry Raft's safety, as pure functions to a written specification: a follower's RequestVote handler, a follower's AppendEntries handler, and the leader's commitment rule. They're judged only on inputs and expected outputs, from traces that include stale terms, duplicate and reordered RPCs, and Figure 8 situations.</p>
+<p><strong>Constraints.</strong> Logs are given as lists of entry terms (index 1 is the first element). Follow the paper's Figure 2 exactly.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden traces pass in Python or C++.</td></tr>
+<tr><td>Explanation</td><td>For each rule, you can name the safety property it protects (election safety, log matching, leader completeness).</td></tr>
+<tr><td>Figure 8</td><td>You can reproduce the Figure 8 scenario from memory and say which line of your commit function prevents it.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Consensus orders commands for replicated state machines; safety always, liveness under timeouts (FLP). Terms expose stale leaders: adopt higher, reject lower. Votes: one per term, only to candidates at least as up-to-date (last term first, then length). AppendEntries: check the previous entry, delete only on conflict, append the rest, commit up to min(leaderCommit, last new index). Leader commits index $N$ only if a majority have it and it's from the current term. $2f+1$ servers tolerate $f$ failures; a commit is one majority round trip plus fsyncs.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Term rule first on every message.</li>
+<li>Up-to-date: compare last terms, then lengths.</li>
+<li>Truncate only on conflict.</li>
+<li>Commit only current-term entries by counting.</li>
+<li>Persist term, vote and log before replying.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> D. Ongaro, J. Ousterhout, "In search of an understandable consensus algorithm", <em>USENIX ATC</em> 2014 (Figure 2 is the specification for this chapter's project).</li>
+<li><strong>Required:</strong> M. Fischer, N. Lynch, M. Paterson, "Impossibility of distributed consensus with one faulty process", <em>Journal of the ACM</em> 32(2), 1985 (read the introduction and the main theorem).</li>
+<li><strong>Optional:</strong> D. Ongaro, <em>Consensus: Bridging Theory and Practice</em>, PhD thesis, Stanford, 2014 (membership changes, ReadIndex, leases).</li>
+<li><strong>Optional:</strong> L. Lamport, "Paxos made simple", <em>ACM SIGACT News</em> 32(4), 2001, for comparison.</li>
+</ul>
+</section>

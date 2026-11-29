@@ -1,0 +1,53 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Write A completes at t = 10 ms. Read B on another client starts at t = 12 ms and returns the old value. Which models does this history violate?",
+   "options": ["Linearisability only; it can still be sequentially consistent", "Sequential consistency only", "Both linearisability and sequential consistency", "Neither"],
+   "answer": 0,
+   "explanation": "Linearisability respects real time across clients: B started after A finished, so B must see A. Sequential consistency only needs a single order consistent with each client's own program order, and 'B's read, then A's write' is one."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "N = 5 replicas. Which (W, R) settings guarantee every read quorum overlaps every write quorum while tolerating two unavailable replicas for both reads and writes?",
+   "options": ["W = 3, R = 3", "W = 2, R = 3", "W = 4, R = 2", "W = 5, R = 1"],
+   "answer": 0,
+   "explanation": "Overlap needs W + R > 5. Tolerating two failures needs N − W ≥ 2 and N − R ≥ 2, so W ≤ 3 and R ≤ 3. Only W = R = 3 satisfies all three. (2, 3) doesn't overlap; (4, 2) tolerates only one write failure; (5, 1) tolerates none."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which statement of CAP is correct?",
+   "options": ["During a network partition, a system can't be both linearisable and available to every non-failed node", "A system can have at most two of consistency, availability and partition tolerance at all times", "Distributed databases must give up consistency", "CAP explains why replication adds latency"],
+   "answer": 0,
+   "explanation": "Gilbert and Lynch's theorem is about behaviour during partitions. 'Pick two' wrongly treats partitions as optional. The everyday latency cost of consistency is PACELC's 'else' branch, not CAP."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Users read from asynchronous followers. A user posts a comment and immediately reloads; the comment is missing. Which fix is cheapest and targeted?",
+   "options": ["Track the write's log position in the session; serve that user's reads only from replicas that have applied it, else from the leader", "Make all followers synchronous", "Send every read to the leader", "Increase replication bandwidth"],
+   "answer": 0,
+   "explanation": "This is a read-your-writes violation for one user. A version token fixes it for exactly the users who just wrote, without paying synchronous replication on every write or sending all reads to the leader."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Single-leader, asynchronous replication. The leader crashes and a follower that was 2 seconds behind is promoted. What happens to writes the old leader acknowledged in those 2 seconds?",
+   "options": ["They're lost unless recovered from the old leader's log later; clients were told they succeeded", "They're replayed automatically from clients", "Quorums prevent this", "They're merged when the old leader returns, always safely"],
+   "answer": 0,
+   "explanation": "Asynchronous replication acknowledges before followers have the write, so promotion loses the tail. If the old leader comes back with those writes, they conflict with the new leader's history and are usually discarded. Semi-synchronous replication (at least one sync follower) closes the gap."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Two regions accept writes to the same shopping cart during a partition. One removes item X, the other adds item Y. With last-writer-wins on wall-clock timestamps, what can go wrong?",
+   "options": ["One region's change is silently discarded, and clock skew can let the older change win", "Nothing; timestamps order writes correctly", "Both changes are kept", "The cart becomes unreadable"],
+   "answer": 0,
+   "explanation": "LWW keeps one whole version and drops the other, so either the removal or the addition vanishes. Skewed clocks make it worse. Carts need a merge (for example an observed-remove set) that keeps both intentions."
+  }
+ ]
+}
