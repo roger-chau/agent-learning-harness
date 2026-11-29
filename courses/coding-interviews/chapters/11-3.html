@@ -1,0 +1,109 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> lazy iterators over nested and multiple sources with an explicit stack, using memory proportional to depth rather than size.</li>
+<li><strong>State</strong> the iterator contract (<code>has_next</code> is idempotent and side-effect free to the caller; <code>next</code> is only called when <code>has_next</code> is true) and implement it with a "normalise on demand" invariant.</li>
+<li><strong>Answer</strong> queries over a stream with bounded memory: sliding time windows and suffix matching.</li>
+<li><strong>Evaluate</strong> eager versus lazy designs by memory, latency and failure behaviour.</li>
+</ul>
+<p><strong>Prerequisites:</strong> stacks (2.1), deques (10.1), tries (3.4), and 11.1's invariant-first design habit.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Production code rarely has the whole input in memory: log lines arrive continuously, database cursors page through billions of rows, and a sensor stream never ends. Interviewers test this with iterator and stream questions because the eager answer ("flatten everything into a list first") is short, works on the sample, and is wrong for the real constraint: it uses $O(n)$ memory, blocks until the whole input is read, and can't handle infinite streams. A lazy design does a bounded amount of work per call and keeps only what future answers need.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>The iterator contract.</strong> An iterator has <code>has_next()</code> and <code>next()</code>. Callers may call <code>has_next()</code> any number of times; it must return the same answer until <code>next()</code> is called. The robust way to guarantee that is a <em>normalised state</em> invariant: between calls, the internal state is positioned exactly at the next element to return (or at a sentinel meaning "exhausted"). <code>has_next()</code> establishes the invariant lazily ("advance until you're at an element or done") and is idempotent because, once established, advancing does nothing. <code>next()</code> calls it, takes the element, and steps past it.</p>
+<p><strong>Nested structures with an explicit stack.</strong> To iterate a nested list lazily, keep a stack of (list, position) frames. Normalising means: while the top frame is exhausted, pop it; if the top frame's current item is a list, step past it and push a frame for it; stop when the current item is an integer. Memory is $O(d)$ for nesting depth $d$; each element and each list is pushed and popped once, so the total work is linear and the amortised cost per <code>next</code> is $O(1)$. Empty lists are the classic trap: the iterator must skip arbitrarily deep chains of them inside <code>has_next</code>, not report <code>True</code> and then fail in <code>next</code>.</p>
+<p><strong>Sliding time windows.</strong> "How many events in the last $W$ seconds?" with non-decreasing timestamps: keep a deque of (timestamp, count) buckets; on each call, pop buckets older than $t-W+1$ from the front. Each event enters and leaves once: amortised $O(1)$, memory $O(\text{events in the window})$ or $O(W)$ with one bucket per second.</p>
+<p><strong>Suffix matching on a stream.</strong> "Does the stream so far end with any word from a dictionary?" Store the words <em>reversed</em> in a trie, and keep only the last $L$ characters (the longest word's length). On each new character, walk the trie from the newest character backwards; stop at a word end (yes) or a missing edge (no). Cost per query: $O(L)$, memory $O(\text{dictionary} + L)$ regardless of stream length. The forward alternative (keeping a set of active trie pointers, Aho–Corasick style) is also bounded; the reversed trie is simpler to get right in an interview.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Ask: can the input be infinite, or too big for memory? If yes, eager is disqualified.</li>
+<li>Write the normalised-state invariant in one sentence.</li>
+<li>Implement <code>_advance()</code> to establish it; <code>has_next()</code> calls it; <code>next()</code> calls it, consumes, and moves on.</li>
+<li>Test with empty inputs, deeply nested empties, and repeated <code>has_next()</code> calls.</li>
+</ol>
+<h3>Worked example 1: nested iterator</h3>
+<pre><code>class NestedIterator:
+    def __init__(self, nested):
+        self.stack = [[nested, 0]]           # frames: [list, next index]
+    def _advance(self):                      # invariant: top frame points at an int, or stack empty
+        st = self.stack
+        while st:
+            lst, i = st[-1]
+            if i == len(lst):
+                st.pop(); continue
+            x = lst[i]
+            if isinstance(x, list):
+                st[-1][1] += 1; st.append([x, 0])
+            else:
+                return True
+        return False
+    def has_next(self):
+        return self._advance()
+    def next(self):
+        self._advance()
+        lst, i = self.stack[-1]; self.stack[-1][1] += 1
+        return lst[i]</code></pre>
+<p>Trace on <code>[[], [[]], 1, [2, [3]]]</code>: <code>has_next</code> pushes <code>[]</code>, pops it, pushes <code>[[]]</code>, pushes its inner <code>[]</code>, pops both, reaches 1: True. Calling <code>has_next</code> again does nothing new (already at 1). <code>next</code> → 1. Then 2, then 3, then <code>has_next</code> pops every exhausted frame: False. Peak stack depth 3.</p>
+<h3>Worked example 2: hits in the last 300 seconds</h3>
+<p>Hits at 1, 2, 3, then <code>get_hits(4)</code> → 3; hit at 300; <code>get_hits(300)</code> → 4; <code>get_hits(301)</code>: the window is $[2, 301]$, so the hit at 1 expires → 3. Buckets: deque of [timestamp, count]; hits with the same timestamp increment the last bucket.</p>
+<h3>Worked example 3: stream checker</h3>
+<p>Words {cd, f, kl}. Reversed trie: d→c, f, l→k. Stream a, b, c: no suffix matches. d: walk d → c (word end): True. e: walk e: no edge: False. f: f is a word end: True. Only the last 2 characters ever matter, so the buffer holds at most 2.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Eager flattening.</strong> Correct on samples, $O(n)$ memory, and recursive flattening hits Python's recursion limit on deep nesting. If asked "what if it's huge or infinite?", you need the lazy design.</li>
+<li><strong><code>has_next</code> that lies.</strong> Returning <code>True</code> because the stack is non-empty, when everything left is empty lists. Symptom: <code>next()</code> crashes on inputs like <code>[[[]]]</code>. Fix: normalise inside <code>has_next</code>.</li>
+<li><strong><code>has_next</code> with side effects the caller can see.</strong> Advancing past an element inside <code>has_next</code> (rather than just up to it) skips elements when the caller calls it twice. Test: call it three times in a row.</li>
+<li><strong>Window boundaries.</strong> "The past 300 seconds" at time $t$ is usually $[t-299, t]$. Write the boundary down and test the hit exactly 300 seconds old.</li>
+<li><strong>Unbounded buffers.</strong> A stream checker that keeps the whole stream answers correctly and runs out of memory. Keep only the longest word's length.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a log-processing toolkit</h2>
+<p><strong>Brief.</strong> An observability team wants three components: a lazy iterator over nested batch payloads, a rate monitor answering "requests in the last 5 minutes" on every request, and an alert that fires when the live stream of event codes ends with any of a set of known bad sequences.</p>
+<p><strong>Constraints.</strong> Memory bounded by nesting depth, window size and the longest pattern respectively. Amortised $O(1)$ per iterator call and per hit.</p>
+<p><strong>Deliverables.</strong> The three class problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>Hidden tests pass, including chains of empty lists, repeated <code>has_next</code> calls and window boundaries.</td></tr>
+<tr><td>Laziness</td><td>No component stores more than its bound; you can name each bound.</td></tr>
+<tr><td>Contract</td><td>You can state the normalised-state invariant for the iterator and show why <code>has_next</code> is idempotent.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Iterators: keep the state normalised at the next element; <code>has_next</code> establishes it lazily and is idempotent; <code>next</code> establishes, consumes, steps. Nested data: an explicit stack of (list, index) frames, memory $O(\text{depth})$, amortised $O(1)$. Time windows: a deque of timestamp buckets, expire from the front. Suffix queries on a stream: a trie of reversed words plus a buffer of the last $L$ characters. Ask about infinite or huge inputs: that's the question behind the question.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Lazy by default; state the memory bound.</li>
+<li>Normalise in <code>has_next</code>; call it from <code>next</code>.</li>
+<li>Tests: empty, nested empties, repeated <code>has_next</code>, exact window boundary.</li>
+<li>Bound buffers by the longest thing you need to look back over.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Python documentation, "Iterator Types" and the <code>itertools</code> module (<code>chain.from_iterable</code>, <code>islice</code>).</li>
+<li><strong>Required:</strong> A. Aho, M. Corasick, "Efficient string matching: an aid to bibliographic search", <em>Communications of the ACM</em> 18(6), 1975 (the forward alternative to a reversed trie).</li>
+<li><strong>Optional:</strong> M. Datar, A. Gionis, P. Indyk, R. Motwani, "Maintaining stream statistics over sliding windows", <em>SIAM Journal on Computing</em> 31(6), 2002 (when even a window of events is too much memory).</li>
+<li><strong>Practice:</strong> LeetCode 341 (Flatten Nested List Iterator), 284 (Peeking Iterator), 362 (Design Hit Counter), 1032 (Stream of Characters), 281 (Zigzag Iterator), 359 (Logger Rate Limiter).</li>
+</ul>
+</section>

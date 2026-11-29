@@ -1,0 +1,117 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Turn</strong> an API specification into invariants and per-operation complexity targets before writing code.</li>
+<li><strong>Build</strong> an O(1) LRU cache and an O(1) LFU cache from hash maps and linked lists, and explain every pointer update.</li>
+<li><strong>Design</strong> versioned structures (time-based stores, snapshot arrays) with append-only histories and binary search.</li>
+<li><strong>Evaluate</strong> trade-offs a practical interviewer will probe: memory per entry, worst-case vs amortised cost, thread safety.</li>
+</ul>
+<p><strong>Prerequisites:</strong> hash maps (1.1), linked lists (3.1), binary search (2.3), heaps (5.1). Python's <code>OrderedDict</code> and C++'s <code>std::list</code> iterators are useful but you should be able to build them.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Design a data structure" rounds are the closest thing in a coding loop to real work: you're given an interface (method names, arguments, complexity requirements) and you must make every call fast and correct together. Caches, rate limiters, versioned key-value stores and leaderboards are everyday infrastructure. The usual failure isn't the algorithm; it's an invariant broken by one method that another method relies on (the LFU cache's minimum frequency not updated after a removal, an LRU node unlinked but left in the map). Those bugs pass happy-path samples and fail hidden tests that interleave operations.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Spec → invariants → structures.</strong> Write down, for each piece of state, the invariant every method must preserve, then choose structures that make each method's job cheap. Two structures that index the same items must stay consistent: every insertion and deletion updates both.</p>
+<p><strong>LRU (least recently used).</strong> Invariant: a doubly linked list orders keys by last use (most recent at the head), and a hash map sends each key to its list node. <code>get</code>: look up the node, unlink it, relink at the head: $O(1)$, because a doubly linked node can be removed given only a pointer to it. <code>put</code>: update or insert at the head; if over capacity, remove the tail node <em>and</em> its map entry. Sentinel head and tail nodes remove every empty-list special case.</p>
+<p><strong>LFU (least frequently used, ties by least recent).</strong> Invariant: keys are grouped into buckets by use count; each bucket is an LRU-ordered list; a variable <code>minf</code> holds the smallest non-empty count. Touching a key moves it from bucket $f$ to the head of bucket $f+1$; if bucket $f$ becomes empty and $f$ was <code>minf</code>, then <code>minf</code> becomes $f+1$ (the key just moved there, so it's non-empty). Inserting a new key sets <code>minf = 1</code>. Eviction takes the tail of bucket <code>minf</code>. Every operation is $O(1)$ (Shah, Mitra &amp; Matani, 2010). Why <code>minf</code> never needs a search: it only ever increases by exactly one (on a touch) or resets to 1 (on an insert).</p>
+<p><strong>Versioned values.</strong> A time-based store keeps, per key, the history of <code>(timestamp, value)</code> pairs in increasing timestamp order. Queries "value at time $t$" binary-search for the last timestamp $\le t$: $O(\log h)$ for a history of length $h$. When writes arrive in timestamp order, appending keeps histories sorted for free. A <strong>snapshot array</strong> is the same idea per index: <code>set</code> records <code>(current_snap, value)</code>, overwriting if the last record has the same snap id; <code>snap</code> just increments a counter ($O(1)$, no copying); <code>get(i, s)</code> binary-searches index $i$'s history for the last snap id $\le s$. Memory is proportional to the number of writes, not snapshots × length.</p>
+<p><strong>Amortised versus worst case.</strong> A Python <code>dict</code> or <code>list.append</code> is amortised $O(1)$ with occasional resizes. If the interviewer asks about latency guarantees (trading systems, real-time), say so and mention pre-sizing or structures with worst-case bounds.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Restate the API and each method's complexity target. Ask about capacity 0, duplicate keys, and what "use" means (does <code>put</code> on an existing key count as a use?).</li>
+<li>Write the invariants in a comment block. Pick one structure per invariant.</li>
+<li>Implement helpers that preserve invariants (<code>_unlink</code>, <code>_push_front</code>, <code>_touch</code>) and build methods only from them.</li>
+<li>Test interleavings: re-put an existing key, get after eviction, capacity 1, many ties.</li>
+</ol>
+<h3>Worked example 1: LRU, with sentinels</h3>
+<pre><code>class Node:
+    __slots__ = ("k", "v", "prev", "next")
+    def __init__(self, k=0, v=0): self.k, self.v, self.prev, self.next = k, v, None, None
+
+class LRUCache:
+    def __init__(self, capacity):
+        self.cap = capacity; self.map = {}
+        self.head, self.tail = Node(), Node()             # sentinels
+        self.head.next, self.tail.prev = self.tail, self.head
+    def _unlink(self, n):
+        n.prev.next, n.next.prev = n.next, n.prev
+    def _push_front(self, n):
+        n.prev, n.next = self.head, self.head.next
+        self.head.next.prev = n; self.head.next = n
+    def get(self, key):
+        n = self.map.get(key)
+        if n is None: return -1
+        self._unlink(n); self._push_front(n)
+        return n.v
+    def put(self, key, value):
+        n = self.map.get(key)
+        if n is not None:
+            n.v = value; self._unlink(n); self._push_front(n); return
+        if self.cap == 0: return
+        if len(self.map) == self.cap:
+            lru = self.tail.prev; self._unlink(lru); del self.map[lru.k]
+        n = Node(key, value); self.map[key] = n; self._push_front(n)</code></pre>
+<p>Trace with capacity 2: put(1,1), put(2,2) → list [2,1]. get(1) → 1, list [1,2]. put(3,3) evicts the tail, 2 → [3,1]. get(2) → −1. put(4,4) evicts 1 → [4,3]. get(1) → −1, get(3) → 3, get(4) → 4.</p>
+<h3>Worked example 2: LFU's minimum frequency</h3>
+<p>Capacity 2. put(1,1), put(2,2): both count 1, bucket 1 = [2,1], minf = 1. get(1): 1 moves to bucket 2; bucket 1 = [2] is non-empty, minf stays 1. put(3,3): evict the LRU of bucket minf=1, which is key 2; insert 3 at count 1; minf = 1. get(2) → −1. get(3): 3 moves to bucket 2 = [3,1]; bucket 1 is now empty and was minf, so minf = 2. put(4,4): evict tail of bucket 2: key 1 (3 was used more recently). Keys {3, 4}.</p>
+<h3>Worked example 3: snapshot array</h3>
+<p>Length 3. set(0, 5) records index 0: [(0, 5)]. snap() → 0 (counter becomes 1). set(0, 6) records [(0,5), (1,6)]. get(0, 0): last record with snap ≤ 0 is (0,5) → 5. get(1, 0): no records → 0. Ten thousand snaps with no writes cost ten thousand counter increments and no memory.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Two structures out of sync.</strong> Evicting from the list but not deleting from the map (or the reverse). Symptom: <code>get</code> returns evicted values, or the size check is wrong. Fix: every removal goes through one helper that does both.</li>
+<li><strong>Updating an existing key as an insert.</strong> <code>put</code> on an existing key must not evict anything; it updates the value and counts as a use. Symptom: wrong evictions at full capacity.</li>
+<li><strong>LFU's <code>minf</code> after a touch.</strong> Forgetting to advance <code>minf</code> when its bucket empties leaves eviction pointing at an empty bucket. Symptom: crashes or evicting the wrong key after a get.</li>
+<li><strong>Capacity zero.</strong> Every <code>put</code> must be a no-op and every <code>get</code> must return −1. Many implementations insert and then evict themselves, or divide by the capacity.</li>
+<li><strong>Snapshot arrays that copy.</strong> Copying the array on every <code>snap()</code> is $O(n)$ per snap and $O(n \cdot \text{snaps})$ memory. Symptom: memory limit exceeded. Store histories per index instead.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a caching layer</h2>
+<p><strong>Brief.</strong> You're building the cache tier for a configuration service: an LRU cache for hot reads, an LFU variant for skewed workloads, a time-travel store for audit queries ("what was this flag at 14:02?"), and versioned arrays for feature rollouts.</p>
+<p><strong>Constraints.</strong> LRU and LFU in O(1) per operation; time-travel and snapshot gets in O(log h). No copying on snapshot.</p>
+<p><strong>Deliverables.</strong> The four class problems below (Python).</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including capacity 1, capacity 0 where allowed, and heavy interleaving.</td></tr>
+<tr><td>Invariants</td><td>Your code has an invariant comment for each structure, and every method only calls invariant-preserving helpers.</td></tr>
+<tr><td>Discussion</td><td>You can explain how you'd make the LRU cache thread-safe and what lock contention would cost.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Start from the API and write the invariants. LRU: hash map to nodes of a doubly linked list ordered by recency, sentinels at both ends, evict at the tail, O(1). LFU: buckets of LRU lists keyed by count plus <code>minf</code>; a touch moves a key up one bucket and bumps <code>minf</code> only if its bucket empties; an insert resets <code>minf</code> to 1; evict the tail of bucket <code>minf</code>. Versioned data: append-only histories per key or index, binary search on time or snap id; snapshots are a counter. Route every mutation through helpers that keep all structures consistent.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Clarify: what counts as a use, capacity 0, duplicate keys, tie-breaking.</li>
+<li>One invariant per structure, written down.</li>
+<li>Helpers for link, unlink, touch, evict.</li>
+<li>Tests: re-put existing key, capacity 1, evict then get, many ties.</li>
+<li>Be ready for "make it thread-safe" and "what's the memory per entry?".</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> K. Shah, A. Mitra, D. Matani, "An O(1) algorithm for implementing the LFU cache eviction scheme", 2010.</li>
+<li><strong>Required:</strong> Python documentation, <code>collections.OrderedDict</code> (<code>move_to_end</code>, <code>popitem(last=False)</code>), and <code>bisect</code>.</li>
+<li><strong>Optional:</strong> N. Megiddo, D. Modha, "ARC: a self-tuning, low overhead replacement cache", <em>FAST</em> 2003, for what production caches do beyond LRU.</li>
+<li><strong>Practice:</strong> LeetCode 146 (LRU Cache), 460 (LFU Cache), 981 (Time Based Key-Value Store), 1146 (Snapshot Array), 432 (All O`one Data Structure), 716 (Max Stack).</li>
+</ul>
+</section>

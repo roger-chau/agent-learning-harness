@@ -152,6 +152,7 @@ def get_item(slug: str, item_id: str):
         "writeup_text": progress.writeup(slug, item_id),
         "exam": _exam_info(slug, item_id) if it["type"] == "exam" else None,
         "coding": [content.public_coding(content.coding(slug, c)) for c in it.get("coding", []) if content.coding(slug, c)],
+        "coding_pass": it.get("coding_pass", 0.7),
     }
 
 

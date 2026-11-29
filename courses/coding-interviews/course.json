@@ -1937,36 +1937,45 @@
      "id": "11-1",
      "title": "Design a data structure",
      "summary": "LRU, LFU, time-based stores and snapshot arrays: the API is the spec.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "invariants across methods"
       ],
       [
        "First principles",
-       "the theory"
+       "LRU, LFU, versioned values"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "out-of-sync structures, capacity 0"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a caching layer"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Shah et al. 2010"
       ]
+     ],
+     "coding": [
+      "lru-cache",
+      "lfu-cache",
+      "time-map",
+      "snapshot-array"
      ]
     },
     {
@@ -1974,73 +1983,91 @@
      "id": "11-2",
      "title": "Build to a spec: an in-memory database",
      "summary": "A key-value store with nested transactions, judged on inputs and expected outputs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the practical round"
       ],
       [
        "First principles",
-       "the theory"
+       "the spec, undo logs, derived state"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked transcripts"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "drifting counts, boundaries"
       ],
       [
        "Lab",
-       "build it yourself"
+       "Project C: the record store"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "DDIA Ch. 7"
       ]
-     ]
+     ],
+     "coding": [
+      "kvdb-level-1",
+      "kvdb-level-2",
+      "kvdb-level-3",
+      "kvdb-level-4"
+     ],
+     "coding_pass": 0.5
     },
     {
      "type": "chapter",
      "id": "11-3",
      "title": "Iterators and streaming APIs",
      "summary": "Lazy iteration, merging streams and windowed state with bounded memory.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "inputs that don't fit"
       ],
       [
        "First principles",
-       "the theory"
+       "the contract, stacks, windows, suffixes"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "eager, lying has_next, boundaries"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a log-processing toolkit"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Aho–Corasick 1975"
       ]
+     ],
+     "coding": [
+      "nested-iterator",
+      "hit-counter",
+      "stream-checker"
      ]
     },
     {
@@ -2048,44 +2075,52 @@
      "id": "11-4",
      "title": "Code review and debugging rounds",
      "summary": "Read unfamiliar code, find the bug from symptoms, and fix it without breaking anything else.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "method over guessing"
       ],
       [
        "First principles",
-       "the theory"
+       "infection chains, bug families, review order"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "symptom patches, many edits"
       ],
       [
        "Lab",
-       "build it yourself"
+       "four bug reports"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Zeller, delta debugging"
       ]
+     ],
+     "coding": [
+      "fix-lower-bound",
+      "fix-merge-intervals",
+      "fix-dijkstra",
+      "fix-sliding-window"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p11-checkpoint",
      "title": "Part 11 checkpoint",
-     "summary": "Practical rounds: specs, invariants and debugging discipline.",
-     "status": "planned"
+     "summary": "Practical rounds: specs, invariants and debugging discipline."
     }
    ]
   },
@@ -2100,7 +2135,16 @@
      "id": "oa-3",
      "title": "Mock online assessment 3: hard",
      "summary": "90 minutes, three hard unseen problems from Parts 9–11, partial credit per hidden test.",
-     "status": "planned"
+     "blocks": [
+      [
+       "What this is",
+       "Parts 9–11, three problems"
+      ],
+      [
+       "How to run a hard assessment",
+       "triage, brute force, constraints"
+      ]
+     ]
     },
     {
      "type": "chapter",
