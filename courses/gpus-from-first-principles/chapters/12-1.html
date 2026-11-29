@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Describe</strong> how an SM issues instructions: sub-partitions, one warp instruction per scheduler per cycle, and what makes a warp eligible.</li>
+<li><strong>Explain</strong> how fixed-latency dependences are handled by compiler-encoded stalls and variable-latency ones by scoreboards (dependency barriers).</li>
+<li><strong>Simulate</strong> a scheduler cycle by cycle under round-robin and greedy-then-oldest policies, and count idle issue slots.</li>
+<li><strong>Calculate</strong> the warps and instruction-level parallelism needed to hide a given latency.</li>
+</ul>
+<p><strong>Prerequisites:</strong> warps and lockstep execution (1.3), hiding latency with threads (0.3), occupancy (2.6), and reading SASS (6.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Increase occupancy" and "add ILP" are both advice about one mechanism: the warp scheduler, which each cycle looks for a warp whose next instruction can issue. When none can, the issue slot is wasted, and the profiler reports stalls by reason. Knowing how eligibility is decided, and what the compiler encodes into each instruction, turns stall reasons into concrete fixes, and is the level of understanding expected from people who write kernels for a living, design compilers' instruction schedulers (6.4), or build GPU simulators.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Sub-partitions and issue</h3>
+<p>Since Volta, an SM is split into four processing blocks (sub-partitions). Each has its own warp scheduler, a slice of the register file, execution units and a share of the SM's resident warps; it issues at most one warp instruction per cycle. A warp is <strong>eligible</strong> in a cycle when its next instruction has been fetched and decoded, its operands will be ready, the execution unit it needs can accept it, and it isn't waiting at a barrier. Among eligible warps the scheduler picks one by its policy; if none is eligible, the slot is lost.</p>
+<h3>Two kinds of latency</h3>
+<ul>
+<li><strong>Fixed latency</strong> (integer and floating-point arithmetic, on the order of 4–6 cycles for an FFMA on recent architectures): the compiler knows the latency and encodes, in each instruction's control bits, how many cycles the warp must stall before its next instruction. No hardware checking is needed.</li>
+<li><strong>Variable latency</strong> (memory loads, shared memory, special functions, tensor-core operations): the instruction sets one of a small number of per-warp <strong>dependency barriers</strong> (scoreboard entries); a later instruction that needs the result waits on that barrier, which clears when the value arrives.</li>
+</ul>
+<p>The control bits also carry a <em>yield</em> hint and register <em>reuse</em> flags that keep an operand in a small cache to avoid register-bank conflicts. Microbenchmark studies (Jia et al.) decoded these fields; the compiler's instruction scheduler (6.4) sets them.</p>
+<h3>Scheduling policies</h3>
+<ul>
+<li><strong>Loose round robin</strong> gives each eligible warp a turn in order. Warps progress at the same rate, so they tend to reach long-latency loads together and stall together.</li>
+<li><strong>Greedy then oldest</strong> keeps issuing from one warp until it stalls, then switches to the oldest eligible warp. Warps become staggered, so some compute while others wait, and each warp's working set stays in cache longer (Rogers et al., 2012).</li>
+<li><strong>Two-level</strong> schedulers keep a small active set and swap warps in and out on long stalls (Narasiman et al., 2011).</li>
+</ul>
+<h3>How much parallelism hides a latency</h3>
+<p>Little's law for issue: to keep one scheduler busy every cycle while each warp waits $L$ cycles between dependent instructions, it needs $L$ instructions in flight. With $W$ warps each offering $I$ independent instructions per dependence (instruction-level parallelism), the scheduler is saturated when $W \cdot I \ge L$. A dependent FFMA chain ($L \approx 4$) needs about 4 warps per scheduler; a chain through 400-cycle loads needs 400 instructions in flight, which is why memory latency is hidden with both many warps and many independent loads per thread.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: four warps, one load, three FMAs</h3>
+<p>Program: a load (20 cycles) followed by three dependent FMAs (4 cycles each). With round robin, warps 0–3 issue their loads at cycles 0–3, then nothing is eligible until cycle 20, when warp 0's load returns; the FMAs then interleave four ways, each warp's next FMA ready exactly when its turn comes. The last result is ready at cycle 35, with 16 idle cycles (4–19). Greedy-then-oldest gives the same answer here, because no warp can run ahead. The judged problem <em>warp-sched</em> below simulates both policies on arbitrary programs.</p>
+<h3>Worked example 2: in-order issue and ILP</h3>
+<p>Two warps run: load r1, load r2 (20 cycles each), add r3 = r1 + r2, load r4, add r5 = r3 + r4. The third load doesn't depend on the first add, but issue is in order, so it can't pass the stalled add: each warp issues it only after the add, and its 20 cycles are exposed. The last result is ready at cycle 48, with 35 idle cycles. Hoisting the third load above the add, as a compiler's instruction scheduler would, puts three loads in flight per warp: the last result is ready at cycle 32, with 19 idle cycles. More independent loads per thread is often cheaper than more warps, since it costs registers rather than occupancy.</p>
+<h3>Worked example 3: reading stall reasons</h3>
+<p>Nsight Compute reports, per issue slot, why warps weren't eligible: <em>long scoreboard</em> (waiting on a variable-latency result such as a global load), <em>short scoreboard</em> (shared memory or special functions), <em>wait</em> (a fixed-latency stall the compiler encoded), <em>math pipe throttle</em> (the execution unit is busy), <em>barrier</em> (<code>__syncthreads</code>), <em>no instruction</em> (instruction-cache misses or branch targets). Long scoreboard dominating means memory latency isn't hidden: add warps or independent loads, or prefetch into shared memory; wait dominating means dependent arithmetic chains: unroll and interleave independent work.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Maximising occupancy blindly.</strong> More warps hide latency only if they have independent work; registers spent on ILP can beat warps (Volkov, 2.6).</li>
+<li><strong>Ignoring the four sub-partitions.</strong> A block of 32 threads occupies one sub-partition's scheduler; tiny blocks can leave schedulers idle even at nominally high occupancy.</li>
+<li><strong>Dependent chains in unrolled loops.</strong> Unrolling a reduction into one accumulator keeps the chain dependent. Use several accumulators.</li>
+<li><strong>Misreading "wait" stalls as memory problems.</strong> They're compiler-encoded fixed latencies: an instruction-scheduling issue.</li>
+<li><strong>Assuming round robin.</strong> Real schedulers' policies are undocumented and change between architectures; measure rather than assume.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: schedule it</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>warp-sched</em> below. Then, for a program of one 300-cycle load followed by eight dependent 4-cycle FMAs, find the smallest number of warps for which idle issue cycles stop decreasing, under both policies, and explain the result with Little's law.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your experiment shows idle cycles falling as warps are added and the plateau beyond which more warps don't help; you explain that the load latency is hidden only when roughly 300 cycles' worth of other warps' instructions are available, and compare the two policies' finishing times.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Four sub-partitions per SM, each issuing one warp instruction per cycle. A warp is eligible when its operands, execution unit and barriers allow. Fixed latencies are encoded by the compiler as stall counts; variable latencies use per-warp dependency barriers (scoreboards); control bits also carry yield and register-reuse hints. Round robin keeps warps in step (and stalling together); greedy-then-oldest staggers them. Hide latency L with W·I ≥ L instructions in flight. Stall reasons map to causes: long scoreboard → memory latency, wait → dependent arithmetic, throttle → a busy pipe.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Stall reasons read before choosing a fix.</li>
+<li>Warps × ILP compared with the latency to hide.</li>
+<li>Independent accumulators in reductions and dot products.</li>
+<li>Block sizes that occupy all four schedulers.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Z. Jia, M. Maggioni, B. Staiger, D. Scarpazza, "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking", 2018, Chapter 2 (instructions, control information and scheduling).</li>
+<li><strong>Required:</strong> T. Rogers, M. O'Connor, T. Aamodt, "Cache-Conscious Wavefront Scheduling", MICRO 2012.</li>
+<li><strong>Optional:</strong> V. Narasiman et al., "Improving GPU Performance via Large Warps and Two-Level Warp Scheduling", MICRO 2011.</li>
+<li><strong>Optional:</strong> M. Khairy, Z. Shen, T. Aamodt, T. Rogers, "Accel-Sim: An Extensible Simulation Framework for Validated GPU Modeling", ISCA 2020.</li>
+</ul>
+</section>

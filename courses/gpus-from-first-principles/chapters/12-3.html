@@ -1,0 +1,96 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Design</strong> latency microbenchmarks (pointer chases) and throughput microbenchmarks that measure one thing at a time.</li>
+<li><strong>Infer</strong> cache capacities, line sizes and latencies from footprint and stride sweeps.</li>
+<li><strong>Control</strong> the experiment: clocks, warm-up, dead-code elimination, timer overhead and repetition.</li>
+<li><strong>Build</strong> a latency and throughput table for a GPU and use it to predict a kernel's limits.</li>
+</ul>
+<p><strong>Prerequisites:</strong> timing correctly (5.1), the memory pipeline (12.2), warp scheduling (12.1), and the Volta dissection paper (Part 5).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Vendors don't publish most of the numbers performance work depends on: instruction latencies, cache line sizes and associativity, the latency of each memory level, shared-memory bank behaviour under unusual patterns. Microbenchmarks recover them, and the best performance engineers and simulator builders treat them as essential tools, because a model with the wrong latency predicts the wrong bottleneck. They are also easy to get wrong: a benchmark the compiler optimised away, or one that measured clock ramp-up, produces confident nonsense.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Latency: the pointer chase</h3>
+<p>A single thread follows a chain of dependent loads, <code>p = *p</code>, through an array initialised so that each element holds the address of the next at stride $s$ within a footprint $F$. Each load's address depends on the previous load's value, so nothing overlaps and the time per load is the latency of wherever the data lives. Time a long chain with the SM's cycle counter (<code>clock64()</code>) and divide.</p>
+<h3>Reading the curves</h3>
+<ul>
+<li><strong>Footprint sweep</strong> at a stride of one line: the time per load steps up from the L1 latency to the L2 latency when $F$ exceeds the L1 capacity, and to DRAM latency when it exceeds L2. With LRU replacement and a cyclic chase, the steps are sharp, because a cyclic sweep longer than an LRU cache misses on every access.</li>
+<li><strong>Stride sweep</strong> at a footprint larger than a cache: with stride $s$ smaller than the line size $\ell$, only one load in $\ell/s$ misses, so the average sits between two levels; the stride at which it reaches the outer level's latency reveals $\ell$.</li>
+<li><strong>Associativity</strong> shows when footprints just above capacity are arranged to fall in few sets, or when non-LRU replacement makes the transition gradual.</li>
+</ul>
+<h3>Throughput</h3>
+<p>To measure throughput instead of latency, make the work independent: many warps, each with several independent chains, enough that the unit is always busy (Little's law: in-flight work ≥ latency × throughput). Instruction throughput per SM per cycle is then (instructions executed) / (cycles × SMs).</p>
+<h3>Controlling the experiment</h3>
+<ul>
+<li><strong>Clocks:</strong> GPU clocks boost and throttle with temperature and power. Lock them (<code>nvidia-smi --lock-gpu-clocks</code>), or report cycles rather than seconds.</li>
+<li><strong>Warm-up:</strong> the first pass loads caches and TLBs and may include first-launch costs. Discard it.</li>
+<li><strong>Dead code:</strong> the compiler deletes work whose result isn't used. Store a dependent result to memory, conditionally if needed, or check the SASS.</li>
+<li><strong>Timer overhead:</strong> reading the clock takes cycles and can reorder with surrounding instructions. Time long loops and subtract an empty loop's time.</li>
+<li><strong>Repetition:</strong> report the median and spread of many runs, not one.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a modelled sweep</h3>
+<p>A model GPU with a 16 KB L1 of 128-byte lines, a 128 KB L2 of 32-byte lines, and latencies of 30, 200 and 500 cycles. At a stride of 128 bytes: footprints of 4 KB and 16 KB average 30 cycles (both fit in L1); 64 KB averages 200 (L1 thrashes, L2 holds it); 1 MB averages 500. At 256 KB the average is still 200, because a 128-byte stride touches only one 32-byte L2 line in four, so the L2 footprint is a quarter of the array. At a stride of 32 bytes and 64 KB, each 128-byte L1 line is loaded once from L2 and then hit three times: $(200 + 3 \times 30)/4 = 72.5$ cycles. The judged problem <em>pchase-latency</em> below reproduces these curves for any configuration.</p>
+<h3>Worked example 2: the chase kernel</h3>
+<pre><code>__global__ void chase(const unsigned* next, int steps, unsigned* out, long long* cycles) {
+    unsigned p = 0;
+    for (int i = 0; i &lt; steps; i++) p = next[p];        // warm-up pass
+    long long t0 = clock64();
+    for (int i = 0; i &lt; steps; i++) p = next[p];        // timed pass
+    long long t1 = clock64();
+    *out = p;                                            // keeps the loads alive
+    *cycles = (t1 - t0) / steps;
+}</code></pre>
+<p>Launch one thread. Build <code>next</code> on the host with the stride and footprint under test; for randomised chases, permute the order within the footprint so that hardware prefetching (where present) can't help.</p>
+<h3>Worked example 3: from table to prediction</h3>
+<p>A measured table says DRAM latency is 600 cycles at 1.6 GHz (375 ns) and peak bandwidth 2 TB/s: the chip needs 750 KB in flight. A kernel with 8 warps per SM on 108 SMs, each with one outstanding 128-byte load, has 110 KB in flight: about 15% of peak. The table predicted the bottleneck before any profiling.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Measuring the compiler.</strong> A loop whose result is unused disappears. Always consume the result, and read the SASS.</li>
+<li><strong>Measuring the clock governor.</strong> Short runs on unlocked clocks include ramp-up. Lock clocks or report cycles.</li>
+<li><strong>Accidental parallelism.</strong> A "latency" test with independent loads measures throughput. Make each address depend on the previous value.</li>
+<li><strong>TLB effects masquerading as cache levels.</strong> A step at a footprint matching TLB reach rather than a cache size. Vary the page size or the stride across pages to separate them.</li>
+<li><strong>One run.</strong> Variability between runs is information; report distributions.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: model, then measure</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>pchase-latency</em> below. Use it to predict the curves for footprints from 1 KB to 4 MB at strides of 32 and 128 bytes on the model GPU above, then (if you have a GPU) run the chase kernel on real hardware and compare: which features of the real curve does the model capture, and which (gradual transitions, extra steps) does it miss?</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your predicted curves show the steps at 16 KB and at the L2 footprint (which depends on the stride), and the 72.5-cycle plateau at stride 32. On real hardware you identify at least the L1 and L2 transitions, give their footprints, and explain differences from the model with replacement policy, sectoring or TLB effects.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Latency: one thread, dependent loads (<code>p = *p</code>), long chains, cycles per load. Footprint sweeps reveal capacities (sharp steps under LRU), stride sweeps reveal line sizes (averages between levels when s &lt; line). Throughput: many independent chains to saturate the unit. Control clocks, warm up, keep results alive, subtract timer overhead, repeat and report distributions. A latency/throughput table plus Little's law predicts bottlenecks before profiling.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every benchmark measures one quantity, with dependence or independence designed in.</li>
+<li>SASS checked; results consumed.</li>
+<li>Clocks locked or cycles reported; warm-up discarded.</li>
+<li>Medians and spreads over many runs.</li>
+<li>Results recorded in a table you reuse for predictions.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Z. Jia, M. Maggioni, B. Staiger, D. Scarpazza, "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking", 2018, Chapter 3 (memory hierarchy).</li>
+<li><strong>Required:</strong> H. Wong, M. Papadopoulou, M. Sadooghi-Alvandi, A. Moshovos, "Demystifying GPU Microarchitecture through Microbenchmarking", ISPASS 2010.</li>
+<li><strong>Optional:</strong> X. Mei, X. Chu, "Dissecting GPU Memory Hierarchy through Microbenchmarking", <em>IEEE Transactions on Parallel and Distributed Systems</em>, 2017.</li>
+</ul>
+</section>

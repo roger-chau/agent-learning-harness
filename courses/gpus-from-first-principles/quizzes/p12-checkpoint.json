@@ -1,0 +1,74 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Two warps, greedy-then-oldest. Program: write r1 (8 cycles); r2 = f(r1) (4 cycles); r3 = g(r0) (4 cycles). Cycle at which the last result is ready?",
+   "answer": 15,
+   "tolerance": 0,
+   "explanation": "In-order issue: each warp's third instruction waits behind its second, which waits for r1."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Coalesced warp load of 32 × 8-byte values (256 bytes, line-aligned). Sectors requested?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "256 bytes = 8 sectors in 2 lines."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A kernel shows 'wait' as its top stall reason. What's the likely fix?",
+   "options": [
+    "Interleave independent arithmetic (unroll with several accumulators) to break fixed-latency dependence chains",
+    "Add shared memory",
+    "Increase the L1 carve-out",
+    "Use pinned memory"
+   ],
+   "answer": 0,
+   "explanation": "'Wait' stalls are compiler-encoded fixed latencies between dependent instructions."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Little's law: 1 TB/s at 400 ns. Bytes in flight needed, in KB (1 KB = 1000 B)?",
+   "answer": 400,
+   "tolerance": "0.5%",
+   "explanation": "10¹² × 4×10⁻⁷ = 400,000 bytes."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A pointer chase shows a step at 2 MB that doesn't match any documented cache size. One plausible explanation?",
+   "options": [
+    "TLB reach: page-walk latency appears once the footprint spans more pages than the TLB maps",
+    "Shared memory bank conflicts",
+    "Warp divergence",
+    "Instruction-cache misses"
+   ],
+   "answer": 0,
+   "explanation": "Separate it by changing the page size or the stride across pages."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which are true of NVIDIA's L1 data cache on recent GPUs? Select all that apply.",
+   "options": [
+    "Lines are 128 bytes with 32-byte sectors",
+    "Misses fetch only the missing sectors",
+    "Global stores write through to L2",
+    "It shares SRAM with shared memory",
+    "It's separate from the read-only data path since Volta"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Since Volta, the L1 and the texture/read-only path are unified."
+  }
+ ]
+}

@@ -3951,6 +3951,151 @@
      "summary": "Beyond one kernel: memory, launches, many GPUs and numbers."
     }
    ]
+  },
+  {
+   "id": "p12",
+   "n": 12,
+   "title": "Inside the SM",
+   "summary": "The microarchitecture under the programming model: warp schedulers and scoreboards, the sectored L1 and the memory pipeline, and microbenchmarks that measure what the documentation doesn't say.",
+   "hp": "",
+   "pmpp": "Ch 4",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "12-1",
+     "title": "Warp schedulers and the scoreboard",
+     "summary": "Sub-partitions, issue slots, fixed and variable latencies, dependency barriers, and scheduling policies.",
+     "coding": [
+      "warp-sched"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every stall is a lost slot"
+      ],
+      [
+       "First principles",
+       "issue, latencies, policies, Little"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "blind occupancy, chains"
+      ],
+      [
+       "Lab",
+       "schedule it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Jia et al., Rogers et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "12-2",
+     "title": "The memory pipeline",
+     "summary": "Coalescer, sectored L1, shared-memory carve-out, MSHRs, and Little's law for bytes in flight.",
+     "coding": [
+      "l1-sectors"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the profiler speaks in sectors"
+      ],
+      [
+       "First principles",
+       "path of a load, carve-out, Little"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "coalesced ≠ efficient"
+      ],
+      [
+       "Lab",
+       "simulate the L1"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Best Practices, Nsight Compute"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "12-3",
+     "title": "Microbenchmarking the GPU",
+     "summary": "Pointer chases, latency and throughput tables, and how to trust a measurement you designed.",
+     "coding": [
+      "pchase-latency"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the numbers nobody publishes"
+      ],
+      [
+       "First principles",
+       "chases, sweeps, throughput, control"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "dead code, clocks"
+      ],
+      [
+       "Lab",
+       "model, then measure"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Jia et al., Wong et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p12-checkpoint",
+     "title": "Part 12 checkpoint",
+     "summary": "Inside the SM: predict cycles, sectors and latencies."
+    }
+   ]
   }
  ]
 }
