@@ -4241,6 +4241,152 @@
      "summary": "Hopper and Blackwell: layouts, pipelines and formats."
     }
    ]
+  },
+  {
+   "id": "p14",
+   "n": 14,
+   "title": "Inference kernels",
+   "summary": "The kernels that serve large models: split-KV decode attention over paged caches, weight-only quantised GEMV and GEMM, mixture-of-experts routing and grouped GEMMs, and speculative decoding's exact verification.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "14-1",
+     "title": "Decode attention: split-KV, GQA and paged caches",
+     "summary": "KV-cache arithmetic, grouping query heads by KV head, Flash-Decoding's exact log-sum-exp merge, and block tables.",
+     "coding": [
+      "flash-decode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one query, a whole cache"
+      ],
+      [
+       "First principles",
+       "KV bytes, GQA, merge, paging"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "bad merges, overflow"
+      ],
+      [
+       "Lab",
+       "split and merge"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Flash-Decoding, GQA, PagedAttention"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "14-2",
+     "title": "Quantised GEMV and GEMM",
+     "summary": "Group-quantised INT4 weights, the ALU budget per weight, exponent-bias conversion, and where GEMV turns into GEMM.",
+     "coding": [
+      "int4-gemv"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bytes become tokens"
+      ],
+      [
+       "First principles",
+       "formats, ALU budget, bias trick"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "nibbles, signs, zeros"
+      ],
+      [
+       "Lab",
+       "dequantise in the loop"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Marlin, AWQ, GPTQ"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "14-3",
+     "title": "Mixture of experts and speculative decoding",
+     "summary": "Top-k routing with capacity, permute and grouped GEMM, and draft-and-verify decoding that keeps the target's distribution exactly.",
+     "coding": [
+      "moe-route",
+      "spec-decode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "many small GEMMs, a few free rows"
+      ],
+      [
+       "First principles",
+       "routing, grouped GEMM, verification"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "drops, rollback, batch size"
+      ],
+      [
+       "Lab",
+       "route and verify"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Leviathan et al., GShard"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p14-checkpoint",
+     "title": "Part 14 checkpoint",
+     "summary": "Inference kernels: caches, quantised weights, experts and drafts."
+    }
+   ]
   }
  ]
 }

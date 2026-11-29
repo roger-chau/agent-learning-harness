@@ -1,0 +1,92 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "KV-cache bytes per token for a model with 32 layers, 8 KV heads, head dimension 128, stored in BF16?",
+   "answer": 131072,
+   "tolerance": 0,
+   "explanation": "2 (K and V) × 32 × 8 × 128 × 2 bytes."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why is decode attention bandwidth-bound?",
+   "options": [
+    "Each cached key and value byte is used for about one FLOP per query head",
+    "Softmax needs exponentials",
+    "The KV cache doesn't fit in L2",
+    "Decode runs at low clocks"
+   ],
+   "answer": 0,
+   "explanation": "4d FLOPs per 4d bytes in BF16; even with GQA grouping, g FLOPs per byte is far below any ridge."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "With grouped-query attention, why assign one CTA per (sequence, KV head) rather than per query head?",
+   "options": [
+    "Each K and V tile is loaded once and used for all g query heads that share it",
+    "It needs fewer registers",
+    "It avoids the softmax",
+    "Query heads can't share a CTA"
+   ],
+   "answer": 0,
+   "explanation": "One CTA per query head reads each KV head g times."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Two splits have (m, l) = (1.0, 2.0) and (3.0, 1.0). What is the merged log-sum-exp?",
+   "answer": 3.239545,
+   "tolerance": "0.1%",
+   "explanation": "M = 3; a = 2e⁻² = 0.271 and 1; lse = 3 + ln 1.271."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Batch 2, 8 KV heads, a 132-SM GPU. Smallest number of splits per KV head that gives at least one CTA per SM?",
+   "answer": 9,
+   "tolerance": 0,
+   "explanation": "2 × 8 × splits ≥ 132."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which are correct ways to combine split results? Select all that apply.",
+   "options": [
+    "Weight each split's normalised output by l_i·e^(m_i − M), divided by the sum of those weights",
+    "Merge pairs in any order, sequentially or as a tree",
+    "Average the splits' outputs",
+    "Weight each split's output by l_i alone"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explanation": "The merge is associative; the weights need the e^(m_i − M) factor because each l_i is relative to its own maximum."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "With 16-token blocks, which logical block (counting from 0) holds token 37?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "⌊37/16⌋ = 2, at offset 5."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "A split's keys are all masked out. What should the merge do with it?",
+   "options": [
+    "Give it weight 0: its m is −∞ and its l is 0, so handle it explicitly rather than computing −∞ − (−∞)",
+    "Use its output with weight 1/splits",
+    "Recompute it without the mask",
+    "Nothing: e^(m − M) is always safe"
+   ],
+   "answer": 0,
+   "explanation": "−∞ − (−∞) is NaN, which would poison the whole output."
+  }
+ ]
+}
