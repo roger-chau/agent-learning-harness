@@ -1,0 +1,98 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Diagnose</strong> the classic backtest biases: look-ahead, survivorship, selection, data snooping, ignored costs and unrealistic fills.</li>
+<li><strong>Build</strong> a backtest with correct timing, turnover-based costs and honest summary statistics (Sharpe, turnover, drawdown).</li>
+<li><strong>Validate</strong> with walk-forward testing and purged, embargoed cross-validation when labels overlap in time.</li>
+<li><strong>Estimate</strong> how much of a backtest's performance to expect live.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the research loop (10.1), testing and overfitting (5.3), and transaction costs (9.2–9.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A backtest is a simulation of what would have happened, and every shortcut in it is biased in the same direction: towards making the strategy look better. Live trading then delivers a fraction of the promised Sharpe ratio, or a loss. Published anomalies lose about a quarter of their return out of sample and over half after publication (McLean and Pontiff, 2016). Interviewers hand candidates a suspicious backtest and ask what's wrong with it; the better candidates find the timing bug before they mention overfitting.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The biases</h3>
+<ul>
+<li><strong>Look-ahead:</strong> any input not available at decision time. Close prices used to decide trades executed at that same close; earnings data stamped with the period end instead of the announcement; revised data; signals smoothed with centred windows.</li>
+<li><strong>Survivorship:</strong> testing on today's constituents drops companies that went bankrupt or were delisted, removing the worst outcomes.</li>
+<li><strong>Selection:</strong> choosing the universe, period or instrument after seeing results.</li>
+<li><strong>Data snooping:</strong> trying many variants and reporting the best; the more trials, the higher the best backtest's Sharpe ratio by luck alone (10.3).</li>
+<li><strong>Costs and fills:</strong> ignoring spreads, impact, fees, borrow costs and short-sale constraints, or assuming passive orders always fill (9.1).</li>
+</ul>
+<h3>Timing conventions</h3>
+<p>Write the timeline down: data observed by time $t$, signal formed at $t$, order executed at $t + \delta$ (the next open, or a delay after the close), return earned from the execution price. In daily close-to-close backtests, weights formed at the close of day $t$ earn the return from $t$ to $t + 1$. Using day $t$'s close both to form the signal and as the execution price is only valid if you could really trade at that print.</p>
+<h3>Costs</h3>
+<p>With unit gross exposure and daily turnover $\tau$ (the sum of absolute weight changes), costs of $c$ per unit traded cost $c\tau$ per day. A signal that fully reverses a dollar-neutral book every day has $\tau = 2$: at 5 bp that's 10 bp a day, about 25% a year.</p>
+<h3>Validation over time</h3>
+<ul>
+<li><strong>Walk-forward:</strong> fit on data up to $t$, test on $(t, t + h]$, roll forward. Every choice (features, parameters, even the decision to keep the strategy) must be made without the test data.</li>
+<li><strong>Purged k-fold with embargo</strong> (López de Prado, 2018): when labels span $h$ periods, training observations whose label windows overlap the test fold leak information, so remove (purge) them, and drop an embargo period after the test fold to absorb serial correlation.</li>
+<li><strong>Holdout discipline:</strong> keep a final test set you touch once.</li>
+</ul>
+<h3>What to expect live</h3>
+<p>Discount backtests for the number of trials (10.3), for costs underestimated, for crowding and for the decay of published effects. A strategy is credible when its out-of-sample period, its costs and its trial count are all reported next to its Sharpe ratio.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a tiny backtest by hand</h3>
+<p>Two assets, prices (100, 100), (101, 99), (101, 100), (102, 101); signals (1, −1), (1, −1), (−1, 1); costs 10 bp of turnover.</p>
+<ul>
+<li>Day 0: weights (0.5, −0.5), turnover 1, return $0.5(1\%) - 0.5(-1\%) = 1\%$, net 0.9%.</li>
+<li>Day 1: same weights, no turnover; asset 2 rises 1.01%: net −0.505%.</li>
+<li>Day 2: weights flip to (−0.5, 0.5), turnover 2, cost 0.2%; return $-0.5(0.99\%) + 0.5(1\%) \approx 0$: net −0.195%.</li>
+</ul>
+<p>Mean turnover 1.0 a day; compounded return 0.195%; maximum drawdown 0.70% (from the peak after day 0). The judged problem <em>backtest-costs</em> below implements exactly this accounting.</p>
+<h3>Worked example 2: the cost drag</h3>
+<p>A gross backtest earns 15% a year with 8% volatility: Sharpe 1.9. Its daily turnover is 0.5 and costs are 10 bp per unit: $0.5 \times 10\text{ bp} \times 252 = 12.6\%$ a year. Net return 2.4%, net Sharpe 0.3.</p>
+<h3>Worked example 3: purging</h3>
+<p>Labels are 5-day forward returns: day t's label runs from its close to day t + 5's close. The test fold is days 200–249. Training observations from days 195–199 have labels that end inside the test fold, so purge them; with a 5-day embargo, also drop days 250–254 from the training set of the fold that follows.</p>
+<h3>Worked example 4: spot the bug</h3>
+<p>"A mean-reversion strategy buys stocks that fell most today and sells those that rose most, using today's close, and earns a Sharpe ratio of 6." Questions to ask, in order: can you trade at the close you used to rank (bid–ask bounce makes the closing print noisy, so the "losers" partly bounce back mechanically)? Are costs included at a turnover near 2? Are delisted stocks in the universe? Only then: how many variants were tried?</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Too good to be true.</strong> Daily-rebalanced equity strategies with Sharpe ratios above 3 before costs almost always contain a timing bug. Shift the signal by one more day: if performance collapses, investigate.</li>
+<li><strong>Random cross-validation on time series.</strong> It leaks future information through autocorrelation and overlapping labels. Use walk-forward or purged folds.</li>
+<li><strong>Parameter tuning on the whole sample.</strong> The "out-of-sample" period stops being out of sample the first time a parameter is changed because of it.</li>
+<li><strong>Costs as an afterthought.</strong> Put turnover and costs in the first version; many signals don't survive them.</li>
+<li><strong>Compounding mistakes.</strong> Summing log returns and simple returns interchangeably, or computing drawdowns on summed simple returns, misstates both.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: an honest backtest</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>backtest-costs</em> below. Then, in your own environment, run it on a simulated signal with a known small edge, and show three versions: the honest one, one with a one-day look-ahead (day t's weights earning day t's return), and one without costs.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. The look-ahead version's Sharpe ratio is dramatically higher than the honest one's; removing costs helps a fast signal far more than a slow one; you report turnover next to every Sharpe ratio and explain each gap.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Biases: look-ahead, survivorship, selection, snooping, costs and fills; all flatter the strategy. Timing: signal at $t$ from data known by $t$, executed at a price you could get, earning returns afterwards. Costs: $c \times$ turnover per period; a full daily reversal of a dollar-neutral book is turnover 2. Validate walk-forward or with purged, embargoed folds; keep a final holdout. Expect live results well below backtests, especially for published or heavily searched strategies.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Timeline written down; one-day-shift test passed.</li>
+<li>Point-in-time, survivorship-free data.</li>
+<li>Costs, borrow and fill realism in the first version.</li>
+<li>Walk-forward or purged validation; holdout untouched.</li>
+<li>Turnover, drawdown and trial count reported with the Sharpe ratio.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. López de Prado, <em>Advances in Financial Machine Learning</em>, 2018, Chapters 7 (cross-validation) and 11 (the dangers of backtesting).</li>
+<li><strong>Required:</strong> D. McLean, J. Pontiff, "Does Academic Research Destroy Stock Return Predictability?", <em>Journal of Finance</em>, 2016.</li>
+<li><strong>Optional:</strong> D. Bailey, J. Borwein, M. López de Prado, Q. Zhu, "The Probability of Backtest Overfitting", <em>Journal of Computational Finance</em>, 2017.</li>
+<li><strong>Optional:</strong> E. Chan, <em>Quantitative Trading</em>, 2nd ed., the chapter on backtesting.</li>
+</ul>
+</section>

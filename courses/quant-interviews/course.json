@@ -1506,36 +1506,42 @@
      "id": "10-1",
      "title": "The research loop",
      "summary": "From hypothesis to signal to portfolio, and what interviewers probe at each step.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "research dies at the joins"
       ],
       [
        "First principles",
-       "the theory"
+       "the loop, ICs, decay"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "no mechanism, leaks"
       ],
       [
        "Lab",
-       "build it yourself"
+       "evaluate a signal"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Grinold & Kahn, Harvey et al."
       ]
+     ],
+     "coding": [
+      "rank-ic"
      ]
     },
     {
@@ -1543,36 +1549,42 @@
      "id": "10-2",
      "title": "Backtesting without fooling yourself",
      "summary": "Look-ahead, survivorship, costs, and walk-forward validation.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "every shortcut flatters"
       ],
       [
        "First principles",
-       "the theory"
+       "biases, timing, costs, validation"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "too good, tuning on holdouts"
       ],
       [
        "Lab",
-       "build it yourself"
+       "an honest backtest"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "López de Prado Ch. 7 and 11"
       ]
+     ],
+     "coding": [
+      "backtest-costs"
      ]
     },
     {
@@ -1580,36 +1592,43 @@
      "id": "10-3",
      "title": "Sharpe ratios and multiple testing",
      "summary": "Standard errors of Sharpe ratios, deflated Sharpe, and the false-discovery problem.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "a thousand tries"
       ],
       [
        "First principles",
-       "the theory"
+       "SE, PSR, SR₀, FDR"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "four worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "uncounted trials, tails"
       ],
       [
        "Lab",
-       "build it yourself"
+       "separate signal from luck"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Bailey & López de Prado, Lo 2002"
       ]
+     ],
+     "coding": [
+      "sharpe-stats",
+      "benjamini-hochberg"
      ]
     },
     {
@@ -1617,44 +1636,49 @@
      "id": "10-4",
      "title": "Combining signals and capacity",
      "summary": "Information coefficients, breadth, the fundamental law, and capacity limits.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "blend, then size"
       ],
       [
        "First principles",
-       "the theory"
+       "fundamental law, combination, capacity"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "fake breadth, in-sample weights"
       ],
       [
        "Lab",
-       "build it yourself"
+       "combine and size"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Grinold 1989, Clarke et al. 2002"
       ]
+     ],
+     "coding": [
+      "signal-combo"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p10-checkpoint",
      "title": "Part 10 checkpoint",
-     "summary": "Research: separate signal from luck.",
-     "status": "planned"
+     "summary": "Research: separate signal from luck."
     }
    ]
   },
@@ -1669,7 +1693,16 @@
      "id": "quant-oa",
      "title": "Timed quant assessment",
      "summary": "60 minutes of probability, expected value, statistics and mental maths under time pressure.",
-     "status": "planned"
+     "blocks": [
+      [
+       "What this is",
+       "60 minutes, Parts 1–10"
+      ],
+      [
+       "How to run a timed quant test",
+       "triage, bound, check"
+      ]
+     ]
     },
     {
      "type": "chapter",

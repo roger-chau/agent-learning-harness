@@ -1,0 +1,386 @@
+{
+ "minutes": 60,
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Two dice",
+   "statement": "<p>Two fair dice are rolled.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability the sum is 8?",
+     "answer": 0.138889,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected value of the smaller die?",
+     "answer": 2.527778,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Probability of at least one six in four rolls of one die?",
+     "answer": 0.517747,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) 5/36 = 0.139. (b) P(min ≥ k) = ((7 − k)/6)², so E[min] = Σ P(min ≥ k) = (36 + 25 + 16 + 9 + 4 + 1)/36 = 91/36 = 2.528. (c) 1 − (5/6)⁴ = 0.518.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Cards",
+   "statement": "<p>A standard 52-card deck.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Two cards drawn without replacement: probability they share a suit?",
+     "answer": 0.235294,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Probability a 5-card hand contains at least one ace?",
+     "answer": 0.341158,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) Whatever the first card, 12 of the remaining 51 match: 0.235. (b) 1 − C(48, 5)/C(52, 5) = 0.3412.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A positive test",
+   "statement": "<p>A condition affects 1% of a population. A test detects it 95% of the time and gives false positives 2% of the time.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability of the condition given a positive test?",
+     "answer": 0.324232,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>Odds form: prior 1:99, likelihood ratio 95/2 = 47.5, posterior odds 47.5:99, so 0.324.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 2,
+   "title": "Coin patterns",
+   "statement": "<p>A fair coin is tossed repeatedly.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected number of tosses until HTH first appears?",
+     "answer": 10,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Probability that HH appears before TH?",
+     "answer": 0.25,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) HTH overlaps itself at H: 2³ + 2¹ = 10. (b) TH beats HH unless the first two tosses are HH, since any T before an HH means TH comes first: 1/4.</p>"
+  },
+  {
+   "id": "p5",
+   "level": 2,
+   "title": "A biased walk",
+   "statement": "<p>You start with $3 and repeatedly win $1 with probability 0.6 or lose $1 with probability 0.4, stopping at $0 or $6.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability of reaching $6?",
+     "answer": 0.771429,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>With r = q/p = 2/3: (1 − r³)/(1 − r⁶) = (19/27)/(665/729) = 513/665 = 0.7714.</p>"
+  },
+  {
+   "id": "p6",
+   "level": 2,
+   "title": "Three uniforms",
+   "statement": "<p>X₁, X₂, X₃ are independent uniform on [0, 1].</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected value of the maximum?",
+     "answer": 0.75,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected value of the middle one?",
+     "answer": 0.5,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Probability that all three are below 0.5?",
+     "answer": 0.125,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>The three order statistics split [0, 1] into four equal expected gaps: 1/4, 1/2, 3/4. (c) 0.5³.</p>"
+  },
+  {
+   "id": "p7",
+   "level": 1,
+   "title": "Mental arithmetic",
+   "statement": "<p>No calculator.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "68 × 72?",
+     "answer": 4896,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "15% of 640?",
+     "answer": 96,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "7/16 as a decimal?",
+     "answer": 0.4375,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "1.05²?",
+     "answer": 1.1025,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) 70² − 2² = 4,896. (b) 64 + 32 = 96. (c) 0.4375. (d) 1 + 0.1 + 0.0025.</p>"
+  },
+  {
+   "id": "p8",
+   "level": 2,
+   "title": "Up to three rolls",
+   "statement": "<p>You roll a fair die and may stop and take its value in dollars, or roll again, up to three rolls in total (you must take the third).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected payoff with optimal play?",
+     "answer": 4.666667,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "On the first roll, the lowest value at which you stop?",
+     "answer": 5,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [],
+   "solution": "<p>With one roll left the value is 3.5; with two, keep 4–6: (4 + 5 + 6)/6 + 3·3.5/6 = 4.25; with three, keep 5–6 (above 4.25): (5 + 6)/6 + 4·4.25/6 = 4.6667.</p>"
+  },
+  {
+   "id": "p9",
+   "level": 2,
+   "title": "Sizing a bet",
+   "statement": "<p>A coin lands heads with probability 0.55; you can bet any fraction of your wealth at even odds on heads, repeatedly.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Kelly fraction?",
+     "answer": 0.1,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Expected log growth per bet at that fraction?",
+     "answer": 0.005008,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>f* = p − q = 0.1. g = 0.55 ln 1.1 + 0.45 ln 0.9 = 0.00501 per bet, about 0.5%.</p>"
+  },
+  {
+   "id": "p10",
+   "level": 1,
+   "title": "Estimation",
+   "statement": "<p>A sample of 100 observations has standard deviation 20.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Standard error of the sample mean?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Half-width of a 95% confidence interval for the mean?",
+     "answer": 3.92,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>20/√100 = 2; 1.96 × 2 = 3.92.</p>"
+  },
+  {
+   "id": "p11",
+   "level": 2,
+   "title": "A hedge regression",
+   "statement": "<p>A stock's returns have volatility 15%, the hedge instrument's 10%, and their correlation is 0.3.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Regression slope of the stock on the hedge?",
+     "answer": 0.45,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Fraction of the stock's variance the hedge removes?",
+     "answer": 0.09,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>β = ρσ_y/σ_x = 0.3 × 1.5 = 0.45; R² = ρ² = 0.09.</p>"
+  },
+  {
+   "id": "p12",
+   "level": 2,
+   "title": "Pricing",
+   "statement": "<p>Zero interest rates.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "A stock at 100 goes to 120 or 90 in one period. Price of a call struck at 100?",
+     "answer": 6.666667,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "At-the-money call: S = 100, 20% volatility, 3 months to expiry. Approximate price (0.4σ√T·S)?",
+     "answer": 3.9878,
+     "unit": "",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) q = (100 − 90)/(120 − 90) = 1/3, so 20/3 = 6.67. (b) 0.4 × 0.2 × 0.5 × 100 = 4.0; Black–Scholes gives 3.988.</p>"
+  },
+  {
+   "id": "p13",
+   "level": 2,
+   "title": "Market microstructure",
+   "statement": "<p>Glosten–Milgrom with V ∈ {48, 52}, p = ½ and a fraction 0.25 of informed traders; separately, a stock with 2% daily volatility.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bid–ask spread?",
+     "answer": 1.0,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Square-root impact (Y = 1) of an order for 25% of daily volume, in basis points?",
+     "answer": 100,
+     "unit": "bp",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) μ(V_H − V_L) = 0.25 × 4 = 1. (b) 0.02 × √0.25 = 1% = 100 bp.</p>"
+  },
+  {
+   "id": "p14",
+   "level": 3,
+   "title": "Research judgement",
+   "statement": "<p>A daily strategy reports an annual Sharpe ratio of 1.0 over 2 years; a separate signal has IC 0.05 on 100 independent bets a year.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Approximate standard error of the annual Sharpe ratio?",
+     "answer": 0.7078,
+     "unit": "",
+     "tolerance": "3%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Information ratio of the signal by the fundamental law?",
+     "answer": 0.5,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [],
+   "solution": "<p>(a) About 1/√2 ≈ 0.71: the Sharpe ratio isn't distinguishable from zero at 95%. (b) 0.05 × √100 = 0.5.</p>"
+  }
+ ]
+}

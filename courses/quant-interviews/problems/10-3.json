@@ -1,0 +1,90 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "How sure are we?",
+   "statement": "<p>Annual Sharpe ratio 1.2 from 3 years of daily returns; assume normal returns.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "PSR(0), the probability the true Sharpe ratio is positive?",
+     "answer": 0.98097,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Approximate standard error of the annual Sharpe ratio?",
+     "answer": 0.57817,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Work per day: SR = 1.2/√252, T = 756."
+   ],
+   "solution": "<p>PSR(0) = Φ(2.074) = 0.9810; SE ≈ 0.578 a year.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 3,
+   "title": "Deflating",
+   "statement": "<p>The same 1.2 was the best of 50 variants whose annual Sharpe ratios have a cross-trial standard deviation of 0.5.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected best annual Sharpe ratio from luck (SR₀ × √252)?",
+     "answer": 1.13815,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Deflated Sharpe ratio PSR(SR₀)?",
+     "answer": 0.54257,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "SR₀ = √V·[(1 − γ)Φ⁻¹(1 − 1/N) + γΦ⁻¹(1 − 1/(Ne))].",
+    "Compute PSR with the per-day SR₀."
+   ],
+   "solution": "<p>The factor for N = 50 is 2.276, so SR₀ ≈ 1.138 a year; DSR = Φ(0.107) = 0.543. The 99% confidence of PSR(0) falls to about 54%.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Benjamini–Hochberg",
+   "statement": "<p>Ten signals with sorted p-values 0.0005, 0.004, 0.006, 0.019, 0.025, 0.03, 0.08, 0.3, 0.5, 0.7; q = 0.05.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many does BH reject?",
+     "answer": 6,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "How many does Bonferroni (p ≤ q/m) reject?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Thresholds k × 0.005."
+   ],
+   "solution": "<p>Ranks 1–6 have thresholds 0.005 … 0.03; the largest passing rank is 6. Bonferroni's 0.005 keeps only 2.</p>"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which question should a research hypothesis answer before any data is touched?",
+   "options": [
+    "Who is on the other side of the trade, and why do they pay you?",
+    "Which machine-learning model to use",
+    "How many features to try",
+    "What Sharpe ratio is needed"
+   ],
+   "answer": 0,
+   "explanation": "A mechanism (risk premium, bias, flow, information) makes a pattern credible and tells you when it should stop working."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Five stocks: signal ranks 1–5; next-day return ranks 2, 1, 4, 3, 5. Spearman rank IC?",
+   "answer": 0.8,
+   "tolerance": "0.5%",
+   "explanation": "d = (−1, 1, −1, 1, 0), Σd² = 4: 1 − 6·4/(5·24) = 0.8."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Mean daily IC 0.02 with standard deviation 0.08 over 400 days, using 20-day forward returns sampled daily. Approximate honest t-statistic?",
+   "answer": 1.118,
+   "tolerance": "2%",
+   "explanation": "Effective observations ≈ 400/20 = 20: t ≈ 0.02/(0.08/√20) ≈ 1.1, not the naive 5."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "IC 0.05, residual volatility 2% over the forecast horizon, z-score −1.5. Forecast return in %?",
+   "answer": -0.15,
+   "tolerance": "1%",
+   "explanation": "IC × σ × z = 0.05 × 2% × (−1.5) = −0.15%."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Your signal's IC drops from 0.04 to 0.01 after neutralising to market beta, sector and momentum. What have you learned?",
+   "options": [
+    "Most of its predictive power was a known factor; only the residual 0.01 is new information",
+    "Neutralisation is a bug",
+    "The signal is now stronger",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explanation": "Report the residual IC; the raw IC would have you paying for momentum you could get more cheaply."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Which data error makes a fundamental signal look better than it was?",
+   "options": [
+    "Using restated financials stamped with the fiscal period end rather than the original figures available on each date",
+    "Using point-in-time data",
+    "Lagging the data by a quarter",
+    "Including delisted firms"
+   ],
+   "answer": 0,
+   "explanation": "Restatements and period-end stamps use information not available at the time. Point-in-time data with announcement timestamps fix it."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which belong in an honest first evaluation of a new signal? Select all that apply.",
+   "options": [
+    "Rank IC with standard errors on non-overlapping dates",
+    "IC decay across horizons",
+    "Quantile spreads checked for monotonicity",
+    "Turnover and an estimate of costs",
+    "The single best parameter setting from a grid search"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "A grid-search optimum is the definition of an in-sample result; report the trial count instead (10.3)."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "In a research interview you're asked why your signal should keep working. The strongest answer is:",
+   "options": [
+    "A mechanism with evidence for it, out-of-sample and post-cost results, and a stated condition under which you'd expect it to fail",
+    "Its backtest Sharpe is 3",
+    "It uses a deep network",
+    "It has worked for the last six months"
+   ],
+   "answer": 0,
+   "explanation": "Interviewers look for scepticism about your own result as much as for the result."
+  }
+ ]
+}

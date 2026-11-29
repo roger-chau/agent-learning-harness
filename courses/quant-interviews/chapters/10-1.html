@@ -1,0 +1,99 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Structure</strong> a research project from hypothesis to deployed signal, naming the decision and the test at each stage.</li>
+<li><strong>Compute</strong> Pearson and rank information coefficients, their decay with horizon, and t-statistics that account for overlapping returns.</li>
+<li><strong>Construct</strong> a tradable signal: normalise, winsorise and neutralise it, and convert it into an expected return.</li>
+<li><strong>Present</strong> a research result the way interviewers probe it: mechanism, evidence, failure modes and next steps.</li>
+</ul>
+<p><strong>Prerequisites:</strong> estimation and testing (5.1, 5.3), regression (5.2), and factor models (8.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Research rounds ("walk me through a project", a data take-home, "here's a signal: is it real?") test whether you can find something that will still work after you've spent money on it. In practice most research dies at the joins between stages: an idea without a mechanism, a dataset that leaks the future, an IC that disappears after neutralising known factors, a backtest that can't pay its trading costs. A disciplined loop catches these early, and the discipline itself is what interviewers are hiring.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The loop</h3>
+<ol>
+<li><strong>Hypothesis with a mechanism.</strong> Who is on the other side, and why do they pay you? A risk premium (you're paid to bear a risk), a behavioural bias (someone systematically misprices), a structural flow (index rebalancing, hedging demand) or an information edge (you process data faster or better).</li>
+<li><strong>Data.</strong> Point-in-time values as they were known on each date, a survivorship-free universe, and timestamps for when each value became available.</li>
+<li><strong>Signal.</strong> Turn raw data into a cross-sectional forecast: rank or z-score each date, winsorise outliers, and <em>neutralise</em> by regressing on known exposures (market beta, sectors, size, existing factors) and keeping the residual, so you measure what's new.</li>
+<li><strong>Evaluation.</strong> Information coefficients, their decay, quantile spreads and turnover (below).</li>
+<li><strong>Portfolio and costs.</strong> Weights from the signal and a risk model (8.3), net of costs (9.3, 10.2).</li>
+<li><strong>Validation.</strong> Out of sample, out of time, ideally in other markets (10.2), with the number of trials recorded (10.3).</li>
+<li><strong>Monitoring.</strong> Live performance against the backtest's distribution, and a rule for switching off.</li>
+</ol>
+<h3>Information coefficients</h3>
+<p>The <strong>information coefficient</strong> (IC) on date $d$ is the cross-sectional correlation between the signal and the next period's returns. The <strong>rank IC</strong> uses Spearman's correlation of ranks, so a few extreme returns can't dominate it. Useful daily ICs are small, 0.01 to 0.05, because many assets give many bets (10.4). Report the mean IC, its standard deviation across dates, and $t = \overline{IC}/(s_{IC}/\sqrt D)$ over $D$ dates.</p>
+<p>With forward returns of $h$ days computed every day, consecutive ICs share $h - 1$ days of returns and are strongly correlated: the effective number of observations is about $D/h$, and the naive t-statistic is too large by about $\sqrt h$. Use non-overlapping dates or Newey–West standard errors.</p>
+<h3>Decay, quantiles and turnover</h3>
+<ul>
+<li><strong>IC decay:</strong> the IC against returns $1, 5, 20$ days ahead shows how fast the information fades, which sets the holding period.</li>
+<li><strong>Quantile spreads:</strong> sort assets into quintiles by signal; returns should rise monotonically across them, and the top-minus-bottom spread is a model-free summary.</li>
+<li><strong>Turnover:</strong> how much the signal-sorted portfolio changes per period. Fast signals need low costs.</li>
+</ul>
+<h3>From IC to expected return</h3>
+<p>For a standardised score $z$ and residual volatility $\sigma$ over the forecast horizon, the forecast consistent with an IC is $E[r \mid z] \approx IC \cdot \sigma \cdot z$ (Grinold's "alpha = IC × volatility × score"). It keeps forecasts on a realistic scale: an IC of 0.05 never justifies predicting a 3σ move.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a rank IC by hand</h3>
+<p>Five stocks with signals 1–5 and next-day returns 1%, 3%, 2%, 5%, 4%: the return ranks are 1, 3, 2, 5, 4. With rank differences $d = (0, -1, 1, -1, 1)$ and no ties, Spearman's $\rho = 1 - 6\sum d^2/(n(n^2-1)) = 1 - 24/120 = 0.8$. With ties (signals 1, 1, 2, 2, 3), ranks become 1.5, 1.5, 3.5, 3.5, 5 and the general formula (Pearson on ranks) is needed. The judged problem <em>rank-ic</em> below handles both.</p>
+<h3>Worked example 2: overlapping returns</h3>
+<p>500 daily observations of a signal against 10-day forward returns: mean IC 0.03, standard deviation 0.10. Naively $t = 0.03/(0.10/\sqrt{500}) = 6.7$. With about $500/10 = 50$ independent observations, $t \approx 0.03/(0.10/\sqrt{50}) = 2.1$: suggestive, not conclusive.</p>
+<h3>Worked example 3: scaling a forecast</h3>
+<p>IC 0.04 for daily returns, residual volatility 25% a year (about 1.57% a day), and a stock with $z = 2$: expected excess return $0.04 \times 1.57\% \times 2 \approx 0.13\%$ for the day. A forecast of 2% for the same stock would imply an IC near 0.6, which no daily equity signal has.</p>
+<h3>Worked example 4: the interview walk-through</h3>
+<ol>
+<li>"The hypothesis was that analysts' estimate revisions are underreacted to, because…" (mechanism).</li>
+<li>"Data: point-in-time estimates with announcement timestamps; universe of the 1,500 largest stocks each month, including delistings."</li>
+<li>"Signal: 1-month revision breadth, ranked, neutralised to sector and size."</li>
+<li>"Rank IC 0.025 at 5 days with t ≈ 3 on non-overlapping dates; decays over a month; turnover 40% a month."</li>
+<li>"Net of 10 bp costs the Sharpe falls from 1.1 to 0.7. It's weaker in the last three years, so I'd check crowding before sizing up."</li>
+</ol>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>No mechanism.</strong> A pattern with no story about who pays you is the likeliest to be noise. Ask the question before running the regression.</li>
+<li><strong>Point-in-time violations.</strong> Restated fundamentals, revised macro data and today's index membership all leak the future. Use as-of-date data.</li>
+<li><strong>Rediscovering known factors.</strong> A signal correlated with momentum or value inherits their returns. Neutralise and report the residual IC.</li>
+<li><strong>A few dates or names carry the result.</strong> Check the IC by year, sector and size bucket, and the quantile spreads' monotonicity.</li>
+<li><strong>Statistical without economic significance.</strong> A t of 4 on a signal whose turnover costs exceed its spread is worthless. Estimate costs early.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: evaluate a signal</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>rank-ic</em> below. Then write a one-page research plan for the hypothesis "stocks with unusually high short interest underperform over the next month": mechanism, data (with point-in-time issues), signal construction and neutralisation, evaluation metrics with their pitfalls, the costs you expect, and what result would make you abandon it.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. The plan names who is on the other side (and why short sellers might be informed), the data's reporting lag, neutralisation to size, sector, momentum and borrow cost, rank IC on non-overlapping monthly dates, quantile spreads, turnover and a cost estimate, and a pre-registered kill criterion.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Hypothesis with a mechanism → point-in-time data → normalised, neutralised signal → IC, decay, quantiles, turnover → costed portfolio → out-of-sample validation with the trial count → monitoring. IC = cross-sectional correlation of signal and next returns; rank IC is robust to outliers; daily ICs of 0.01–0.05 are useful. With h-day overlapping returns, divide the sample size by about h. Forecast = IC × volatility × score.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Mechanism stated before testing.</li>
+<li>Data point-in-time and survivorship-free, with availability timestamps.</li>
+<li>Signal neutralised to known exposures.</li>
+<li>Rank IC with honest standard errors, by sub-period and sector.</li>
+<li>Costs and turnover estimated before the backtest is admired.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Grinold, R. Kahn, <em>Active Portfolio Management</em>, 2nd ed., Chapters 10 and 12 (forecasting basics, information analysis).</li>
+<li><strong>Required:</strong> C. Harvey, Y. Liu, H. Zhu, "… and the Cross-Section of Expected Returns", <em>Review of Financial Studies</em>, 2016.</li>
+<li><strong>Optional:</strong> R. Novy-Marx, "Predicting Anomaly Performance with Politics, the Weather, Global Warming, Sunspots, and the Stars", <em>Journal of Financial Economics</em>, 2014.</li>
+<li><strong>Optional:</strong> W. Newey, K. West, "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix", <em>Econometrica</em>, 1987.</li>
+</ul>
+</section>

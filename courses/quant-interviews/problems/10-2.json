@@ -1,0 +1,98 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Costs",
+   "statement": "<p>A strategy earns 12% gross with 7% volatility, daily turnover 0.6 (unit gross) and costs of 8 bp per unit traded.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Annual cost drag in %?",
+     "answer": 12.096,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Net Sharpe ratio?",
+     "answer": -0.0137,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Drag = turnover × cost × 252."
+   ],
+   "solution": "<p>12.10% a year; net Sharpe -0.01.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Purging",
+   "statement": "<p>Labels are 5-day forward returns: the label for day t runs from day t's close to day t + 5's close. The test fold is days 300–359, with a 5-day embargo after it.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "First training day before the fold that can be kept?",
+     "answer": 294,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "First training day after the fold that can be used?",
+     "answer": 365,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Day t's label overlaps the fold when t + 5 ≥ 300.",
+    "The embargo removes days 360–364."
+   ],
+   "solution": "<p>Days 295–299 have labels reaching day 300 or later; day 294's label ends on day 299, so 294 is the last kept day before the fold. After it, 360–364 are embargoed and 365 is the first usable day.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A backtest by hand",
+   "statement": "<p>Two assets, prices (50, 40), (51, 40), (51, 41); signals at day 0: (2, 0), at day 1: (0, 2). Dollar-neutral, unit gross, no costs.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Day-0 weight on asset 1?",
+     "answer": 0.5,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Net return on day 1 (from day 0 to 1), in %?",
+     "answer": 1.0,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Net return on day 2, in %?",
+     "answer": 1.25,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Demean: (1, −1), scale to gross 1."
+   ],
+   "solution": "<p>Day 0: (0.5, −0.5) earns 0.5·2% − 0.5·0% = 1%. Day 1: (−0.5, 0.5) earns −0.5·0% + 0.5·2.5% = 1.25%.</p>"
+  }
+ ]
+}

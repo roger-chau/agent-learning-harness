@@ -1,0 +1,100 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A daily strategy ranks stocks on today's closing return and trades at that same close. Its Sharpe ratio is 5. First suspicion?",
+   "options": [
+    "You can't trade at the price you ranked on, and bid–ask bounce makes losers partly rebound mechanically: execution timing",
+    "Overfitting from too many parameters",
+    "Survivorship bias",
+    "Nothing; mean reversion is strong"
+   ],
+   "answer": 0,
+   "explanation": "Check timing first: lag execution to the next open or add a delay, then look at costs and other biases."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Unit-gross dollar-neutral book, daily turnover 0.8, costs 6 bp per unit traded. Annual cost drag in % (252 days)?",
+   "answer": 12.096,
+   "tolerance": "0.5%",
+   "explanation": "0.8 × 6 bp × 252 = 1,209.6 bp ≈ 12.1% a year."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Gross annual return 10% with 6% volatility; the cost drag is 4% a year. Net Sharpe ratio?",
+   "answer": 1.0,
+   "tolerance": "1%",
+   "explanation": "(10% − 4%)/6% = 1.0, down from 1.67."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why is random k-fold cross-validation wrong for daily return forecasts with 10-day labels?",
+   "options": [
+    "Training samples near each test fold have labels overlapping it, so future information leaks in; use purged, embargoed folds or walk-forward",
+    "It uses too little data",
+    "It's too slow",
+    "Random folds are always fine"
+   ],
+   "answer": 0,
+   "explanation": "Overlapping labels and autocorrelation make neighbouring observations near-duplicates."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Your backtest universe is today's S&amp;P 500 members, tested over the last 20 years. Which bias?",
+   "options": [
+    "Survivorship (and look-ahead in membership): companies that failed or shrank out of the index are missing",
+    "Look-ahead in prices",
+    "Data snooping",
+    "None"
+   ],
+   "answer": 0,
+   "explanation": "Use historical constituents as of each date, including delisted firms and their delisting returns."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Each label is a 3-day forward return: the label for day t runs from day t's close to day t + 3's close. The test fold is days 100–149. What is the earliest training day before the fold that must be purged?",
+   "answer": 97,
+   "tolerance": 0,
+   "explanation": "Day t's label overlaps the fold when t + 3 ≥ 100, so days 97, 98 and 99 are purged; day 96's label ends on day 99."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "After tuning a lookback on the 2010–2019 sample, you test on 2020–2023 and it fails; you change the lookback and it passes. What is the 2020–2023 result now?",
+   "options": [
+    "In-sample: the test period influenced a choice, so it no longer measures out-of-sample performance",
+    "A valid out-of-sample result",
+    "Proof the new lookback is better",
+    "Irrelevant"
+   ],
+   "answer": 0,
+   "explanation": "Each look at the holdout spends it. Keep a final holdout you touch once."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which are signs of a timing bug in a backtest? Select all that apply.",
+   "options": [
+    "Performance collapses when the signal is lagged one extra day",
+    "Sharpe ratios above 3 for a daily equity strategy before costs",
+    "Returns concentrated on the days the signal changes most",
+    "A smooth equity curve with almost no losing months",
+    "Lower performance after costs"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explanation": "Costs reducing performance is expected; the others are classic symptoms of using information too early."
+  }
+ ]
+}

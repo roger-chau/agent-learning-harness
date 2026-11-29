@@ -1,0 +1,98 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "The fundamental law",
+   "statement": "<p>IC 0.025, transfer coefficient 0.7, effective breadth 1,600 bets a year.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Information ratio?",
+     "answer": 0.7,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Information ratio with TC = 1?",
+     "answer": 1.0,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "IR ≈ TC·IC·√BR."
+   ],
+   "solution": "<p>0.7 × 0.025 × 40 = 0.7; unconstrained 1.0.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Two signals",
+   "statement": "<p>ICs 0.03 and 0.02, correlation 0.4.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Combined IC?",
+     "answer": 0.031244,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Combined IC if the correlation were −0.2?",
+     "answer": 0.040052,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "IC_c² = (IC₁² + IC₂² − 2ρIC₁IC₂)/(1 − ρ²)."
+   ],
+   "solution": "<p>0.0312 and 0.0401: negatively correlated signals combine better than their sum's intuition suggests.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Capacity",
+   "statement": "<p>Gross alpha 5% a year; at $50M of assets, costs take 1% a year (costs ∝ √A).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Cost coefficient c (per √dollar)?",
+     "answer": 1.4142e-06,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Assets at zero net return, $M?",
+     "answer": 1250.0,
+     "unit": "$M",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Profit-maximising assets, $M?",
+     "answer": 555.5556,
+     "unit": "$M",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "c√(5×10⁷) = 0.01.",
+    "A* = (4/9)·A₀."
+   ],
+   "solution": "<p>c = 1.414e-06; A₀ = (α/c)² = $1,250M; A* = $556M.</p>"
+  }
+ ]
+}

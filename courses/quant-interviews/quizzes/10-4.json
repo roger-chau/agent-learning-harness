@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "IC 0.03 with 400 independent bets a year. Information ratio by the fundamental law?",
+   "answer": 0.6,
+   "tolerance": "1%",
+   "explanation": "0.03 × √400 = 0.6."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Two signals, ICs 0.04 and 0.03, correlation 0.3. Combined IC of the optimal blend?",
+   "answer": 0.044227,
+   "tolerance": "1%",
+   "explanation": "√((0.0016 + 0.0009 − 0.00072)/0.91) ≈ 0.044."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A new signal has IC 0 but is correlated 0.5 with your main signal. Can adding it help?",
+   "options": [
+    "Yes: with a negative weight it hedges the main signal's noise, raising the combined IC",
+    "No: zero IC means zero value",
+    "Only if its IC becomes positive",
+    "Only for long-only portfolios"
+   ],
+   "answer": 0,
+   "explanation": "With ICs (a, 0) and correlation ρ, the combined IC is a/√(1 − ρ²): 15% higher at ρ = 0.5."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A long-only constraint gives a transfer coefficient of 0.5. IC 0.04, breadth 900. Information ratio?",
+   "answer": 0.6,
+   "tolerance": "1%",
+   "explanation": "TC × IC × √BR = 0.5 × 0.04 × 30 = 0.6."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Gross alpha 10% a year; costs are c√A with c = 4×10⁻⁶ (A in dollars). Assets at which the net return reaches zero, in $ billions?",
+   "answer": 0.625,
+   "tolerance": "1%",
+   "explanation": "(α/c)² = (25,000)² = 6.25×10⁸: $0.625B."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Same strategy: profit-maximising assets, in $ millions?",
+   "answer": 277.7778,
+   "tolerance": "1%",
+   "explanation": "(2α/(3c))² = 4/9 × $625M ≈ $278M, where the net return is α/3 ≈ 3.3%."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why are high-frequency strategies typically high-Sharpe but low-capacity?",
+   "options": [
+    "Huge breadth gives a high IR, but high turnover makes impact costs grow quickly with size",
+    "They use leverage",
+    "Their alpha is larger per trade",
+    "Regulation caps their size"
+   ],
+   "answer": 0,
+   "explanation": "Breadth drives the fundamental law; turnover drives the cost coefficient c."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Your 1,000-stock portfolio is rebalanced monthly. Why might breadth be far below 12,000?",
+   "options": [
+    "Stocks share factor exposures and the signal persists across months, so bets aren't independent",
+    "Because only 100 stocks trade",
+    "Because breadth counts only long positions",
+    "It isn't; 12,000 is right"
+   ],
+   "answer": 0,
+   "explanation": "Effective breadth counts independent bets; correlated positions and persistent signals reduce it."
+  }
+ ]
+}
