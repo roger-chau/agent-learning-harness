@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> CPU time from instruction count, CPI and clock rate, and decompose CPI by instruction class.</li>
+<li><strong>Calculate</strong> speed-ups with Amdahl's and Gustafson's laws, and say which one a situation calls for.</li>
+<li><strong>Calculate</strong> dynamic and static power and energy, and evaluate frequency scaling against racing to idle.</li>
+<li><strong>Calculate</strong> die yield, cost per good die and system availability.</li>
+</ul>
+<p><strong>Prerequisites:</strong> algebra, and the idea of a clock cycle. This chapter is the companion to H&amp;P chapter 1.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every architectural claim is a claim about a handful of quantities: instructions executed, cycles per instruction, cycle time, power, cost and failure rate. A feature that lowers CPI by 10% but stretches the cycle by 15% is a loss. A 32-core chip running a program that is 10% serial is worth less than 8 cores. A design that is 5% faster at 30% more power can be the wrong one for a phone and the right one for a server. Engineers who can't do this arithmetic quickly argue from intuition and lose to those who can. The equations are simple; using them honestly, on the right fractions and the right units, is the skill.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The performance equation</h3>
+<p><strong>CPU time</strong> = instruction count (IC) × cycles per instruction (CPI) × clock cycle time = IC × CPI / f. The three factors are coupled. The ISA and the compiler set IC and influence CPI, the microarchitecture sets CPI and constrains the cycle time, and the technology sets the cycle time. With instruction classes i, CPI = Σ (ICᵢ / IC) × CPIᵢ, a weighted average by frequency, not by time. IPC is 1 / CPI.</p>
+<h3>Speed-up</h3>
+<p>Speed-up = old time / new time. <strong>Amdahl's law:</strong> if a fraction f of the original time is sped up by a factor s, the speed-up is 1 / ((1 − f) + f / s), which can never exceed 1 / (1 − f). <strong>Gustafson's law</strong> answers a different question: if the problem grows with the machine so that the parallel run takes as long as before, a serial fraction σ of that run gives a scaled speed-up of σ + (1 − σ) · N on N processors. Amdahl applies to a fixed workload, Gustafson to one that scales.</p>
+<h3>Power and energy</h3>
+<p>Switching a capacitive load C between 0 and V costs energy ½CV² per transition, so dynamic power is ½ · C · V² · f · (fraction of the load switching). Static power is leakage current × V, and it is paid whenever the circuit is powered, busy or not. Lowering V and f together, which is <strong>DVFS</strong>, cuts dynamic power roughly with the cube of the scale factor and dynamic energy per operation with its square. But the run takes longer, so static energy grows. Once static power is a large share, finishing quickly and sleeping (<strong>race to idle</strong>) can use less energy. The end of Dennard scaling in the mid-2000s, when supply voltage stopped falling with feature size, is why power rather than transistors became the limit, and why chips went multicore.</p>
+<h3>Cost</h3>
+<p>For a wafer of diameter d, the dies per wafer are about π(d/2)² / A − πd / √(2A) for die area A (the second term counts partial dies at the edge). H&amp;P's yield model gives die yield = wafer yield × 1 / (1 + D₀ · A)ᴺ, with defect density D₀ and a process-complexity factor N (around 10 or more for advanced processes). Cost per good die = wafer cost / (dies per wafer × die yield). Yield falls faster than linearly with area, so large dies cost disproportionately more. That is the economics behind chiplets.</p>
+<h3>Dependability</h3>
+<p>With exponential lifetimes, failure rates add: a system of components with rates λᵢ fails at Σ λᵢ, so its MTTF is 1 / Σ λᵢ. Rates are often quoted in FIT, failures per 10⁹ hours. Availability is MTTF / (MTTF + MTTR), with MTTR the mean time to repair. Redundancy multiplies the time to failure only if repairs are faster than second failures.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: CPI by class, and two proposals</h3>
+<p>A program executes 10⁹ instructions at 3 GHz: 50% ALU at CPI 1, 30% loads and stores averaging CPI 1.5 (with cache misses), and 20% branches averaging CPI 2. CPI = 0.5 + 0.45 + 0.4 = 1.35, so 0.45 s. Proposal A improves branch CPI to 1.2: CPI 1.19, a speed-up of 1.13. Proposal B raises the clock to 3.3 GHz, but memory doesn't get faster, so the loads' CPI rises to 1.7: CPI 1.41, so 0.427 s, a speed-up of 1.05. A wins even though B looks better on a spec sheet.</p>
+<h3>Worked example 2: Amdahl and Gustafson</h3>
+<p>80% of a program's time parallelises. On 16 cores, Amdahl gives 1 / (0.2 + 0.8 / 16) = 4, and no number of cores gives more than 5. If instead the problem grows so that a 16-core run spends 20% of its time serially, Gustafson's scaled speed-up is 0.2 + 0.8 × 16 = 13. Both are right; they answer different questions.</p>
+<h3>Worked example 3: slowing down to save energy</h3>
+<p>Scale voltage and frequency by 0.8 on a CPU-bound task. Dynamic power falls to 0.8³ = 0.51 of its value, the run takes 1.25 times as long, and dynamic energy falls to 0.8² = 0.64. Suppose static power was 30% of the total at full speed and scales with V. Static power becomes 0.3 × 0.8 = 0.24 of the old total, over 1.25 times the time: 0.30. The total energy is 0.7 × 0.64 + 0.30 = 0.75 of the original, a 25% saving. As the static share grows, the saving shrinks and eventually reverses.</p>
+<h3>Worked example 4: why big dies cost so much</h3>
+<p>A 300 mm wafer costs $10,000; D₀ = 0.03 defects per cm², N = 12, and wafer yield is 100%. A 1.5 cm² die gives 416 dies per wafer at a yield of 1 / 1.045¹² = 0.59: 245 good dies, about $41 each. Doubling the area to 3 cm² gives 197 dies at a yield of 0.36: 70 good dies, about $143 each. Twice the area costs 3.5 times as much per good die.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>MIPS as a metric.</strong> Instructions per second ignores instruction count: an ISA or compiler that needs more, simpler instructions scores higher while running slower. Compare times.</li>
+<li><strong>The wrong mean.</strong> Average times with the arithmetic mean, rates with the harmonic mean, and ratios to a reference with the geometric mean (0.2).</li>
+<li><strong>Amdahl on the wrong fraction.</strong> f is the fraction of <em>time</em> the enhancement applies to, measured before the change, not the fraction of code or instructions.</li>
+<li><strong>Ignoring static power.</strong> Slowing down to save power can cost energy. Compute energy, not power, over the whole task.</li>
+<li><strong>Peak as a prediction.</strong> Peak FLOPs or bandwidth are upper bounds. Predict with the performance equation and measured CPI.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: price a design</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then, on your own machine: (1) run a compute-bound loop under <code>perf stat -e cycles,instructions</code> and compute its IPC and its effective clock frequency (cycles / elapsed seconds); (2) run it again on all cores at once and compare the frequency; (3) write down the performance equation for the loop with your measured numbers, and check that IC × CPI / f matches the elapsed time.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem set passes.</li>
+<li>(1) and (2) report both frequencies; if they differ, you name the cause (turbo limits under all-core load, or thermal limits).</li>
+<li>(3) The equation matches the elapsed time within a few per cent, and any gap is explained.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> CPU time = IC × CPI / f, with CPI = Σ fraction × CPI per class. Speed-up = old time / new time. Amdahl: 1 / ((1 − f) + f / s), bounded by 1 / (1 − f), for fixed work. Gustafson: σ + (1 − σ)N, for scaled work. Dynamic power is ½CV²f × activity; static power is leakage × V, paid whenever powered. DVFS by a factor k cuts dynamic power about k³ and dynamic energy k², but stretches static energy. Dies per wafer ≈ π(d/2)²/A − πd/√(2A); yield = 1 / (1 + D₀A)ᴺ; cost per good die = wafer cost / (dies × yield). Failure rates add; availability = MTTF / (MTTF + MTTR).</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every proposal compared on time, with IC, CPI and f all accounted for.</li>
+<li>Amdahl applied to time fractions measured before the change.</li>
+<li>Energy, not power, compared for power-saving schemes.</li>
+<li>Means chosen to match what is averaged.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. L. Hennessy, D. A. Patterson, C. Kozyrakis, <em>Computer Architecture: A Quantitative Approach</em>, 7th ed., chapter 1.</li>
+<li><strong>Required:</strong> G. M. Amdahl, "Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities", AFIPS 1967; J. L. Gustafson, "Reevaluating Amdahl's Law", <em>CACM</em> 31(5), 1988.</li>
+<li><strong>Optional:</strong> M. Horowitz, "Computing's Energy Problem (and what we can do about it)", ISSCC 2014.</li>
+</ul>
+</section>

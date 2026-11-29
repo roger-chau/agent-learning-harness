@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why does SPEC summarise ratios with a geometric mean?",
+   "options": [
+    "The ratio of two machines' geometric means doesn't depend on the reference machine",
+    "It ignores outliers",
+    "Times are lognormal",
+    "It's always larger"
+   ],
+   "answer": 0,
+   "explanation": "Arithmetic means of ratios can reverse rankings when the reference changes."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "On modern x86, the time-stamp counter counts:",
+   "options": [
+    "Cache misses",
+    "Instructions",
+    "Constant-rate reference ticks, not the core's actual cycles",
+    "Core cycles at the current frequency"
+   ],
+   "answer": 2,
+   "explanation": "Use the cycles event for core cycles."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "2.4 × 10⁹ instructions in 1.2 × 10⁹ cycles: IPC?",
+   "answer": 2.0,
+   "tolerance": "1%",
+   "explanation": "Instructions / cycles."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Top-down on a 4-wide core: 10⁶ cycles, 2.8 × 10⁶ micro-ops retired. Retiring fraction?",
+   "answer": 0.7,
+   "tolerance": "1%",
+   "explanation": "Retired / (4 × cycles)."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Top-down's level-1 categories are useful because:",
+   "options": [
+    "They come from one counter",
+    "They measure time in seconds",
+    "They partition the issue slots, so they add to 1 and compare directly",
+    "They are the same on every CPU"
+   ],
+   "answer": 2,
+   "explanation": "Raw event counts don't compare across causes."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "perf prints a percentage after an event's count. It means:",
+   "options": [
+    "The share of total cycles",
+    "The event's error bar",
+    "The event was multiplexed and the count is scaled from a sample",
+    "Nothing"
+   ],
+   "answer": 2,
+   "explanation": "Ask for fewer events at a time."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Five runs: 10.2, 10.1, 10.9, 10.15, 10.12 s. The best single summary is:",
+   "options": [
+    "The minimum alone",
+    "The mean",
+    "The maximum",
+    "The median, with the spread"
+   ],
+   "answer": 3,
+   "explanation": "The mean is pulled by the slow outlier."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "For the counters in 0.2's worked example 3, the index of the largest level-2 node (0 Fetch Latency … 6 Core Bound)?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Retiring, at 0.70."
+  }
+ ]
+}

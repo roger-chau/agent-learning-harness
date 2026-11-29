@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The B-type immediate's bits are scrambled so that:",
+   "options": [
+    "Decoding is harder",
+    "The sign is bit 31 and most bits share positions with other formats",
+    "It fits funct7",
+    "Branches can be longer"
+   ],
+   "answer": 1,
+   "explanation": "Simpler hardware for immediate generation."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "The offset encoded by beq 0x00208863?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "imm[4:1] = 8."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Load-use stall cycles with forwarding when the use immediately follows the load?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "The data exists only after MEM."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Bubbles per taken branch resolved in EX with predict not taken?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "Fetch redirects after EX."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Moving branch resolution from EX to ID:",
+   "options": [
+    "Requires out-of-order execution",
+    "Is free",
+    "Saves a bubble per redirect but adds stalls when operands come from the previous instruction",
+    "Removes all control hazards"
+   ],
+   "answer": 2,
+   "explanation": "One stall after an ALU producer, two after a load."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "CPI = 1 + 0.2 × 0.5 × 1 + 0.1 × 0.7 × 2: value?",
+   "answer": 1.2400000000000002,
+   "tolerance": "1%",
+   "explanation": "Load-use term plus branch term."
+  }
+ ]
+}

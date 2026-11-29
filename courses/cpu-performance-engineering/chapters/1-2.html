@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> the five-stage pipeline: what each stage does, what the pipeline registers hold, and why ideal CPI is 1.</li>
+<li><strong>Diagnose</strong> structural, data and control hazards in a code sequence, and the stalls each causes with and without forwarding.</li>
+<li><strong>Calculate</strong> exact cycle counts for a trace (the judged problem), and CPI from hazard frequencies.</li>
+<li><strong>Evaluate</strong> branch-handling choices: resolving in EX or ID, stalling, and predicting not taken.</li>
+</ul>
+<p><strong>Prerequisites:</strong> RV32I (1.1) and the performance equation (0.1). Companion: H&amp;P appendix C.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Pipelining is the first and most important source of instruction-level parallelism: overlapping the stages of successive instructions gives up to one instruction per cycle from hardware that takes five cycles per instruction. Everything that breaks the overlap shows up as stall cycles, and CPI = 1 + stall cycles per instruction. The classic pipeline is small enough to reason about exactly, yet its hazards (load-use stalls, branch penalties, forwarding paths) are the same ones that deeper and wider cores fight at larger scale. Compiler scheduling, branch prediction and out-of-order execution are all answers to the stalls in this chapter.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The stages</h3>
+<p><strong>IF</strong> fetches the instruction and increments the PC. <strong>ID</strong> decodes, reads registers and detects hazards. <strong>EX</strong> runs the ALU (or computes an address). <strong>MEM</strong> accesses data memory, and <strong>WB</strong> writes the result back. Pipeline registers between stages carry each instruction's state forward. In the ideal case one instruction enters each cycle, so n instructions take n + 4 cycles.</p>
+<h3>Hazards</h3>
+<ul>
+<li><strong>Structural:</strong> two instructions want one resource in the same cycle, such as a single memory for instructions and data. Separate instruction and data caches remove the classic case.</li>
+<li><strong>Data:</strong> an instruction needs a result that isn't written yet (read after write). In this in-order pipeline, with reads in ID and writes in WB, write-after-read and write-after-write hazards can't occur. Without forwarding, a consumer reads in ID no earlier than the producer's WB (the register file writes in the first half-cycle and reads in the second). With <strong>forwarding</strong>, results go from the EX/MEM and MEM/WB registers straight to the ALU inputs, so an ALU result is usable in the next cycle's EX. A load's data exists only after MEM, so a load followed by a dependent instruction still stalls one cycle: the <strong>load-use</strong> hazard.</li>
+<li><strong>Control:</strong> the next PC after a branch isn't known until the branch resolves. Resolving in EX costs 2 bubbles if fetch waits. Moving the comparison into ID cuts that to 1, at the price of needing operands in ID, which adds a stall when the previous instruction computes them (two when it is a load). <strong>Predict not taken</strong> fetches the fall-through path and pays only for taken branches.</li>
+</ul>
+<h3>CPI</h3>
+<p>CPI = 1 + (data stalls + control stalls) per instruction. With branch frequency b, taken fraction t and penalty p cycles, predict-not-taken adds b · t · p to CPI. The pipeline's speed-up over an unpipelined machine is about depth / CPI when stage times are balanced, which is why deeper pipelines need better branch handling: p grows with depth.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the load-use stall</h3>
+<p><code>lw x1 0(x2); sub x4 x1 x5; and x6 x1 x7; or x8 x1 x9</code>. With forwarding, sub needs x1 in its EX, one cycle after lw's MEM, so it waits one cycle in ID. and and or get x1 by forwarding without stalls: 4 + 4 + 1 = 9 cycles. Without forwarding, sub must read x1 in lw's WB cycle, two cycles later than normal: 10 cycles, and the following instructions are already late enough to need no further stalls.</p>
+<h3>Worked example 2: a loop body</h3>
+<p>Two iterations of <code>lw x1 0(x2); addi x1 x1 1; sw x1 0(x2); addi x2 x2 4; bne x2 x3</code>, the first taken and the second not, with forwarding, branches resolved in ID, and predict not taken. Each iteration has one load-use stall (addi after lw), none for the store (the store's data is needed only in MEM), and one stall for bne, which needs x2 in ID right after the addi computes it. The taken branch costs one bubble. Total 10 + 4 + 4 + 1 = 19 cycles. Resolving in EX instead removes the bne stalls but makes each redirect cost 2 cycles.</p>
+<h3>Worked example 3: CPI from frequencies</h3>
+<p>A program has 25% loads, of which 40% are followed immediately by a dependent instruction; 15% branches, 60% taken; forwarding; branches resolved in EX; predict not taken. CPI = 1 + 0.25 × 0.4 × 1 + 0.15 × 0.6 × 2 = 1 + 0.10 + 0.18 = 1.28. Scheduling loads away from their uses (compiler) or predicting branches (2.1) attacks the two terms.</p>
+<h3>Worked example 4: deeper pipelines</h3>
+<p>Split each stage in two: the clock can be nearly twice as fast, but the branch penalty roughly doubles (4 cycles from fetch to resolution) and the load-use penalty grows too (say 3 cycles). For the program of worked example 3: CPI = 1 + 0.1 × 3 + 0.09 × 4 = 1.66, against 1.28. That is a speed-up of 2 × 1.28 / 1.66 = 1.54, not 2, before counting the latch overhead that keeps the clock from doubling. This trade-off, together with power, ended the race to ever-deeper pipelines in the mid-2000s.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Stalling for store data.</strong> A load followed by a store of the loaded value needs no stall with forwarding into MEM.</li>
+<li><strong>Imagined WAR and WAW hazards.</strong> In this in-order pipeline they can't occur. They appear with out-of-order execution and long-latency units (2.2).</li>
+<li><strong>Counting the fill.</strong> n instructions take n + 4 cycles, not n. Off-by-four errors are the most common in hand counts.</li>
+<li><strong>Branches in ID for free.</strong> Earlier resolution saves bubbles but adds data stalls. Count both.</li>
+<li><strong>x0.</strong> Writes to x0 create no dependence.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: time the pipeline</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>pipeline-timing</em> below. Then: (1) feed it the dynamic trace of the sort program from your 1.1 interpreter, under all eight combinations of forwarding, branch stage and prediction policy, and tabulate CPI; (2) reorder the inner loop's instructions by hand to separate each load from its use, re-run, and report the change; (3) explain which combination you would build for a 5-stage core, and why.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Eight CPIs, with total cycles equal to n + 4 + stalls in each.</li>
+<li>(2) Fewer load-use stalls, and the same results from the interpreter after the reordering.</li>
+<li>(3) The choice is argued from your table, not from the textbook.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> IF, ID, EX, MEM and WB overlap, so n instructions take n + 4 cycles ideally, and CPI = 1 + stalls per instruction. Data hazards are read-after-write only, here. Without forwarding, read in ID at the producer's WB; with forwarding, ALU results feed the next EX, and loads still cost one load-use stall. Store data from a load needs no stall. Branches: resolution in EX costs 2 bubbles, in ID 1 bubble plus operand stalls (1 after an ALU producer, 2 after a load); predict not taken pays only on taken branches, adding b · t · p to CPI. Deeper pipelines raise every penalty.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every RAW dependence classified by producer kind and consumer stage.</li>
+<li>Branch penalties computed for the chosen resolution stage and policy.</li>
+<li>Totals checked: n + 4 + stalls.</li>
+<li>Loads scheduled away from their uses where possible.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> H&amp;P 7th ed., appendix C (pipelining: basic and intermediate concepts).</li>
+<li><strong>Required:</strong> D. A. Patterson, J. L. Hennessy, <em>Computer Organization and Design: RISC-V Edition</em>, chapter 4, for the datapath and control in detail.</li>
+<li><strong>Optional:</strong> A. Hartstein, T. R. Puzak, "The Optimum Pipeline Depth for a Microprocessor", ISCA 2002.</li>
+</ul>
+</section>

@@ -57,11 +57,11 @@
  },
  {
   "slug": "cpu-performance-engineering",
-  "status": "planned",
+  "status": "available",
   "track": "Companion",
   "title": "CPU Performance Engineering",
-  "summary": "Companion to Hennessy & Patterson (7th ed.): performance equations, pipelines and out-of-order cores, branch prediction, caches and memory, SIMD, multicore coherence and consistency, measured on your own machine.",
-  "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and vectors", "Part 5"], ["Multicore", "Parts 6–7"]]
+  "summary": "Companion to Hennessy & Patterson (7th ed.), measured on your own machine: the performance equation and top-down analysis, RISC-V pipelines, branch prediction and out-of-order cores, caches, DRAM and virtual memory, SIMD, coherence and consistency, tail latency and networks, arithmetic, and a cycle-level machine model.",
+  "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and multicore", "Parts 5–6"], ["Scale, arithmetic, capstone", "Parts 7–9"]]
  },
  {
   "slug": "embedded-linux-yocto",

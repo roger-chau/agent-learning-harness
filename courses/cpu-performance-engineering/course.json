@@ -1,0 +1,1097 @@
+{
+ "title": "CPU Performance Engineering",
+ "tagline": "A companion to Hennessy & Patterson, measured on your own machine",
+ "description": "How CPUs really execute code and how to make it fast, as a companion to Hennessy & Patterson's Computer Architecture (7th edition): the performance equation and measurement, ISAs and pipelines, branch prediction and out-of-order cores, caches, DRAM and virtual memory, SIMD and vectors, coherence, synchronisation and consistency, warehouse-scale systems and networks, computer arithmetic and domain-specific architectures, ending in a cycle-level machine model.",
+ "chips": [
+  "Performance equation",
+  "Pipelines",
+  "Branch prediction",
+  "Out-of-order",
+  "Caches",
+  "DRAM",
+  "Virtual memory",
+  "SIMD",
+  "Coherence",
+  "Consistency",
+  "Tail latency",
+  "IEEE 754"
+ ],
+ "companions": [
+  {
+   "title": "Computer Architecture: A Quantitative Approach, 7th ed.",
+   "by": "Hennessy, Patterson & Kozyrakis"
+  },
+  {
+   "title": "Computer Systems: A Programmer's Perspective, 3rd ed.",
+   "by": "Bryant & O'Hallaron"
+  },
+  {
+   "title": "Optimisation manuals",
+   "by": "Agner Fog"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "A RISC-V core model",
+   "runs": "Parts 1–2",
+   "summary": "An RV32I interpreter, a five-stage pipeline timing model, branch predictors and an out-of-order core, each judged on hidden programs and traces."
+  },
+  {
+   "id": "B",
+   "title": "A memory hierarchy",
+   "runs": "Parts 3–4",
+   "summary": "A cache with miss classification, loop-nest miss counts, a DRAM scheduler, and a TLB with page walks."
+  },
+  {
+   "id": "C",
+   "title": "Multicore",
+   "runs": "Part 6",
+   "summary": "MESI coherence, the traffic of spin locks, and litmus-test outcomes under sequential consistency and TSO."
+  },
+  {
+   "id": "Capstone",
+   "title": "A cycle-level machine model",
+   "runs": "Part 9",
+   "summary": "An out-of-order core with a branch predictor and two cache levels that predicts cycles exactly on hidden traces."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "Quantitative design and measurement",
+   "hp": "Ch 1",
+   "summary": "The performance equation, Amdahl's law, power and energy, cost and dependability, then measuring and reporting performance on real machines, down to top-down counter analysis.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "The performance equation",
+     "summary": "CPU time as instructions × CPI × cycle time, Amdahl and Gustafson, dynamic and static power, yield and cost, MTTF and availability.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every design argument starts here"
+      ],
+      [
+       "First principles",
+       "IC × CPI × T, Amdahl, power"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "MIPS, means, speed-ups"
+      ],
+      [
+       "Lab",
+       "price a design"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 1"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-2",
+     "title": "Measuring and reporting performance",
+     "summary": "Benchmarks and their means, timers and counters, noise and statistics, and top-down analysis from performance counters.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "numbers you can defend"
+      ],
+      [
+       "First principles",
+       "benchmarks, counters, top-down"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "turbo, noise, wrong means"
+      ],
+      [
+       "Lab",
+       "profile your machine"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 1, Yasin"
+      ]
+     ],
+     "coding": [
+      "topdown"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "Quantitative design and measurement."
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Instruction sets and pipelining",
+   "hp": "App A · App C · App K",
+   "summary": "RISC-V as the running ISA, an interpreter for it, and the classic five-stage pipeline: hazards, forwarding, load-use stalls and branch penalties, with exact cycle counts.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Instruction sets and RV32I",
+     "summary": "ISA design principles, RV32I's formats and encodings, and an interpreter that runs real machine code.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the contract hardware keeps"
+      ],
+      [
+       "First principles",
+       "formats, addressing, encodings"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "sign extension, x0, alignment"
+      ],
+      [
+       "Lab",
+       "run real binaries"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P App A and K, RISC-V spec"
+      ]
+     ],
+     "coding": [
+      "rv32i-emu"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "The classic five-stage pipeline",
+     "summary": "Stages, structural, data and control hazards, forwarding paths, load-use stalls, branch resolution, and CPI from stalls.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "CPI is 1 plus the stalls"
+      ],
+      [
+       "First principles",
+       "hazards, forwarding, branches"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "forwarding from loads, WAR myths"
+      ],
+      [
+       "Lab",
+       "time the pipeline"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P App C"
+      ]
+     ],
+     "coding": [
+      "pipeline-timing"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "ISAs and pipelining."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Instruction-level parallelism",
+   "hp": "Ch 3 · App H",
+   "summary": "Branch predictors from bimodal to gshare and tournaments, out-of-order execution with renaming and a reorder buffer, wide issue, VLIW, SMT, and the limits of ILP.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Branch prediction",
+     "summary": "Two-bit counters, correlating and gshare predictors, tournaments, TAGE in outline, BTBs and return stacks, and the cost of a misprediction.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "a wrong guess costs a pipeline"
+      ],
+      [
+       "First principles",
+       "counters, history, aliasing"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "aliasing, warm-up"
+      ],
+      [
+       "Lab",
+       "measure a misprediction"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 3, McFarling, Seznec"
+      ]
+     ],
+     "coding": [
+      "branch-predictors"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Out-of-order execution",
+     "summary": "Tomasulo's algorithm, register renaming, the reorder buffer and precise exceptions, speculation, and memory disambiguation.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "hiding latency in hardware"
+      ],
+      [
+       "First principles",
+       "renaming, ROB, speculation"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "false dependences, ROB stalls"
+      ],
+      [
+       "Lab",
+       "simulate the core"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 3, Tomasulo, Smith & Pleszkun"
+      ]
+     ],
+     "coding": [
+      "ooo-core"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-3",
+     "title": "Wide issue, SMT and the limits of ILP",
+     "summary": "Superscalar width and its costs, VLIW and EPIC, simultaneous multithreading, and what limit studies say ILP can deliver.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "why cores stopped getting wider"
+      ],
+      [
+       "First principles",
+       "width, VLIW, SMT, limits"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "peak IPC, SMT myths"
+      ],
+      [
+       "Lab",
+       "find your core's width"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 3, App H, Wall"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Instruction-level parallelism.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Caches",
+   "hp": "App B · Ch 2",
+   "summary": "Cache organisation and AMAT, compulsory, capacity and conflict misses, and the ten classic cache optimisations, including what loop order and tiling do to miss counts.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Cache organisation and the three Cs",
+     "summary": "Placement, replacement and write policies, AMAT, and classifying misses as compulsory, capacity or conflict.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "memory is the bottleneck"
+      ],
+      [
+       "First principles",
+       "sets, ways, policies, 3Cs"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "inclusive assumptions, write misses"
+      ],
+      [
+       "Lab",
+       "map your caches"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P App B, Hill & Smith"
+      ]
+     ],
+     "coding": [
+      "cache-3c"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Ten cache optimisations",
+     "summary": "Small and simple caches, way prediction, banking, nonblocking caches, critical word first, write merging, compiler loop transformations and prefetching.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the optimisations that ship"
+      ],
+      [
+       "First principles",
+       "hits, misses, bandwidth"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "tiling wrong, prefetch pollution"
+      ],
+      [
+       "Lab",
+       "tile a loop nest"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 2, Lam et al."
+      ]
+     ],
+     "coding": [
+      "loop-misses"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Caches.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Memory systems",
+   "hp": "Ch 2 · App L",
+   "summary": "DRAM organisation and timing, row buffers and memory-controller scheduling, then virtual memory: page tables, TLBs, page walks, huge pages and virtualisation.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "DRAM and memory controllers",
+     "summary": "Channels, ranks, banks and rows; activate, read and precharge timing; open and closed pages; FR-FCFS scheduling; HBM.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "latency and bandwidth have causes"
+      ],
+      [
+       "First principles",
+       "banks, rows, timing, scheduling"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "bank conflicts, refresh"
+      ],
+      [
+       "Lab",
+       "measure latency and bandwidth"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 2, Rixner et al."
+      ]
+     ],
+     "coding": [
+      "dram-sched"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "Virtual memory and address translation",
+     "summary": "Radix page tables, TLBs and their reach, page walks and walk caches, huge pages, and nested translation under virtualisation.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every access is translated"
+      ],
+      [
+       "First principles",
+       "page tables, TLBs, walks"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "TLB thrashing, huge-page traps"
+      ],
+      [
+       "Lab",
+       "measure the TLB"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 2, App L"
+      ]
+     ],
+     "coding": [
+      "tlb-walk"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Memory systems.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Data-level parallelism on CPUs",
+   "hp": "Ch 4 · App G",
+   "summary": "Vector architectures with chaining, convoys and strip-mining, and the SIMD extensions of x86 and Arm: widths, masks, alignment, and the CPU roofline.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Vector architectures",
+     "summary": "Vector registers and lanes, chaining, convoys and chimes, strip-mining, vector-length-agnostic code, and gather and scatter.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one instruction, many operations"
+      ],
+      [
+       "First principles",
+       "lanes, chaining, chimes"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "startup costs, short vectors"
+      ],
+      [
+       "Lab",
+       "time a vector loop"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 4, App G, RVV spec"
+      ]
+     ],
+     "coding": [
+      "vector-chimes"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "SIMD extensions and the CPU roofline",
+     "summary": "AVX2, AVX-512, NEON and SVE, masks and alignment, auto-vectorisation versus intrinsics, and a roofline for a CPU core.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the width you already paid for"
+      ],
+      [
+       "First principles",
+       "widths, masks, rooflines"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "frequency, alignment, remainders"
+      ],
+      [
+       "Lab",
+       "vectorise a kernel"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 4, Williams et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Data-level parallelism on CPUs.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Multicore",
+   "hp": "Ch 5 · App I",
+   "summary": "Keeping caches coherent with snooping and directories, synchronisation primitives and what contention costs, and memory consistency models from SC to TSO and beyond.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "Cache coherence",
+     "summary": "Snooping MSI, MESI and MOESI, directories, coherence misses, and false sharing.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "shared memory is an illusion"
+      ],
+      [
+       "First principles",
+       "states, transactions, directories"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "false sharing, upgrades"
+      ],
+      [
+       "Lab",
+       "measure false sharing"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 5, Sorin et al."
+      ]
+     ],
+     "coding": [
+      "mesi-sim"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Synchronisation",
+     "summary": "Atomic read-modify-write, LL/SC and CAS, test-and-set, test-and-test-and-set, ticket and MCS locks, barriers, and the coherence traffic of contention.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "locks cost coherence traffic"
+      ],
+      [
+       "First principles",
+       "atomics, spin locks, queues"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "thundering herds, ABA"
+      ],
+      [
+       "Lab",
+       "benchmark a lock"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 5, Mellor-Crummey & Scott"
+      ]
+     ],
+     "coding": [
+      "lock-traffic"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-3",
+     "title": "Memory consistency",
+     "summary": "Sequential consistency, TSO and store buffers, weaker models and fences, litmus tests, and data-race-free programs.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the order other cores see"
+      ],
+      [
+       "First principles",
+       "SC, TSO, fences, litmus"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "volatile, missing fences"
+      ],
+      [
+       "Lab",
+       "catch a reordering"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 5, Adve & Gharachorloo, Sewell et al."
+      ]
+     ],
+     "coding": [
+      "litmus"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Coherence, synchronisation and consistency.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Warehouse-scale systems and networks",
+   "hp": "Ch 6 · App D · App F",
+   "summary": "Request-level parallelism, queueing and tail latency at scale, the cost of a datacentre, storage reliability, and interconnection network topologies and routing.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Request-level parallelism and tail latency",
+     "summary": "Little's law and queueing, fan-out and the tail at scale, hedged requests, storage reliability, and total cost of ownership.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the slowest server decides"
+      ],
+      [
+       "First principles",
+       "queues, fan-out, TCO"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "averages, coordinated omission"
+      ],
+      [
+       "Lab",
+       "measure a tail"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 6, App D, Dean & Barroso"
+      ]
+     ],
+     "coding": [
+      "fanout-tail"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "Interconnection networks",
+     "summary": "Topologies (rings, meshes, tori, fat trees, dragonflies), diameter and bisection bandwidth, routing and deadlock.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bandwidth between chips decides scale"
+      ],
+      [
+       "First principles",
+       "topology, bisection, routing"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "deadlock, oversubscription"
+      ],
+      [
+       "Lab",
+       "compare topologies"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P App F, Dally & Towles"
+      ]
+     ],
+     "coding": [
+      "topology-metrics"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Warehouse-scale systems and networks.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Arithmetic and domain-specific architectures",
+   "hp": "App J · Ch 7",
+   "summary": "How hardware adds, multiplies and rounds, IEEE 754 addition bit by bit, and why domain-specific architectures win on energy per operation.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Computer arithmetic",
+     "summary": "Carry-lookahead and carry-save adders, Booth multiplication, and IEEE 754 addition with guard, round and sticky bits, subnormals and rounding.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every operation rounds"
+      ],
+      [
+       "First principles",
+       "adders, multipliers, IEEE 754"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "double rounding, subnormals"
+      ],
+      [
+       "Lab",
+       "test your FPU"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P App J, Goldberg"
+      ]
+     ],
+     "coding": [
+      "fp32-add"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "Domain-specific architectures",
+     "summary": "The DSA guidelines, energy per operation and data movement, systolic arrays, and what TPUs and other accelerators teach about CPU design.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "energy is the budget"
+      ],
+      [
+       "First principles",
+       "data movement, systolic arrays"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "peak versus delivered"
+      ],
+      [
+       "Lab",
+       "price an accelerator"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "H&P Ch 7, Jouppi et al., Horowitz"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Arithmetic and domain-specific architectures.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Capstone: a cycle-level machine model",
+   "hp": "",
+   "summary": "Put the core, the predictor and the caches together: a trace-driven model of an out-of-order machine that must predict cycles exactly on hidden traces.",
+   "items": [
+    {
+     "type": "milestone",
+     "id": "capstone",
+     "title": "Capstone: A cycle-level machine model",
+     "summary": "Build a trace-driven model of an out-of-order core with a gshare predictor and two cache levels, exact on hidden traces, then write up what it predicts about real code.",
+     "project": "Capstone",
+     "coding": [
+      "cpu-model"
+     ],
+     "coding_pass": 1.0,
+     "status": "planned",
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Your model's structure: how the front end, the window, the caches and the predictor interact cycle by cycle, and the invariants you checked.",
+       "One trace from your own machine (or a realistic synthetic one): what the model predicts, and which component limits it.",
+       "Where the model and a real core would disagree most, and what you would add first to close the gap.",
+       "How you tested the model beyond the hidden tests."
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

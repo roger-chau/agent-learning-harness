@@ -1,0 +1,84 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Evaluate</strong> benchmarks and summary statistics: what SPEC ratios and their geometric mean do and don't tell you.</li>
+<li><strong>Measure</strong> time and hardware events correctly: wall time against CPU time, cycle counters, and <code>perf</code>.</li>
+<li><strong>Diagnose</strong> measurement noise from frequency scaling, warm-up, layout effects and other load, and report results with their spread.</li>
+<li><strong>Calculate</strong> a top-down breakdown of issue slots from performance counters (the judged problem), and decide where to look first.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the performance equation (0.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Performance work runs on measurements, and most measurements are worse than they look. A 4% "speed-up" from a change can come from a different clock frequency, a warmer cache or a lucky code alignment. A benchmark suite summarised with the wrong mean can rank two machines in the opposite order. A profile that says where time goes doesn't say why. Counter-based methods such as top-down analysis turn "this loop is slow" into "this loop's issue slots are 60% backend-bound, mostly on memory", which says what to change next. Without that discipline you optimise noise, and you can't defend your numbers when someone asks.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Benchmarks and means</h3>
+<p>Real applications are the best benchmarks, then suites of them (SPEC CPU), then kernels and microbenchmarks, which isolate one effect and say little about the whole. SPEC reports each benchmark as a ratio of a reference machine's time to the measured time, and summarises with the <strong>geometric mean</strong> of the ratios. Its key property: the ratio of two machines' geometric means equals the geometric mean of their per-benchmark ratios, whatever the reference machine. The arithmetic mean of ratios lacks it. Use the arithmetic mean for times, the harmonic mean for rates over equal work, and report the spread as well as the centre.</p>
+<h3>Clocks and counters</h3>
+<p>Wall time (a monotonic clock) is what users feel, while CPU time excludes waiting. On modern x86, the time-stamp counter ticks at a constant reference rate, not at the core's current frequency, so it measures time, not cycles. Core cycles, instructions retired, branches, mispredictions and cache events come from performance-monitoring counters, read with <code>perf stat</code> or <code>perf_event_open</code>. A core has only a few general-purpose counters; ask for more events than that and the kernel multiplexes them, scaling up counts that were sampled part of the time.</p>
+<h3>Noise</h3>
+<p>Frequency changes with load, temperature and the number of active cores. The first run warms caches, branch predictors and page tables. Code and data placement (alignment, link order, even the size of the environment) shifts results by a few per cent. Other processes compete for cores and caches. The remedies: fix or record the frequency, warm up, run many repetitions, report the median with a spread or interval, and test differences statistically (<em>GPUs from First Principles</em> 15.3 covers the tests).</p>
+<h3>Top-down analysis</h3>
+<p>A core that issues W micro-ops per cycle has W × cycles issue <strong>slots</strong>. Yasin's top-down method assigns every slot to one of four categories. A slot is <strong>Retiring</strong> if it holds a micro-op that eventually retires, <strong>Bad Speculation</strong> if it holds one that is thrown away (or is lost to recovery after a misprediction), <strong>Frontend Bound</strong> if the front end delivered nothing to fill it, and <strong>Backend Bound</strong> otherwise, meaning the back end couldn't accept work. Each category splits further (fetch latency or bandwidth; branch mispredictions or machine clears; memory-bound or core-bound), and the largest leaf says where to look. Since the categories partition the slots, they add to 1 and compare directly, unlike raw miss counts.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: why the geometric mean</h3>
+<p>Two benchmarks. The reference machine takes 100 s and 10 s; machine X takes 50 s and 10 s (ratios 2 and 1); machine Y takes 100 s and 5 s (ratios 1 and 2). Arithmetic means of the ratios: 1.5 and 1.5. Change the reference to one taking 100 s and 100 s, and X's ratios become 2 and 10 (mean 6), Y's 1 and 20 (mean 10.5): now Y looks 1.75 times faster. Geometric means: √2 for both in the first case, √20 and √20 in the second. The ranking no longer depends on the reference.</p>
+<h3>Worked example 2: reading perf stat</h3>
+<p>A run reports 2.4 × 10⁹ instructions in 1.2 × 10⁹ cycles over 0.5 s: IPC 2.0 at an effective 2.4 GHz. On a core that issues 4 micro-ops per cycle, and if instructions map to about one micro-op each, half the issue slots retire useful work. The question is what the other half are doing, which is what top-down answers.</p>
+<h3>Worked example 3: a top-down breakdown</h3>
+<p>The judged problem's first sample, on a 4-wide core over 10⁶ cycles (4 × 10⁶ slots): 400,000 slots not delivered gives Frontend Bound 0.10; (3.0 − 2.8) × 10⁶ + 4 × 20,000 wasted slots give Bad Speculation 0.07; 2.8 × 10⁶ retired gives Retiring 0.70; the remainder is Backend Bound 0.13. At level 2: fetch latency 0.05 (50,000 cycles delivering nothing), branch mispredictions 0.063, memory-bound 0.078 (60% of backend stall cycles had a miss outstanding). The largest leaf is Retiring, so this code is in good shape. A further speed-up needs fewer instructions (vectorisation, a better algorithm) rather than fewer stalls.</p>
+<h3>Worked example 4: reporting a change</h3>
+<p>Five runs before a change take 10.20, 10.11, 10.90, 10.15 and 10.12 s; five after take 9.95, 9.98, 10.02, 9.97 and 10.60 s. The means (10.30 and 10.10) are pulled up by one slow run each. The medians are 10.15 and 9.98, a 1.7% improvement. With five runs, a rank test can't separate a 1.7% change from noise of this size with much confidence: run 20 of each, interleaved, before claiming it.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Turbo and thermal effects.</strong> Frequency changes between runs and with the number of busy cores. Record cycles as well as time, or pin the frequency.</li>
+<li><strong>Cold starts.</strong> Discard warm-up runs, or measure cold starts deliberately if that's what users see.</li>
+<li><strong>Multiplexed counters.</strong> When perf prints a percentage next to a count, the event was sampled. Ask for fewer events per run.</li>
+<li><strong>Layout luck.</strong> A change that moves code can shift alignment and change speed for unrelated reasons. Check with a few different layouts (link order, padding) before believing a small effect.</li>
+<li><strong>Means of ratios.</strong> Don't take the arithmetic mean of normalised results.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: profile your machine</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>topdown</em> below. Then on your own machine: (1) pick a program you care about and run it 20 times, reporting the median, the interquartile range and the slowest run; (2) collect cycles, instructions, branches, branch misses and last-level cache misses with <code>perf stat</code>, and compute IPC and misses per thousand instructions; (3) if your CPU supports it (recent Intel cores do, through <code>perf stat --topdown</code> or <code>perf stat -M TopdownL1</code>), get the level-1 breakdown and name the largest category.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) The spread is reported, and you can say whether it comes from frequency, warm-up or other load.</li>
+<li>(2) IPC and MPKI are computed from raw counts, with multiplexing noted if it happened.</li>
+<li>(3) The largest category is named, with one hypothesis for its cause that the next part of the course would let you test.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Prefer real applications and suites to microbenchmarks. SPEC summarises ratios to a reference with a geometric mean, which is reference-independent. Wall time and CPU time differ; x86's TSC counts constant-rate reference cycles; core events come from a few counters, multiplexed when oversubscribed. Noise comes from frequency, warm-up, layout and competing load, so report medians with spread and test differences. Top-down splits W × cycles issue slots into Retiring, Bad Speculation, Frontend Bound and Backend Bound (summing to 1), then into level-2 causes; the largest leaf says where to look.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Warm-up excluded, repetitions run, median and spread reported.</li>
+<li>Cycles recorded alongside time.</li>
+<li>Counters requested within the hardware's limit.</li>
+<li>A top-down breakdown before choosing an optimisation.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> A. Yasin, "A Top-Down Method for Performance Analysis and Counters Architecture", ISPASS 2014.</li>
+<li><strong>Required:</strong> H&amp;P 7th ed., chapter 1, on measuring, reporting and summarising performance.</li>
+<li><strong>Optional:</strong> T. Mytkowicz, A. Diwan, M. Hauswirth, P. F. Sweeney, "Producing Wrong Data Without Doing Anything Obviously Wrong!", ASPLOS 2009.</li>
+</ul>
+</section>
