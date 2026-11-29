@@ -1,0 +1,22 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {"id": "p1", "level": 1, "title": "Group commit", "statement": "<p>fsync latency 2 ms; commits arrive at 15,000/s.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Commits per fsync with group commit?", "answer": 30, "tolerance": "3%"},
+             {"id": "b", "type": "numeric", "prompt": "fsyncs per second?", "answer": 500, "tolerance": "3%"}],
+   "hints": ["λ · t_f."], "solution": "<p>(a) 15,000 × 0.002 = 30. (b) One flush every 2 ms = 500/s.</p>"},
+  {"id": "p2", "level": 2, "title": "Recovery time", "statement": "<p>WAL generation 80 MB/s, redo speed 320 MB/s, checkpoint every 10 minutes.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Worst-case redo time (seconds)?", "answer": 150, "tolerance": "2%"},
+             {"id": "b", "type": "numeric", "prompt": "Checkpoint interval (seconds) for a worst-case redo of 30 s?", "answer": 120, "tolerance": "2%"}],
+   "hints": ["Log = interval × rate; time = log / redo speed."], "solution": "<p>(a) 600 × 80 = 48 GB, ÷ 320 MB/s = 150 s. (b) 30 × 320 / 80 = 120 s.</p>"},
+  {"id": "p3", "level": 2, "title": "What survives?", "statement": "<p>A Raft group of 3 in one rack acknowledges writes once a majority has them in memory, and fsyncs every 100 ms.</p>",
+   "parts": [{"id": "a", "type": "single", "prompt": "Survives one machine crashing?", "options": ["Yes", "No"], "answer": 0},
+             {"id": "b", "type": "single", "prompt": "Survives a rack-wide power cut?", "options": ["No: up to 100 ms of acknowledged writes can be lost", "Yes"], "answer": 0}],
+   "hints": ["Replication protects against independent failures; a shared power supply is a correlated one."],
+   "solution": "<p>(a) The other two still have it. (b) All three lose their unsynced memory at once. Either fsync before acknowledging or spread replicas across power domains.</p>"},
+  {"id": "p4", "level": 3, "title": "Latency budget", "statement": "<p>A payment service must acknowledge within 10 ms p99. Local NVMe fsync p99 is 0.8 ms; replication to a second zone has a 2.5 ms round trip; the remote fsync p99 is also 0.8 ms; processing takes 3 ms.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "p99 estimate (ms) for: process, then local fsync and remote replicate-and-fsync in parallel?", "answer": 6.3, "tolerance": "5%"},
+             {"id": "b", "type": "single", "prompt": "Which failure does it survive that local fsync alone doesn't?", "options": ["Loss of the whole first zone", "A process crash", "A bad deploy", "A software bug"], "answer": 0}],
+   "hints": ["3 + max(0.8, 2.5 + 0.8)."], "solution": "<p>(a) 3 + 3.3 = 6.3 ms (adding p99s is pessimistic but fine for budgeting). (b) A zone outage: the second zone has a durable copy.</p>"}
+ ]
+}

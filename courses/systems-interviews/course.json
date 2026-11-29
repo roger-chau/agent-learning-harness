@@ -910,36 +910,42 @@
      "id": "6-1",
      "title": "B-trees vs LSM-trees",
      "summary": "Read, write and space amplification, computed rather than recited.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "engines decide the bill"
       ],
       [
        "First principles",
-       "the theory"
+       "amplification, B-trees, LSMs, filters"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "compaction debt, tombstones"
       ],
       [
        "Lab",
-       "build it yourself"
+       "storage engine sizing"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "O'Neil 1996, Petrov"
       ]
+     ],
+     "coding": [
+      "bloom-filter"
      ]
     },
     {
@@ -947,35 +953,38 @@
      "id": "6-2",
      "title": "Durability: write-ahead logs and recovery",
      "summary": "fsync, group commit, checkpoints and what survives a crash.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "what OK means"
       ],
       [
        "First principles",
-       "the theory"
+       "layers, WAL, group commit, recovery"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "fsync errors, directories"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a durable append-only log"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "ARIES 1992, Pillai 2014"
       ]
      ]
     },
@@ -984,35 +993,38 @@
      "id": "6-3",
      "title": "Caching in depth",
      "summary": "Cache patterns, invalidation, stampedes, hit-rate maths and TTLs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "the most useful box"
       ],
       [
        "First principles",
-       "the theory"
+       "miss rates, Zipf, patterns, stampedes"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "cold starts, synchronised expiry"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a caching plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Memcache at Facebook"
       ]
      ]
     },
@@ -1021,35 +1033,38 @@
      "id": "6-4",
      "title": "Networking for designers",
      "summary": "TCP, HTTP/2 and 3, L4 and L7 load balancing, tail latency and hedged requests.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "designs fail on the wire"
       ],
       [
        "First principles",
-       "the theory"
+       "RTTs, BDP, HOL, LB, tails, retries"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "pinned connections, storms"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a latency budget"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "The tail at scale"
       ]
      ]
     },
@@ -1057,8 +1072,7 @@
      "type": "checkpoint",
      "id": "p6-checkpoint",
      "title": "Part 6 checkpoint",
-     "summary": "Storage and networking: estimate the cost of each layer.",
-     "status": "planned"
+     "summary": "Storage and networking: estimate the cost of each layer."
     }
    ]
   },

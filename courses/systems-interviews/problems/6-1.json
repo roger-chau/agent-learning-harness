@@ -1,0 +1,22 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {"id": "p1", "level": 1, "title": "B-tree height", "statement": "<p>8 KB pages; each internal entry is a 24-byte key plus an 8-byte pointer.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Fanout (entries per internal page)?", "answer": 256},
+             {"id": "b", "type": "numeric", "prompt": "Levels needed for 5×10⁹ rows?", "answer": 5}],
+   "hints": ["8192 / 32.", "256⁴ ≈ 4.3×10⁹."], "solution": "<p>(a) 256. (b) 256⁴ = 4.29×10⁹ < 5×10⁹ ≤ 256⁵, so 5 levels.</p>"},
+  {"id": "p2", "level": 2, "title": "LSM levels", "statement": "<p>Levelled compaction, size ratio 10, 128 MB memtable, L1 = 1.28 GB.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "How many levels (L1 onwards) are needed to hold 10 TB?", "answer": 5},
+             {"id": "b", "type": "numeric", "prompt": "Worst-case write amplification ≈ 2 + 10 × (levels − 1)?", "answer": 42}],
+   "hints": ["L1 1.28 GB, L2 12.8 GB, L3 128 GB, L4 1.28 TB, L5 12.8 TB."], "solution": "<p>(a) L5 is the first level ≥ 10 TB: 5 levels. (b) 2 + 40 = 42; measured values are usually lower because not every merge rewrites a full 10× range.</p>"},
+  {"id": "p3", "level": 2, "title": "Bloom filter sizing", "statement": "<p>Target false-positive rate 0.5% for 2×10⁸ keys, with the optimal number of hash functions.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Bits per key?", "answer": 11.03, "tolerance": "2%"},
+             {"id": "b", "type": "numeric", "prompt": "Total size in MB (10⁶ bytes)?", "answer": 275.7, "tolerance": "3%"},
+             {"id": "c", "type": "numeric", "prompt": "Number of hash functions (rounded)?", "answer": 8}],
+   "hints": ["m/n = ln p / ln 0.6185.", "k = (m/n) ln 2."], "solution": "<p>(a) ln(0.005)/ln(0.6185) = 5.298/0.4805 ≈ 11.03. (b) 11.03 × 2×10⁸ / 8 ≈ 2.76×10⁸ bytes ≈ 276 MB. (c) 11.03 × 0.693 ≈ 7.6 → 8.</p>"},
+  {"id": "p4", "level": 3, "title": "Device bandwidth", "statement": "<p>A store ingests 40,000 writes/s of 512-byte values. Option A: B-tree, 16 KB pages, each write dirties one page, but checkpoints coalesce on average 4 writes per page flush. Option B: levelled LSM with measured write amplification 18.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Option A device write bandwidth (MB/s, 10⁶ bytes), ignoring the WAL?", "answer": 163.84, "tolerance": "2%"},
+             {"id": "b", "type": "numeric", "prompt": "Option B device write bandwidth (MB/s)?", "answer": 368.64, "tolerance": "2%"}],
+   "hints": ["A: 40,000 / 4 page flushes × 16,384 bytes.", "B: 40,000 × 512 × 18."], "solution": "<p>(a) 10,000 page writes/s × 16,384 B ≈ 164 MB/s (random). (b) 20.48 MB/s × 18 ≈ 369 MB/s (sequential). The LSM writes more bytes; whether that's better depends on whether the device is IOPS-limited or endurance-limited.</p>"}
+ ]
+}
