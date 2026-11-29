@@ -1,0 +1,83 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A lit test consists of:",
+   "options": [
+    "An input file with a RUN line invoking a tool and CHECK lines matched by FileCheck",
+    "A fuzzer seed",
+    "A Python unit test",
+    "A benchmark"
+   ],
+   "answer": 0,
+   "explanation": "The standard way to test passes in LLVM, MLIR and Triton."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A global load's blocked encoding in Triton comes from:",
+   "options": [
+    "ptxas",
+    "The coalescing pass in the TritonGPU transforms",
+    "The Python front end",
+    "The LLVM NVPTX back end"
+   ],
+   "answer": 1,
+   "explanation": "It reads the alignment and contiguity analysis."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The single most useful part of a compiler bug report is:",
+   "options": [
+    "A small reproducer with the exact command",
+    "A screenshot",
+    "A long description",
+    "The full application"
+   ],
+   "answer": 0,
+   "explanation": "Then versions, expected and actual, and what was ruled out."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A kernel is 15% slower after a compiler upgrade. A good second step, after confirming it statistically:",
+   "options": [
+    "Roll back the GPU driver",
+    "Diff the SASS for registers, spills and instruction mix",
+    "Rewrite the kernel",
+    "Increase the block size"
+   ],
+   "answer": 1,
+   "explanation": "Then bisect the compiler."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "LLVM takes changes as:",
+   "options": [
+    "Phabricator reviews, still the only route",
+    "GitHub pull requests with review and CI",
+    "Emailed patches only",
+    "Direct commits by anyone"
+   ],
+   "answer": 1,
+   "explanation": "Since 2023."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Which parts of this course map most directly to vendor back-end work (allocation, scheduling, divergence)?",
+   "options": [
+    "Part 14 only",
+    "Parts 9 to 11",
+    "Part 12 only",
+    "Parts 0 to 6"
+   ],
+   "answer": 3,
+   "explanation": "ML compiler stacks use Parts 7 to 12."
+  }
+ ]
+}

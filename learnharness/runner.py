@@ -5,8 +5,9 @@ A coding problem (courses/<slug>/coding/<id>.json) declares:
              "params": [["vector<int>", "nums"], ["int", "target"]]}}
   tests:    [{"args": [...], "expected": ..., "sample": true?}, ...]
   compare:  "exact" | "unordered" | "float" | "nested_unordered" | "check"
-  checker:  for compare "check": Python source defining check(args, got, expected) -> bool, for
-            problems with many correct answers (any valid assignment, any Euler path...)
+  checker:  for compare "check": Python source defining check(args, got, expected), for problems
+            with many correct answers (any valid assignment, any Euler path...). It returns True or
+            False, or a string explaining why the output is wrong, which the learner is shown.
   kind:     "function" (default) or "class" (Python only): tests are
             {"ops": [["Cls", *ctor_args], ["method", *args], ...], "expected": [null, out, ...]}
   time_limit_ms: per test (default 2000)
@@ -193,14 +194,24 @@ def checker_fn(problem: dict):
     return ns["check"]
 
 
+def verdict(mode: str, got, want, args=None, check=None) -> tuple[bool, str | None]:
+    """(passed, reason). A checker may explain a failure by returning a string instead of False."""
+    if mode != "check":
+        return compare(mode, got, want, args, check), None
+    if check is None:
+        return got == want, None
+    try:
+        v = check(json.loads(json.dumps(args)), got, want)
+    except Exception as e:  # malformed output usually ends up here
+        return False, f"output could not be checked: {type(e).__name__}: {e}"[:300]
+    if isinstance(v, str):
+        return False, v[:300]
+    return bool(v), None
+
+
 def compare(mode: str, got, want, args=None, check=None) -> bool:
     if mode == "check":
-        if check is None:
-            return got == want
-        try:
-            return bool(check(json.loads(json.dumps(args)), got, want))
-        except Exception:
-            return False
+        return verdict(mode, got, want, args, check)[0]
     if mode == "float":
         def close(a, b):
             if isinstance(a, list) and isinstance(b, list):
@@ -253,10 +264,12 @@ def _collect(lines: str, tests: list[dict], mode: str, stderr: str, timed_out: b
         elif "error" in rec:
             results.append({"pass": False, "error": rec["error"][:500], "ms": rec.get("ms")})
         else:
-            ok = compare(mode, rec["out"], t["expected"], t.get("args"), check)
+            ok, why = verdict(mode, rec["out"], t["expected"], t.get("args"), check)
             r = {"pass": ok, "ms": rec.get("ms")}
             if not ok:
                 r["got"] = rec["out"]
+                if why:
+                    r["error"] = why
             results.append(r)
     return {"results": results}
 

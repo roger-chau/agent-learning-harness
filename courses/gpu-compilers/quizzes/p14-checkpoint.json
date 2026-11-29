@@ -1,0 +1,141 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A phi at the exit of a loop whose trip count depends on tid is divergent by:",
+   "options": [
+    "Nothing: it's uniform",
+    "Data dependence alone",
+    "Sync dependence: the exit is a join point of the divergent exit branch",
+    "Its constant operands"
+   ],
+   "answer": 2,
+   "explanation": "Temporal divergence (Part 1)."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A SIMT reconvergence stack reconverges a divergent branch at:",
+   "options": [
+    "The branch's dominator",
+    "The function's exit",
+    "Its immediate post-dominator",
+    "The next barrier"
+   ],
+   "answer": 2,
+   "explanation": "Part 2."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A layout conversion whose map fixes warp bits but not lane bits is lowered to:",
+   "options": [
+    "Warp shuffles",
+    "Shared memory",
+    "Global memory",
+    "Register renaming"
+   ],
+   "answer": 0,
+   "explanation": "Part 3."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "H100, 256-thread blocks: resident warps at 64 registers per thread?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "65,536 / (64 × 32) = 32 warps (Part 5)."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "For SSA programs, an allocation without spills exists exactly when:",
+   "options": [
+    "MaxLive ≤ the number of registers",
+    "The schedule is optimal",
+    "There are no phis",
+    "Linear scan succeeds"
+   ],
+   "answer": 0,
+   "explanation": "Chordal interference graphs (Part 5)."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "A loop-carried cycle of latency 9 with total distance 2: RecMII?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "⌈Σ lat / Σ distance⌉ (Part 6)."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Lane 13's c2 in an m16n8 accumulator is at:",
+   "options": [
+    "(13, 2)",
+    "(11, 2)",
+    "(11, 3)",
+    "(3, 2)"
+   ],
+   "answer": 1,
+   "explanation": "g = 3, t = 1: row g + 8, column 2t (Part 8)."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "S = 5 pipeline stages: the steady-state wait_group count?",
+   "answer": 3,
+   "tolerance": 0,
+   "explanation": "S − 2 (Part 8)."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "Two fusions are each legal alone but together create a cycle between kernels. The plan with both:",
+   "options": [
+    "Is legal if both are pointwise",
+    "Depends on the launch cost",
+    "Is illegal",
+    "Is legal"
+   ],
+   "answer": 2,
+   "explanation": "Legality is global (Part 9)."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "prompt": "A rewrite system that terminates and whose critical pairs are all joinable:",
+   "options": [
+    "Depends on the driver's order",
+    "Needs hash-consing to be correct",
+    "May loop",
+    "Has one normal form per term, whatever the order"
+   ],
+   "answer": 3,
+   "explanation": "Newman's lemma (Part 10)."
+  },
+  {
+   "id": "q11",
+   "type": "numeric",
+   "prompt": "1,000 tiles on 132 SMs at 2 CTAs per SM: rounds?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "8 tiles on the busiest SM, in rounds of 2 (Part 12)."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "prompt": "A reduced reproducer's interestingness test should require:",
+   "options": [
+    "A faster compile",
+    "The original size",
+    "Any crash",
+    "The same bug, on a valid program, with sanitizers clean"
+   ],
+   "answer": 3,
+   "explanation": "Part 14."
+  }
+ ]
+}

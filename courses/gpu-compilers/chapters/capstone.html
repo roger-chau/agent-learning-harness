@@ -1,0 +1,36 @@
+<div class="paper-ref">
+<div class="k">Capstone · Schedule and allocate</div>
+The back end's oldest problem, made concrete: put a basic block's instructions in an order that hides latency, without needing more registers than the machine has, and assign the registers. It is the phase-ordering tension of Parts 5 and 6 in one function, judged by running your output.
+</div>
+
+<h2>Build</h2>
+<p>Implement <code>sched_alloc</code>, specified in full in the judged problem below. You get a straight-line block of integer operations and loads (with latencies of 2, 4 and 12 cycles), a register budget and a cycle target. You return a program for an in-order, single-issue machine with a scoreboard: registers r0 to r(budget − 1), parameters read with <code>param</code>, constants as immediates. Any program counts, provided it computes the block's results, stays within the budget, never reads a register before writing it, and meets the target. You may reorder, rematerialise parameters and recompute values.</p>
+<p>The budget is set to what the block's own order needs, so that order always fits. The target is set so that it doesn't: you must recover at least three quarters of the cycles a pressure-aware list scheduler saves over the block order. Across the hidden tests that scheduler saves about a third of the cycles on average, and up to 60%.</p>
+
+<h2>What to bring from the course</h2>
+<ul>
+<li><strong>Liveness and pressure</strong> (5.1): the peak of live values in a given order is the number of registers that order needs, because straight-line code has an interval interference graph.</li>
+<li><strong>Allocation</strong> (5.2): interval colouring in schedule order is optimal here, and a value that dies at an instruction can give its register to that instruction's result.</li>
+<li><strong>Scheduling</strong> (6.1): list scheduling by earliest issue and critical-path height, and why the latency it hides costs registers.</li>
+<li><strong>The coupling</strong>: schedule first and you may need more registers than you have; allocate first and the false dependences block reordering. A scheduler that checks whether the rest of the block can still be finished within the budget never gets stuck.</li>
+</ul>
+
+<h2>How it's checked</h2>
+<ul>
+<li><strong>Hidden inputs:</strong> 46 blocks of 6 to 70 operations with 2 to 6 parameters, chains of loads whose addresses depend on earlier results, multiplies, and register budgets from exactly the block order's peak to two above it.</li>
+<li><strong>By execution:</strong> the judge parses your program, simulates its timing on the machine model, and runs it on 8 hidden sets of parameters and memory contents, comparing every returned value with the block's.</li>
+<li><strong>With reasons:</strong> a failing test says which condition failed: a register outside the budget, a read before any write, a wrong result on a hidden input, or the cycle count against the target.</li>
+<li><strong>Complete:</strong> every hidden test must pass, in Python or C++.</li>
+</ul>
+
+<h2>The report (the write-up)</h2>
+<p>Write it as the design note you would hand to the team that owns a real back end. Cover:</p>
+<ol>
+<li><strong>Your algorithm:</strong> how you combine scheduling and allocation, and why in that order, or together.</li>
+<li><strong>Where you lose cycles:</strong> on the tests closest to the target, what limits you (the budget, the dependence chains, your priority function) and which heuristic you would change first.</li>
+<li><strong>A real SM:</strong> how your approach changes with dual issue, register banks and operand reuse caches, variable memory latencies and the control codes of 6.1.</li>
+<li><strong>Correctness beyond the tests:</strong> what you would test next, and how you would know the output is right for inputs nobody ran: translation validation, differential testing, and the reduction techniques of 14.1.</li>
+</ol>
+
+<h2>Going further</h2>
+<p>Extend the machine with a second issue slot for loads and see how much more your scheduler gains. Add spilling: a store and reload pair with the load latency, allowed when the budget is below the block order's peak, and decide what to spill by the furthest next use. Then compare your result on a dozen blocks against an exhaustive search over orders (feasible for about 12 instructions), and report the gap.</p>

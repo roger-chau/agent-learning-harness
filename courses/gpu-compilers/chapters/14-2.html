@@ -1,0 +1,104 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Map</strong> the kinds of GPU compiler work to the parts of this course they use.</li>
+<li><strong>Navigate</strong> the main open code bases (LLVM's GPU back ends, MLIR, Triton, CUTLASS) and find where a given transformation lives.</li>
+<li><strong>Build</strong> a first contribution: a reduced bug report, or a small change with a regression test.</li>
+<li><strong>Plan</strong> 90 days of work with outputs someone else can check.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the rest of the course, and testing and reduction (14.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The course gives you the concepts; the job is applying them inside code bases of millions of lines, with review, continuous testing and performance regressions that someone will notice. What separates a productive first quarter from a lost one is mostly practical: building the code base, reading its IR at every level, writing the kind of test it expects, bisecting a regression, and making a small change land. Those skills are learnable on open code bases before anyone hires you, and a merged change or a well-reduced bug report is better evidence of them than any course certificate.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Where the work is</h3>
+<table>
+<tr><th>Kind of team</th><th>What it builds</th><th>Parts of this course</th></tr>
+<tr><td>GPU vendor toolchains</td><td>Back ends and assemblers: instruction selection, register allocation, scheduling, divergence (NVIDIA's NVVM and ptxas, LLVM's AMDGPU back end)</td><td>0–6</td></tr>
+<tr><td>ML compiler stacks</td><td>Triton, XLA, TorchInductor, TVM, IREE and MLIR-based in-house compilers: tiles, layouts, fusion, capture, memory, tuning</td><td>7–12</td></tr>
+<tr><td>Kernel libraries and DSLs</td><td>CUTLASS and CuTe, attention kernels, tile DSLs: layouts, MMA lowering, pipelines</td><td>3, 7, 8 and the GPU course</td></tr>
+<tr><td>Performance engineering</td><td>Reading the compiler's output, filing and reducing bugs, writing kernels the compiler can't</td><td>All, especially 12 and 14</td></tr>
+</table>
+<h3>How the code bases are organised</h3>
+<ul>
+<li><strong>LLVM:</strong> each target has a directory under <code>llvm/lib/Target</code> (NVPTX, AMDGPU), with instruction selection and lowering in C++ and instruction definitions in TableGen (<code>.td</code>) files. Tests live under <code>llvm/test/CodeGen/&lt;target&gt;</code>.</li>
+<li><strong>MLIR:</strong> dialects and their transformations under <code>mlir/lib/Dialect</code>, conversions under <code>mlir/lib/Conversion</code>, tests under <code>mlir/test</code>, driven by <code>mlir-opt</code>.</li>
+<li><strong>Triton:</strong> the TritonGPU passes (coalescing, layout-conversion removal, pipelining, matmul acceleration) under <code>lib/Dialect/TritonGPU/Transforms</code>, lowering to LLVM under <code>lib/Conversion</code>, vendor back ends under <code>third_party</code>, lit tests under <code>test</code>, driven by <code>triton-opt</code>, plus Python tests.</li>
+</ul>
+<p>All three test passes the same way: a <strong>lit test</strong> is an IR file with a RUN line that invokes a tool on it and CHECK lines that FileCheck matches against the output. A change to a pass comes with a lit test that fails without it.</p>
+<h3>How changes land</h3>
+<p>LLVM (since 2023), MLIR and Triton take changes as GitHub pull requests, reviewed by people who know the area and gated on continuous integration. Good first changes are small and complete: a missed fold with its test, a crash fix with the reduced reproducer as the test, a documentation correction. Commit access and review rights follow a record of such changes.</p>
+<h3>The skills that decide the first weeks</h3>
+<p>Reading IR at every level (<code>MLIR_ENABLE_DUMP</code>, <code>-print-after-all</code>, <code>cuobjdump -sass</code>), bisecting (git bisect over commits, <code>-opt-bisect-limit</code> over passes), writing lit tests, measuring with statistics (<em>GPUs from First Principles</em> 15.3), and reducing (14.1).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: find the pass</h3>
+<p>A load in your Triton kernel's TTGIR carries <code>sizePerThread = [1]</code> where you expected 4. The encoding on a global load comes from the coalescing pass, so open it in <code>lib/Dialect/TritonGPU/Transforms</code> and find where it reads the alignment and contiguity analysis (3.1). Then run with <code>MLIR_ENABLE_DUMP=1</code> to see the IR before and after that pass. The analysis' input facts usually explain it: here, an argument that wasn't specialised as divisible by 16 (7.1).</p>
+<h3>Worked example 2: a lit test</h3>
+<pre><code>// RUN: mlir-opt %s -canonicalize | FileCheck %s
+// CHECK-LABEL: func @fold_add_zero
+// CHECK-NEXT: return %arg0
+func.func @fold_add_zero(%arg0: i32) -&gt; i32 {
+  %c0 = arith.constant 0 : i32
+  %0 = arith.addi %arg0, %c0 : i32
+  return %0 : i32
+}</code></pre>
+<p>The RUN line canonicalises the file; the CHECK lines require that the function now returns its argument directly. A pull request that adds a fold adds a test like this, and one that fixes a bug adds the reduced reproducer in this form.</p>
+<h3>Worked example 3: a bug report that gets fixed</h3>
+<p>Title with the symptom and the component ("wrong result from X pass with Y"). Versions: the compiler commit, CUDA and driver, GPU. A reproducer under about 50 lines with the exact command. Expected and actual output. What you ruled out: sanitizers clean, no fast-math, deterministic. If you can, the bisected commit or pass. Each item removes a round trip with the maintainer.</p>
+<h3>Worked example 4: a performance regression</h3>
+<p>A kernel is 15% slower after a compiler upgrade. Confirm it with a stable benchmark and a test, not one run. Diff the SASS: here the register count went from 128 to 136, crossing an occupancy cliff (5.2) from 4 to 3 warps per scheduler at the block size used. Bisect the compiler's commits to the change, find the pass (a scheduling heuristic that hoisted loads further), and report with both numbers and the SASS diff. The fix may be a flag (<code>maxnreg</code>, launch bounds) on your side as well as a heuristic on theirs.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Reading without building.</strong> You learn a code base by changing it: build it, run its tests, make a change, watch a test fail and fix it. A month of reading teaches less.</li>
+<li><strong>Boiling the ocean.</strong> Pick one pass or one dialect and know it completely before branching out.</li>
+<li><strong>Changes without tests.</strong> Reviewers rarely accept them, and you lose the chance to show you understand the behaviour.</li>
+<li><strong>Private forks.</strong> A fork that drifts from upstream makes every rebase a project. Upstream what you can, early.</li>
+<li><strong>Claims without measurements.</strong> "Faster" needs a protocol and a statistic, and "fixes the bug" needs a test.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your 90-day plan</h2>
+<p><strong>Brief.</strong> Write a 90-day plan in three phases, each with outputs someone else could check. Days 1 to 30, build and read: build LLVM with MLIR, or Triton, from source; run its test suites; trace one kernel through every level of IR; and write three lit tests for behaviour that already exists. Days 31 to 60, reproduce and reduce: pick an open issue in the tracker, reproduce it, reduce it, and post your analysis. Days 61 to 90, contribute: land one change upstream (a fix, a fold, a test or a documentation correction) and write a short explanation of it for someone who has finished this course.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Every phase ends in an artefact with a link or a file: a build log and test run, three lit tests, an issue comment with a reduced reproducer, a pull request.</li>
+<li>The kernel trace names the pass responsible for each change between levels.</li>
+<li>The chosen issue is small enough to finish, and you say why.</li>
+<li>The plan lists what you'll do when blocked: who you'll ask, and what you'll try first.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> GPU compiler work spans vendor back ends (Parts 0–6), ML compiler stacks (7–12), kernel libraries (3, 7, 8) and performance engineering (all of it). LLVM targets live under <code>llvm/lib/Target</code>, MLIR dialects under <code>mlir/lib/Dialect</code>, and Triton's GPU passes under <code>lib/Dialect/TritonGPU/Transforms</code>. Everything is tested with lit and FileCheck, and changes land as reviewed pull requests with tests. The day-one skills are reading IR at every level, bisecting commits and passes, writing lit tests, measuring with statistics, and reducing. Build and change before you read at length; finish small things; upstream early.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>One code base built from source, with its tests passing.</li>
+<li>One kernel traced through every IR level.</li>
+<li>Lit tests written for existing behaviour.</li>
+<li>One reduced reproducer posted.</li>
+<li>One change landed upstream.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> the LLVM documentation: "Getting Started with the LLVM System", "Contributing to LLVM", and the "User Guide for NVPTX Back-end".</li>
+<li><strong>Required:</strong> the MLIR Toy tutorial (mlir.llvm.org), which builds a dialect, its rewrites and its lowering.</li>
+<li><strong>Optional:</strong> Triton's developer documentation and the lit tests under its <code>test</code> directory, read alongside the passes they test.</li>
+</ul>
+</section>

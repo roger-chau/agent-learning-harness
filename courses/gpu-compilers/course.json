@@ -1355,7 +1355,6 @@
       "sched-alloc"
      ],
      "coding_pass": 1.0,
-     "status": "planned",
      "writeup": {
       "min_words": 350,
       "prompts": [
@@ -1379,7 +1378,6 @@
      "id": "14-1",
      "title": "Testing and debugging compilers",
      "summary": "Differential testing and fuzzing, EMI, translation validation, test-case reduction, and fast-math semantics.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1423,7 +1421,6 @@
      "id": "14-2",
      "title": "The job",
      "summary": "What GPU compiler engineers do, the code bases to read, contributing upstream, and a 90-day plan.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1463,8 +1460,7 @@
      "type": "checkpoint",
      "id": "p14-checkpoint",
      "title": "Part 14 checkpoint",
-     "summary": "Final checkpoint across the course.",
-     "status": "planned"
+     "summary": "Final checkpoint across the course."
     }
    ]
   }
