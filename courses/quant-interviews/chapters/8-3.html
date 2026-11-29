@@ -1,0 +1,103 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Derive</strong> the minimum-variance, frontier and tangency portfolios with Lagrange multipliers, and compute them.</li>
+<li><strong>Explain</strong> the geometry of the frontier and the two-fund theorem.</li>
+<li><strong>Formulate</strong> constrained problems (long-only, leverage, neutrality, turnover) and state their optimality (KKT) conditions.</li>
+<li><strong>Evaluate</strong> why optimisers amplify errors in expected returns, and choose a remedy.</li>
+</ul>
+<p><strong>Prerequisites:</strong> covariance matrices (8.1), estimation error (8.2), and partial derivatives.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Portfolio construction turns forecasts into positions, and it is where many good signals lose their value: an unconstrained mean–variance optimiser takes small, noisy differences in forecast returns and turns them into large, offsetting bets. Interviewers ask candidates to derive the minimum-variance portfolio, explain the tangency portfolio, and say what goes wrong in practice. Desks care because the optimiser's output is the trade list: an error there costs real money in transaction costs and in risk that was never intended.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Minimum variance</h3>
+<p>Minimise $w^\top\Sigma w$ subject to $\mathbf 1^\top w = 1$. The Lagrangian $w^\top\Sigma w - \lambda(\mathbf 1^\top w - 1)$ gives $2\Sigma w = \lambda\mathbf 1$, so $w \propto \Sigma^{-1}\mathbf 1$ and</p>
+<p>$$w_{\text{mv}} = \frac{\Sigma^{-1}\mathbf 1}{\mathbf 1^\top\Sigma^{-1}\mathbf 1}, \qquad \sigma^2_{\text{mv}} = \frac{1}{\mathbf 1^\top\Sigma^{-1}\mathbf 1}.$$</p>
+<p>For two assets: $w_1 = (\sigma_2^2 - \rho\sigma_1\sigma_2)/(\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2)$.</p>
+<h3>The frontier</h3>
+<p>Add a target return: $\mu^\top w = m$. Stationarity gives $w = \Sigma^{-1}(\lambda\mathbf 1 + \gamma\mu)$, a combination of $u = \Sigma^{-1}\mathbf 1$ and $v = \Sigma^{-1}\mu$. With $A = \mathbf 1^\top u$, $B = \mathbf 1^\top v$, $C = \mu^\top v$ and $D = AC - B^2 &gt; 0$, the constraints fix the coefficients (Merton, 1972):</p>
+<p>$$w(m) = \frac{(C - Bm)\,u + (Am - B)\,v}{D}, \qquad \sigma^2(m) = \frac{Am^2 - 2Bm + C}{D}.$$</p>
+<p>The variance is a parabola in $m$ (a hyperbola in the $(\sigma, m)$ plane), with its vertex at the minimum-variance portfolio, $m = B/A$. Because $w(m)$ is affine in $m$, any two frontier portfolios span the whole frontier: the <strong>two-fund theorem</strong>.</p>
+<h3>Adding a risk-free asset</h3>
+<p>With a risk-free rate $r_f$, the best risky portfolio maximises the Sharpe ratio. It is the <strong>tangency</strong> portfolio $w_T \propto \Sigma^{-1}(\mu - r_f\mathbf 1)$, normalised to sum to 1, and its Sharpe ratio is $\sqrt{(\mu - r_f\mathbf 1)^\top\Sigma^{-1}(\mu - r_f\mathbf 1)}$. Every investor holds the tangency portfolio plus cash or leverage, differing only in the mix. The equivalent utility form is to maximise $w^\top\mu - \tfrac{\gamma}{2}w^\top\Sigma w$, giving $w = \Sigma^{-1}\mu/\gamma$.</p>
+<h3>Constraints and KKT conditions</h3>
+<p>Real books add long-only bounds, gross leverage limits, factor neutrality ($B^\top w = 0$), position limits and turnover penalties. With linear constraints and a quadratic objective, the problem is a quadratic programme. At the optimum the <strong>KKT conditions</strong> hold: the gradient of the objective is a combination of the active constraints' gradients, with non-negative multipliers on inequalities that are zero for inactive ones. For long-only minimum variance: $2\Sigma w - \lambda\mathbf 1 - \nu = 0$, $\nu \ge 0$, $w \ge 0$, $\nu_iw_i = 0$. Assets with $w_i = 0$ have $(\Sigma w)_i \ge \lambda/2$: adding them would raise risk.</p>
+<h3>Why optimisers amplify errors</h3>
+<p>The weights $\Sigma^{-1}\mu/\gamma$ respond to an error $\delta\mu$ by $\Sigma^{-1}\delta\mu/\gamma$, and along an eigenvector with small eigenvalue $\lambda_k$ the error is multiplied by $1/\lambda_k$. Chopra and Ziemba (1993) found errors in means roughly ten times as costly as errors in variances, and those about twice as costly as errors in covariances. Remedies:</p>
+<ul>
+<li>Shrink or regularise the covariance matrix (8.2).</li>
+<li>Shrink the means towards a common value, or start from equilibrium returns $\pi = \gamma\Sigma w_{\text{mkt}}$ and blend in views (Black and Litterman, 1992).</li>
+<li>Constrain: long-only and position limits act like shrinkage of the covariance matrix (Jagannathan and Ma, 2003).</li>
+<li>Drop the means: minimum variance or risk parity when forecasts are weak.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>State the objective, constraints and units (annualised or not; weights summing to 1 or to 0).</li>
+<li>Regularise $\Sigma$; decide how much to trust $\mu$.</li>
+<li>Solve: closed form if only equality constraints, a QP solver otherwise. Solve linear systems; never invert.</li>
+<li>Check the result: weights sum, exposures, risk contributions, turnover, and sensitivity to a 1% change in one mean.</li>
+</ol>
+<h3>Worked example 1: two assets</h3>
+<p>$\sigma_1 = 20\%$, $\sigma_2 = 30\%$, $\rho = 0.2$: $w_1 = (0.09 - 0.012)/(0.04 + 0.09 - 0.024) = 0.078/0.106 = 73.6\%$. The minimum variance is $w^\top\Sigma w = 0.0326$, a volatility of 18.1%: below either asset's.</p>
+<h3>Worked example 2: a three-asset frontier</h3>
+<p>Uncorrelated assets with volatilities 20%, 30%, 40% and expected returns 5%, 10%, 15%. Then $u = (25, 11.11, 6.25)$ and $v = (1.25, 1.111, 0.9375)$, so $A = 42.36$, $B = 3.299$, $C = 0.3142$ and $D = 2.431$.</p>
+<ul>
+<li>Minimum variance: $m = B/A = 7.79\%$ with $\sigma = 1/\sqrt A = 15.4\%$.</li>
+<li>Target 10%: $w = (32.1\%, 35.7\%, 32.1\%)$, and $\sigma^2 = (A\cdot0.01 - 2B\cdot0.1 + C)/D = 0.0321$, a volatility of 17.9%.</li>
+<li>Tangency with $r_f = 2\%$: $\Sigma^{-1}(\mu - r_f\mathbf 1) = (0.75, 0.889, 0.8125)$, normalised to $(30.6\%, 36.3\%, 33.1\%)$, with a Sharpe ratio of $\sqrt{0.03^2/0.04 + 0.08^2/0.09 + 0.13^2/0.16} = 0.446$.</li>
+</ul>
+<p>The judged problem <em>frontier-weights</em> below computes $w(m)$ for up to 60 assets with your own linear solver.</p>
+<h3>Worked example 3: sensitivity to one mean</h3>
+<p>In the utility form $w = \Sigma^{-1}\mu/\gamma$, two assets with 20% volatility and correlation 0.9: $\Sigma^{-1}$ has eigenvalues $1/(0.04 \cdot 1.9)$ and $1/(0.04 \cdot 0.1) = 250$ along the spread direction. Raising one asset's expected return by 1% changes the spread component of $\mu$ by $0.01/\sqrt2$, which moves the weights by $250 \cdot 0.01/(\sqrt2\gamma)$ along $(1,-1)/\sqrt2$: with $\gamma = 5$, a shift of 25 percentage points into one asset and out of the other, from a forecast change no one could measure.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Optimising on raw sample means.</strong> Symptom: extreme, unstable weights that flip from month to month. Shrink the means, use equilibrium returns, or constrain.</li>
+<li><strong>Inverting an ill-conditioned matrix.</strong> Solve with Cholesky or pivoted elimination, after regularising $\Sigma$ (8.2).</li>
+<li><strong>Forgetting costs.</strong> An optimiser that ignores transaction costs trades on noise. Penalise turnover, or optimise net of a cost model (9.3).</li>
+<li><strong>Inconsistent units.</strong> Annual means with daily covariances give nonsense; so does mixing returns in percent with weights in fractions.</li>
+<li><strong>Infeasible constraint sets.</strong> A long-only portfolio can't hit a target above the highest asset return. Check feasibility before blaming the solver.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: the frontier from scratch</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>frontier-weights</em> below. Then, for worked example 2, plot (or tabulate) $\sigma(m)$ for $m$ from 4% to 16%, mark the minimum-variance and tangency portfolios, and report how the tangency weights change if asset 3's expected return falls from 15% to 14%.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your table matches $\sigma^2(m) = (Am^2 - 2Bm + C)/D$, with the minimum at 7.79% and 15.4%. The tangency portfolio after the change has excess returns (3%, 8%, 12%), giving $\Sigma^{-1}$-weights (0.75, 0.889, 0.75), normalised to about (31.4%, 37.2%, 31.4%), and you comment on the size of the shift relative to the forecast change.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Minimum variance: $w = \Sigma^{-1}\mathbf 1/(\mathbf 1^\top\Sigma^{-1}\mathbf 1)$. Frontier: $w(m) = [(C - Bm)u + (Am - B)v]/D$ with $u = \Sigma^{-1}\mathbf 1$, $v = \Sigma^{-1}\mu$, $A, B, C$ their sums and $D = AC - B^2$; $\sigma^2(m) = (Am^2 - 2Bm + C)/D$; two funds span it. Tangency: $w \propto \Sigma^{-1}(\mu - r_f\mathbf 1)$, Sharpe $\sqrt{(\mu-r_f)^\top\Sigma^{-1}(\mu-r_f)}$. Constraints make it a QP; KKT conditions characterise the optimum. Errors in $\mu$ are amplified by $1/\lambda_{\min}$; shrink, use equilibrium priors, constrain, or drop the means.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Objective, constraints and units written down.</li>
+<li>$\Sigma$ regularised; means shrunk or replaced.</li>
+<li>Linear systems solved, never inverted.</li>
+<li>Sensitivity of weights to a 1% change in one mean reported.</li>
+<li>Turnover and costs included before trading the output.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Merton, "An Analytic Derivation of the Efficient Portfolio Frontier", <em>Journal of Financial and Quantitative Analysis</em>, 1972.</li>
+<li><strong>Required:</strong> V. Chopra, W. Ziemba, "The Effect of Errors in Means, Variances, and Covariances on Optimal Portfolio Choice", <em>Journal of Portfolio Management</em>, 1993.</li>
+<li><strong>Optional:</strong> F. Black, R. Litterman, "Global Portfolio Optimization", <em>Financial Analysts Journal</em>, 1992.</li>
+<li><strong>Optional:</strong> R. Jagannathan, T. Ma, "Risk Reduction in Large Portfolios: Why Imposing the Wrong Constraints Helps", <em>Journal of Finance</em>, 2003.</li>
+</ul>
+</section>

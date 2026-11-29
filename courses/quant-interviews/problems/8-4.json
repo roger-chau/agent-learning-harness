@@ -1,0 +1,118 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Normal equations",
+   "statement": "<p>XᵀX = [[4, 2], [2, 3]] and Xᵀy = [10, 8].</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "β₁?",
+     "answer": 1.75,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "β₂?",
+     "answer": 1.5,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Determinant 8."
+   ],
+   "solution": "<p>β = (1/8)(3·10 − 2·8, 4·8 − 2·10) = (14/8, 12/8) = (1.75, 1.5).</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Ridge on the same system",
+   "statement": "<p>Same XᵀX and Xᵀy, ridge with λ = 2 (minimising ‖y − Xβ‖² + λ‖β‖²).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "β₁?",
+     "answer": 1.30769,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "β₂?",
+     "answer": 1.07692,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Solve (XᵀX + λI)β = Xᵀy."
+   ],
+   "solution": "<p>[[6, 2], [2, 5]], determinant 26: β = (1.3077, 1.0769).</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "One coordinate",
+   "statement": "<p>A lasso problem in the scaling (1/2n)‖y − Xβ‖² + λ‖β‖₁ has, for feature j with the others fixed, ρⱼ = −0.25 and zⱼ = 1.25.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "βⱼ for λ = 0.1?",
+     "answer": -0.12,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "βⱼ for λ = 0.3?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "S(a, λ) = sign(a)·max(|a| − λ, 0)."
+   ],
+   "solution": "<p>S(−0.25, 0.1) = −0.15, /1.25 = −0.12. With λ = 0.3, |ρ| ≤ λ, so 0.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 1,
+   "title": "Degrees of freedom",
+   "statement": "<p>OLS with n = 120 observations and p = 6 regressors (including the intercept); residual sum of squares 57.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Trace of the hat matrix?",
+     "answer": 6,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Unbiased estimate of the noise variance?",
+     "answer": 0.5,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "tr H = p.",
+    "σ̂² = RSS/(n − p)."
+   ],
+   "solution": "<p>tr H = 6; σ̂² = 57/114 = 0.5.</p>"
+  }
+ ]
+}

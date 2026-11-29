@@ -1,0 +1,79 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A timed test scores +1 for a correct answer, −2 for a wrong one and 0 for a skip. Above what probability of being right should you answer? (Give a decimal.)",
+   "answer": 0.6667,
+   "tolerance": "1%",
+   "explanation": "Answering is worth p − 2(1 − p) = 3p − 2, positive when p > 2/3. With −1 for wrong answers the threshold is 1/2; if skips also cost −2, always answer."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Same scoring rule (+1, −2, skip 0). At 90% accuracy, about how many questions must you answer to score 54?",
+   "answer": 77,
+   "tolerance": "2%",
+   "explanation": "Each answered question is worth 0.9 − 2(0.1) = 0.7 on average; 54 / 0.7 ≈ 77. Speed, not accuracy, is the constraint for most candidates at 90%."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A candidate preparing for a market-making trader role has six weeks. Which allocation fits the role best?",
+   "options": [
+    "Daily arithmetic drills plus probability, expected value and trading games first; pricing and harder probability later",
+    "Mostly algorithm problems, since all firms test coding",
+    "Mostly stochastic calculus, since traders price options",
+    "Memorising a list of well-known brainteaser answers"
+   ],
+   "answer": 0,
+   "explanation": "The early gates for traders are numerical screens, probability rounds and trading games. Coding and stochastic calculus matter less for most trading seats, and memorised answers fail on variations."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Two candidates get the same probability question. A states assumptions, sets it up, makes an arithmetic slip, catches it with a sanity check and fixes it. B says the right number after a long silence. Which is typically scored higher?",
+   "options": [
+    "A, because the interviewer can see a sound, checkable process",
+    "B, because only the final answer counts",
+    "They score the same",
+    "B, because speed is everything"
+   ],
+   "answer": 0,
+   "explanation": "Interviewers rely on process at work. A silent correct answer could be memorised; a visible method with a self-caught error shows exactly what they're hiring for."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "During a market-making game you realise your fair value was wrong after the interviewer's last trade. Best response?",
+   "options": [
+    "Say what you learned from the trade, move your fair value and quotes, and keep trading",
+    "Keep the old quotes to look consistent",
+    "Stop quoting until you're certain",
+    "Widen to the maximum allowed and stop updating"
+   ],
+   "answer": 0,
+   "explanation": "Updating on information is the skill being scored. Refusing to quote or freezing your view are both worse than a quick, explained update."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which belong in a good baseline before you plan? Select all that apply.",
+   "options": [
+    "Arithmetic rate and accuracy from a timed drill",
+    "A timed probability score with the missed ideas listed",
+    "Notes from two market-making rounds on width and updating",
+    "How many brainteasers you've heard of",
+    "For developers, a timed judged coding problem"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Baselines are measurements you can retest. Recognising brainteasers measures exposure, not skill."
+  }
+ ]
+}

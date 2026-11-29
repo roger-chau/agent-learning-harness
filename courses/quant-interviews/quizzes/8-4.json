@@ -1,0 +1,97 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Geometrically, what characterises the least-squares fit?",
+   "options": [
+    "The residual is orthogonal to every column of X",
+    "The residual is zero",
+    "The coefficients are orthogonal",
+    "The fitted values are orthogonal to y"
+   ],
+   "answer": 0,
+   "explanation": "ŷ is the projection of y onto col(X), so Xᵀ(y − ŷ) = 0: the normal equations."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "κ(X) = 1,000. What is the condition number of XᵀX?",
+   "answer": 1000000,
+   "tolerance": "1%",
+   "explanation": "κ(XᵀX) = κ(X)² = 10⁶: the normal equations can lose twice as many digits as QR."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "In the SVD basis, ridge multiplies the OLS component along a direction with singular value d by d²/(d² + λ). For d = 2 and λ = 4?",
+   "answer": 0.5,
+   "tolerance": "1%",
+   "explanation": "4/(4 + 4) = 0.5. Directions with d² ≫ λ are barely touched; those with d² ≪ λ nearly vanish."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why does the lasso produce exact zeros while ridge doesn't?",
+   "options": [
+    "The L1 ball has corners on the axes, where the error contours usually touch it first; coordinate-wise the optimum is soft thresholding",
+    "Lasso uses a larger penalty",
+    "Ridge's solution is always dense because of rounding",
+    "Lasso drops features with small variance"
+   ],
+   "answer": 0,
+   "explanation": "The L2 ball is round, so its tangency point almost never lies on an axis; soft thresholding sets a coordinate to zero whenever |ρⱼ| ≤ λ."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "A lasso coordinate update has ρⱼ = 0.3, zⱼ = 0.5 and λ = 0.1. New βⱼ?",
+   "answer": 0.4,
+   "tolerance": "1%",
+   "explanation": "S(0.3, 0.1)/0.5 = 0.2/0.5 = 0.4."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "With n observations, xⱼᵀy/n equals 0.4, −0.7 and 0.2 for three features. Smallest λ at which every lasso coefficient is zero?",
+   "answer": 0.7,
+   "tolerance": "1%",
+   "explanation": "λ_max = maxⱼ |xⱼᵀy|/n = 0.7."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "You choose λ for a daily return forecast. Which procedure?",
+   "options": [
+    "Walk-forward or purged validation that never trains on data after the test period",
+    "Random 10-fold cross-validation over all days",
+    "The λ that minimises training error",
+    "Always λ = 1"
+   ],
+   "answer": 0,
+   "explanation": "Random folds leak future information through autocorrelation and overlapping labels; training error always prefers λ = 0."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Ridge's effective degrees of freedom are Σ dⱼ²/(dⱼ² + λ). With d² = (9, 1) and λ = 1?",
+   "answer": 1.4,
+   "tolerance": "1%",
+   "explanation": "9/10 + 1/2 = 1.4, between 0 (λ → ∞) and 2 (λ = 0)."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "prompt": "Two features have correlation 0.99. On bootstrap samples, the lasso keeps one and drops the other, but which one changes. What should you conclude?",
+   "options": [
+    "Selection between them is unstable; don't interpret either as uniquely important, and consider elastic net or combining them",
+    "The kept feature is the true driver",
+    "The lasso is broken",
+    "λ is too small"
+   ],
+   "answer": 0,
+   "explanation": "With near-duplicate features the lasso's choice is close to arbitrary. Elastic net tends to keep correlated features together."
+  }
+ ]
+}

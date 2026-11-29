@@ -1,0 +1,108 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "σ₁ = 20%, σ₂ = 30%, ρ = 0.2. Minimum-variance weight on asset 1?",
+   "answer": 0.7358,
+   "tolerance": "0.5%",
+   "explanation": "(0.09 − 0.012)/(0.04 + 0.09 − 0.024) = 0.078/0.106 = 0.736, with volatility 18.1%."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "For some covariance matrix, 1ᵀΣ⁻¹1 = 25 (annual units). Volatility of the minimum-variance portfolio, in %?",
+   "answer": 20,
+   "tolerance": "0.5%",
+   "explanation": "σ²_mv = 1/(1ᵀΣ⁻¹1) = 0.04, so 20%."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "What does the two-fund theorem say?",
+   "options": [
+    "Any minimum-variance frontier portfolio is a combination of any two distinct frontier portfolios",
+    "Every investor holds exactly two assets",
+    "The frontier has exactly two efficient portfolios",
+    "Two-asset portfolios are always efficient"
+   ],
+   "answer": 0,
+   "explanation": "w(m) is affine in the target m, so two points determine the whole line of solutions."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Two uncorrelated assets with excess returns 4% and 6% and volatilities 20% and 30%. Sharpe ratio of the tangency portfolio?",
+   "answer": 0.2828,
+   "tolerance": "0.5%",
+   "explanation": "√(Σ excessᵢ²/σᵢ²) = √(0.04 + 0.04) = 0.283, above either asset's 0.2."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "In a long-only minimum-variance solution, an asset has weight zero. What do the KKT conditions say about it?",
+   "options": [
+    "Its marginal variance (Σw)ᵢ is at least that of the held assets, so adding it would increase risk",
+    "Its volatility is the highest",
+    "It has negative expected return",
+    "The solver failed"
+   ],
+   "answer": 0,
+   "explanation": "With 2Σw − λ1 − ν = 0 and ν ≥ 0, a zero-weight asset has 2(Σw)ᵢ = λ + νᵢ ≥ λ, while held assets have exactly λ."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why do small errors in expected returns produce large changes in mean–variance weights?",
+   "options": [
+    "Weights are Σ⁻¹μ/γ, and errors along small-eigenvalue directions of Σ are multiplied by 1/λₖ",
+    "Because means are always negative",
+    "Because the optimiser rounds weights",
+    "Because variances are estimated badly"
+   ],
+   "answer": 0,
+   "explanation": "High-correlation spreads have tiny variance, so the optimiser takes huge positions in them on the slightest return difference."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "What does Black–Litterman use as its starting point for expected returns?",
+   "options": [
+    "Equilibrium returns implied by market-cap weights, π = γΣw_mkt, which views then adjust",
+    "Historical sample means",
+    "Zero for every asset",
+    "Analysts' price targets"
+   ],
+   "answer": 0,
+   "explanation": "Reverse optimisation gives returns under which the market portfolio is optimal, a stable prior that views tilt."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "One risky asset: expected excess return 6%, volatility 20%, risk aversion γ = 3. Optimal weight w = μ/(γσ²)?",
+   "answer": 0.5,
+   "tolerance": "0.5%",
+   "explanation": "0.06/(3 × 0.04) = 0.5."
+  },
+  {
+   "id": "q9",
+   "type": "multi",
+   "prompt": "Which constraints keep minimum-variance optimisation a convex quadratic programme? Select all that apply.",
+   "options": [
+    "Long-only bounds wᵢ ≥ 0",
+    "Factor neutrality Bᵀw = 0",
+    "A turnover limit Σ|wᵢ − w⁰ᵢ| ≤ τ (with auxiliary variables)",
+    "At most 20 non-zero positions",
+    "Gross leverage Σ|wᵢ| ≤ 2 (with auxiliary variables)"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Absolute values become linear constraints with auxiliary variables. A cardinality limit is combinatorial: a mixed-integer programme."
+  }
+ ]
+}

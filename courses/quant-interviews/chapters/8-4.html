@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Derive</strong> least squares as an orthogonal projection and compute it with the normal equations, QR or the SVD, choosing the right one.</li>
+<li><strong>Diagnose</strong> ill-conditioning from the condition number and predict how many digits each method loses.</li>
+<li><strong>Compute</strong> ridge and lasso estimates, explain their shrinkage in the SVD basis and the source of lasso's sparsity, and implement coordinate descent.</li>
+<li><strong>Choose</strong> the regularisation strength by validation, and explain the choice as a bias–variance trade-off.</li>
+</ul>
+<p><strong>Prerequisites:</strong> regression (5.2), eigenvalues (8.1), and vector norms.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Least squares sits under factor models, signal combination, hedge ratios and most of machine learning. In quant data, features are many, correlated and noisy, and returns are barely predictable, so the unregularised answer is usually overfit and sometimes numerically wrong. Interview questions range from "derive OLS geometrically" and "why not invert XᵀX?" to "why does the lasso give exact zeros?" and "how would you pick λ for a return forecast?".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Projection</h3>
+<p>Least squares chooses $\beta$ to minimise $\|y - X\beta\|^2$. The fitted vector $\hat y = X\hat\beta$ is the point of the column space of $X$ closest to $y$, so the residual is orthogonal to every column: $X^\top(y - X\hat\beta) = 0$, the <strong>normal equations</strong> $X^\top X\hat\beta = X^\top y$. The hat matrix $H = X(X^\top X)^{-1}X^\top$ is the projection: $H^2 = H$, and $\operatorname{tr}H = p$, the number of fitted parameters. With homoskedastic noise of variance $\sigma^2$, $\operatorname{Var}(\hat\beta) = \sigma^2(X^\top X)^{-1}$.</p>
+<h3>The SVD view</h3>
+<p>Write $X = UDV^\top$ with singular values $d_1 \ge \dots \ge d_p &gt; 0$. Then $\hat\beta = \sum_j v_j\,(u_j^\top y)/d_j$: each direction $v_j$ is estimated from the data's projection onto $u_j$ and divided by $d_j$. Noise along small singular directions is magnified by $1/d_j$, and $\operatorname{Var}(\hat\beta)$ along $v_j$ is $\sigma^2/d_j^2$. Collinear features mean small $d_j$.</p>
+<h3>Conditioning and algorithms</h3>
+<p>The condition number $\kappa(X) = d_1/d_p$ bounds how much relative errors in the data can grow in the solution. Forming $X^\top X$ squares it: $\kappa(X^\top X) = \kappa(X)^2$. Double precision carries about 16 digits, so with $\kappa(X) = 10^5$ the normal equations can lose around 10 of them while a Householder QR factorisation ($X = QR$, then solve $R\beta = Q^\top y$) loses around 5 (more when the residual is large). Use QR by default, the SVD when $X$ may be rank-deficient, and the normal equations (with Cholesky) only when $X$ is well conditioned and speed matters.</p>
+<h3>Ridge</h3>
+<p>Ridge minimises $\|y - X\beta\|^2 + \lambda\|\beta\|^2$: $\hat\beta = (X^\top X + \lambda I)^{-1}X^\top y = \sum_j v_j\,\frac{d_j}{d_j^2+\lambda}\,u_j^\top y$. Each direction is shrunk by $d_j^2/(d_j^2 + \lambda)$: barely for strong directions, heavily for the weak, noisy ones. The effective number of parameters is $\sum_j d_j^2/(d_j^2+\lambda)$, and ridge is the posterior mean under a Gaussian prior $\beta \sim N(0, (\sigma^2/\lambda)I)$. It never sets coefficients exactly to zero.</p>
+<h3>Lasso</h3>
+<p>The lasso minimises $\frac{1}{2n}\|y - X\beta\|^2 + \lambda\|\beta\|_1$. The $L_1$ ball has corners on the axes, and the smallest error contour usually first touches it at a corner, so some coefficients are exactly zero: selection and shrinkage at once. For one coordinate with the others fixed, the exact minimiser is <strong>soft thresholding</strong>: with $\rho_j = \frac1n x_j^\top(y - \sum_{k\ne j}x_k\beta_k)$ and $z_j = \frac1n\|x_j\|^2$, $\beta_j = S(\rho_j, \lambda)/z_j$ where $S(a, \lambda) = \operatorname{sign}(a)\max(|a| - \lambda, 0)$. Cycling through coordinates converges to the optimum (Friedman, Hastie and Tibshirani, 2010). At the solution, $\frac1n x_j^\top(y - X\hat\beta) = \lambda\operatorname{sign}(\hat\beta_j)$ for non-zero coefficients and lies in $[-\lambda, \lambda]$ for zero ones; above $\lambda_{\max} = \max_j|x_j^\top y|/n$ every coefficient is zero. Elastic net adds a ridge term to keep groups of correlated features together.</p>
+<h3>Choosing λ</h3>
+<p>Larger $\lambda$ adds bias and removes variance. Pick it by out-of-sample error: k-fold cross-validation for independent data, walk-forward or purged validation for time series (10.2). Standardise features first, since both penalties depend on the scale of each column, and don't penalise the intercept.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: OLS and ridge on a small design</h3>
+<p>$X = \begin{pmatrix}1&amp;0\\0&amp;1\\1&amp;1\\2&amp;-1\end{pmatrix}$, $y = (2, 1, 3, 3)$. Then $X^\top X = \begin{pmatrix}6&amp;-1\\-1&amp;3\end{pmatrix}$ and $X^\top y = (11, 1)$.</p>
+<ul>
+<li>OLS: the determinant is 17, so $\hat\beta = \frac{1}{17}(3\cdot11 + 1, 11 + 6\cdot1) = (2, 1)$, an exact fit.</li>
+<li>Ridge with $\lambda = 1$: $\begin{pmatrix}7&amp;-1\\-1&amp;4\end{pmatrix}\beta = (11, 1)$, determinant 27, so $\hat\beta = (45/27, 18/27) = (1.667, 0.667)$.</li>
+</ul>
+<h3>Worked example 2: lasso by coordinate descent</h3>
+<p>Same data, $\lambda = 0.1$, $n = 4$: $z = (1.5, 0.75)$.</p>
+<ul>
+<li>Sweep 1, $\beta_1$: $\rho_1 = 11/4 = 2.75$, so $\beta_1 = (2.75 - 0.1)/1.5 = 1.767$. Residual: $(0.233, 1, 1.233, -0.533)$.</li>
+<li>Sweep 1, $\beta_2$: $\rho_2 = (1 + 1.233 + 0.533)/4 = 0.692$, so $\beta_2 = (0.692 - 0.1)/0.75 = 0.789$.</li>
+<li>Further sweeps converge to $(1.906, 0.835)$.</li>
+</ul>
+<p>Check the optimality conditions: the residual is $(0.094, 0.165, 0.259, 0.024)$; $x_1^\top r/4 = 0.1$ and $x_2^\top r/4 = 0.1$, both equal to $\lambda$ with the coefficients' signs. Since both are active, the solution is OLS minus $\lambda n(X^\top X)^{-1}\operatorname{sign}(\beta) = 0.4\cdot\frac{1}{17}(4, 7)$, which is $(2 - 0.094, 1 - 0.165)$. The judged problem <em>lasso-cd</em> below implements this algorithm.</p>
+<h3>Worked example 3: when to worry about conditioning</h3>
+<p>Two features with correlation 0.999 and unit variance: the eigenvalues of their correlation matrix are $1.999$ and $0.001$, so $\kappa(X) = \sqrt{1999} \approx 45$ and $\kappa(X^\top X) \approx 2000$. Numerically harmless, but statistically the difference direction has variance 1/0.001 = 1,000 times the sum direction's: the individual coefficients are noise even if predictions are fine. Regularise, or combine the two features.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Inverting $X^\top X$.</strong> Symptom: coefficients that change wildly with tiny data changes, or warnings about singular matrices. Use QR or the SVD, and look at the singular values.</li>
+<li><strong>Penalising unscaled features.</strong> A feature measured in basis points gets penalised far less than one in percent. Standardise, then penalise.</li>
+<li><strong>Choosing λ in-sample.</strong> The training error always prefers $\lambda = 0$. Validate out of sample, respecting time order.</li>
+<li><strong>Reading the lasso's selected set as the truth.</strong> With correlated features it picks one somewhat arbitrarily, and the choice changes with the sample. Check stability across bootstrap samples or folds.</li>
+<li><strong>Interpreting coefficients under collinearity.</strong> Predictions can be stable while coefficients are not. Report standard errors or the variance inflation factor before interpreting a sign.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: regularisation, implemented and checked</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>lasso-cd</em> below. Then, for worked example 1, compute the ridge solution for $\lambda = 0.1, 1, 10$, and find the smallest $\lambda$ at which the lasso sets a coefficient to zero.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Ridge at $\lambda = 0.1$ is $(1.960, 0.955)$ and at $\lambda = 10$ it is $(0.696, 0.130)$ (from $\begin{pmatrix}16&amp;-1\\-1&amp;13\end{pmatrix}\beta = (11, 1)$). For the lasso, while both coefficients are non-zero the solution is $(2, 1) - 4\lambda\cdot\frac{1}{17}(4, 7)$, so $\beta_2$ reaches zero first, at $\lambda = 17/28 \approx 0.607$; you verify the optimality condition for $\beta_2 = 0$ just above it.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> OLS projects $y$ onto the column space of $X$: $X^\top X\hat\beta = X^\top y$, $\operatorname{Var}\hat\beta = \sigma^2(X^\top X)^{-1}$. In the SVD basis the estimate divides by $d_j$, so weak directions carry the noise. $\kappa(X^\top X) = \kappa(X)^2$: prefer QR, or the SVD when rank-deficient. Ridge shrinks direction $j$ by $d_j^2/(d_j^2+\lambda)$, never to zero. The lasso, $\frac{1}{2n}\|y-X\beta\|^2 + \lambda\|\beta\|_1$, soft-thresholds coordinates and zeroes some exactly; at the optimum $x_j^\top r/n = \lambda\operatorname{sign}\beta_j$ or lies in $[-\lambda, \lambda]$; everything is zero above $\max|x_j^\top y|/n$. Standardise, don't penalise the intercept, and choose $\lambda$ out of sample.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Singular values and condition number inspected.</li>
+<li>QR or SVD, not explicit inverses.</li>
+<li>Features standardised before penalising.</li>
+<li>λ chosen by time-respecting validation.</li>
+<li>Coefficient stability checked before interpretation.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Hastie, R. Tibshirani, J. Friedman, <em>The Elements of Statistical Learning</em>, 2nd ed., Sections 3.2 and 3.4.</li>
+<li><strong>Required:</strong> L. N. Trefethen, D. Bau, <em>Numerical Linear Algebra</em>, Lectures 11 and 18–19 (least squares, conditioning and stability).</li>
+<li><strong>Optional:</strong> J. Friedman, T. Hastie, R. Tibshirani, "Regularization Paths for Generalized Linear Models via Coordinate Descent", <em>Journal of Statistical Software</em>, 2010.</li>
+<li><strong>Optional:</strong> R. Tibshirani, "Regression Shrinkage and Selection via the Lasso", <em>Journal of the Royal Statistical Society B</em>, 1996.</li>
+</ul>
+</section>

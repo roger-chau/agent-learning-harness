@@ -1,0 +1,140 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Two-asset risk",
+   "statement": "<p>σ₁ = 15%, σ₂ = 25%, ρ = 0.3, weights 70% and 30%.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Portfolio volatility in %?",
+     "answer": 14.6202,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Asset 1's share of the variance (as a fraction)?",
+     "answer": 0.6263,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Compute Σw first.",
+    "cᵢ = wᵢ(Σw)ᵢ/σ²."
+   ],
+   "solution": "<p>Σw = (0.01912, 0.02662); σ² = 0.02137, σ = 14.62%; c₁ = 0.626.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Equal correlation",
+   "statement": "<p>20 assets, each with 25% volatility, every pair correlated 0.4.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Largest eigenvalue of the covariance matrix?",
+     "answer": 0.5375,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Fraction of total variance it explains?",
+     "answer": 0.43,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Volatility of the equal-weighted portfolio, in %?",
+     "answer": 16.3936,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "λ₁ = σ²(1 + (N − 1)ρ).",
+    "Equal-weighted variance: σ²(ρ + (1 − ρ)/N)."
+   ],
+   "solution": "<p>λ₁ = 0.0625 × 8.6 = 0.5375; fraction 8.6/20 = 0.43; volatility 25% × √(0.4 + 0.03) = 16.39%.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "One factor",
+   "statement": "<p>Two stocks with market betas 1.2 and 0.8, market volatility 20%, specific volatilities 25% and 20%, and weights 50% each.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Factor (market) volatility of the portfolio, in %?",
+     "answer": 20.0,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Specific volatility, in %?",
+     "answer": 16.0078,
+     "unit": "%",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Total volatility, in %?",
+     "answer": 25.6174,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Portfolio beta is the weighted average.",
+    "Specific variances add with squared weights."
+   ],
+   "solution": "<p>Beta 1.0, so factor volatility 20%; specific variance 0.25·0.0625 + 0.25·0.04 = 0.02563 (16.01%); total √(0.06563) = 25.62%.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 1,
+   "title": "Neutralising beta",
+   "statement": "<p>A $10M long portfolio has a market beta of 1.3. You hedge with an index future (beta 1).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Notional of index to short, in $M, for zero beta?",
+     "answer": 13,
+     "unit": "$M",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which risk remains after the hedge?",
+     "options": [
+      "Specific (idiosyncratic) risk and any non-market factor exposures",
+      "None",
+      "Only market risk",
+      "Only currency risk"
+     ],
+     "answer": 0
+    }
+   ],
+   "hints": [
+    "Dollar beta = notional × beta."
+   ],
+   "solution": "<p>$10M × 1.3 = $13M of index. The hedge removes market exposure only.</p>"
+  }
+ ]
+}

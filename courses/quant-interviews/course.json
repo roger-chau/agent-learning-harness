@@ -66,35 +66,38 @@
      "id": "0-1",
      "title": "Quant interviews by role",
      "summary": "What trading, research and quant-developer loops test, firm formats, and a preparation plan.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "each round is a gate"
       ],
       [
        "First principles",
-       "the theory"
+       "roles, rounds, scoring"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "diagnose, then plan"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "the wrong round, silence"
       ],
       [
        "Lab",
-       "build it yourself"
+       "your diagnostic and plan"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Jane Street guide, Zhou Ch. 1"
       ]
      ]
     }
@@ -1131,36 +1134,42 @@
      "id": "8-1",
      "title": "Covariance, PCA and factor models",
      "summary": "Eigen-decomposition as risk: what the first components of a covariance matrix mean.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "one bet in disguise"
       ],
       [
        "First principles",
-       "the theory"
+       "contributions, PCA, factors, noise"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "noise components, scaling"
       ],
       [
        "Lab",
-       "build it yourself"
+       "risk from a factor model"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Grinold & Kahn Ch. 3, Laloux et al."
       ]
+     ],
+     "coding": [
+      "factor-risk"
      ]
     },
     {
@@ -1168,36 +1177,42 @@
      "id": "8-2",
      "title": "Estimation error and shrinkage",
      "summary": "Why sample covariances lie, and how Ledoit–Wolf shrinkage helps.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "error maximisation"
       ],
       [
        "First principles",
-       "the theory"
+       "means, ranks, shrinkage"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "in-sample risk, Epps"
       ],
       [
        "Lab",
-       "build it yourself"
+       "implement and test shrinkage"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Ledoit & Wolf 2004, Michaud 1989"
       ]
+     ],
+     "coding": [
+      "ledoit-wolf"
      ]
     },
     {
@@ -1205,36 +1220,42 @@
      "id": "8-3",
      "title": "Portfolio optimisation",
      "summary": "Mean–variance with Lagrange multipliers, constraints and why optimisers amplify errors.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "forecasts become trades"
       ],
       [
        "First principles",
-       "the theory"
+       "frontier, tangency, KKT"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "raw means, inverses, costs"
       ],
       [
        "Lab",
-       "build it yourself"
+       "the frontier from scratch"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Merton 1972, Chopra & Ziemba"
       ]
+     ],
+     "coding": [
+      "frontier-weights"
      ]
     },
     {
@@ -1242,44 +1263,49 @@
      "id": "8-4",
      "title": "Least squares and regularisation, geometrically",
      "summary": "Projections, the normal equations, conditioning, ridge and lasso.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "overfit and wrong digits"
       ],
       [
        "First principles",
-       "the theory"
+       "projection, SVD, ridge, lasso"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "inverses, scaling, λ in-sample"
       ],
       [
        "Lab",
-       "build it yourself"
+       "regularisation, implemented"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "ESL Ch. 3, Trefethen & Bau"
       ]
+     ],
+     "coding": [
+      "lasso-cd"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p8-checkpoint",
      "title": "Part 8 checkpoint",
-     "summary": "Linear algebra for quants: compute it and say what it means.",
-     "status": "planned"
+     "summary": "Linear algebra for quants: compute it and say what it means."
     }
    ]
   },
