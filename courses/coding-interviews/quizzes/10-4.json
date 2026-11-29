@@ -1,0 +1,52 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Counting distinct values in a[l..r] by sweeping r and marking only last occurrences: why does every value in the range get counted exactly once?",
+   "options": ["Each value present in a[l..r] has exactly one last occurrence in a[0..r], and it lies in [l, r]", "Because the Fenwick tree removes duplicates", "Because queries are sorted by l", "Because each position is marked at most once overall"],
+   "answer": 0,
+   "explanation": "If a value appears somewhere in [l, r], its last occurrence up to r is at least that far right, so it's inside [l, r], and it's the only marked position for that value. A value absent from [l, r] has its last occurrence before l. Positions do get marked and unmarked repeatedly; that's not the reason."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A judge 'encodes' each query: the real l and r are computed by XOR with the previous answer. Can you use an offline sweep?",
+   "options": ["No: you can't know query k until query k − 1 is answered, so the order is forced (online)", "Yes, sort by the encoded r", "Yes, but only with Mo's algorithm", "Yes, if you decode them first"],
+   "answer": 0,
+   "explanation": "Encoding with the last answer exists precisely to force online processing. Decoding requires the answers, which requires processing in the given order. You'd need an online structure, such as a persistent segment tree for distinct counts."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Mo's algorithm with n = 10⁵ and q = 10⁴. With block size B = n/√q, how many blocks are there?",
+   "answer": 100,
+   "explanation": "√q = 100, so B = 10⁵/100 = 1000 and there are n/B = 100 blocks. Total moves ≈ (n/B)·n + q·B = 10⁷ + 10⁷: the two terms balance, which is why that B is optimal. With B = √n ≈ 316 you'd get ~3.2×10⁷ + 3.2×10⁶, slower."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Queries ask whether p and q are connected using only edges with weight strictly less than the query's limit. Your sweep adds edges with weight ≤ limit. Where will this fail?",
+   "options": ["Whenever an edge's weight equals a query's limit: you'll wrongly use it", "Only on disconnected graphs", "Only when two queries share a limit", "Nowhere; the difference is cosmetic"],
+   "answer": 0,
+   "explanation": "Ties decide it: an edge of weight exactly L must stay out for that query. Process each query after adding edges with w < L and before adding edges with w = L. Test cases with weights equal to limits are exactly where hidden tests probe."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which query is a poor fit for Mo's algorithm?",
+   "options": ["The median of a[l..r]", "The number of distinct values in a[l..r]", "The maximum frequency of any value in a[l..r]", "The number of pairs i < j in [l, r] with a[i] = a[j]"],
+   "answer": 0,
+   "explanation": "Mo's needs O(1) add and remove. Distinct counts, max frequency (with a count-of-counts array) and equal pairs all update in O(1). Maintaining a median under insertions and deletions needs an order-statistics structure, adding a log factor (and complexity) to every one of the O(n√q) moves."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Your offline solution returns the right set of answers in the wrong order. What happened?",
+   "options": ["You sorted the queries and returned answers in sorted order; store each query's original index and write answers by it", "The Fenwick tree is off by one", "Sorting isn't stable", "You need to sort by l as well"],
+   "answer": 0,
+   "explanation": "The defining move of offline processing is reordering, so you must undo it at the end: sort a list of indices by key, and assign ans[k] for the original index k. Stability and tie-breaks don't matter for correctness once answers are placed by index."
+  }
+ ]
+}

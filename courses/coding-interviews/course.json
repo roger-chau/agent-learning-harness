@@ -1743,36 +1743,44 @@
      "id": "10-1",
      "title": "Monotonic-queue DP",
      "summary": "Sliding-window minima inside a recurrence: O(nk) to O(n).",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "O(nk) to O(n)"
       ],
       [
        "First principles",
-       "the theory"
+       "dominance, the deque invariant"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "window bounds, ordering, separability"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a route planner"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Laaksonen, CLRS §16.3"
       ]
+     ],
+     "coding": [
+      "jump-game-vi",
+      "constrained-subsequence-sum",
+      "shortest-subarray-at-least-k"
      ]
     },
     {
@@ -1780,36 +1788,44 @@
      "id": "10-2",
      "title": "Divide-and-conquer DP and the convex hull trick",
      "summary": "Monotone optima and lines: O(n²) transitions in O(n log n).",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "O(kn²) partition DP"
       ],
       [
        "First principles",
-       "the theory"
+       "quadrangle inequality, hulls, Knuth"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "precision, order, shared optima"
       ],
       [
        "Lab",
-       "build it yourself"
+       "three schedulers"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yao 1980, cp-algorithms"
       ]
+     ],
+     "coding": [
+      "frog-cht",
+      "min-square-partition",
+      "merge-piles-knuth"
      ]
     },
     {
@@ -1817,36 +1833,44 @@
      "id": "10-3",
      "title": "Meet in the middle and bitsets",
      "summary": "2ⁿ to 2ⁿᐟ², and 64 states per machine word.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "let the constraints choose"
       ],
       [
        "First principles",
-       "the theory"
+       "halves, pairing, bitsets"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "empty set, memory, neighbours"
       ],
       [
        "Lab",
-       "build it yourself"
+       "a portfolio picker"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Horowitz–Sahni 1974"
       ]
+     ],
+     "coding": [
+      "closest-subset-sum",
+      "min-diff-equal-halves",
+      "distinct-subset-sums"
      ]
     },
     {
@@ -1854,44 +1878,51 @@
      "id": "10-4",
      "title": "Offline queries and square-root decomposition",
      "summary": "Sort the queries, not the data: sweeps, blocks and Mo's order.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
-       "what you'll be able to do"
+       "four skills"
       ],
       [
        "Why it matters",
-       "the real problem"
+       "offline is allowed"
       ],
       [
        "First principles",
-       "the theory"
+       "last occurrences, thresholds, Mo's"
       ],
       [
        "Execution",
-       "procedure and worked examples"
+       "three worked examples"
       ],
       [
        "Pitfalls",
-       "where it breaks"
+       "order, ties, block size"
       ],
       [
        "Lab",
-       "build it yourself"
+       "an analytics query engine"
       ],
       [
        "Summary",
        "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Laaksonen, cp-algorithms"
       ]
+     ],
+     "coding": [
+      "distinct-in-ranges",
+      "edge-limited-paths",
+      "range-max-frequency"
      ]
     },
     {
      "type": "checkpoint",
      "id": "p10-checkpoint",
      "title": "Part 10 checkpoint",
-     "summary": "Hard-OA techniques: spot the speed-up and justify it.",
-     "status": "planned"
+     "summary": "Hard-OA techniques: spot the speed-up and justify it."
     }
    ]
   },

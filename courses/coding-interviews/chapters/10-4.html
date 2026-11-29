@@ -1,0 +1,119 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Reorder</strong> queries offline (by right endpoint, by threshold) so a Fenwick tree or union-find can answer each one in $O(\log n)$ or near-constant time.</li>
+<li><strong>Prove</strong> the last-occurrence trick for counting distinct values in ranges.</li>
+<li><strong>Apply</strong> Mo's algorithm and calculate its $O((n+q)\sqrt n)$ bound from the block size.</li>
+<li><strong>Decide</strong> between online structures (segment trees, 8.1) and offline tricks from the problem's guarantees.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Fenwick and segment trees (8.1), union-find (4.4), sorting with custom keys, and two pointers (1.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Many query problems are hard <em>online</em> (answer each query before seeing the next) but easy <em>offline</em> (all queries given up front, answers returned together). Online assessments almost always give you every query in the input, and hardly anyone exploits it. "How many distinct values in $a[l..r]$" needs a persistent or wavelet structure online; offline it's a Fenwick tree and a sort. "Can you get from $p$ to $q$ using only edges lighter than $L$" needs a heavy structure online; offline it's union-find with edges and queries sorted together. The skill is to ask: <em>if I could choose the order in which to answer the queries, which order makes each one easy?</em></p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Offline sweep by right endpoint.</strong> To count distinct values in $a[l..r]$: process positions $i=0,1,\dots$; keep a Fenwick tree $F$ with $F[j]=1$ exactly when $j$ is the <em>last</em> occurrence of $a_j$ among positions $\le i$. When you reach $i$, if $a_i$ occurred before at $p$, set $F[p]=0$; then set $F[i]=1$. Now answer every query with $r=i$ as $\sum_{j=l}^{r}F[j]$.</p>
+<div class="callout key"><b>Why it's right</b>Each value present in $a[l..r]$ has exactly one last occurrence in $[0,r]$, and that occurrence lies in $[l,r]$ (because the value appears somewhere in $[l,r]$ and the last one is at least as far right). Values not present in $[l,r]$ have their last occurrence before $l$ (or nowhere). So the count of marked positions in $[l,r]$ is exactly the number of distinct values.</div>
+<p>Total: $O((n+q)\log n)$ after sorting queries by $r$.</p>
+<p><strong>Offline sweep by threshold.</strong> Queries "is $q$ reachable from $p$ using edges of weight $&lt;L$" are monotone in $L$: raising $L$ only adds edges. Sort queries by $L$ and edges by weight; sweep, adding every edge with weight below the current query's $L$ to a union-find, then answer with <code>find(p) == find(q)</code>. Each edge is added once: $O((m+q)\,\alpha(n) + m\log m + q\log q)$. The general pattern: if the answer depends on a threshold and the structure only grows as the threshold rises, sort by threshold and grow a structure that supports insertions only.</p>
+<p><strong>Mo's algorithm.</strong> For range queries whose answer can be updated in $O(1)$ when the range grows or shrinks by one element at either end (counts, frequencies, "number of pairs with equal values"), keep a current window $[L,R]$ and move its ends to each query in turn. The order is everything. Split positions into blocks of size $B$; sort queries by $(\lfloor l/B\rfloor, r)$. Within a block, $R$ moves monotonically ($O(n)$ per block, $O(n^2/B)$ total), and $L$ moves at most $O(B)$ per query ($O(qB)$ total). With $B\approx n/\sqrt q$ the total is $O(n\sqrt q)$ pointer moves. (Alternating the direction of $r$ between odd and even blocks roughly halves the constant.)</p>
+<p><strong>Square-root decomposition</strong> more generally: maintain per-block summaries of size $\sqrt n$ so a query touches $O(\sqrt n)$ whole blocks plus $O(\sqrt n)$ loose elements. It's slower than a segment tree but handles operations whose summaries don't combine nicely (for example "count elements $\le x$ in a range with updates", with each block kept sorted).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Are all queries known in advance, and do answers not feed later queries? If so, you may reorder.</li>
+<li>Find the order: by right endpoint (prefix-like structure), by threshold (monotone growth), or by Mo's block order (local edits).</li>
+<li>Store each query's original index; write answers into an array by that index.</li>
+<li>Check the per-step update is cheap: $O(\log n)$ for sweeps, $O(1)$ for Mo's.</li>
+</ol>
+<h3>Worked example 1: distinct values, sweep by right endpoint</h3>
+<p>$a=[1,2,1,3,2]$, queries $[0,2]$, $[1,4]$, $[2,3]$.</p>
+<table>
+<tr><th>i</th><th>$a_i$</th><th>marks after step (positions)</th><th>queries with r = i</th></tr>
+<tr><td>0</td><td>1</td><td>{0}</td><td></td></tr>
+<tr><td>1</td><td>2</td><td>{0, 1}</td><td></td></tr>
+<tr><td>2</td><td>1</td><td>{1, 2} (unmark 0)</td><td>[0,2]: marks in 0..2 → 2</td></tr>
+<tr><td>3</td><td>3</td><td>{1, 2, 3}</td><td>[2,3]: 2</td></tr>
+<tr><td>4</td><td>2</td><td>{2, 3, 4} (unmark 1)</td><td>[1,4]: 3</td></tr>
+</table>
+<p>Answers in original order: 2, 3, 2. Check $[1,4] = \{2,1,3,2\}$: three distinct. ✓</p>
+<pre><code>def distinct_queries(a, queries):
+    n = len(a); bit = [0] * (n + 1)
+    def add(i, v):
+        i += 1
+        while i &lt;= n: bit[i] += v; i += i &amp; -i
+    def pref(i):                         # sum of F[0..i-1]
+        s = 0
+        while i &gt; 0: s += bit[i]; i -= i &amp; -i
+        return s
+    order = sorted(range(len(queries)), key=lambda k: queries[k][1])
+    last = {}; ans = [0] * len(queries); i = -1
+    for k in order:
+        l, r = queries[k]
+        while i &lt; r:
+            i += 1
+            if a[i] in last: add(last[a[i]], -1)
+            last[a[i]] = i; add(i, 1)
+        ans[k] = pref(r + 1) - pref(l)
+    return ans</code></pre>
+<h3>Worked example 2: paths under a weight limit, sweep by threshold</h3>
+<p>Edges $(0,1,2)$, $(1,2,4)$, $(2,0,8)$, $(1,0,16)$; queries $(0,1,\text{limit }2)$, $(0,2,5)$. Sorted queries: limit 2 first. Add edges with weight $&lt;2$: none, so 0 and 1 are apart: <strong>false</strong>. Limit 5: add $(0,1,2)$ and $(1,2,4)$; now 0 and 2 are joined: <strong>true</strong>. Note the strict inequality: "less than the limit" means the edge with weight exactly 2 isn't usable for the first query.</p>
+<h3>Worked example 3: Mo's order</h3>
+<p>$n=16$, $B=4$; queries $[1,9]$, $[2,3]$, $[5,14]$, $[6,7]$, $[0,15]$. Blocks of $l$: 0, 0, 1, 1, 0. Sorted by (block, $r$): $[2,3]$, $[1,9]$, $[0,15]$ (block 0, $r$ ascending), then $[6,7]$, $[5,14]$ (block 1). Within block 0, $R$ goes 3 → 9 → 15 without backtracking; $L$ wobbles within the block. Starting block 1, $R$ jumps back once from 15 to 7, the price paid once per block.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Losing the original order.</strong> Sorting queries without keeping their indices returns answers in the wrong order. Symptom: correct multiset of answers, wrong positions. Sort indices, not the queries themselves.</li>
+<li><strong>Offline when the problem is online.</strong> If query $k$'s parameters depend on the answer to query $k-1$ (some judges "encode" queries with the last answer), you can't reorder. Read the statement for that.</li>
+<li><strong>Strict versus non-strict thresholds.</strong> "Weight less than limit" adds edges with $w&lt;L$; "at most" adds $w\le L$. Ties are where tests live.</li>
+<li><strong>Mo's with expensive updates.</strong> Mo's needs $O(1)$ add and remove. A max-frequency query is fine with a count-of-counts array; a median isn't (it needs a balanced structure, multiplying the cost by $\log n$).</li>
+<li><strong>Block size.</strong> A block size of $\sqrt n$ when $q \ll n$ wastes time; use $B=\max(1, n/\sqrt q)$. Symptom: Mo's slower than brute force on few queries.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: an analytics query engine</h2>
+<p><strong>Brief.</strong> A product-analytics team runs batch jobs over event logs: distinct users in time windows, reachability in a network under latency limits, and the most-repeated event in each window.</p>
+<p><strong>Constraints.</strong> All queries are batch (offline). $O((n+q)\log n)$ for the first, near-linear for the second, $O((n+q)\sqrt n)$ for the third.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including repeated values, single-element ranges and ties at the threshold.</td></tr>
+<tr><td>Proof</td><td>You can prove the last-occurrence trick in three sentences.</td></tr>
+<tr><td>Analysis</td><td>You can derive Mo's bound and the best block size.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> If every query is known up front and answers don't feed later queries, choose the order that makes each query easy, and remember each query's index. Distinct values in ranges: sweep $r$, keep only last occurrences marked in a Fenwick tree, answer by a range sum. Monotone threshold queries: sort queries and items by threshold and grow an insert-only structure, typically union-find. Mo's: sort by (block of $l$, $r$) with block size $n/\sqrt q$, move window ends with $O(1)$ add/remove, $O(n\sqrt q)$ moves. Square-root decomposition handles summaries that don't merge well.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Offline allowed? (No answer-dependent queries.)</li>
+<li>Sort indices; write answers by index.</li>
+<li>Strict or non-strict threshold?</li>
+<li>Mo's: $O(1)$ add/remove? Block size from $n$ and $q$.</li>
+<li>Test: one query, all queries identical, ranges of length 1.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Laaksonen, <em>Competitive Programmer's Handbook</em>, "Square root algorithms" (including Mo's algorithm) and "Offline queries" sections.</li>
+<li><strong>Required:</strong> cp-algorithms.com, "Sqrt Decomposition" (including Mo's algorithm).</li>
+<li><strong>Optional:</strong> CLRS (4th ed.), Chapter 19 (Data Structures for Disjoint Sets), §19.3–19.4, for the union-find bounds used here.</li>
+<li><strong>Practice:</strong> LeetCode 1697 (Checking Existence of Edge Length Limited Paths), 2503 (Maximum Number of Points From Grid Queries), 1851 (Minimum Interval to Include Each Query). SPOJ DQUERY. CSES: Distinct Values Queries.</li>
+</ul>
+</section>

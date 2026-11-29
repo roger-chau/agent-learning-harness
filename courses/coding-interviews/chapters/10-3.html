@@ -1,0 +1,108 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Cut</strong> a $2^n$ subset search to $O(2^{n/2}\cdot n)$ by splitting, enumerating both halves and combining with sorting and two pointers.</li>
+<li><strong>Handle</strong> cardinality constraints (exactly $k$ items) in meet-in-the-middle by grouping half-sums by size.</li>
+<li><strong>Use</strong> bitsets (machine words or Python big integers) to speed boolean DP by a factor of 64 or more.</li>
+<li><strong>Calculate</strong> from the constraints which technique fits before writing any code.</li>
+</ul>
+<p><strong>Prerequisites:</strong> bit manipulation and bitmask enumeration (8.3, 7.2), binary search and two pointers (2.3, 1.3), knapsack DP (6.3).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Constraints are the problem setter talking to you (0.2). $n\le 20$ means "enumerate subsets"; $n\le 40$ with values up to $10^9$ means "enumerate subsets of each <em>half</em>": $2^{40}\approx10^{12}$ is hopeless, $2\cdot2^{20}\approx2\times10^6$ is instant. Knapsack DP doesn't help when values are huge, because the DP table is indexed by value. Conversely, when values are small but $n$ is large ($n\le2000$, sums $\le 4\times10^6$), the DP is right but a set-of-reachable-sums implementation is too slow; packing the DP row into a bitset makes each item one shifted OR, 64× fewer operations. Both show up in hard OAs, especially at quant firms, where "count the portfolios / subsets with property X" is a staple.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Meet in the middle.</strong> Split the items into halves $A$ and $B$ of sizes $\lceil n/2\rceil$ and $\lfloor n/2\rfloor$. Every subset of the whole is uniquely a union $X\cup Y$ with $X\subseteq A$, $Y\subseteq B$, and its sum is $s(X)+s(Y)$. So any question about subset sums becomes a question about <em>pairs</em> from two lists of size $2^{n/2}$: enumerate each list, sort one, and for each element of the other use binary search or a two-pointer sweep. Cost: $O(2^{n/2}\log 2^{n/2}) = O(2^{n/2}\,n)$ time and $O(2^{n/2})$ memory. Memory is usually the binding constraint: $2^{20}$ 64-bit sums are 8 MB; $2^{25}$ would be 256 MB.</p>
+<p><strong>Generating sums in sorted order.</strong> Instead of enumerating then sorting, build the sorted list item by item: given sorted $L$, the sums with the next item are $L$ and $L+a$, both sorted; merge them in linear time. Total $O(2^{n/2})$, a $\log$ factor saved.</p>
+<p><strong>Combining.</strong> To find the subset sum closest to a goal $g$: with $L$ sorted ascending and $R$ sorted ascending, start $i$ at the beginning of $L$ and $j$ at the end of $R$. If $L_i+R_j&lt;g$, increase $i$; otherwise decrease $j$; track the best $|L_i+R_j-g|$. Invariant: every pair discarded can't beat the best seen. When $L_i+R_j&lt;g$, pairing $L_i$ with any $R_{j'}$ for $j'&lt;j$ is even smaller, so $L_i$ is done. The symmetric argument handles $j$. $O(|L|+|R|)$.</p>
+<p><strong>Cardinality constraints.</strong> If the subset must have exactly $k$ items, group each half's sums by subset size: $L_c$ = sums of $c$-subsets of $A$. Then pair $L_c$ with $R_{k-c}$ for each $c$. The total work is unchanged, since each half-sum lands in exactly one group.</p>
+<p><strong>Bitsets.</strong> For subset-sum reachability with sums up to $S$, the 0/1 knapsack row is a boolean vector $r$ with $r_0=1$; adding item $a$ does $r \leftarrow r \lor (r \ll a)$. Stored as bits in 64-bit words, each update is $\lceil S/64\rceil$ word operations: $O(nS/64)$ total. In Python, an arbitrary-precision integer is a bitset whose shifts and ORs run in C; it's often the fastest pure-Python approach. Other bitset uses: counting reachable pairs (transitive closure in $O(n^3/64)$), triangle counting, and DP transitions over "sets of positions".</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>From the constraints: $n\le 20$: brute force subsets. $n\le 40$ and huge values: meet in the middle. Large $n$, small total $S$: DP over sums, as a bitset if $nS&gt;10^8$.</li>
+<li>Meet in the middle: enumerate (sorted, by merging) both halves, then combine with two pointers, binary search, or a hash map for exact matches.</li>
+<li>Count memory: $2^{n/2}$ values per half, times groups if you split by size.</li>
+<li>Bitset: Python <code>r |= r &lt;&lt; a</code>; C++ <code>std::bitset&lt;S+1&gt;</code> or <code>vector&lt;uint64_t&gt;</code>. Mask off bits beyond $S$ if they'd waste work.</li>
+</ol>
+<h3>Worked example 1: the closest subset sum</h3>
+<p>$a=[7,-9,15,-2]$, goal $-5$. Halves $A=[7,-9]$, $B=[15,-2]$.</p>
+<pre><code>def sums(xs):                       # sorted subset sums by merging
+    out = [0]
+    for x in xs:
+        add = [s + x for s in out]
+        out = sorted(out + add)     # a linear merge in a tight implementation
+    return out
+L = sums([7, -9])   # [-9, -2, 0, 7]
+R = sums([15, -2])  # [-2, 0, 13, 15]</code></pre>
+<p>Two pointers ($i$ from the left of $L$, $j$ from the right of $R$), goal $-5$:</p>
+<table>
+<tr><th>$L_i$</th><th>$R_j$</th><th>sum</th><th>|sum − g|</th><th>move</th></tr>
+<tr><td>−9</td><td>15</td><td>6</td><td>11</td><td>sum ≥ g: j−−</td></tr>
+<tr><td>−9</td><td>13</td><td>4</td><td>9</td><td>j−−</td></tr>
+<tr><td>−9</td><td>0</td><td>−9</td><td>4</td><td>sum &lt; g: i++</td></tr>
+<tr><td>−2</td><td>0</td><td>−2</td><td>3</td><td>j−−</td></tr>
+<tr><td>−2</td><td>−2</td><td>−4</td><td><strong>1</strong></td><td>sum ≥ g: j−− (R exhausted, stop)</td></tr>
+</table>
+<p>Best distance 1. $L_i=-2$ comes from $\{7,-9\}$ and $R_j=-2$ from $\{-2\}$, so the subset is $\{7,-9,-2\}$ with sum $-4$. If the problem asks for the subset itself, keep each half-sum's mask alongside it.</p>
+<h3>Worked example 2: two equal halves with the smallest difference</h3>
+<p>$2n$ numbers, split into two groups of exactly $n$ minimising $|s_1-s_2|$. Equivalently, choose $n$ numbers with sum closest to $T/2$ where $T$ is the total. Split the array into its first $n$ and last $n$ elements. For each $c$, $L_c$ = sums of $c$-subsets of the first half, $R_{n-c}$ = sums of $(n-c)$-subsets of the second. For each $x\in L_c$, binary-search $R_{n-c}$ for the value nearest $T/2-x$. With $n=15$: $2^{15}=32768$ sums per half; trivial. Without the split you'd need $\binom{30}{15}\approx1.55\times10^8$ subsets.</p>
+<h3>Worked example 3: distinct subset sums with a bitset</h3>
+<p>$a=[2,3,3]$: start $r=1$ (only sum 0). After 2: $r = 1\,|\,(1\ll2) = 101_2$ (sums 0, 2). After 3: $101\,|\,101000 = 101101_2$ (0, 2, 3, 5). After 3: $101101\,|\,101101000 = 101101101_2$ (0, 2, 3, 5, 6, 8). Six distinct sums: <code>bin(r).count("1")</code>. For $n=2000$ items up to 2000, $S\le4\times10^6$ bits = 500 KB per row; 2000 shifts of that cost a few hundred milliseconds in Python and tens in C++.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Splitting unevenly or overlapping.</strong> Each item must be in exactly one half; an item in both is counted twice. Symptom: answers achievable only by using an item twice.</li>
+<li><strong>Forgetting the empty subset.</strong> Each half's list starts with 0. If the problem forbids the empty subset overall, handle "both halves empty" explicitly, not by removing 0 from each list (which also forbids subsets entirely in one half).</li>
+<li><strong>Memory blow-up.</strong> $n=50$ means $2^{25}$ per half: 256 MB in C++ and several GB as Python ints. Check before coding; consider a three-way split or pruning.</li>
+<li><strong>Binary search off by one.</strong> When looking for the nearest value, check both the insertion point and the element before it. Symptom: answers one step off on exact ties.</li>
+<li><strong>Bitset growth in Python.</strong> <code>r &lt;&lt; a</code> grows without bound across many items; if only sums ≤ S matter, mask with <code>r &amp;= (1 &lt;&lt; (S+1)) - 1</code> occasionally. C++ <code>std::bitset</code> needs a compile-time size; use <code>vector&lt;uint64_t&gt;</code> for dynamic sizes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a portfolio picker</h2>
+<p><strong>Brief.</strong> A desk wants three tools: the subset of up to 34 positions whose net exposure is closest to a target; the most balanced split of 30 traders into two teams of 15; and how many distinct total sizes are achievable from 2,000 small lots.</p>
+<p><strong>Constraints.</strong> Meet in the middle for the first two, a bitset for the third. Each under one second in Python at the largest sizes.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including negative values and the empty subset.</td></tr>
+<tr><td>Sizing</td><td>Before coding, you wrote down time and memory for each problem from its constraints.</td></tr>
+<tr><td>Proof</td><td>You can state the two-pointer invariant and why it never skips the optimum.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> $n\approx40$ with big values: split in half, enumerate $2^{n/2}$ sums per half (sorted, by merging), then combine pairs with two pointers or binary search: $O(2^{n/2} n)$ time, $O(2^{n/2})$ memory. Size constraints: group half-sums by count. Small values and large $n$: the knapsack row as a bitset, $r \mathrel{|}= r \ll a$, $O(nS/64)$; in Python, big ints are fast bitsets. Let the constraints pick the tool, and count memory first.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>$n\le20$ brute; $n\le40$ meet in the middle; small sums, DP or bitset.</li>
+<li>Each item in exactly one half; both lists include 0.</li>
+<li>Nearest-value search: check both neighbours.</li>
+<li>Memory: $2^{n/2}$ × bytes per sum × groups.</li>
+<li>Reconstruct the answer from both halves when the subset itself is required.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> E. Horowitz, S. Sahni, "Computing partitions with applications to the knapsack problem", <em>Journal of the ACM</em> 21(2), 1974 (the original meet in the middle).</li>
+<li><strong>Required:</strong> Laaksonen, <em>Competitive Programmer's Handbook</em>, "Meet in the middle" (complete search chapter) and "Bitset optimisations".</li>
+<li><strong>Optional:</strong> R. Schroeppel, A. Shamir, "A $T=O(2^{n/2})$, $S=O(2^{n/4})$ algorithm for certain NP-complete problems", <em>SIAM Journal on Computing</em> 10(3), 1981.</li>
+<li><strong>Practice:</strong> LeetCode 1755 (Closest Subsequence Sum), 2035 (Partition Array Into Two Arrays to Minimize Sum Difference), 805 (Split Array With Same Average), 1981 (Minimize the Difference Between Target and Chosen Elements, bitset). CSES: Meet in the Middle, Money Sums.</li>
+</ul>
+</section>

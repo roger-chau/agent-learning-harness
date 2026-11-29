@@ -1,0 +1,123 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Recognise</strong> recurrences of the form $dp[i] = g(i) + \max_{j\in W(i)} h(j)$ whose window $W(i)$ slides forward, and cut them from $O(nk)$ to $O(n)$.</li>
+<li><strong>Maintain</strong> a monotonic deque and prove its invariant and its amortised $O(1)$ cost.</li>
+<li><strong>Solve</strong> shortest-subarray-with-sum-at-least-$K$ with negative numbers, where two pointers fail.</li>
+<li><strong>Diagnose</strong> off-by-one window bounds and strict-versus-non-strict pops.</li>
+</ul>
+<p><strong>Prerequisites:</strong> sliding windows (1.4), monotonic stacks (2.2), one-dimensional DP (6.1). You should already know the sliding-window-maximum deque; this chapter puts it <em>inside</em> a DP.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Online assessments love a DP whose obvious transition scans the last $k$ states: "jump at most $k$ steps", "chosen indices at most $k$ apart", "at most $k$ minutes between charging stops". With $n=k=10^5$ the obvious solution does $10^{10}$ operations and times out on every large hidden test, scoring perhaps 30% of the tests. The fix doesn't change the recurrence at all; it changes how you evaluate the max over the window. Recognising that the max ranges over a <em>sliding</em> window, and that a monotonic deque answers sliding-window maxima in amortised $O(1)$, is the entire skill.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>The pattern.</strong> Suppose $dp[i] = g(i) + \max_{L(i)\le j\le R(i)} h(j)$ where $h(j)$ depends only on $j$ (often $h(j)=dp[j]$ or $dp[j]-c\cdot j$) and both window ends are non-decreasing in $i$. Then the $j$ that can ever matter form a queue: they enter on the right in increasing order and leave on the left in increasing order.</p>
+<p><strong>Dominance.</strong> If $j_1 &lt; j_2$ and $h(j_1)\le h(j_2)$, then $j_1$ is useless from the moment $j_2$ enters: every future window containing $j_1$ also contains $j_2$ (windows only move right), and $j_2$ is at least as good. So we may delete $j_1$ forever.</p>
+<div class="callout key"><b>The deque invariant</b>The deque holds candidate indices in increasing order of index with <em>strictly decreasing</em> $h$. Its front is the maximum of the current window.</div>
+<p><strong>Operations, per $i$:</strong> (1) pop the front while it is left of $L(i)$; (2) read $\max = h(\text{front})$ and compute $dp[i]$; (3) to insert $i$ (once $h(i)$ is known), pop the back while $h(\text{back})\le h(i)$, then push $i$. Each index is pushed once and popped at most once, so all $n$ steps cost $O(n)$ in total even though one step can pop many: an <em>amortised</em> $O(1)$ per step. (Potential argument: let $\Phi$ = deque size; a step that pops $p$ elements costs $p+1$ and changes $\Phi$ by $1-p$; the sum telescopes to $O(n)$.)</p>
+<p><strong>Ordering subtlety.</strong> If $dp[i]$'s window excludes $i$ itself (it usually does: you jump <em>from</em> earlier states), compute $dp[i]$ before inserting $i$. Insert first and you'd let $i$ transition from itself.</p>
+<p><strong>A second pattern: prefix sums with negatives.</strong> Shortest subarray with sum $\ge K$: with prefix sums $P$, we want the largest $j&lt;i$ with $P[i]-P[j]\ge K$, minimising $i-j$. Two pointers fail with negative numbers because sums aren't monotone in the window length. Two dominance facts give a deque again:</p>
+<ul>
+<li>If $j_1&lt;j_2$ and $P[j_1]\ge P[j_2]$, then $j_2$ beats $j_1$ for every future $i$ (a smaller subtrahend <em>and</em> a shorter subarray), so pop $j_1$ from the back. The deque's $P$ values are increasing.</li>
+<li>Once $P[i]-P[\text{front}]\ge K$, the front has found its best partner: any later $i'$ gives a longer subarray. Record $i-\text{front}$ and pop it from the front, repeatedly.</li>
+</ul>
+<p>Both rules preserve correctness by an exchange argument, and each index enters and leaves once: $O(n)$.</p>
+<p><strong>Where it doesn't apply.</strong> If $h$ depends on both $i$ and $j$ in a way that doesn't separate (for instance $(x_i-x_j)^2$), dominance between $j$'s changes with $i$ and a deque is wrong; that's the convex hull trick of 10.2. If windows don't move monotonically, use a segment tree or a heap with lazy deletion ($O(n\log n)$).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Write the naive recurrence and its window $[L(i), R(i)]$. Check both ends are non-decreasing.</li>
+<li>Separate: $dp[i] = g(i) + \max_j h(j)$. If it won't separate, stop: wrong tool.</li>
+<li>Implement: expire front, use front, insert with back pops. Decide whether $i$ is inserted before or after it's used.</li>
+<li>Test with $k=1$, $k\ge n$, all negative values, and equal values (to check strict pops).</li>
+</ol>
+<h3>Worked example 1: jump game with window $k$</h3>
+<p>$\text{nums}=[1,-1,-2,4,-7,3]$, $k=2$: start at 0, jump 1..k forward, score is the sum of visited values, end at $n-1$. Recurrence $dp[i]=\text{nums}[i]+\max_{i-k\le j&lt;i}dp[j]$, $dp[0]=1$.</p>
+<pre><code>from collections import deque
+def max_result(nums, k):
+    dp = [0] * len(nums); dp[0] = nums[0]
+    dq = deque([0])                         # indices, dp strictly decreasing
+    for i in range(1, len(nums)):
+        while dq[0] &lt; i - k: dq.popleft()   # expire
+        dp[i] = nums[i] + dp[dq[0]]         # use
+        while dq and dp[dq[-1]] &lt;= dp[i]: dq.pop()
+        dq.append(i)                        # insert
+    return dp[-1]</code></pre>
+<table>
+<tr><th>i</th><th>window</th><th>deque before (dp)</th><th>dp[i]</th><th>deque after</th></tr>
+<tr><td>1</td><td>[0,0]</td><td>0 (1)</td><td>−1+1 = 0</td><td>0, 1</td></tr>
+<tr><td>2</td><td>[0,1]</td><td>0 (1), 1 (0)</td><td>−2+1 = −1</td><td>0, 1, 2</td></tr>
+<tr><td>3</td><td>[1,2]</td><td>expire 0 → 1 (0), 2 (−1)</td><td>4+0 = 4</td><td>3</td></tr>
+<tr><td>4</td><td>[2,3]</td><td>3 (4)</td><td>−7+4 = −3</td><td>3, 4</td></tr>
+<tr><td>5</td><td>[3,4]</td><td>3 (4), 4 (−3)</td><td>3+4 = 7</td><td>5</td></tr>
+</table>
+<p>Answer 7 (path 0 → 1 → 3 → 5: 1 − 1 + 4 + 3). At $i=3$ two pops happen at once; that's what amortisation pays for.</p>
+<h3>Worked example 2: shortest subarray with sum ≥ K, negatives allowed</h3>
+<p>$a=[2,-1,2]$, $K=3$. Prefix $P=[0,2,1,3]$.</p>
+<ul>
+<li>$i=0$: push 0. Deque [0] (P: 0).</li>
+<li>$i=1$, $P=2$: $2-0&lt;3$. Back pop? $P[0]=0 &lt; 2$, keep. Push: [0, 1].</li>
+<li>$i=2$, $P=1$: $1-0&lt;3$. Back pop: $P[1]=2\ge1$, pop 1. Push: [0, 2]. (Index 1 is dominated: index 2 has a smaller prefix and is later.)</li>
+<li>$i=3$, $P=3$: $3-P[0]=3\ge3$: record length 3, pop 0. $3-P[2]=2&lt;3$. Push: [2, 3].</li>
+</ul>
+<p>Answer 3: the whole array. Two pointers would have shrunk the window at the −1 and missed it.</p>
+<h3>Worked example 3: separating a cost term</h3>
+<p>"Choose stops; consecutive stops at most $k$ apart; pay $c$ per unit of distance travelled plus a fee at each stop $f_i$." $dp[i] = f_i + \min_{i-k\le j&lt;i}(dp[j] + c\,(x_i - x_j)) = f_i + c\,x_i + \min_j (dp[j] - c\,x_j)$. With $h(j)=dp[j]-c\,x_j$ the window min is a monotone deque (keep $h$ strictly increasing for a min). The cross term $c\,x_i x_j$-style products would not separate; linear ones do.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Expiring with the wrong bound.</strong> "Jump at most $k$" means $j\ge i-k$, so pop while <code>front &lt; i - k</code>. Off by one gives answers that are too good (a window of $k+1$). Test $k=1$: the answer must be the sum of all elements.</li>
+<li><strong>Inserting before using.</strong> Then $dp[i]$ can read itself. Symptom: answers that double count the current element.</li>
+<li><strong>Using the deque when $h$ depends on $i$.</strong> A term like $(x_i-x_j)^2$ changes which $j$ is best as $i$ moves, breaking dominance. Symptom: wrong answers only on random large tests. Use 10.2.</li>
+<li><strong>Two pointers on negative numbers.</strong> Sums aren't monotone, so "shrink while the sum is big enough" misses answers. Use prefix sums with the increasing-prefix deque.</li>
+<li><strong>Strict versus non-strict pops.</strong> Either works for maxima, as long as the front is a maximum. For "choose the latest index among ties" (to keep windows short), pop on $\le$; for "earliest", pop on $&lt;$. Decide which the problem needs.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: an energy-optimal route planner</h2>
+<p><strong>Brief.</strong> A delivery drone's route is a line of waypoints with energy gains and losses; it may skip ahead at most $k$ waypoints at a time. Planning queries arrive with $n$ up to $5\times10^4$ and $k$ up to $n$.</p>
+<p><strong>Constraints.</strong> $O(n)$ per query; one deque helper reused across the three problems below.</p>
+<p><strong>Deliverables.</strong> The three coding problems: the jump game, the constrained subsequence, and the shortest subarray with sum at least $K$.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>Hidden tests pass, including $k=1$, $k=n$, all-negative and all-equal arrays.</td></tr>
+<tr><td>Complexity</td><td>You can give the potential-function argument for amortised $O(1)$ in two sentences.</td></tr>
+<tr><td>Recognition</td><td>For each problem you can write the separated form $g(i)+\max_j h(j)$ before coding.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> When a DP takes the max (or min) of a term that depends only on $j$ over a window whose ends only move right, older candidates that are no better than newer ones can be deleted forever. Keep them in a deque with monotone values; the front is the answer. Expire from the front, use the front, insert at the back after popping dominated entries; each index enters and leaves once, so $O(n)$ total. With negative numbers and "sum at least $K$", keep prefix sums increasing in the deque and pop the front whenever it has found its partner. If the cost couples $i$ and $j$ non-linearly, you need the convex hull trick instead.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Window bounds monotone? Term separable as $g(i) + h(j)$?</li>
+<li>Expire bound: <code>front &lt; i - k</code> (check with $k=1$).</li>
+<li>Use before insert when $i$ can't transition from itself.</li>
+<li>Prefix-sum deque for "sum ≥ K" with negatives.</li>
+<li>Tests: $k=1$, $k\ge n$, negatives, ties.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> A. Laaksonen, <em>Competitive Programmer's Handbook</em>, "Sliding window minimum" (in the chapter on amortised analysis).</li>
+<li><strong>Required:</strong> CLRS (4th ed.), §16.3, The potential method (amortised analysis).</li>
+<li><strong>Optional:</strong> cp-algorithms.com, "Minimum stack / Minimum queue".</li>
+<li><strong>Practice:</strong> LeetCode 1696 (Jump Game VI), 1425 (Constrained Subsequence Sum), 862 (Shortest Subarray with Sum at Least K), 239 (Sliding Window Maximum), 1499 (Max Value of Equation), 2944.</li>
+</ul>
+</section>
