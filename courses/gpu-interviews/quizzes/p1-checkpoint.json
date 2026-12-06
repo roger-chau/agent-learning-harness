@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Minimum bytes per element for y = a·x + b·y + z (FP32, y written)?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "Three reads, one write."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "The four levels of a single-launch reduction:",
+   "options": [
+    "Warp, SM, GPC, device",
+    "Block, grid, device, host",
+    "Thread loop, warp shuffles, block via shared memory, one atomic per block",
+    "Load, add, store, sync"
+   ],
+   "answer": 2,
+   "explanation": "Drill 1.2a."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A stable compaction without atomics needs:",
+   "options": [
+    "Two atomics per warp",
+    "Counts, a scan of the counts, and a scatter",
+    "Sorting",
+    "Shared memory only"
+   ],
+   "answer": 1,
+   "explanation": "Offsets from indices, not arrival."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Global atomics for a privatised 256-bin histogram on 528 blocks, at most?",
+   "answer": 135168,
+   "tolerance": 0,
+   "explanation": "One per non-empty bin per block."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Kogge–Stone versus Brent–Kung: inside a warp, prefer:",
+   "options": [
+    "Kogge–Stone: shuffles make the extra work free",
+    "Sequential",
+    "Brent–Kung: less work",
+    "Neither"
+   ],
+   "answer": 0,
+   "explanation": "Fewer steps matters more there."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "4·i in 32-bit arithmetic overflows from i =",
+   "options": [
+    "2³²",
+    "2²⁹",
+    "2³¹",
+    "2²⁷"
+   ],
+   "answer": 1,
+   "explanation": "4 × 2²⁹ = 2³¹."
+  }
+ ]
+}

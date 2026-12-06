@@ -1,0 +1,74 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The first thing to do with 'sum 10 million floats' is:",
+   "options": [
+    "Ask for the time limit",
+    "Clarify the type, the hardware and whether it's one call or many",
+    "Write the shuffle reduction",
+    "Say 'use CUB'"
+   ],
+   "answer": 1,
+   "explanation": "The right kernel depends on n, type and call pattern."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A 4096³ FP16 GEMM: TFLOP to compute (2·M·N·K), to 3 decimals?",
+   "answer": 0.137,
+   "tolerance": "1%",
+   "explanation": "2 × 4096³ ≈ 1.37 × 10¹¹ FLOPs."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "…at 990 TFLOP/s, in µs?",
+   "answer": 138.82722572929293,
+   "tolerance": "2%",
+   "explanation": "About 139 µs at peak."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "The optimisation ladder, in order:",
+   "options": [
+    "Coalescing, occupancy and parallelism, reuse, instruction efficiency, overlap",
+    "Overlap first",
+    "Occupancy, then coalescing",
+    "Tensor cores first"
+   ],
+   "answer": 0,
+   "explanation": "Fix the biggest multiplier first."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "70B parameters in FP16: GB of weights?",
+   "answer": 140,
+   "tolerance": "1%",
+   "explanation": "2 bytes each."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which do interviewers in these loops typically score?",
+   "options": [
+    "Correctness, edges included",
+    "Communication",
+    "Quantitative reasoning",
+    "Lines of code",
+    "Depth under probing"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "explanation": "Not code length."
+  }
+ ]
+}

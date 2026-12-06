@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "SAXPY: bytes moved per element (FP32)?",
+   "answer": 12,
+   "tolerance": 0,
+   "explanation": "x and y read, y written."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "SAXPY on n = 2²⁸ at 3.35 TB/s: ms at the roof (to 2 decimals)?",
+   "answer": 0.96,
+   "tolerance": "2%",
+   "explanation": "3.2 GB / 3.35 TB/s."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Bias add, ReLU and residual as three FP32 kernels: bytes per element moved?",
+   "answer": 28,
+   "tolerance": 0,
+   "explanation": "2 + 2 + 3 accesses of 4 bytes."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A 16-byte vector load needs:",
+   "options": [
+    "A 16-byte-aligned address",
+    "FP16 data",
+    "A multiple-of-32 n",
+    "Shared memory"
+   ],
+   "answer": 0,
+   "explanation": "Slices may need a scalar prologue."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A grid-stride loop's main advantages:",
+   "options": [
+    "No need for bounds checks",
+    "Higher clock",
+    "Fewer bytes",
+    "A grid independent of n, amortised setup, and no special tail block"
+   ],
+   "answer": 3,
+   "explanation": "Bounds checks are still needed."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A memory-bound kernel reaches 40% of peak bandwidth with large n. The first suspect:",
+   "options": [
+    "The clock",
+    "Uncoalesced or too few requests in flight",
+    "Register spills only",
+    "Tensor cores"
+   ],
+   "answer": 1,
+   "explanation": "Check sectors per request, then occupancy and vector width."
+  }
+ ]
+}

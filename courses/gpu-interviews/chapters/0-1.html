@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Map</strong> the four GPU interview loops (kernel and performance, ML systems, compiler, architecture) to the rounds each contains and the evidence each round wants.</li>
+<li><strong>Apply</strong> one answer script to any technical round: clarify, estimate, build the simple version, find the bound, improve, verify.</li>
+<li><strong>Evaluate</strong> your own answers against the rubric interviewers use: correct, quantitative, clear, deep under probing.</li>
+<li><strong>Build</strong> a 16-week plan with weekly outputs and a cloud-GPU budget.</li>
+</ul>
+<p><strong>Prerequisites:</strong> this course assumes <em>GPUs from First Principles</em> up to Part 5, and points back to it (and to <em>GPU Compilers</em>) for depth. It is harder than those courses on purpose: everything is timed, and every kernel is judged on its counters as well as its output.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>GPU roles are interviewed differently from general software roles. A strong general engineer can fail a kernel round by writing a correct reduction and being unable to say how long it should take, or why the profiler shows 40% of peak bandwidth. A strong researcher can fail an ML-systems round by designing a serving system without computing the KV cache's size. Interviewers in these loops want <em>quantitative mechanical sympathy</em>: you predict, in numbers, what the hardware will do, then build and check. That skill is trainable, and this course drills it the way a hard interview tests it.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The four loops</h3>
+<p>Teams differ, but the common shapes are these:</p>
+<table>
+<tr><th>Loop</th><th>Typical technical rounds</th><th>What they listen for</th></tr>
+<tr><td>Kernel / performance engineer</td><td>Write a kernel live (reduction, scan, transpose, softmax, GEMM tile); estimate a kernel's time; diagnose a profile; architecture questions; often a take-home kernel</td><td>Correct indexing and synchronisation, the right bound named with numbers, the optimisation ladder in order</td></tr>
+<tr><td>ML systems / inference</td><td>Design a serving or training system; napkin math on FLOPs, bytes, memory and latency; parallelism choices; coding in Python or C++</td><td>Requirements turned into numbers, memory accounted for, bottlenecks found before they're asked about</td></tr>
+<tr><td>GPU compiler</td><td>Compiler fundamentals (SSA, dataflow, allocation, scheduling); a pass or analysis coded live; GPU lowering questions (divergence, layouts, memory spaces)</td><td>Precise invariants, correct analyses, knowing what the hardware wants from the code</td></tr>
+<tr><td>GPU architecture</td><td>Microarchitecture (pipelines, caches, coalescing, register files, scheduling); design trade-offs under area and power; performance modelling in C++</td><td>Mechanisms explained exactly, trade-offs quantified, models that would match silicon</td></tr>
+</table>
+<p>Most loops also include a general coding round (see <em>Coding Interviews</em>) and a behavioural round (see <em>Behavioural Interviews</em>).</p>
+<h3>One script for every technical round</h3>
+<ol>
+<li><strong>Clarify</strong> sizes, types, layouts, hardware and the success metric. "Sum 10⁷ floats" on an H100 is a different problem from 10³ floats a million times.</li>
+<li><strong>Estimate</strong> before building: bytes, FLOPs, the roof that binds, and the time that implies.</li>
+<li><strong>Build the simple correct version</strong> and say what it costs against the estimate.</li>
+<li><strong>Name the bound</strong> that separates the simple version from the estimate, and climb the ladder in order: coalescing, then occupancy and parallelism, then data reuse (shared memory, registers), then instruction efficiency (vectors, shuffles, tensor cores), then overlap.</li>
+<li><strong>Verify:</strong> edge cases (tails, empty input, ties, overflow), a test plan, and what the profiler should show.</li>
+</ol>
+<h3>The rubric</h3>
+<p>Interviewers typically score four things: <strong>correctness</strong> (does it work, including edges), <strong>quantitative reasoning</strong> (numbers, not adjectives), <strong>communication</strong> (could a colleague follow it), and <strong>depth</strong> (how far down you go when probed). The drills here carry the probes in their debriefs. Reading them after passing is where most of the learning happens.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: "sum 10 million floats"</h3>
+<p>Clarify: FP32, on one H100, a single call. Estimate: 40 MB at about 3 TB/s achievable is about 13 µs, near a launch's overhead, so one launch matters. Build: a grid-stride loop, then a warp shuffle, shared memory across warps, one atomic per block. Bound: memory, so check that loads are coalesced and enough are in flight. Verify: n = 0 and 1, n not a multiple of the block, FP32 accumulation error for large n, and determinism if asked. That's drill 1.2a, and the whole answer fits in 20 minutes.</p>
+<h3>Worked example 2: "how long should this take?"</h3>
+<p>A 4096 × 4096 × 4096 FP16 GEMM on an H100: 2 · 4096³ ≈ 1.37 × 10¹¹ FLOPs at about 990 TFLOP/s dense FP16 is about 0.14 ms at peak, so a good kernel takes roughly 0.17 to 0.2 ms. The 100 MB of operands take about 0.03 ms at 3.35 TB/s, so the kernel is compute-bound. Saying this in 60 seconds, before any code, is what separates candidates.</p>
+<h3>Worked example 3: a design round opening</h3>
+<p>"Serve a 70B-parameter model to 1,000 concurrent users." Weights in FP16 are 140 GB, so at least two 80 GB GPUs, more for the KV cache. Then ask for context length, latency targets and traffic shape before designing. Part 5 drills this to the GB.</p>
+<h3>Worked example 4: a 16-week plan</h3>
+<p>Weeks 1 to 4: Parts 1 to 3 (kernels and estimation), one drill a day. Weeks 5 to 8: Parts 4 and 5, plus <em>Distributed GPU Systems</em> for ML-systems roles. Weeks 9 to 12: your role's deep part (6 or 7) and its course chapters, plus the cloud labs. Weeks 13 to 16: one mock loop a week, and the portfolio project. Budget the cloud: batch the labs into sessions of 2 to 3 hours. At an assumed $3 per GPU-hour, 25 hours of single-GPU sessions costs about $75, and a few hours on an 8-GPU node for the distributed labs costs a few hundred dollars. Check current prices before you plan.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Coding before estimating.</strong> Without the estimate you can't say whether your kernel is good.</li>
+<li><strong>Trivia without mechanism.</strong> "Shared memory has 32 banks" is not an answer; what happens when 32 lanes read a column of a 32 × 32 float tile is.</li>
+<li><strong>Silence.</strong> Interviewers grade the reasoning they hear. Narrate the script.</li>
+<li><strong>Skipping the edges.</strong> Tails, empty inputs and ties are where live code fails.</li>
+<li><strong>Preparing for one loop only.</strong> Teams often mix rounds from several loops. Cover estimation and the kernel canon whatever your target.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: write your plan</h2>
+<p><strong>Brief.</strong> Write your 16-week plan: target roles and teams, a weekly output for each week (drills passed, labs run, mocks taken), the cloud sessions with their estimated cost, and how you'll know you're ready (the mock loop scores in Part 8).</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Every week has a checkable output.</li>
+<li>The plan covers the kernel canon and estimation whatever the role.</li>
+<li>The cloud budget is computed from hours and a price you looked up.</li>
+<li>It names the mock-loop score you'll treat as ready.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> There are four loops: kernel and performance, ML systems, compiler, architecture. All of them reward numbers. The script for any round: clarify, estimate, build simple, name the bound, climb the ladder (coalescing, occupancy, reuse, instruction efficiency, overlap), verify. The rubric is correctness, quantitative reasoning, communication and depth. Plan 16 weeks with weekly outputs and batched cloud sessions.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Script memorised and practised aloud.</li>
+<li>Estimates before code, every time.</li>
+<li>Plan written, with outputs and a budget.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Best Practices Guide</em>, the assess–parallelise–optimise–deploy cycle and the performance metrics chapters.</li>
+<li><strong>Required:</strong> J. Austin et al., <em>How to Scale Your Model</em> (Google DeepMind, 2025), chapters on rooflines and inference: the napkin math ML-systems rounds use.</li>
+<li><strong>Optional:</strong> <em>GPUs from First Principles</em> Part 5 (measuring like a performance engineer), as a refresher before Part 3 here.</li>
+</ul>
+</section>

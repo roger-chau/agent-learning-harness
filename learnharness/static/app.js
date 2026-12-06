@@ -465,8 +465,10 @@ make submit     # record the results here (Groundwork must be running)</code></p
       wrap.className = "exercise";
       wrap.innerHTML = `
         <div class="ex-head"><span class="ex-n">Exercise ${i + 1}</span><h3>${esc(ex.title)}</h3>
+          ${ex.timebox ? `<span class="muted small">time box ${ex.timebox} min</span>` : ""}
           <span class="ex-status ${passed ? "ok" : ""}" data-ex-status="${esc(exId)}">${passed ? `${CHECK} passed` : "not passed yet"}</span></div>
-        <div class="prose ex-prompt">${ex.prompt}</div>`;
+        <div class="prose ex-prompt">${ex.prompt}</div>
+        ${ex.debrief ? `<details class="ex-debrief prose" ${passed ? "" : "hidden"}><summary>Debrief: the model answer and what interviewers probe</summary>${ex.debrief}</details>` : ""}`;
       const term = window.GWTerminal.create({
         title: ex.file || `${exId}.js`,
         starter: ex.starter,
@@ -479,7 +481,10 @@ make submit     # record the results here (Groundwork must be running)</code></p
               method: "POST", body: JSON.stringify({ passed: ok, results }),
             });
             const st = wrap.querySelector("[data-ex-status]");
-            if (r.state.exercises[exId]) { st.innerHTML = `${CHECK} passed`; st.classList.add("ok"); }
+            if (r.state.exercises[exId]) {
+              st.innerHTML = `${CHECK} passed`; st.classList.add("ok");
+              const d = wrap.querySelector(".ex-debrief"); if (d) d.hidden = false;
+            }
             renderGate(r.state, it);
           } catch (e) { /* recorded next time */ }
         },

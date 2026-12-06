@@ -24,6 +24,14 @@
   "card": [["Dataflow, rigorously", "Part 1"], ["SSA", "Part 2"], ["Scalar optimisation", "Part 3"], ["Loops and polyhedra", "Parts 5–6"], ["JITs and correctness", "Parts 7–9"]]
  },
  {
+  "slug": "gpu-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "GPU Interviews",
+  "summary": "Kernel, ML-systems, compiler and architecture loops, drilled against the clock: kernels judged on correctness and counters, napkin math checked to the per cent, find-the-bug cases, judged capacity planners, mock loops and an H100 portfolio project.",
+  "card": [["Kernel canon", "Parts 1–2"], ["Estimation", "Part 3"], ["Debugging and profiles", "Part 4"], ["ML systems, arch, compilers", "Parts 5–7"], ["Mock loops and portfolio", "Parts 8–9"]]
+ },
+ {
   "slug": "coding-interviews",
   "status": "available",
   "track": "Interviews",

@@ -698,3 +698,6 @@ svg .d-arrowhead { fill: var(--muted); }
 .review-page { padding: 40px 16px 80px; max-width: 820px; }
 .prob.rv { margin-top: 18px; }
 .rv-meta { margin-bottom: 8px; }
+
+.ex-debrief { margin: 0.75rem 0; padding: 0.5rem 0.9rem; border-left: 3px solid var(--accent, #6b8afd); background: var(--panel, rgba(127,127,127,0.06)); border-radius: 6px; }
+.ex-debrief summary { cursor: pointer; font-weight: 600; }

@@ -1,0 +1,60 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> warp and block scans with shuffles and at most two barriers.</li>
+<li><strong>Build</strong> stable stream compaction from ballots, population counts and a scan, without atomics.</li>
+<li><strong>Write</strong> privatised histograms, and explain and fix contention.</li>
+<li><strong>Evaluate</strong> the multi-pass and single-pass (decoupled look-back) designs for large inputs.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 1.2 here, and <em>GPUs from First Principles</em> 3.2 to 3.4.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Scan is the primitive behind every kernel whose output size depends on its input: filtering, partitioning, radix sort, sparse-matrix construction, batched variable-length sequences, and the token packing done by every LLM serving system. Interviewers use it to see whether you can turn "each thread needs to know where to write" into a prefix sum, and whether you know the difference between correct and stable.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Scans</h3>
+<p>Inclusive scan: yᵢ = x₀ + … + xᵢ. Kogge–Stone does log n steps of "add the value d to the left" for d = 1, 2, 4, …: perfect inside a warp with <code>__shfl_up_sync</code>. A block scan is warp scans, a scan of warp totals, and a fix-up. A device-wide scan is block scans, a scan of block totals and a fix-up (three passes), or one pass in which each block waits on its predecessor's published prefix, looking back over several predecessors to avoid a serial chain (decoupled look-back).</p>
+<h3>Ballot and population count</h3>
+<p><code>__ballot_sync(mask, p)</code> gives every lane a 32-bit word with bit l set if lane l's predicate is true. <code>__popc(m)</code> counts the set bits; <code>__popc(m &amp; ((1 &lt;&lt; l) − 1))</code> counts the true lanes before lane l. Together they give a warp-level exclusive scan of booleans in two instructions.</p>
+<h3>Privatisation</h3>
+<p>Contended updates (histograms, counters) go to a private copy (per block in shared memory, or per warp) and are merged once. That cuts global atomics from n to bins × blocks and moves the contention to faster memory, but identical values in one warp still serialise.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a warp scan by hand</h3>
+<p>Lanes hold 1, 1, 1, …. After d = 1, lane l holds 2 (except lane 0: 1). After d = 2: 4, except lanes 0 to 3, which hold 1, 2, 3, 4. After d = 16, lane l holds l + 1. Five shuffles, 31 values combined into each of the last lanes.</p>
+<h3>Worked example 2: compaction offsets</h3>
+<p>A warp's predicate bits are 0b…1011 (lanes 0, 1 and 3 true). Lane 3's offset in its warp is <code>__popc(0b1011 &amp; 0b0111)</code> = 2: it writes after lanes 0 and 1. Add the warp's global base from the scan of warp counts, and the output is in input order whatever order warps run in.</p>
+<h3>Worked example 3: the unstable shortcut</h3>
+<p>Each warp does <code>base = atomicAdd(counter, popc)</code> and writes from there. That's one pass and fast, but warps reserve in run order, so the output order changes between runs. That's fine for a set, wrong for anything that must keep order (token streams, stable sorts).</p>
+<h3>Worked example 4: histogram contention</h3>
+<p>256 bins, 10⁸ bytes of a uniform image: shared atomics spread over 256 addresses rarely collide. An all-black image puts every update on one bin: each warp's 32 updates serialise, and the kernel slows by up to 32×. Per-warp sub-histograms (8 copies per block) spread the collisions, and warp aggregation (one atomic per distinct value in the warp) removes them.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Inclusive against exclusive:</strong> off by one element in every output. Decide first.</li>
+<li><strong>Masks on partial warps:</strong> lanes past n must still take part in the shuffle or ballot with a false predicate, not return early.</li>
+<li><strong>Look-back without memory ordering:</strong> a block's published prefix needs a fence before its flag, or another block reads a stale value.</li>
+<li><strong>Zeroing shared histograms</strong> without a barrier before the first update.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass drills a, b and c in their time boxes. For b, try the atomic shortcut first and see the stability check fail under a shuffled block order.</p>
+<p><strong>Self-grading rubric.</strong> All pass; you can write the ballot-offset expression from memory; you can sketch decoupled look-back and name its memory-ordering requirement.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Warp scan: 5 <code>__shfl_up_sync</code> steps. Block scan: warp scans, a scan of totals, a fix-up, with 2 barriers. Large scans: three passes, or one pass with decoupled look-back. Compaction: ballot, popcount of lower lanes, plus the warp base from a scan; atomics reserve space fast but unstably. Histograms: privatise, merge, and watch same-value contention.</p>
+<p><strong>Checklist.</strong> Inclusive or exclusive decided · partial warps participate · stable when order matters · contention case answered.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> D. Merrill, M. Garland, "Single-pass Parallel Prefix Scan with Decoupled Look-back", NVIDIA technical report NVR-2016-002, 2016.</li>
+<li><strong>Optional:</strong> PMPP 4th ed., chapters on prefix sum and histogram.</li>
+</ul>
+</section>

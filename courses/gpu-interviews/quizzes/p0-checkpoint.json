@@ -1,0 +1,39 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A GPU compiler loop's live-coding round most often asks you to:",
+   "options": [
+    "Write a CUDA GEMM",
+    "Implement an analysis or pass on a small IR",
+    "Draw a cache",
+    "Design a serving system"
+   ],
+   "answer": 1,
+   "explanation": "See Part 7."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "An ML-systems design round should open with:",
+   "options": [
+    "The architecture diagram",
+    "Choosing a framework",
+    "Requirements turned into numbers: weights, KV cache, traffic, latency targets",
+    "Kubernetes"
+   ],
+   "answer": 2,
+   "explanation": "Numbers before boxes."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "25 GPU-hours at an assumed $3 per hour: dollars?",
+   "answer": 75,
+   "tolerance": "1%",
+   "explanation": "Batch labs into sessions."
+  }
+ ]
+}
