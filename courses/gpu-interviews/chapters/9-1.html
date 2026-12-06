@@ -1,0 +1,75 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Choose</strong> a portfolio project that proves what the role you want hires for, sized to finish in a few weeks.</li>
+<li><strong>Run</strong> it on rented GPUs in short, planned sessions, reproducibly and cheaply.</li>
+<li><strong>Measure</strong> it to the standard of a methods section: baselines, protocol, spread, environment.</li>
+<li><strong>Write</strong> it up so a hiring engineer can check it in ten minutes, and talk about it for forty-five.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1–4 here; <em>GPUs from First Principles</em> Parts 4, 8 and 15.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Résumés claim; portfolios show. A GPU team reading "optimised CUDA kernels" learns nothing, but a page that says "a Triton GEMM at 78% of cuBLAS on an H100 at 8192³, limited by the epilogue's shared-memory round trip, which Nsight Compute shows as 12% of cycles" tells them you can do the job, and gives every interviewer in the loop something specific to dig into. You control that conversation, and you've rehearsed it.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>What a portfolio piece must show</h3>
+<ol>
+<li><strong>Correctness on hostile inputs:</strong> odd sizes, size 1, non-contiguous views, both masks. A fast kernel that's wrong at M = 1 is a liability in an interview.</li>
+<li><strong>Performance against the strongest baseline</strong> (cuBLAS, cuDNN, PyTorch's fused paths), not against your own naive version.</li>
+<li><strong>An explanation from evidence:</strong> the profile says what limits the kernel, and your text agrees with it.</li>
+<li><strong>Honest limits:</strong> where it loses, and why.</li>
+</ol>
+<h3>Projects by role</h3>
+<table>
+<tr><th>Role</th><th>Project that proves it</th></tr>
+<tr><td>Kernel / performance</td><td>A GEMM and a fused attention kernel near vendor speed (this Part's lab); then a decode kernel over a paged cache</td></tr>
+<tr><td>ML systems</td><td>A serving benchmark: continuous batching and a paged cache against vLLM or SGLang on the same model, with a capacity model that predicts the measured throughput</td></tr>
+<tr><td>GPU compiler</td><td>A Triton or MLIR pass (a fusion, a layout choice) with tests, or an autotuner with a cost model, measured on real kernels</td></tr>
+<tr><td>GPU architecture</td><td>A cycle-level model of one SM mechanism (coalescer, scheduler) correlated against microbenchmarks on a real GPU</td></tr>
+</table>
+<h3>The measurement protocol</h3>
+<p>Fixed shapes and precisions; warm-up and autotuning before timing; the L2 flushed between repetitions (or say you didn't); enough repetitions for a stable median, reported with its spread; the GPU, its clocks, and the driver, CUDA, PyTorch and Triton versions. Hoefler and Belli's rules for scientific benchmarking are the standard to aim at.</p>
+<h3>Renting GPUs</h3>
+<p>Cloud time is cheap if it's planned and expensive if it's exploratory. Do everything that doesn't need the GPU first: write the kernels, test logic on small shapes (Triton's interpreter helps), script every step. Then rent in short sessions with a checklist, copy results home, and shut the instance down.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a budget</h3>
+<p>Two sessions of two hours on an H100 at an assumed $3 per hour: $12, plus perhaps $5 on a cheaper GPU for early correctness runs. Prices vary by provider and month, so check, but the order of magnitude is a dinner, not a laptop. The expensive mistake is an instance left running over a weekend: about $150 at that price.</p>
+<h3>Worked example 2: reading the GEMM profile</h3>
+<p>Suppose at 8192³ your kernel reaches 560 TFLOP/s and cuBLAS 740: 76%. Nsight Compute shows tensor pipes busy 70% of active cycles, warp stalls dominated by barrier and long-scoreboard at the start of each K step, and achieved occupancy at the theoretical value. Reading: the pipeline is too shallow to hide load latency behind the MMAs. Next experiment: one more stage (if shared memory allows) or a larger BK; predicted gain, the share of cycles stalled at those points.</p>
+<h3>Worked example 3: the attention kernel's causal case</h3>
+<p>Suppose non-causal runs at 70% of SDPA and causal at 48%. Causal does half the FLOPs, but your kernel visits every key block and masks: the blocks above the diagonal do work that's thrown away. Stopping the loop at the diagonal, and masking only the diagonal block, makes causal run at roughly the same efficiency as non-causal.</p>
+<h3>Worked example 4: the summary paragraph</h3>
+<p>Weak: "I implemented FlashAttention in Triton and it's really fast." Strong (an illustration): "A FlashAttention-2-style forward pass in Triton (180 lines) reaches 66% of PyTorch's FlashAttention backend at B = 4, H = 32, S = 4096, D = 128 on an H100 (median of 50 runs, L2 flushed). It is correct to 0.02 against an FP32 reference on ten shapes including S = 1 and S = 257. Nsight Compute shows the softmax's exponentials, not the MMAs, limiting it; the next step is the exp2 and rescaling tricks from FlashAttention-3."</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Warm caches and cold clocks:</strong> numbers from a hot L2 or a GPU that hasn't ramped its clock aren't comparable to a baseline measured differently.</li>
+<li><strong>Mismatched baselines:</strong> different precision, layout or shape from the library call you compare against.</li>
+<li><strong>Best-of-N instead of the median.</strong></li>
+<li><strong>Only round sizes tested.</strong></li>
+<li><strong>Exploring on the meter:</strong> leaving instances running, or debugging logic on an H100 that a laptop could debug.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the portfolio</h2>
+<p><strong>Brief.</strong> The next item: build <code>gemm.py</code> and <code>attention.py</code> to their specifications in <code>courses/gpu-interviews/labs/portfolio</code>, pass every correctness check, reach the targets on a rented H100 or A100, profile both, and write it up. The lab's README has the session plan.</p>
+<p><strong>Self-grading rubric.</strong> All checks pass and both targets are met; the write-up states the protocol and environment, explains each kernel's limiter from the profile, lists three failed attempts with reasons, and fits on two pages; a friend who knows CUDA can reproduce your numbers from it.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Pick a project that proves the role's core skill; test it on hostile inputs; compare against the strongest library; explain the profile; state the limits. Measure with fixed shapes, warm-up, a flushed L2, medians with spread, and the full environment. Rent in short scripted sessions after doing all GPU-free work at home.</p>
+<p><strong>Checklist.</strong> Hostile shapes pass · strongest baseline · protocol and environment written · limiter from the profile · three failures documented · instance shut down.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Hoefler, R. Belli, "Scientific Benchmarking of Parallel Computing Systems", SC 2015.</li>
+<li><strong>Required:</strong> T. Dao, "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning", ICLR 2024.</li>
+<li><strong>Optional:</strong> the Triton tutorials on matrix multiplication and fused attention; J. Shah et al., "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision", NeurIPS 2024.</li>
+</ul>
+</section>

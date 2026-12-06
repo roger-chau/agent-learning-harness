@@ -1,0 +1,29 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>The two kernels every GPU performance team cares about, built to a specification and measured against the libraries they would otherwise call. Done properly, this is the project you talk about in every loop: the GEMM shows tiling, pipelining and tensor cores; the attention kernel shows fusion, online softmax and masking; the profiles show you can explain performance rather than just report it. Read 9.1 first.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>What you build</h2>
+<table>
+<tr><th>File</th><th>Function</th><th>Specification</th></tr>
+<tr><td><code>gemm.py</code></td><td><code>matmul(a, b)</code></td><td>FP16 (M, K) × (K, N) → FP16 (M, N) with FP32 accumulation; any M, N, K ≥ 1; any strides</td></tr>
+<tr><td><code>attention.py</code></td><td><code>attention(q, k, v, causal, scale)</code></td><td>(B, H, S, D) FP16 with D ∈ {64, 128} and any S ≥ 1, causal or not; the S × S scores never go to global memory</td></tr>
+</table>
+<p>Each file has the launch code and a kernel skeleton with numbered TODOs; set <code>IMPLEMENTED = True</code> when its kernel is written. Change the autotuning search spaces freely, and justify them in the write-up.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>How it's checked</h2>
+<ol>
+<li><strong>Correctness on hostile shapes.</strong> GEMM: 7 shapes including M = 1, sizes that aren't multiples of any tile, K = 8,192 with tiny M and N, and a transposed (non-contiguous) B; error within 1% of the largest output. Attention: 10 configurations including S = 1 and S = 257, both masks; within 0.02 of an FP32 reference.</li>
+<li><strong>Speed against the libraries.</strong> GEMM at 4096³ and 8192³ against cuBLAS; attention at B = 4, H = 32, S = 4096, D = 128 against PyTorch's SDPA on its FlashAttention backend. Warm-up and autotuning first, the L2 flushed before each of 50 repetitions, medians with the 10th–90th percentile range.</li>
+<li><strong>Results.</strong> <code>make run</code> writes <code>results.json</code> with the metrics, checks, GPU and versions; <code>make submit</code> records it here. <code>make ir</code>, <code>make sass</code> and <code>make regs</code> show what Triton generated; <code>make ncu</code> profiles only the main shapes, excluding autotuning runs.</li>
+</ol>
+</section>
+<section class="blk" data-n="04">
+<h2>Session plan</h2>
+<p>Write and debug the logic before renting anything (Triton's interpreter, <code>TRITON_INTERPRET=1</code>, runs kernels in Python on small shapes). Then two sessions of about two hours on an H100 or A100: the first to pass every check, take a first measured run and profile; the second, after you've studied the profiles offline, for the final runs (twice, to check stability), the profiles you'll cite and the clocks you ran at. At an assumed $3 per GPU-hour that's about $12; check your provider's price, and shut the instance down after each session. The README in the lab directory has the commands.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>Every correctness check must pass, the GEMM must average at least 70% of cuBLAS and the attention at least 60% of SDPA, and the write-up (600 words or more) must answer the four prompts. A strong portfolio goes further: past 85% on the GEMM, a causal attention that skips the blocks above the diagonal, and a profile-backed explanation of the remaining gap.</p>
+</section>

@@ -32,7 +32,7 @@
    "id": "A",
    "title": "The kernel canon",
    "runs": "Parts 1–2",
-   "summary": "Twenty-odd kernels every GPU interview draws from, each judged for correctness and efficiency in the simulator."
+   "summary": "Sixteen kernels every GPU interview draws from, each judged in the simulator for correctness and for the counters an interviewer reads."
   },
   {
    "id": "B",
@@ -44,13 +44,13 @@
    "id": "C",
    "title": "Mock loops",
    "runs": "Part 8",
-   "summary": "Four timed loops, one per role."
+   "summary": "A loop per role: a timed written round with an unseen judged problem, then a live round with the mock interviewer."
   },
   {
    "id": "Portfolio",
    "title": "Kernels on an H100",
    "runs": "Part 9",
-   "summary": "A measured Triton GEMM and attention kernel with a write-up."
+   "summary": "A Triton GEMM and fused attention kernel built to specification, measured against cuBLAS and SDPA on a rented GPU, profiled and written up."
   }
  ],
  "parts": [
@@ -1199,14 +1199,13 @@
    "id": "p9",
    "n": 9,
    "title": "Portfolio on cloud GPUs",
-   "summary": "Specification projects that become portfolio pieces: a Triton GEMM and attention kernel measured on a rented H100, written up for a reader who hires.",
+   "summary": "A specification project that becomes a portfolio piece: a Triton GEMM and a fused attention kernel, checked on hostile shapes, measured against cuBLAS and SDPA on a rented H100, profiled and written up.",
    "items": [
     {
      "type": "chapter",
      "id": "9-1",
      "title": "Projects that get interviews",
      "summary": "What a GPU portfolio proves, how to run it cheaply on rented GPUs, and how to write it up.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1243,12 +1242,51 @@
      ]
     },
     {
-     "type": "milestone",
+     "type": "lab",
      "id": "portfolio",
-     "title": "Portfolio: kernels on an H100",
-     "summary": "Build and measure a Triton GEMM and a fused attention forward on a rented H100, then write it up.",
+     "title": "Portfolio: kernels on a rented GPU",
+     "summary": "Build a Triton GEMM and a fused attention forward to specification, pass every correctness check, reach the targets against cuBLAS and SDPA on a rented H100 or A100, profile both and write it up.",
      "project": "Portfolio",
-     "status": "planned",
+     "dir": "labs/portfolio",
+     "cloud": true,
+     "where": "Rented GPU · H100 or A100 · Triton",
+     "hours": 20,
+     "blocks": [
+      [
+       "Why this lab",
+       "evidence beats claims"
+      ],
+      [
+       "What you build",
+       "gemm.py and attention.py"
+      ],
+      [
+       "How it's checked",
+       "hostile shapes, then speed"
+      ],
+      [
+       "Session plan",
+       "two rented sessions"
+      ],
+      [
+       "Passing",
+       "targets and write-up"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "gemm_pct_cublas",
+       "op": ">=",
+       "value": 70,
+       "label": "GEMM, % of cuBLAS (mean of 4096³ and 8192³)"
+      },
+      {
+       "metric": "attn_pct_sdpa",
+       "op": ">=",
+       "value": 60,
+       "label": "Attention, % of SDPA (mean of causal and full)"
+      }
+     ],
      "writeup": {
       "min_words": 600,
       "prompts": [
