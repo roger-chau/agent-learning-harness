@@ -620,7 +620,6 @@
      "id": "7-1",
      "title": "Distributed serving",
      "summary": "Parallelism for latency versus throughput, disaggregation and KV transfer, expert-parallel serving, and routing for prefix-cache hits.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -663,8 +662,7 @@
      "type": "checkpoint",
      "id": "p7-checkpoint",
      "title": "Part 7 checkpoint",
-     "summary": "Inference at scale.",
-     "status": "planned"
+     "summary": "Inference at scale."
     }
    ]
   },

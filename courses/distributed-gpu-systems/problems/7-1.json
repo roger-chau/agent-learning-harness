@@ -1,0 +1,97 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "KV transfer for disaggregation",
+   "statement": "<p>A model with 64 layers, 8 KV heads of dimension 128, and a BF16 KV cache. Prefill and decode pools are connected at 50 GB/s per GPU.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "KV bytes per token?",
+     "answer": 262144,
+     "unit": "bytes",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Transfer time for an 8,000-token prompt, ms?",
+     "answer": 41.94304,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Prompt length at which the transfer reaches a 200 ms budget, tokens?",
+     "answer": 38146.97265625,
+     "unit": "tokens",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "2 · layers · KV heads · head dim · bytes."
+   ],
+   "solution": "<p>262,144 bytes per token; 42 ms for 8,000 tokens; about 38,147 tokens fit a 200 ms budget, beyond which the transfer must stream layer by layer during the prefill.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Latency per token",
+   "statement": "<p>A 34B model in BF16 (68 GB) decoding at batch 1 on 4 GPUs at 3.35 TB/s; each all-reduce at this size takes 12 µs; 48 layers.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Tensor-parallel time per token (weights read plus 2 all-reduces per layer), ms?",
+     "answer": 6.2266268656716415,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Pipeline-parallel time per token over 4 stages (ignore transfers), ms?",
+     "answer": 20.298507462686565,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Pipeline stages run one after another for a single token."
+   ],
+   "solution": "<p>About 6.2 ms with tensor parallelism against 20.3 ms pipelined: only tensor parallelism cuts latency.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "What a hit is worth",
+   "statement": "<p>A 70B model's prefill costs about 2 × 70 × 10⁹ FLOPs per token; the fleet runs prefill at 400 TFLOP/s per GPU and serves 2M prompt tokens per second.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "GPUs busy with prefill at a 0% hit rate?",
+     "answer": 700.0,
+     "unit": "GPUs",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "At a 60% hit rate?",
+     "answer": 280.0,
+     "unit": "GPUs",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Only missed tokens are computed."
+   ],
+   "solution": "<p>700 GPUs at no hits, 280 at 60%: routing that raises the hit rate by 10 points frees 70 GPUs.</p>"
+  }
+ ]
+}

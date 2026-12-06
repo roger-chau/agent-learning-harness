@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Pipeline parallelism helps serving when:",
+   "options": [
+    "Never",
+    "Enough requests are in flight to fill the stages, raising throughput",
+    "Batch is 1",
+    "Latency must drop"
+   ],
+   "answer": 1,
+   "explanation": "It doesn't cut latency."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Transfer time of a 4,000-token KV cache at 160 KB per token (163,840 bytes) over 50 GB/s, ms (1 decimal)?",
+   "answer": 13.1,
+   "tolerance": "1%",
+   "explanation": "Bytes over bandwidth."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Sticky sessions route by:",
+   "options": [
+    "Session id, keeping a conversation's turns on one replica",
+    "Longest prefix",
+    "Load",
+    "Random"
+   ],
+   "answer": 0,
+   "explanation": "Session affinity."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A prefix cache's LRU eviction removes leaves first so that:",
+   "options": [
+    "Hot blocks stay",
+    "Every cached path's prefixes stay cached",
+    "Hits rise",
+    "Memory fragments less"
+   ],
+   "answer": 1,
+   "explanation": "The cache stays a tree."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Offloading KV caches to host memory pays when:",
+   "options": [
+    "Reloading over PCIe is faster than recomputing the prefill",
+    "Only for short prompts",
+    "Never",
+    "Always"
+   ],
+   "answer": 0,
+   "explanation": "Compare the two."
+  }
+ ]
+}

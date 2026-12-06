@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "To lower the time per output token of a single request, split the model with:",
+   "options": [
+    "More replicas",
+    "Tensor parallelism",
+    "Data parallelism",
+    "Pipeline parallelism"
+   ],
+   "answer": 1,
+   "explanation": "Every GPU reads 1/t of the weights per token."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Disaggregating prefill and decode costs:",
+   "options": [
+    "Twice the weights",
+    "Moving each request's KV cache between pools",
+    "Lower throughput always",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explanation": "KV bytes per token × prompt tokens."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Round-robin routing over replicas with prefix caches:",
+   "options": [
+    "Scatters conversations, so later turns miss the cache",
+    "Balances worst",
+    "Needs no cache",
+    "Maximises hits"
+   ],
+   "answer": 0,
+   "explanation": "Worked example 3."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Cache-aware routing needs a balance threshold because:",
+   "options": [
+    "Caches overflow",
+    "Hits are random",
+    "Otherwise requests sharing a popular prefix all go to one replica",
+    "Round-robin is faster"
+   ],
+   "answer": 2,
+   "explanation": "The simulator's second sample."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Expert-parallel decode at small batch is limited by:",
+   "options": [
+    "Prefill",
+    "The KV cache",
+    "Weight memory",
+    "All-to-all latency: two per MoE layer per step"
+   ],
+   "answer": 3,
+   "explanation": "Batch to amortise."
+  }
+ ]
+}
