@@ -1,0 +1,50 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "SAXPY on 2²⁸ FP32 elements at 3.35 TB/s, ms (to 2 decimals)?",
+   "answer": 0.96,
+   "tolerance": "2%",
+   "explanation": "12 bytes per element."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A 4096³ FP16 GEMM at 70% of 989 TFLOP/s, µs?",
+   "answer": 199,
+   "tolerance": "2%",
+   "explanation": "1.37 × 10¹¹ FLOPs."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Warps per SM at 128 registers per thread (65,536 registers)?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "4,096 per warp."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Prefill of 2,048 tokens for an 8B model is bound by:",
+   "options": [
+    "The CPU",
+    "Bandwidth",
+    "PCIe",
+    "Compute"
+   ],
+   "answer": 3,
+   "explanation": "Thousands of tokens per weight read."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Llama-3-8B decode at batch 1, FP16 weights only, ms at 80% of 3.35 TB/s (to 1 decimal)?",
+   "answer": 6.0,
+   "tolerance": "3%",
+   "explanation": "About 16 GB per token."
+  }
+ ]
+}

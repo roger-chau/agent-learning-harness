@@ -1,0 +1,55 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "H100 FP16 tensor ridge point, FLOPs per byte (to the nearest 5)?",
+   "answer": 295,
+   "tolerance": "3%",
+   "explanation": "989 / 3.35."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A kernel with intensity 16 FLOPs per byte, FP16 tensor ops, on an H100 is:",
+   "options": [
+    "Compute-bound",
+    "Memory-bound",
+    "Unknowable",
+    "Latency-bound always"
+   ],
+   "answer": 1,
+   "explanation": "16 ≪ 295."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Bytes in flight to saturate 3.35 TB/s at 600 ns (MB)?",
+   "answer": 2.01,
+   "tolerance": "3%",
+   "explanation": "Little's law."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Wave efficiency, per cent, for 265 blocks at two blocks per SM on 132 SMs?",
+   "answer": 50.2,
+   "tolerance": "1%",
+   "explanation": "Two waves of 264, the second holds one block."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Achievable bandwidth for a good streaming kernel, as a share of the datasheet:",
+   "options": [
+    "120% with caching",
+    "100%",
+    "50%",
+    "About 80–90%"
+   ],
+   "answer": 3,
+   "explanation": "Say which you're quoting."
+  }
+ ]
+}

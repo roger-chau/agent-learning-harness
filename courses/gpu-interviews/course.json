@@ -457,7 +457,6 @@
      "id": "3-1",
      "title": "Napkin math for kernels",
      "summary": "Bytes and FLOPs, which roof, how long on an H100 or A100, and what the profiler should show.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -498,7 +497,6 @@
      "id": "3-2",
      "title": "Napkin math for models",
      "summary": "FLOPs, bytes and time for training steps, prefill and decode, from parameter counts and shapes.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -541,8 +539,7 @@
      "type": "checkpoint",
      "id": "p3-checkpoint",
      "title": "Part 3 checkpoint",
-     "summary": "Estimation.",
-     "status": "planned"
+     "summary": "Estimation."
     }
    ]
   },

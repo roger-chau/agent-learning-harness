@@ -1,0 +1,74 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> a kernel's bytes, FLOPs, intensity and roofline time on a named GPU in under two minutes.</li>
+<li><strong>Calculate</strong> bytes in flight from Little's law, occupancy from registers and shared memory, and tail effects from block counts.</li>
+<li><strong>Predict</strong> what the profiler will show (the bound, the throughput percentages) before running anything.</li>
+<li><strong>Evaluate</strong> "peak" against achievable numbers, and say which you're quoting.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> Parts 2 and 5.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"How long should this take?" is asked in almost every GPU interview, often before any code. It checks whether you hold the machine's numbers in your head and can combine them. It's also the most useful habit on the job: an estimate turns "this kernel takes 2 ms" into "this kernel is 4× off its roof", which is a statement you can act on.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The numbers to carry</h3>
+<table>
+<tr><th></th><th>A100 SXM (80 GB)</th><th>H100 SXM</th></tr>
+<tr><td>Dense FP16/BF16 tensor</td><td>312 TFLOP/s</td><td>989 TFLOP/s</td></tr>
+<tr><td>FP32 (non-tensor)</td><td>19.5 TFLOP/s</td><td>67 TFLOP/s</td></tr>
+<tr><td>HBM bandwidth</td><td>about 2.0 TB/s</td><td>3.35 TB/s</td></tr>
+<tr><td>L2</td><td>40 MB</td><td>50 MB</td></tr>
+<tr><td>SMs</td><td>108</td><td>132</td></tr>
+</table>
+<p>Check a datasheet for any other part. Achievable is lower: about 80 to 90% of bandwidth for good streaming kernels, 60 to 80% of tensor peak for good GEMMs.</p>
+<h3>The method</h3>
+<ol>
+<li><strong>Bytes:</strong> minimum unique bytes to and from DRAM.</li>
+<li><strong>FLOPs:</strong> 2 per multiply-add, on the units that will do them (tensor cores or FP32 lanes).</li>
+<li><strong>Intensity</strong> = FLOPs / bytes, against the ridge point peak FLOPs / bandwidth (about 295 for H100 FP16 tensor, 20 for its FP32 lanes).</li>
+<li><strong>Time</strong> = max(bytes / achievable bandwidth, FLOPs / achievable compute), plus launch overhead (a few µs) for tiny kernels.</li>
+<li><strong>Sanity checks:</strong> enough parallelism (blocks ≥ a few per SM), enough bytes in flight (Little's law), a reasonable tail.</li>
+</ol>
+<h3>Little's law</h3>
+<p>Bytes in flight = bandwidth × latency. At 3.35 TB/s and about 600 ns, that's about 2 MB across the GPU, roughly 15 KB per SM. With 512 bytes per warp-wide 16-byte load, about 30 such loads must be outstanding per SM.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: LayerNorm</h3>
+<p>16,384 × 4,096 BF16 in and out: 2 × 16,384 × 4,096 × 2 B = 268 MB, about 80 µs at 3.35 TB/s, 95 µs at 85%. FLOPs are about 10 per element: intensity 2.5, deeply memory-bound.</p>
+<h3>Worked example 2: is this GEMM compute-bound?</h3>
+<p>M = 16, N = 8,192, K = 8,192 in FP16: 2.1 GFLOP and 134 MB of B (plus small A and C), intensity 16. That's far below 295, so memory-bound: about 40 µs, not the 2 µs the FLOPs suggest. Small-batch matmuls are GEMVs in disguise.</p>
+<h3>Worked example 3: occupancy from registers</h3>
+<p>On a 64K-register SM: 255 registers per thread is 8,160 per warp, rounded to 8,192 by the allocation unit: 8 warps. At 128 registers: 16 warps; at 64: 32.</p>
+<h3>Worked example 4: the tail</h3>
+<p>133 equal blocks, one per SM at a time, on 132 SMs: two waves, the second with one block, so the kernel takes twice as long as 132 blocks would. Efficiency 133 / 264 = 50%.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Quoting sparse or FP8 peaks</strong> for a dense FP16 kernel.</li>
+<li><strong>Counting FLOPs that aren't on tensor cores</strong> against the tensor peak.</li>
+<li><strong>Ignoring launch overhead</strong> for microsecond kernels.</li>
+<li><strong>Bytes that come from L2:</strong> repeated reads of a small operand don't cost DRAM bandwidth.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: estimate drills</h2>
+<p><strong>Brief.</strong> Work the problem set below, each problem in under three minutes, without a calculator for the first pass (round, then refine). Then estimate three kernels from your own work and check against measurements on a rented GPU.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; your three estimates land within 30% of measurements, and you can explain any that don't.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> H100: 989 TFLOP/s FP16 dense, 67 FP32, 3.35 TB/s, ridge about 295 (tensor) and 20 (FP32). A100: 312, 19.5, about 2 TB/s. Time = max(bytes / achievable bandwidth, FLOPs / achievable compute) plus launch overhead. Little's law: about 2 MB in flight on an H100. Registers per thread decide warps per SM. Partial last waves cost full waves.</p>
+<p><strong>Checklist.</strong> Bytes · FLOPs · intensity versus ridge · time · parallelism, bytes in flight and tail checked.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Williams, A. Waterman, D. Patterson, "Roofline: An Insightful Visual Performance Model for Multicore Architectures", <em>CACM</em> 52(4), 2009.</li>
+<li><strong>Required:</strong> the NVIDIA H100 and A100 datasheets and architecture whitepapers.</li>
+</ul>
+</section>
