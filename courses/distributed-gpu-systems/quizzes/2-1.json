@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "DDP launches a gradient all-reduce:",
+   "options": [
+    "Before the forward pass",
+    "Once per epoch",
+    "After the optimizer step",
+    "For each bucket as soon as it fills during the backward pass"
+   ],
+   "answer": 3,
+   "explanation": "Hooks fire as gradients appear."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which part of DDP's communication can never overlap with the backward pass?",
+   "options": [
+    "The last bucket's all-reduce",
+    "The first bucket's",
+    "All of it",
+    "None of it"
+   ],
+   "answer": 0,
+   "explanation": "It starts after the last gradient."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "One replica runs 10% slower than the others. The whole job:",
+   "options": [
+    "Crashes",
+    "Runs about 10% slower",
+    "Runs 10%/p slower",
+    "Is unaffected"
+   ],
+   "answer": 1,
+   "explanation": "Every all-reduce waits for the slowest rank."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Gradient accumulation over k micro-batches:",
+   "options": [
+    "Removes communication",
+    "Divides communication per sample by k but shrinks the overlap window to one micro-batch",
+    "Multiplies memory by k",
+    "Changes the gradient"
+   ],
+   "answer": 1,
+   "explanation": "Worked example 3."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Calling loss.item() every step in a DDP loop:",
+   "options": [
+    "Forces a host–device synchronisation that can block overlap",
+    "Disables buckets",
+    "Is free",
+    "Doubles communication"
+   ],
+   "answer": 0,
+   "explanation": "Accidental synchronisation."
+  }
+ ]
+}

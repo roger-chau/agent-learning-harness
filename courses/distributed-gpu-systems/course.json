@@ -218,7 +218,6 @@
      "id": "2-1",
      "title": "DDP: buckets and overlap",
      "summary": "Gradient all-reduce during the backward pass: bucket sizes, overlap, accumulation, and when communication shows.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -259,7 +258,6 @@
      "id": "2-2",
      "title": "ZeRO and FSDP",
      "summary": "Sharding optimiser state, gradients and weights; all-gather and reduce-scatter per layer; prefetch, memory peaks and hybrid sharding.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -302,8 +300,7 @@
      "type": "checkpoint",
      "id": "p2-checkpoint",
      "title": "Part 2 checkpoint",
-     "summary": "Data parallelism and sharding.",
-     "status": "planned"
+     "summary": "Data parallelism and sharding."
     }
    ]
   },

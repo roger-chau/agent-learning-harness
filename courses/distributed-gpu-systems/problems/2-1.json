@@ -1,0 +1,126 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Buckets",
+   "statement": "<p>A 700M-parameter model with FP32 gradients (2.8 GB) trains on 128 GPUs with ring all-reduces, α = 8 µs, β = 50 GB/s.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bandwidth term of the gradient all-reduce per step, ms?",
+     "answer": 111.125,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Ring latency per bucket, ms?",
+     "answer": 2.032,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Total latency with 25 MB buckets, ms?",
+     "answer": 227.584,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Bucket size p·α·β above which latency is a small share, MB?",
+     "answer": 51.2,
+     "unit": "MB",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "⌈G/b⌉ buckets, each 2(p − 1)α of latency."
+   ],
+   "solution": "<p>111.1 ms of bandwidth; 2.03 ms of latency per bucket; 112 buckets of 25 MB add 228 ms, more than the bandwidth. p·α·β = 51 MB, so buckets of a few hundred MB (or a tree algorithm) are needed at this scale.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Does it hide?",
+   "statement": "<p>Each GPU processes 8,192 tokens per step of the same 700M model at 350 TFLOP/s achieved; the backward pass is two-thirds of the step's compute. Gradient communication takes the bandwidth term from p1 plus 28 all-reduces' latency (100 MB buckets).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Compute per step, ms?",
+     "answer": 98.304,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Backward time, ms?",
+     "answer": 65.536,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Communication time, ms?",
+     "answer": 168.02100000000002,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "prompt": "So:",
+     "options": [
+      "Communication exceeds the backward pass: part of it is exposed",
+      "Latency is negligible",
+      "It hides completely",
+      "Compute is the bottleneck"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "6 FLOPs per parameter per token."
+   ],
+   "solution": "<p>98 ms of compute, 66 ms of backward, against 168 ms of communication: at this per-GPU batch, 128-way data parallelism is communication-bound. Larger micro-batches, fewer replicas or BF16 gradients (half the bytes) fix it.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Accumulation",
+   "statement": "<p>The same job accumulates 4 micro-batches of 8,192 tokens per optimizer step.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Communication per sample relative to no accumulation?",
+     "answer": 0.25,
+     "unit": "×",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Backward time of the last micro-batch, which is all that overlaps, ms?",
+     "answer": 65.536,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Synchronise only on the last micro-batch."
+   ],
+   "solution": "<p>A quarter of the communication per sample, but the overlap window is still one micro-batch's backward (66 ms).</p>"
+  }
+ ]
+}
