@@ -654,7 +654,6 @@
      "id": "5-1",
      "title": "Serving LLMs",
      "summary": "Prefill and decode, KV-cache sizing, continuous batching, paged attention, quantisation and speculative decoding against SLAs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -698,7 +697,6 @@
      "id": "5-2",
      "title": "Training at scale",
      "summary": "Memory per GPU under data, tensor, pipeline and sharded parallelism, and the step-time model.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -742,7 +740,6 @@
      "id": "5-3",
      "title": "Design rounds",
      "summary": "Structuring a 45-minute design answer: requirements, numbers, design, bottlenecks, trade-offs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -782,8 +779,7 @@
      "type": "checkpoint",
      "id": "p5-checkpoint",
      "title": "Part 5 checkpoint",
-     "summary": "ML systems design.",
-     "status": "planned"
+     "summary": "ML systems design."
     }
    ]
   },

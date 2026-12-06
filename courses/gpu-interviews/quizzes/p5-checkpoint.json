@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A long-context deployment can't fit a bigger batch, and TPOT has slack. The cheapest lever:",
+   "options": [
+    "Speculative decoding",
+    "Chunked prefill",
+    "Fewer replicas",
+    "An 8-bit KV cache"
+   ],
+   "answer": 3,
+   "explanation": "Memory binds, so cut cache bytes."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Llama-3-70B weights (70.55B parameters) in FP8, GB?",
+   "answer": 70.55,
+   "tolerance": "2%",
+   "explanation": "One byte each."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "pp = 8 with 8 micro-batches gives a 47% bubble. Fix:",
+   "options": [
+    "Full recomputation",
+    "ZeRO-3",
+    "More tensor parallelism",
+    "More micro-batches, or an interleaved schedule"
+   ],
+   "answer": 3,
+   "explanation": "(pp − 1)/(m + pp − 1)."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Training FLOPs for an 8B model on 1T tokens?",
+   "answer": 4.8e+22,
+   "tolerance": "1%",
+   "explanation": "6·P·tokens = 4.8 × 10²²."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Holding conversation KV caches between turns costs mostly:",
+   "options": [
+    "Memory: HBM, host DRAM or SSD tiers, and a hit rate to measure",
+    "Nothing",
+    "FLOPs",
+    "Network"
+   ],
+   "answer": 0,
+   "explanation": "Prefix caching trades storage for compute."
+  }
+ ]
+}
