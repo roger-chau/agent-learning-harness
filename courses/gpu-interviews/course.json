@@ -554,7 +554,6 @@
      "id": "4-1",
      "title": "Find the bug",
      "summary": "Kernels that are wrong or slow for one reason each: fix them under constraints.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -601,7 +600,6 @@
      "id": "4-2",
      "title": "Reading profiles",
      "summary": "From Nsight Compute sections and Nsight Systems timelines to the cause and the fix.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -641,8 +639,7 @@
      "type": "checkpoint",
      "id": "p4-checkpoint",
      "title": "Part 4 checkpoint",
-     "summary": "Debugging and profiling.",
-     "status": "planned"
+     "summary": "Debugging and profiling."
     }
    ]
   },

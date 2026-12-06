@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "DRAM 88%, SM 12%. The kernel is:",
+   "options": [
+    "Latency-bound",
+    "Memory-bound and near its roof: cut bytes",
+    "Misconfigured",
+    "Compute-bound"
+   ],
+   "answer": 1,
+   "explanation": "Fuse or lower precision."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Dominant stall 'long scoreboard' means warps wait on:",
+   "options": [
+    "The scheduler",
+    "Shared memory",
+    "Barriers",
+    "Global or local memory"
+   ],
+   "answer": 3,
+   "explanation": "Raise bytes in flight."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Dominant stall 'MIO throttle' with many bank conflicts. First fix:",
+   "options": [
+    "More blocks",
+    "CUDA graphs",
+    "More registers",
+    "Fix the shared-memory layout"
+   ],
+   "answer": 3,
+   "explanation": "Swizzle or pad."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "'Not selected' as the top stall means:",
+   "options": [
+    "The scheduler has more ready warps than issue slots: fine",
+    "A bug",
+    "Memory-bound",
+    "Too few warps"
+   ],
+   "answer": 0,
+   "explanation": "Nothing to fix."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Many short kernels with gaps between them. Fixes:",
+   "options": [
+    "Pinned memory",
+    "Bigger tiles only",
+    "More shared memory",
+    "CUDA graphs and fusion"
+   ],
+   "answer": 3,
+   "explanation": "Launch overhead."
+  }
+ ]
+}

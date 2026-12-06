@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The rule that drill 4.1b broke:",
+   "options": [
+    "Every thread of a block reaches every barrier",
+    "Grids must round up",
+    "Loads must be vectorised",
+    "Shared memory must be padded"
+   ],
+   "answer": 0,
+   "explanation": "Uniform barriers."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Both SOL numbers below 30%, long-scoreboard stalls. Diagnosis:",
+   "options": [
+    "Done",
+    "Memory-bound",
+    "Latency-bound: too few bytes in flight",
+    "Compute-bound"
+   ],
+   "answer": 2,
+   "explanation": "Little's law."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Idle share of a step with 100 kernels of 10 µs and 10 µs gaps (99 gaps), per cent (1 decimal)?",
+   "answer": 49.7,
+   "tolerance": "1%",
+   "explanation": "Gaps / total."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Sectors per request near 32 for 4-byte loads means:",
+   "options": [
+    "Perfect coalescing",
+    "Bank conflicts",
+    "Each lane hits its own sector: uncoalesced",
+    "Cache hits"
+   ],
+   "answer": 2,
+   "explanation": "Ideal is 4."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Before tuning a kernel the profiler flags, first:",
+   "options": [
+    "Check it computes the right thing",
+    "Pad shared memory",
+    "Raise occupancy",
+    "Use FP16"
+   ],
+   "answer": 0,
+   "explanation": "Drill 4.1d."
+  }
+ ]
+}
