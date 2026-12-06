@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Unrolling from 1 to 4 halves occupancy, yet the kernel gets faster. Most likely:",
+   "options": [
+    "More independent loads in flight per thread",
+    "Fewer barriers",
+    "Fewer instructions",
+    "Better caching"
+   ],
+   "answer": 0,
+   "explanation": "Little's law, not occupancy."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A dependence with distance (0, 1). Interchanging the two loops is:",
+   "options": [
+    "Impossible to tell",
+    "Legal only after skewing",
+    "Illegal",
+    "Legal: it becomes (1, 0)"
+   ],
+   "answer": 3,
+   "explanation": "Still lexicographically positive."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A kernel gives wrong results only at -O3. First step:",
+   "options": [
+    "File a compiler bug",
+    "Disable optimisation",
+    "Rewrite the kernel",
+    "Reproduce it and rule out undefined behaviour in the source with sanitizers"
+   ],
+   "answer": 3,
+   "explanation": "Most miscompiles are UB."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "To find which optimisation pass introduces a miscompile in LLVM:",
+   "options": [
+    "Use Nsight Compute",
+    "Lower the clock",
+    "Bisect the pipeline with -opt-bisect-limit",
+    "Read every pass"
+   ],
+   "answer": 2,
+   "explanation": "Binary search over pass invocations."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "In Triton's lowering, converting between two incompatible register layouts usually goes through:",
+   "options": [
+    "Shared memory",
+    "The L2 cache",
+    "Global memory",
+    "Tensor memory only"
+   ],
+   "answer": 0,
+   "explanation": "Which is why layouts are chosen to avoid conversions."
+  }
+ ]
+}

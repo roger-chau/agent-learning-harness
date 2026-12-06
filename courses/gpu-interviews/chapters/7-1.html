@@ -1,0 +1,67 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Build</strong> dominators, dominance frontiers and minimal φ placement from a CFG in under 45 minutes (judged).</li>
+<li><strong>Build</strong> sparse conditional constant propagation over SSA, and explain why it finds more than constant propagation and dead-branch elimination run separately (judged).</li>
+<li><strong>Explain</strong> the GPU versions of the same machinery: uniformity analysis as a lattice problem, and why a φ after a divergent branch varies even when its inputs don't.</li>
+<li><strong>Answer</strong> the follow-ups: complexity, invariants, what invalidates an analysis, and how you'd test the pass.</li>
+</ul>
+<p><strong>Prerequisites:</strong> an undergraduate compilers course; <em>GPU Compilers from First Principles</em> Parts 1 and 5 help (divergence, liveness).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Compiler teams for GPUs (CUDA's and ROCm's toolchains, Triton, XLA, MLIR-based stacks, startups' kernel compilers) open with a classic analysis or transformation and expect it written correctly in interview time, then push on the GPU angle. Two algorithms come up again and again because everything else sits on them: SSA construction and a sparse dataflow analysis over SSA. Knowing them by heart frees the interview for the interesting part.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Dominance</h3>
+<p>Block d <strong>dominates</strong> b if every path from the entry to b passes through d. Dominance is a tree: each block except the entry has an <strong>immediate dominator</strong>, its closest strict dominator. Cooper, Harvey and Kennedy compute it by iterating, in reverse postorder, idom(b) = the meeting point of the dominator-tree paths of b's already-processed predecessors; it converges in two or three passes on structured code.</p>
+<h3>Frontiers and φs</h3>
+<p>The <strong>dominance frontier</strong> DF(x) holds the blocks where x's dominance ends: y such that x dominates a predecessor of y but doesn't strictly dominate y. A definition in x is the only reaching definition everywhere x dominates; at DF(x), other definitions can arrive, so a φ is needed there. Because a φ is itself a definition, the placement is the <strong>iterated</strong> frontier of the defining blocks. Renaming then walks the dominator tree with a stack of current names per variable. That is minimal SSA (Cytron et al.); <strong>pruned</strong> SSA also skips φs for variables dead on entry, using liveness.</p>
+<h3>Sparse conditional constant propagation</h3>
+<p>Each SSA value has a lattice value: never (⊤, no evidence yet), a constant, or varies (⊥). The analysis starts optimistic, with every value never and only the entry executable, and works two worklists: CFG edges that have become executable, and uses of values that have changed. A branch on a constant makes only one edge executable; a φ meets only the operands on executable edges. Values move only downward, each at most twice, so the work is linear. Starting at "varies" would be sound but finds less: a loop whose body never runs would poison its header φs.</p>
+<h3>The GPU twist: uniformity</h3>
+<p>Replace the lattice with {uniform, varying}: thread ids vary, constants and kernel arguments are uniform, operations vary if any operand varies. Then add <strong>sync dependence</strong>: a φ at the join after a branch on a varying condition varies even if both inputs are uniform, because different threads took different paths. The same worklist shape computes it; the GPU Compilers course's 1.1 builds it.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: φs for a loop around a diamond</h3>
+<p>Edges 0→1, 1→2, 1→3, 2→4, 3→4, 4→1, 4→5. Dominator tree: 1 under 0; 2, 3, 4 under 1; 5 under 4. Frontiers: DF(2) = DF(3) = {4} (the diamond's join), DF(4) = {1} and DF(1) = {1} (the back edge). A variable assigned only in 2 gets φs at 4, then at 1 because the φ at 4 is a definition whose frontier is 1.</p>
+<h3>Worked example 2: SCCP on a diamond</h3>
+<pre><code>0: v0 = const 4; v1 = param; v2 = const 10; v3 = lt v0 v2; br v3 1 2
+1: v4 = add v0 v0; jmp 3
+2: v5 = mul v1 v1; jmp 3
+3: v6 = phi v4 1 v5 2; v7 = add v6 v1; ret v7</code></pre>
+<p>v3 folds to 1, so only edge 0→1 becomes executable; block 2 never runs and v5 stays never. The φ meets only v4 = 8, so v6 = 8, and v7 varies because v1 does. Executable blocks: 0, 1 and 3. Constant propagation alone couldn't fold v6, because it would see v5 as unknown.</p>
+<h3>Worked example 3: optimism in a loop</h3>
+<p><code>i = 5; while (i &lt; 3) i = i + i; return i * 3</code>. The header φ first sees only the entry edge: i = 5, the test folds to 0, and the body never becomes executable. The φ stays 5 and the return folds to 15. A pessimistic start would have called i "varies" at the header and lost everything after it.</p>
+<h3>Worked example 4: a uniform φ that varies</h3>
+<p><code>if (tid &lt; 16) x = 1; else x = 2;</code> Both definitions are constants, so uniformity analysis that ignored control would call the φ uniform. It isn't: threads 0–15 get 1 and the rest 2. Any value whose φ sits at the join of a divergent branch varies, and so does anything computed from it.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Tying φ operands to blocks instead of edges:</strong> with a branch whose two targets are the same block, or a block with two edges to one target, the edge is what matters.</li>
+<li><strong>Evaluating unreachable code</strong> and letting it lower values: SCCP evaluates only executable blocks.</li>
+<li><strong>Folding with the wrong semantics:</strong> wrap-around versus poison on overflow (LLVM's nsw and nuw flags), and floating point, which isn't associative and has −0.0 and NaN.</li>
+<li><strong>Stale analyses:</strong> after a transformation changes the CFG, dominators and frontiers must be recomputed or updated; say which passes preserve what.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: two drills against the clock</h2>
+<p><strong>Brief.</strong> Implement <em>gi-phi-place</em> and <em>gi-ssa-fold</em>, 45 minutes each, without notes. Then explain each aloud in three minutes: the invariant, the complexity, and one way to test it (both judged problems' own reference solutions were checked against brute-force fixpoint versions; describe yours).</p>
+<p><strong>Self-grading rubric.</strong> Both pass within the time box; your explanation names the lattice and its height, the two worklists, and the iterated-frontier argument; you can state worked example 4's rule without notes.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Dominators: reverse postorder, iterate idom = intersect over processed predecessors. DF(x): where x's dominance ends; compute by walking up from each predecessor of a join to its idom. φs: iterated DF of the defining blocks; rename along the dominator tree. SCCP: optimistic three-level lattice, edge and SSA worklists, φs meet over executable edges, linear time. Uniformity: the same shape over {uniform, varying}, plus sync dependence at the joins of divergent branches.</p>
+<p><strong>Checklist.</strong> Entry has no predecessors · φ operands tied to edges · only executable code evaluated · overflow and floating-point semantics stated · analyses invalidated after CFG changes.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Cytron et al., "Efficiently Computing Static Single Assignment Form and the Control Dependence Graph", TOPLAS 1991.</li>
+<li><strong>Required:</strong> M. Wegman, F. K. Zadeck, "Constant Propagation with Conditional Branches", TOPLAS 1991.</li>
+<li><strong>Optional:</strong> K. Cooper, T. Harvey, K. Kennedy, "A Simple, Fast Dominance Algorithm", 2001; <em>GPU Compilers from First Principles</em> 1.1 (uniformity) and 5.1 (liveness).</li>
+</ul>
+</section>

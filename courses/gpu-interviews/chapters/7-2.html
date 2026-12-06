@@ -1,0 +1,63 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> how a tile-level matrix multiply (Triton's <code>tl.dot</code>) becomes tensor-core instructions: layouts, swizzled shared memory, asynchronous copies, MMA instructions and pipelining.</li>
+<li><strong>Calculate</strong> what an unroll factor does to registers, occupancy and bytes in flight, and choose one.</li>
+<li><strong>Decide</strong> whether loop interchange, tiling or skewing is legal from dependence distance vectors.</li>
+<li><strong>Diagnose</strong> a miscompile and a performance regression with a reproducible workflow.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 7.1 here; <em>GPU Compilers from First Principles</em> Parts 7–9 for depth.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>After the algorithm drill, compiler interviews for GPU teams turn practical: "how does this lower?", "why did this kernel get slower with the new compiler?", "is this transformation legal?". These questions are the daily work of a GPU compiler engineer, and interviewers use them to tell people who have shipped compiler changes from people who have only taken the course.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Lowering a tile matmul</h3>
+<p>Triton lowers a program on tiles through TTIR (tile operations), then TTGIR, which attaches a <strong>layout</strong> to every tensor: blocked layouts for loads, MMA layouts for accumulators, dot-operand layouts for MMA inputs, and shared layouts with a swizzle. Then come LLVM IR, PTX and SASS. The decisions that matter: which layout each value gets; where conversions between incompatible register layouts go (through shared memory, so they cost); how global loads are pipelined (cp.async on Ampere, TMA on Hopper) into how many stages; and which MMA instruction the target offers (mma.sync, wgmma, tcgen05).</p>
+<h3>Registers, unrolling and occupancy</h3>
+<p>Registers are allocated per warp in units of 256 on recent NVIDIA GPUs, and blocks are placed whole: blocks per SM = the minimum over the register, shared-memory, thread and block limits. Unrolling adds registers (more values live at once) and lowers occupancy, but it also puts more independent loads in flight per thread. The target is bytes in flight (Little's law), not occupancy.</p>
+<h3>Dependences and legality</h3>
+<p>A dependence between iterations i⃗ and j⃗ of a loop nest has a <strong>distance vector</strong> d = j⃗ − i⃗, lexicographically positive (the source runs first). A transformation is legal if every transformed distance stays lexicographically positive. <strong>Interchange</strong> permutes components. <strong>Rectangular tiling</strong> of a band of loops is legal if every distance has non-negative components within the band (the band is fully permutable). <strong>Skewing</strong> the inner loop by k times the outer (j′ = j + k·i) turns d = (d<sub>i</sub>, d<sub>j</sub>) into (d<sub>i</sub>, d<sub>j</sub> + k·d<sub>i</sub>), which can make a band permutable.</p>
+<h3>Miscompiles and regressions</h3>
+<p>A miscompile hunt: reproduce deterministically; rule out undefined behaviour in the source (races, out-of-bounds accesses, uninitialised memory, overflow the compiler may assume away) with sanitizers; reduce the input (delta debugging, llvm-reduce); bisect the pass pipeline (LLVM's <code>-opt-bisect-limit</code>) or the compiler's history; compare against an interpreter or another backend. A performance regression: compare register counts and spills (<code>-Xptxas -v</code>), diff the SASS, compare Nsight Compute profiles, and check unrolling, scheduling and occupancy cliffs.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a 128 × 128 × 32 FP16 tile on Hopper</h3>
+<p>Each K step loads a 128 × 32 A tile and a 32 × 128 B tile, 8 KB each, by TMA into swizzled shared memory; with four pipeline stages that's 64 KB. Two warpgroups each issue wgmma with M = 64, N = 128 and K = 16, twice per K step. The 128 × 128 FP32 accumulator is 64 KB in registers: 64 registers per thread over 256 threads. A layout conversion for the epilogue (MMA layout to a store-friendly blocked layout) goes through shared memory, which is why fused epilogues are planned around the MMA layout.</p>
+<h3>Worked example 2: choosing an unroll factor</h3>
+<p>A streaming kernel uses 40 registers at unroll 1, and each extra unrolled iteration adds 12; blocks have 256 threads. Per-warp allocations round up to 256 registers: 1,280, 1,792 and 2,560 at unroll 1, 2 and 4. Blocks per SM: 6, 4 and 3, so 48, 32 and 24 warps. Bytes in flight per SM (one 4-byte load per unrolled iteration): 6,144, 8,192 and 12,288. Unroll 4 halves occupancy and doubles bytes in flight; if the kernel was latency-bound, it gets faster.</p>
+<h3>Worked example 3: a wavefront</h3>
+<p><code>for i, for j: A[i][j] = A[i−1][j+1] + A[i][j−1]</code> has distances (1, −1) and (0, 1). Interchange turns (1, −1) into (−1, 1): illegal. Tiling (i, j) needs non-negative components: illegal. Skewing j′ = j + i gives (1, 0) and (0, 1): now both interchange and tiling are legal. Going one step further, an outer loop over t = i + j′ carries every dependence (each raises t by 1), so all iterations with the same t run in parallel: the wavefront by which GPU stencils of this shape are parallelised.</p>
+<h3>Worked example 4: a regression after a compiler upgrade</h3>
+<p>A kernel's registers rise from 96 to 130 per thread. With 256-thread blocks: 3,072 registers per warp fit 2 blocks (16 warps); 130 rounds up to 4,352 per warp, and only 1 block (8 warps) fits. Occupancy halves at a cliff. Options: <code>__launch_bounds__(256, 2)</code> caps registers at 128 per thread (check the spills it causes), or find which change raised pressure (more unrolling, a hoisted load) by diffing the SASS of the two compilers.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Blaming the compiler first:</strong> most "miscompiles" are undefined behaviour in the source.</li>
+<li><strong>Treating occupancy as the goal:</strong> measure bytes or instructions in flight.</li>
+<li><strong>Reading CUDA C instead of SASS</strong> when the question is what the compiler did.</li>
+<li><strong>Reordering floating-point reductions</strong> as if addition were associative: legal only under fast-math, and results change.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: lowering and legality</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then compile a streaming kernel with <code>nvcc -Xptxas -v</code> (no GPU needed) at unroll factors 1, 2, 4 and 8, record registers and spills, compute the occupancy of each, and, on a rented GPU, measure which is fastest.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; your table has registers, warps per SM and bytes in flight for each factor; you predict the fastest before measuring and explain any miss.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Tile lowering: layouts on every tensor, conversions through shared memory, pipelined asynchronous copies, the target's MMA instruction. Registers per warp round up to 256; blocks per SM is the minimum over all limits; occupancy cliffs come from rounding. Legality: every transformed distance lexicographically positive; tiling needs non-negative components within the band; skewing adds multiples of outer distances. Miscompile: reproduce, rule out UB, reduce, bisect passes, compare backends. Regression: registers, spills, SASS diff, profile diff.</p>
+<p><strong>Checklist.</strong> Layouts and conversions named · registers and blocks per SM computed · bytes in flight compared · distance vectors checked · UB ruled out before blaming the compiler.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> P. Tillet, H. T. Kung, D. Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations", MAPL 2019.</li>
+<li><strong>Required:</strong> M. Wolf, M. Lam, "A Data Locality Optimizing Algorithm", PLDI 1991.</li>
+<li><strong>Optional:</strong> A. Zeller, R. Hildebrandt, "Simplifying and Isolating Failure-Inducing Input", IEEE TSE 2002; LLVM documentation, "Using -opt-bisect-limit to debug optimization errors".</li>
+</ul>
+</section>

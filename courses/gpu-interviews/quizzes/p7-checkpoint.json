@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A variable is assigned only inside a loop body. Its φ goes:",
+   "options": [
+    "Nowhere",
+    "At the loop exit only",
+    "In the entry block",
+    "At the loop header (and any join inside the loop that the definition doesn't dominate)"
+   ],
+   "answer": 3,
+   "explanation": "The back edge puts the header in the frontier."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Starting SCCP at 'varies' instead of 'never' would:",
+   "options": [
+    "Not terminate",
+    "Still be sound but find fewer constants",
+    "Find more constants",
+    "Be unsound"
+   ],
+   "answer": 1,
+   "explanation": "It finds a smaller fixed point."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Warps per SM for 64 registers per thread and 256-thread blocks (65,536 registers)?",
+   "answer": 32,
+   "tolerance": "0%",
+   "explanation": "2,048 per warp, 4 blocks."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Distances (1, −1) and (0, 1). Rectangular tiling of the nest:",
+   "options": [
+    "Illegal until the inner loop is skewed",
+    "Legal if tiles are small",
+    "Legal",
+    "Legal on GPUs only"
+   ],
+   "answer": 0,
+   "explanation": "Needs non-negative components."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A kernel slowed by 20% after a compiler upgrade. The first two things to compare:",
+   "options": [
+    "Register counts and spills, then the SASS",
+    "The driver version",
+    "The GPU clock",
+    "The CUDA source"
+   ],
+   "answer": 0,
+   "explanation": "-Xptxas -v, then cuobjdump -sass."
+  }
+ ]
+}

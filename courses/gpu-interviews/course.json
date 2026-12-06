@@ -885,14 +885,13 @@
    "id": "p7",
    "n": 7,
    "title": "Compiler interviews",
-   "summary": "Compiler rounds for GPU teams: short judged drills on SSA passes and register pressure, and the questions Triton, MLIR and LLVM teams ask.",
+   "summary": "Compiler rounds for GPU teams: SSA construction and sparse constant propagation as judged drills, then the lowering, legality and debugging questions Triton, MLIR and LLVM teams ask.",
    "items": [
     {
      "type": "chapter",
      "id": "7-1",
      "title": "Compiler drills",
-     "summary": "Constant folding and DCE on SSA, liveness and pressure, and divergence, in interview time.",
-     "status": "planned",
+     "summary": "Dominators and φ placement, sparse conditional constant propagation, and their GPU twin, uniformity analysis, in interview time.",
      "blocks": [
       [
        "Objectives",
@@ -900,11 +899,11 @@
       ],
       [
        "Why it matters",
-       "passes in 30 minutes"
+       "the two algorithms under everything"
       ],
       [
        "First principles",
-       "SSA, liveness, folding"
+       "dominance, frontiers, SCCP, uniformity"
       ],
       [
        "Execution",
@@ -912,11 +911,11 @@
       ],
       [
        "Pitfalls",
-       "invalidating analyses"
+       "edges, semantics, stale analyses"
       ],
       [
        "Lab",
-       "two drills"
+       "two judged drills"
       ],
       [
        "Summary",
@@ -924,20 +923,59 @@
       ],
       [
        "Readings",
-       "GPU Compilers course"
+       "Cytron et al.; Wegman and Zadeck"
       ]
      ],
      "coding": [
       "gi-ssa-fold",
-      "gi-pressure"
+      "gi-phi-place"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "Lowering and debugging rounds",
+     "summary": "Tile matmuls down to tensor-core instructions, unrolling against occupancy, dependence legality, and hunting miscompiles and regressions.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the daily work"
+      ],
+      [
+       "First principles",
+       "layouts, registers, dependences, debugging"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "blaming the compiler"
+      ],
+      [
+       "Lab",
+       "problem set and nvcc -Xptxas -v"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Triton; Wolf and Lam"
+      ]
      ]
     },
     {
      "type": "checkpoint",
      "id": "p7-checkpoint",
      "title": "Part 7 checkpoint",
-     "summary": "Compiler interviews.",
-     "status": "planned"
+     "summary": "Compiler interviews."
     }
    ]
   },
