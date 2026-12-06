@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Top-8 of a row with one warp: after the per-lane scan, the merge is:",
+   "options": [
+    "8 rounds of warp argmax over lane heads",
+    "Shared-memory scan",
+    "Atomics",
+    "A full sort"
+   ],
+   "answer": 0,
+   "explanation": "Each round pops one lane's head."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In attention's online softmax, when the running max rises from m to m′, the accumulator is:",
+   "options": [
+    "Reset",
+    "Divided by l",
+    "Unchanged",
+    "Multiplied by e^(m − m′)"
+   ],
+   "answer": 3,
+   "explanation": "Same reference point for all terms."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Score matrix bytes for N = 8,192, 32 heads, FP16, one sequence (GB, 10⁹, to 1 decimal)?",
+   "answer": 4.3,
+   "tolerance": "1%",
+   "explanation": "Never stored by FlashAttention."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "FlashAttention-3's Hopper-specific ideas include:",
+   "options": [
+    "No tiling",
+    "Atomics for P·V",
+    "Warp specialisation with TMA producers and ping-pong overlap of softmax and MMA",
+    "FP64 accumulation"
+   ],
+   "answer": 2,
+   "explanation": "Plus FP8."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Large-k selection is best done by:",
+   "options": [
+    "Radix select on the bits, or sorting candidates",
+    "k warp argmax rounds",
+    "Atomics per element",
+    "A histogram of indices"
+   ],
+   "answer": 0,
+   "explanation": "k rounds scale badly."
+  }
+ ]
+}

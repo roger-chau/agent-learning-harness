@@ -267,7 +267,6 @@
      "id": "2-1",
      "title": "Layouts and transposes",
      "summary": "Coalesced in both directions, conflict-free shared tiles by swizzle rather than padding.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -312,7 +311,6 @@
      "id": "2-2",
      "title": "Softmax and LayerNorm",
      "summary": "Row-per-warp kernels, online softmax and Welford, in one read and one write.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -357,7 +355,6 @@
      "id": "2-3",
      "title": "GEMM on tensor cores",
      "summary": "Shared-memory tiles feeding MMA, loads counted, and the epilogue.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -402,7 +399,6 @@
      "id": "2-4",
      "title": "Top-k and attention tiles",
      "summary": "Per-row top-k with warp selection, and one FlashAttention tile with an online softmax.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -446,8 +442,7 @@
      "type": "checkpoint",
      "id": "p2-checkpoint",
      "title": "Part 2 checkpoint",
-     "summary": "Kernel canon II.",
-     "status": "planned"
+     "summary": "Kernel canon II."
     }
    ]
   },

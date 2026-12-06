@@ -1,0 +1,62 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> a transpose that is coalesced in both directions, with a conflict-free shared tile made by an XOR swizzle.</li>
+<li><strong>Calculate</strong> the bank of any shared access and the conflict degree of a warp's access pattern.</li>
+<li><strong>Write</strong> gathers (embedding lookups) at full bandwidth with one warp per row.</li>
+<li><strong>Evaluate</strong> padding against swizzling, and explain why hardware layouts use swizzles.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> 2.5 (banks) and 13.1 (swizzles); 1.1 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Layout questions are where interviewers find out whether you can reason about addresses. A transpose is trivially correct and easily 5 to 10 times slower than a copy; making it fast requires both coalescing rules and bank rules at once. The same reasoning lays out GEMM tiles, attention tiles and every TMA descriptor. Gathers are the other half: embedding lookups, KV-cache page reads and MoE token routing are all "copy rows chosen by an index".</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Coalescing both ways</h3>
+<p>Global reads are coalesced when lanes walk consecutive addresses. A transpose's read is coalesced along input rows, but its write walks output columns, which are strided. Staging a tile in shared memory lets each side walk its own rows: read input rows into the tile, then read tile columns to write output rows.</p>
+<h3>Banks</h3>
+<p>Shared memory has 32 banks of 4 bytes: word address a is in bank a mod 32. A warp's access is conflict-free when its 32 words fall in 32 different banks, or several lanes read the same word (a broadcast). Reading a column of a 32 × 32 float tile puts all 32 lanes in one bank: a 32-way conflict, so 32 times the time.</p>
+<h3>Padding against swizzling</h3>
+<p><strong>Padding</strong> stores row r at r·33, so column reads hit banks (r·33 + c) mod 32 = (r + c) mod 32, all distinct. It wastes a column per row and breaks 16-byte alignment of rows. <strong>Swizzling</strong> stores (r, c) at r·32 + (c XOR r): rows still hit 32 distinct banks (XOR with a constant permutes), and columns hit c XOR r over r, also distinct. There's no waste, and alignment is kept. It is also the scheme TMA and wgmma use (on 16-byte chunks).</p>
+<h3>Gathers</h3>
+<p>A gather reads rows in an order set by an index. Coalescing happens <em>within</em> each row, so give each row a warp (or a group of lanes for short rows), read the index once per warp, and move the row with 16-byte accesses.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the conflict degree</h3>
+<p>32 lanes read <code>tile[lane·32 + 5]</code> from an unpadded tile: banks all 5, so 32-way. With padding, address lane·33 + 5, bank (lane + 5) mod 32: conflict-free. With the swizzle, address lane·32 + (5 XOR lane), bank 5 XOR lane: conflict-free.</p>
+<h3>Worked example 2: what a slow transpose costs</h3>
+<p>Naive transpose of 8192 × 8192 FP32 on an A100-class GPU: reads coalesced, writes each touch a separate 32-byte sector for 4 useful bytes, so the write side moves 8 times the bytes. Expect roughly a third of copy bandwidth or worse. With the tile it should reach 80 to 90% of a copy.</p>
+<h3>Worked example 3: embedding bytes</h3>
+<p>A batch of 8,192 tokens with 4,096-wide FP16 embeddings: 8,192 × 4,096 × 2 = 64 MB read and 64 MB written, about 40 µs at 3.35 TB/s. Rows of 8 KB give each warp 256 bytes per access round; there's plenty of parallelism.</p>
+<h3>Worked example 4: swizzling FP16</h3>
+<p>FP16 tiles pack two values per bank word. Swizzle at 16-byte granularity (8 halves): chunk index c XOR (r mod 8) within 128-byte rows, which is exactly the "128-byte swizzle" mode of TMA and of wgmma's shared-memory descriptors.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Bounds on only one side:</strong> ragged tiles need checks on the read and the write.</li>
+<li><strong>Forgetting the barrier</strong> between filling and reading the tile.</li>
+<li><strong>Padding with vector accesses:</strong> 33-float rows break 16-byte alignment of row starts.</li>
+<li><strong>Reading the index per lane:</strong> fine (it broadcasts), but read it once and reuse it.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass both drills. For the transpose, first try the unswizzled tile and read the conflict count, then fix it.</p>
+<p><strong>Self-grading rubric.</strong> Both pass; you can compute the bank of any (r, c) under both schemes; you can explain why TMA uses swizzles.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Coalesce both sides by staging tiles in shared memory. Bank = word address mod 32; columns of an unpadded 32-wide tile are 32-way conflicts. Pad (r·33 + c) or swizzle (r·32 + (c XOR r)); swizzles waste nothing, keep alignment and match hardware layouts. Gathers: a warp per row, the index read once, 16-byte accesses.</p>
+<p><strong>Checklist.</strong> Both sides coalesced · bank pattern checked for rows and columns · ragged edges bounded · barrier between phases.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Harris, "An Efficient Matrix Transpose in CUDA C/C++", NVIDIA developer blog.</li>
+<li><strong>Optional:</strong> the CUTLASS CuTe documentation on swizzle functors.</li>
+</ul>
+</section>

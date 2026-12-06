@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Online softmax state after values 1 and 3, as (m, s):",
+   "options": [
+    "(3, e⁻² )",
+    "(3, 1 + e⁻²)",
+    "(1, 1 + e²)",
+    "(3, 2)"
+   ],
+   "answer": 1,
+   "explanation": "s′ = s·e^(m − m′) + e^(x − m′)."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Minimum bytes per element for FP32 softmax?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "One read, one write."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why subtract the row max?",
+   "options": [
+    "To make it faster",
+    "To keep exp from overflowing, and the denominator ≥ 1",
+    "To normalise the gradient",
+    "It isn't needed in FP32"
+   ],
+   "answer": 1,
+   "explanation": "exp(89) overflows FP32."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "var = E[x²] − E[x]² in FP32 fails when:",
+   "options": [
+    "Values are negative",
+    "The row is short",
+    "The mean is large relative to the spread",
+    "Never"
+   ],
+   "answer": 2,
+   "explanation": "Catastrophic cancellation."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Values per lane for a 1,024-wide row, one warp per row?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "Fits in registers."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "An all-masked attention row with −∞ initial max gives:",
+   "options": [
+    "1/N",
+    "NaN unless handled",
+    "0",
+    "−∞"
+   ],
+   "answer": 1,
+   "explanation": "exp(−∞ − (−∞))."
+  }
+ ]
+}
