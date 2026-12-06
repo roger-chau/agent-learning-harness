@@ -1,0 +1,918 @@
+{
+ "title": "Distributed GPU Systems",
+ "tagline": "Collectives, parallelism and serving across many GPUs, from the α–β model to a planned run",
+ "description": "How models are trained and served across hundreds or thousands of GPUs, from first principles. The latency–bandwidth model and the hardware, collective algorithms and how libraries choose them, data parallelism and sharding, tensor, sequence, context, pipeline and expert parallelism, planning a full layout, overlap and contention, distributed serving, and reliability at scale. Judged simulators and planners check every model you build; labs on a rented multi-GPU machine check them against real hardware.",
+ "chips": [
+  "α–β model",
+  "Collectives",
+  "FSDP and ZeRO",
+  "Tensor and pipeline parallel",
+  "MoE all-to-all",
+  "Layout search",
+  "Serving at scale",
+  "Multi-GPU labs"
+ ],
+ "companions": [
+  {
+   "title": "How to Scale Your Model",
+   "by": "Austin et al. (Google DeepMind)"
+  },
+  {
+   "title": "NCCL documentation and nccl-tests",
+   "by": "NVIDIA"
+  },
+  {
+   "title": "The Llama 3 Herd of Models (infrastructure sections)",
+   "by": "Llama Team, AI @ Meta"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "A collectives model",
+   "runs": "Parts 1–2",
+   "summary": "Simulate ring all-reduce, choose algorithms by size and topology, and schedule FSDP's collectives against compute."
+  },
+  {
+   "id": "B",
+   "title": "The parallelism planner",
+   "runs": "Parts 4–6",
+   "summary": "Pipeline schedules, MoE dispatch and a layout search that finds the fastest configuration that fits."
+  },
+  {
+   "id": "C",
+   "title": "Serving at scale",
+   "runs": "Part 7",
+   "summary": "A cache-aware router simulated on request traces."
+  },
+  {
+   "id": "Labs",
+   "title": "Multi-GPU labs",
+   "runs": "Part 9",
+   "summary": "Measure, fit and predict on a rented multi-GPU machine."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "Why and how GPUs talk",
+   "summary": "The memory, compute and time walls that force distribution, the latency–bandwidth model of communication, and the links, switches and topologies it runs on.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "The three walls and the network",
+     "summary": "Why one GPU isn't enough, the α–β model, and NVLink, NVSwitch, PCIe, InfiniBand and the topologies built from them.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every big model is distributed"
+      ],
+      [
+       "First principles",
+       "walls, α–β, links, topologies"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "nominal versus achieved"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Hockney; NVIDIA, NCCL docs"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "Walls and the network."
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Collectives",
+   "summary": "Broadcast, reduce, all-reduce, reduce-scatter, all-gather and all-to-all: the algorithms (ring, trees, recursive halving and doubling), their α–β costs and lower bounds, and how libraries choose among them.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Collective algorithms",
+     "summary": "What each collective computes, the ring and tree algorithms, bandwidth-optimal bounds, and bus versus algorithm bandwidth.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the vocabulary of distribution"
+      ],
+      [
+       "First principles",
+       "rings, trees, bounds"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "busbw confusion"
+      ],
+      [
+       "Lab",
+       "simulate a ring"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Thakur et al.; Patarasuk and Yuan"
+      ]
+     ],
+     "coding": [
+      "dg-ring-allreduce"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Topology and hierarchy",
+     "summary": "Two-level collectives across NVLink and the network, in-switch reduction, rail-optimised fabrics, and choosing an algorithm per message size.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the fast path depends on the wires"
+      ],
+      [
+       "First principles",
+       "hierarchy, SHARP, rails"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "one size fits all"
+      ],
+      [
+       "Lab",
+       "choose algorithms"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "NCCL; Sanders et al."
+      ]
+     ],
+     "coding": [
+      "dg-collective-plan"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "Collectives."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Data parallelism and sharding",
+   "summary": "Replicated data parallelism with bucketed, overlapped gradient reduction, then ZeRO and FSDP: what each shards, what it communicates, and how prefetching hides it.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "DDP: buckets and overlap",
+     "summary": "Gradient all-reduce during the backward pass: bucket sizes, overlap, accumulation, and when communication shows.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the default that scales far"
+      ],
+      [
+       "First principles",
+       "buckets, overlap, volume"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "tiny buckets, sync points"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Li et al., PyTorch DDP"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "ZeRO and FSDP",
+     "summary": "Sharding optimiser state, gradients and weights; all-gather and reduce-scatter per layer; prefetch, memory peaks and hybrid sharding.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "memory is the first wall"
+      ],
+      [
+       "First principles",
+       "stages, volumes, prefetch"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "prefetch too deep or too shallow"
+      ],
+      [
+       "Lab",
+       "schedule FSDP"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Rajbhandari et al.; Zhao et al."
+      ]
+     ],
+     "coding": [
+      "dg-fsdp-sched"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Data parallelism and sharding.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Splitting layers",
+   "summary": "Tensor parallelism with column and row splits, sequence parallelism for activations, and context parallelism (ring attention, all-to-all over heads) for long sequences.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Tensor and sequence parallelism",
+     "summary": "Megatron's column-then-row split, the f and g operators, per-layer collectives, sequence parallelism, and where tensor parallelism stops scaling.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "when one layer is too big"
+      ],
+      [
+       "First principles",
+       "splits, f and g, volumes"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "crossing nodes"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Shoeybi et al.; Korthikanti et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Context parallelism",
+     "summary": "Ring attention and its overlap condition, all-to-all over heads (Ulysses), and load balance under causal masks.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "million-token contexts"
+      ],
+      [
+       "First principles",
+       "rings, all-to-all, balance"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "causal imbalance"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Liu et al.; Jacobs et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Splitting layers.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Pipeline parallelism",
+   "summary": "GPipe, 1F1B, interleaved and zero-bubble schedules: bubbles, in-flight activations and communication, with a judged schedule simulator.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "Pipeline schedules",
+     "summary": "Stages and micro-batches, bubbles and memory for GPipe, 1F1B, interleaving and zero-bubble schedules, and simulating any of them.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "layers across nodes"
+      ],
+      [
+       "First principles",
+       "schedules, bubbles, memory"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "imbalanced stages"
+      ],
+      [
+       "Lab",
+       "simulate schedules"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Huang et al.; Narayanan et al.; Qi et al."
+      ]
+     ],
+     "coding": [
+      "dg-pipeline-sim"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Pipeline parallelism.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Mixture of experts",
+   "summary": "Routing, capacity and load balance, expert parallelism with all-to-all dispatch and combine, and what imbalance costs.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Experts, routing and all-to-all",
+     "summary": "Top-k routing, capacity factors and dropping, balancing losses, dispatch and combine traffic, and expert placement.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "sparse models, dense communication"
+      ],
+      [
+       "First principles",
+       "routing, capacity, all-to-all"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "hot experts"
+      ],
+      [
+       "Lab",
+       "simulate dispatch"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Shazeer et al.; Fedus et al.; DeepSeek-AI"
+      ]
+     ],
+     "coding": [
+      "dg-moe-dispatch"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Mixture of experts.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Planning a training run",
+   "summary": "Composing data, tensor, pipeline, context and expert parallelism on a real cluster: memory, step time and placement, searched with a judged planner, and the overlap and contention that decide the real timeline.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "Layouts",
+     "summary": "Placing each dimension on the right links, the full memory and time model, and searching layouts for the fastest that fits.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the decision worth weeks"
+      ],
+      [
+       "First principles",
+       "placement, accounting, search"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the wrong dimension on the wrong link"
+      ],
+      [
+       "Lab",
+       "search layouts"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Narayanan et al.; Llama 3 report"
+      ]
+     ],
+     "coding": [
+      "dg-layout-search"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Overlap and contention",
+     "summary": "Streams, NCCL channels and SMs, overlapping collectives with compute, collective matmul, and reading a distributed timeline.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the plan meets the timeline"
+      ],
+      [
+       "First principles",
+       "streams, channels, overlap"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "hidden serialisation"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Wang et al.; NCCL docs"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Planning a training run.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Inference at scale",
+   "summary": "Tensor and pipeline parallel serving, prefill and decode pools with KV transfer, expert-parallel decode, and cache-aware routing.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Distributed serving",
+     "summary": "Parallelism for latency versus throughput, disaggregation and KV transfer, expert-parallel serving, and routing for prefix-cache hits.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "serving is a distributed system"
+      ],
+      [
+       "First principles",
+       "TP, PP, pools, routing"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "random routing"
+      ],
+      [
+       "Lab",
+       "simulate a router"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Zhong et al.; Zheng et al.; Qin et al."
+      ]
+     ],
+     "coding": [
+      "dg-prefix-router"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Inference at scale.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Reliability at scale",
+   "summary": "Failure rates that grow with the cluster, checkpointing strategies and intervals, stragglers, silent data corruption, and elastic recovery.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Failures, checkpoints and stragglers",
+     "summary": "Mean time between failures at scale, Young's interval, asynchronous and in-memory checkpoints, stragglers and silent corruption.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "at scale, failure is routine"
+      ],
+      [
+       "First principles",
+       "MTBF, intervals, detection"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "checkpointing too often or too rarely"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Llama 3 report; Young; Dixit et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Reliability at scale.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Multi-GPU labs",
+   "summary": "Short, scripted sessions on a rented multi-GPU machine: measure the collectives and fit α and β, compare DDP with FSDP, and build tensor parallelism by hand, each against the course's predictions.",
+   "items": [
+    {
+     "type": "lab",
+     "id": "DL1",
+     "title": "Lab DL1: Measure the network",
+     "summary": "Time all-reduce, all-gather, reduce-scatter and all-to-all from 1 KB to 1 GB, fit α and β, and predict one collective from another.",
+     "status": "planned",
+     "dir": "labs/DL1",
+     "cloud": true,
+     "where": "Rented multi-GPU machine · 2–8 GPUs · PyTorch",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "measure the model"
+      ],
+      [
+       "What you run",
+       "torchrun"
+      ],
+      [
+       "What to predict",
+       "before you rent"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "fit_r2",
+       "op": ">=",
+       "value": 0.95,
+       "label": "α–β fit of all-reduce, R²"
+      },
+      {
+       "metric": "allgather_pred_err_pct",
+       "op": "<=",
+       "value": 25,
+       "label": "All-gather at 256 MB predicted from the all-reduce fit, error %"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Your α and β, and what they imply for the links in this machine.",
+       "Bus bandwidth against size for each collective: where latency ends and bandwidth begins.",
+       "How well the all-reduce fit predicted all-gather, and why it should.",
+       "What all-to-all showed, and why it differs."
+      ]
+     }
+    },
+    {
+     "type": "lab",
+     "id": "DL2",
+     "title": "Lab DL2: DDP versus FSDP",
+     "summary": "Train the same model with DDP, FSDP and FSDP without prefetch; compare memory and step time with the course's formulas.",
+     "status": "planned",
+     "dir": "labs/DL2",
+     "cloud": true,
+     "where": "Rented multi-GPU machine · 2–8 GPUs · PyTorch",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "measure the model"
+      ],
+      [
+       "What you run",
+       "torchrun"
+      ],
+      [
+       "What to predict",
+       "before you rent"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "fsdp_mem_ratio",
+       "op": "<=",
+       "value": 0.6,
+       "label": "FSDP peak memory / DDP peak memory"
+      },
+      {
+       "metric": "state_pred_err_pct",
+       "op": "<=",
+       "value": 20,
+       "label": "Predicted versus measured model-state memory, error %"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Predicted and measured memory per GPU for each mode, term by term.",
+       "Step times, and what prefetching bought.",
+       "Where the remaining gap between prediction and measurement comes from."
+      ]
+     }
+    },
+    {
+     "type": "lab",
+     "id": "DL3",
+     "title": "Lab DL3: Tensor parallelism by hand",
+     "summary": "Build a column-then-row parallel MLP with torch.distributed, check it against one GPU, and predict its communication time.",
+     "status": "planned",
+     "dir": "labs/DL3",
+     "cloud": true,
+     "where": "Rented multi-GPU machine · 2–8 GPUs · PyTorch",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "measure the model"
+      ],
+      [
+       "What you run",
+       "torchrun"
+      ],
+      [
+       "What to predict",
+       "before you rent"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "tp_rel_err",
+       "op": "<=",
+       "value": 0.01,
+       "label": "Tensor-parallel output versus single-GPU, relative error"
+      },
+      {
+       "metric": "comm_pred_err_pct",
+       "op": "<=",
+       "value": 30,
+       "label": "All-reduce time predicted from DL1's fit, error %"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Your split, which collectives it needs and where, and the volumes.",
+       "Predicted and measured all-reduce time per layer.",
+       "How step time scales from 1 to the most GPUs you had, and why."
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

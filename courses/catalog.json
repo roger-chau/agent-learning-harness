@@ -16,6 +16,14 @@
   "card": [["The compilation stack", "Part 0"], ["Divergence and reconvergence", "Parts 1–2"], ["Layouts and instruction selection", "Parts 3–4"], ["Registers and scheduling", "Parts 5–6"], ["Tiles, tensor cores, MLIR", "Parts 7–12"]]
  },
  {
+  "slug": "distributed-gpu-systems",
+  "status": "planned",
+  "track": "GPU & compilers",
+  "title": "Distributed GPU Systems",
+  "summary": "Collectives, data, tensor, pipeline, context and expert parallelism, layout planning, serving and reliability across many GPUs, with judged simulators and multi-GPU cloud labs.",
+  "card": [["Collectives", "Parts 0–1"], ["Data parallel and FSDP", "Part 2"], ["Tensor, context, pipeline, MoE", "Parts 3–5"], ["Planning and serving", "Parts 6–8"], ["Multi-GPU labs", "Part 9"]]
+ },
+ {
   "slug": "optimizing-compilers",
   "status": "planned",
   "track": "GPU & compilers",

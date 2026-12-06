@@ -1,0 +1,79 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Define</strong> broadcast, reduce, all-reduce, reduce-scatter, all-gather and all-to-all by what each rank holds before and after, and how they compose.</li>
+<li><strong>Derive</strong> the α–β cost of the ring, binomial-tree, recursive-doubling and recursive-halving algorithms, and the lower bounds they meet or miss.</li>
+<li><strong>Simulate</strong> ring all-reduce chunk by chunk (judged).</li>
+<li><strong>Convert</strong> a measured time into algorithm bandwidth and bus bandwidth, and know which to compare with a link.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 0.1 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every form of parallelism in this course is a pattern of collectives: data parallelism all-reduces gradients, FSDP all-gathers weights and reduce-scatters gradients, tensor parallelism all-reduces activations, expert parallelism all-to-alls tokens. Knowing what each one costs, and which algorithm a library picks, is how you predict a step time before running it, and how you recognise when a measured collective is three times slower than it should be.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The collectives</h3>
+<table>
+<tr><th>Collective</th><th>Before (each of p ranks)</th><th>After</th></tr>
+<tr><td>Broadcast</td><td>root has n bytes</td><td>everyone has them</td></tr>
+<tr><td>Reduce</td><td>n bytes each</td><td>root has the elementwise sum</td></tr>
+<tr><td>All-reduce</td><td>n bytes each</td><td>everyone has the sum</td></tr>
+<tr><td>Reduce-scatter</td><td>n bytes each</td><td>rank i has the sum of chunk i (n/p bytes)</td></tr>
+<tr><td>All-gather</td><td>n/p bytes each</td><td>everyone has all p chunks (n bytes)</td></tr>
+<tr><td>All-to-all</td><td>p chunks of n/p, one per destination</td><td>rank i has chunk i from every rank</td></tr>
+</table>
+<p>All-reduce = reduce-scatter + all-gather, which is how bandwidth-optimal all-reduces are built and how FSDP splits it in two.</p>
+<h3>Lower bounds</h3>
+<p>In an all-reduce, each rank's n bytes must leave it, except the 1/p it reduces itself, and the reduced results must come back: at least 2(p − 1)/p · n bytes sent and received per rank. In latency, information from every rank must reach every other: at least ⌈log₂p⌉ rounds. No single algorithm hits both bounds, so libraries switch by size.</p>
+<h3>The algorithms</h3>
+<table>
+<tr><th>All-reduce algorithm</th><th>Time</th><th>Good for</th></tr>
+<tr><td>Ring (reduce-scatter + all-gather)</td><td>2(p − 1)α + 2(p − 1)/p · n/β</td><td>large n; bandwidth-optimal</td></tr>
+<tr><td>Binomial tree reduce + broadcast</td><td>2⌈log₂p⌉(α + n/β)</td><td>small n; not bandwidth-optimal</td></tr>
+<tr><td>Recursive doubling</td><td>⌈log₂p⌉(α + n/β)</td><td>small n; latency-optimal</td></tr>
+<tr><td>Recursive halving + doubling (Rabenseifner)</td><td>2⌈log₂p⌉α + 2(p − 1)/p · n/β</td><td>both, for powers of two</td></tr>
+</table>
+<p>Pipelined trees, and NCCL's double binary trees in particular, reach full bandwidth with logarithmic latency by streaming chunks through two complementary trees. All-to-all sends a different n/p to every rank: pairwise exchange costs (p − 1)(α + n/(pβ)); Bruck's algorithm trades bandwidth for ⌈log₂p⌉ rounds.</p>
+<h3>Algorithm and bus bandwidth</h3>
+<p>nccl-tests reports <strong>algorithm bandwidth</strong> n/T and <strong>bus bandwidth</strong>, algbw multiplied by the bytes each rank must move per byte of n: 2(p − 1)/p for all-reduce, (p − 1)/p for all-gather, reduce-scatter and all-to-all, 1 for broadcast and reduce. Bus bandwidth is what to compare with a link's one-way bandwidth: a well-tuned collective gets close to it.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a ring on three ranks</h3>
+<p>Ranks hold [1 … 6], [10 … 60] and [100 … 600], in chunks of two. Step 1: each rank r passes chunk r to its right neighbour, which adds it. Step 2: each passes the chunk it just updated. Now rank 0 holds the complete sum of chunk 1 ([333, 444]), rank 1 of chunk 2 and rank 2 of chunk 0. Two all-gather steps circulate the complete chunks. Each rank sent four of its six elements: 2(p − 1)/p of the vector, the lower bound.</p>
+<h3>Worked example 2: which algorithm when</h3>
+<p>p = 64, α = 10 µs, β = 50 GB/s. For 8 KB: ring 1.26 ms of latency against recursive doubling's 6 × (10 µs + 0.16 µs) = 61 µs. For 1 GB: ring 2 × 63 × 10 µs + 2 × (63/64) × 20 ms = 40.6 ms; recursive doubling 6 × 20 ms = 120 ms; Rabenseifner 0.12 ms + 39.4 ms. Small messages want few rounds; large ones want few bytes.</p>
+<h3>Worked example 3: reading nccl-tests</h3>
+<p>An all-reduce of 1 GiB on 8 GPUs takes 4.6 ms: algbw = 1.074 GB / 4.6 ms = 233 GB/s; busbw = 233 × 2 × 7/8 = 408 GB/s. On an H100 node, NVLink's one-way 450 GB/s is the reference: 91%, a healthy result. In-switch reduction (1.2) changes the traffic itself, so with it busbw can exceed the link figure.</p>
+<h3>Worked example 4: all-to-all for experts</h3>
+<p>64 GPUs each dispatch 256 MB of tokens, spread evenly over all ranks: each sends 63/64 of it, 252 MB. At 50 GB/s per GPU and α = 10 µs with pairwise exchange: 63 × 10 µs + 252 MB / 50 GB/s = 0.63 ms + 5.0 ms. Unlike all-reduce there's nothing to reduce: every byte crosses the network, and an uneven spread makes the busiest rank the critical path.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Comparing algbw with link bandwidth:</strong> use busbw.</li>
+<li><strong>Quoting one algorithm's cost for all sizes:</strong> state the size; the best algorithm changes by orders of magnitude.</li>
+<li><strong>Forgetting the all-gather half</strong> of an all-reduce: 2n of traffic, not n.</li>
+<li><strong>Uneven chunks:</strong> when n isn't divisible by p, the largest chunk sets each step's time.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: simulate a ring</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-ring-allreduce</em>. Then work the problem set below.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes, including uneven chunks and mid-algorithm snapshots; you can draw worked example 1 from memory and derive the ring's cost from it.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> All-reduce = reduce-scatter + all-gather. Bounds: 2(p − 1)/p · n bytes, ⌈log₂p⌉ rounds. Ring: bandwidth-optimal, 2(p − 1) rounds. Recursive doubling: log₂p rounds, n per round. Rabenseifner: both, for powers of two. All-to-all: (p − 1)/p · n crosses, nothing reduces. busbw = algbw × (2(p − 1)/p for all-reduce; (p − 1)/p for gather, scatter, all-to-all).</p>
+<p><strong>Checklist.</strong> Collective named by before and after · size stated · algorithm matched to size · busbw, not algbw, against the link.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Thakur, R. Rabenseifner, W. Gropp, "Optimization of Collective Communication Operations in MPICH", IJHPCA 2005.</li>
+<li><strong>Required:</strong> P. Patarasuk, X. Yuan, "Bandwidth Optimal All-reduce Algorithms for Clusters of Workstations", JPDC 2009.</li>
+<li><strong>Optional:</strong> P. Sanders, J. Speck, J. L. Träff, "Two-tree algorithms for full bandwidth broadcast, reduction and scan", Parallel Computing 2009; NVIDIA, nccl-tests performance notes.</li>
+</ul>
+</section>

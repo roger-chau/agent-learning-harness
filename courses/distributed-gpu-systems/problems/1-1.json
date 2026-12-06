@@ -1,0 +1,121 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Costs by algorithm",
+   "statement": "<p>p = 32 ranks, α = 8 µs, β = 50 GB/s (1 GB = 10⁹ bytes).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Ring all-reduce of 4 KB, µs?",
+     "answer": 496.155,
+     "unit": "µs",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Recursive-doubling all-reduce of 4 KB, µs?",
+     "answer": 40.39999999999999,
+     "unit": "µs",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Ring all-reduce of 512 MB, ms?",
+     "answer": 20.336,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Recursive-doubling all-reduce of 512 MB, ms?",
+     "answer": 51.24,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "log₂32 = 5."
+   ],
+   "solution": "<p>4 KB: 496 µs for the ring against 40 µs; 512 MB: 20.3 ms against 51.2 ms. The winner flips with size.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Bus bandwidth",
+   "statement": "<p>nccl-tests on 8 GPUs: an all-reduce of 1 GiB takes 4.6 ms, an all-gather producing 1 GiB takes 2.6 ms.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "All-reduce algorithm bandwidth, GB/s?",
+     "answer": 233.42213565217392,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "All-reduce bus bandwidth, GB/s?",
+     "answer": 408.48873739130437,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "All-gather bus bandwidth, GB/s?",
+     "answer": 361.35542153846154,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Factors: 2(p − 1)/p for all-reduce, (p − 1)/p for all-gather."
+   ],
+   "solution": "<p>233 and 408 GB/s for the all-reduce, 361 GB/s for the all-gather: both near NVLink's 450 GB/s each way.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Two levels",
+   "statement": "<p>8 nodes of 8 GPUs; α<sub>in</sub> = 3 µs, β<sub>in</sub> = 450 GB/s, α<sub>out</sub> = 10 µs, β<sub>out</sub> = 50 GB/s; an all-reduce of 2 GB.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Flat ring, ms?",
+     "answer": 80.01,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Hierarchical ring, ms?",
+     "answer": 16.709777777777777,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Bytes each GPU sends across the network in the hierarchical version, MB?",
+     "answer": 437.5,
+     "unit": "MB",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Network part: 2(N − 1) steps of n/(gN)."
+   ],
+   "solution": "<p>Flat: 80 ms; hierarchical: 7.8 + 8.9 = 16.7 ms. Each GPU sends 2(N − 1)·n/(gN) = 437.5 MB over the network, against nearly 4 GB through each node crossing for the flat ring.</p>"
+  }
+ ]
+}

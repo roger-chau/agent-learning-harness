@@ -1,0 +1,63 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Build</strong> a two-level all-reduce (inside nodes on NVLink, across nodes on every rail at once) and calculate its cost against a flat ring.</li>
+<li><strong>Explain</strong> in-network reduction (NVLink SHARP inside a node, InfiniBand SHARP across nodes) and the traffic it removes.</li>
+<li><strong>Choose</strong> an algorithm per message size and topology with a cost model (judged).</li>
+<li><strong>Describe</strong> how NCCL chooses algorithms, protocols and channels, and what that costs the GPU.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 1.1 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The same 1 GB all-reduce on the same 128 GPUs can take 45 ms or 9 ms depending on whether the algorithm respects the topology. Libraries usually choose well, but not always (new hardware, unusual job shapes, contention from other traffic), and capacity planning needs the number before the job runs. Interviewers for ML infrastructure roles ask exactly this: "128 GPUs in 16 nodes, all-reduce 1 GB, how long, and how would you do it?"</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Two levels</h3>
+<p>A hierarchical all-reduce on N nodes of g GPUs: a reduce-scatter inside each node, leaving each GPU with the node's partial sum of 1/g of the data; then an all-reduce of that 1/g across nodes, between the GPUs with the same local rank, each on its own NIC, on all rails at once; then an all-gather inside the node. Cost: 2(g − 1)(α<sub>in</sub> + (n/g)/β<sub>in</sub>) + 2(N − 1)(α<sub>out</sub> + (n/(gN))/β<sub>out</sub>). Each GPU sends only about 2n/g across the network, against a flat ring's 2n through a single crossing per node boundary: g times less, which is the whole point of having a NIC per GPU.</p>
+<h3>In-network reduction</h3>
+<p>With <strong>NVLink SHARP</strong> (NVLS), the third-generation NVSwitch reduces data in flight: each GPU sends its n bytes into the switch and receives n reduced bytes, instead of the ring's 2(p − 1)/p · n each way, so an 8-GPU all-reduce moves 1/1.75 as much per link. <strong>InfiniBand SHARP</strong> does the same in network switches across nodes, also cutting latency to the depth of the switch tree.</p>
+<h3>How NCCL decides</h3>
+<p>NCCL detects the topology (PCIe, NVLink, NICs) and builds <strong>channels</strong>: rings or trees, each run by one or more thread blocks on the GPU, routed so cross-node hops use the NIC nearest each GPU. Per call it picks an <strong>algorithm</strong> (Ring, Tree, NVLS, CollNet for SHARP) and a <strong>protocol</strong> from a tuned α–β model: Simple for full bandwidth on large messages; LL, which stores 4 bytes of data with a 4-byte flag per 8-byte write, halving bandwidth but avoiding a separate synchronisation; LL128, the same idea on 128-byte lines with most of the bandwidth kept. Because collectives run as kernels, they occupy SMs: overlap with compute isn't free (6.2).</p>
+<h3>Choosing by size</h3>
+<p>Below the crossover, the algorithm with the fewest rounds wins (recursive doubling, trees); above it, the one that moves the fewest bytes over the slowest links (hierarchical rings, recursive halving and doubling with the big exchanges kept inside the node). The crossover is near the message size where the two latency totals differ by as much as the bandwidth totals, which depends on α<sub>out</sub> and the ratio of in-node to network bandwidth.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: flat versus hierarchical</h3>
+<p>16 nodes of 8 GPUs, α<sub>in</sub> = 3 µs, β<sub>in</sub> = 450 GB/s, α<sub>out</sub> = 10 µs, β<sub>out</sub> = 50 GB/s, 1 GiB. Flat ring: 254 steps of 10 µs + 8.4 MB/50 GB/s, 45.2 ms. Hierarchical: 14 in-node steps of 3 µs + 134 MB/450 GB/s, plus 30 network steps of 10 µs + 8.4 MB/50 GB/s, 9.55 ms. Recursive halving and doubling, with its three big exchanges inside the node: 9.31 ms.</p>
+<h3>Worked example 2: the crossover</h3>
+<p>On the same cluster, recursive doubling (7 rounds) is fastest up to about 768 KB; above that, recursive halving and doubling wins. If P weren't a power of two, the hierarchical ring would take the large sizes. A planner with a different α<sub>out</sub> moves the crossover by roughly the same factor.</p>
+<h3>Worked example 3: NVLink SHARP</h3>
+<p>8 H100s, 1 GiB: a ring moves 2 × 7/8 × 1.07 GB = 1.88 GB each way per GPU, 4.2 ms at 450 GB/s. With NVLS each GPU sends and receives 1.07 GB: 2.4 ms in the ideal, a 1.75× gain, the reason nccl-tests can report bus bandwidth above the link figure on these systems.</p>
+<h3>Worked example 4: diagnosing a slow collective</h3>
+<p>A 512 MB all-reduce across 32 nodes of 8 GPUs measures 60 ms; with worked example 1's α and β the hierarchical model predicts about 5. Suspects, in order: rings not rail-aligned (traffic crossing the spine), a GPU or NIC on the wrong PCIe switch, another job sharing the spine, or a fallback to TCP sockets instead of RDMA. NCCL_DEBUG=INFO prints the chosen topology, channels, algorithm and transport, which settles most of these.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>One model for all sizes</strong> instead of a crossover.</li>
+<li><strong>Ignoring rails:</strong> the per-GPU NIC count is what makes hierarchy pay.</li>
+<li><strong>Treating collectives as free for compute:</strong> their kernels take SMs and memory bandwidth.</li>
+<li><strong>Trusting defaults on new hardware:</strong> check NCCL's choices with NCCL_DEBUG=INFO and nccl-tests.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: choose algorithms</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-collective-plan</em>. Then use it to find the crossover sizes for your own cluster's numbers (or Lab DL1's), and for a GB200 NVL72-style domain where 72 GPUs share NVLink.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; you report crossovers for two clusters and explain each from the α and β ratios.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Hierarchical all-reduce: reduce-scatter in the node, all-reduce n/g per rail across nodes, all-gather in the node; network bytes per GPU fall g-fold. In-switch reduction cuts all-reduce traffic to n each way (about 1.75× on 8 GPUs) and shortens latency. NCCL: channels (rings, trees) on SMs, algorithm (Ring, Tree, NVLS, CollNet) and protocol (Simple, LL, LL128) per call. Small messages: fewest rounds; large: fewest bytes on the slowest links.</p>
+<p><strong>Checklist.</strong> Topology known (GPUs per node, NICs per GPU) · crossover computed · NCCL's choice checked · SM cost of collectives remembered.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>NCCL User Guide</em>: environment variables (NCCL_ALGO, NCCL_PROTO, NCCL_DEBUG) and the topology sections.</li>
+<li><strong>Required:</strong> P. Sanders, J. Speck, J. L. Träff, "Two-tree algorithms for full bandwidth broadcast, reduction and scan", Parallel Computing 2009.</li>
+<li><strong>Optional:</strong> R. L. Graham et al., "Scalable Hierarchical Aggregation Protocol (SHArP): A Hardware Architecture for Efficient Data Reduction", COMHPC 2016.</li>
+</ul>
+</section>

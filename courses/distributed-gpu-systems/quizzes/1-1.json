@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Reduce-scatter followed by all-gather computes:",
+   "options": [
+    "An all-reduce",
+    "A broadcast",
+    "A reduce",
+    "An all-to-all"
+   ],
+   "answer": 0,
+   "explanation": "The bandwidth-optimal construction."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Bytes each rank must send in an all-reduce of n = 1 GB over p = 8 ranks, at least, GB?",
+   "answer": 1.75,
+   "tolerance": "1%",
+   "explanation": "2(p − 1)/p · n."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Recursive doubling beats the ring for:",
+   "options": [
+    "Non-power-of-two p only",
+    "Large messages",
+    "Small messages: log₂p rounds instead of 2(p − 1)",
+    "All sizes"
+   ],
+   "answer": 2,
+   "explanation": "It moves n per round."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "To compare a measured all-reduce with a link's bandwidth, use:",
+   "options": [
+    "Algorithm bandwidth",
+    "Bus bandwidth",
+    "Peak FLOPs",
+    "Message size"
+   ],
+   "answer": 1,
+   "explanation": "busbw = algbw × 2(p − 1)/p."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "In an all-to-all, the bytes each rank sends are:",
+   "options": [
+    "log₂p of its data",
+    "2(p − 1)/p of its data",
+    "n/p",
+    "(p − 1)/p of its data, with nothing reduced on the way"
+   ],
+   "answer": 3,
+   "explanation": "Everything but its own share."
+  }
+ ]
+}

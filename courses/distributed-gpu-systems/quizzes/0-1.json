@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In the α–β model, the message size at which achieved bandwidth is half of β is:",
+   "options": [
+    "α · β",
+    "α / β",
+    "2α",
+    "β / α"
+   ],
+   "answer": 0,
+   "explanation": "n/(n + αβ) = ½."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "An InfiniBand NDR port runs at 400 Gb/s. In GB/s?",
+   "answer": 50,
+   "tolerance": "0.5%",
+   "explanation": "Divide by 8."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "As p grows, a large ring all-reduce's time:",
+   "options": [
+    "Approaches 2n/β in bandwidth while its latency term grows linearly",
+    "Shrinks as 1/p",
+    "Stays constant in every term",
+    "Grows as p²"
+   ],
+   "answer": 0,
+   "explanation": "2(p − 1)/p → 2."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why does tensor parallelism usually stay inside a node?",
+   "options": [
+    "NVLink gives each GPU about nine times its network bandwidth, and TP communicates every layer",
+    "NCCL forbids it",
+    "To save power",
+    "Nodes have more memory"
+   ],
+   "answer": 0,
+   "explanation": "Worked example 3."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "In a rail-optimised fabric:",
+   "options": [
+    "Only one GPU per node has a NIC",
+    "GPU i of every node connects to leaf switch i",
+    "Nodes connect in a ring",
+    "Every GPU connects to every switch"
+   ],
+   "answer": 1,
+   "explanation": "Same-rank GPUs are one switch apart."
+  }
+ ]
+}
