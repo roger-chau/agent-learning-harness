@@ -794,7 +794,6 @@
      "id": "6-1",
      "title": "Microarchitecture drills",
      "summary": "Coalescing units, operand collectors and bank conflicts, scoreboards and scheduling policies.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -839,7 +838,6 @@
      "id": "6-2",
      "title": "Design trade-off rounds",
      "summary": "Design an L1, a tensor-core datapath or a scheduler under area and power budgets, with numbers.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -879,8 +877,7 @@
      "type": "checkpoint",
      "id": "p6-checkpoint",
      "title": "Part 6 checkpoint",
-     "summary": "Architecture interviews.",
-     "status": "planned"
+     "summary": "Architecture interviews."
     }
    ]
   },

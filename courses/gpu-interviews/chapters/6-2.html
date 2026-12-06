@@ -1,0 +1,70 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Run</strong> an architecture trade-off round: characterise the workload, model each option, decide, and say what would change the decision.</li>
+<li><strong>Calculate</strong> the bytes in flight a memory system needs (Little's law) and what that demands of the SM.</li>
+<li><strong>Evaluate</strong> where die area should go for a given workload mix: compute, bandwidth, capacity, cache or specialised units, including performance per dollar.</li>
+<li><strong>Use</strong> energy per operation and per access to argue for data reuse and for lower precision.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 6.1 here; <em>GPUs from First Principles</em> Parts 12 and 13.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Architecture teams decide where the next chip's area, power and memory budget go, years before the workloads arrive. Interviews mirror that: "Would you double the L2 or add SMs?", "Should the next tensor core support FP4?", "Bandwidth doubles; what else has to change?" There is rarely a single right answer. There is a right method, and a candidate who quantifies, names the workload assumption, and says what measurement would overturn the decision is the one who gets hired.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The method</h3>
+<ol>
+<li><strong>Characterise the workload:</strong> which kernels, what share of time, each one's arithmetic intensity, working set and parallelism.</li>
+<li><strong>Model each option</strong> per kernel: time = max(FLOPs / peak, bytes / bandwidth), plus latency terms where parallelism is short. Sum over the mix (Amdahl).</li>
+<li><strong>Cost it:</strong> area, power and price as stated assumptions; compare performance per dollar or per watt, not raw speed.</li>
+<li><strong>Stress the decision:</strong> which assumption, if wrong, flips it? That is what you'd measure or simulate next.</li>
+</ol>
+<h3>Little's law for memory</h3>
+<p>To sustain bandwidth BW with latency L, BW × L bytes must be in flight. At 3.35 TB/s and an assumed 800 ns under load, that's 2.7 MB across the GPU, about 20 KB per SM on a 132-SM part. Every byte in flight needs an outstanding-request slot and a place to land: registers for ordinary loads, or shared memory for bulk asynchronous copies (TMA). Double the bandwidth at the same latency and every one of those structures must double, or the extra bandwidth goes unused.</p>
+<h3>Energy</h3>
+<p>Moving data costs far more than computing with it. Horowitz's 45 nm figures, as tabulated by Han et al.: a 32-bit floating-point multiply about 3.7 pJ, an add 0.9 pJ, a 32-bit read from a small SRAM 5 pJ, and from DRAM 640 pJ. The absolute numbers have shrunk with every process since; the ordering hasn't. Reuse (operands from registers and shared memory instead of DRAM) and lower precision (fewer bits moved and multiplied) are energy arguments as much as speed arguments.</p>
+<h3>Precision and area</h3>
+<p>A multiplier's area grows roughly with the product of its operands' significand widths. FP8 E4M3 has a 4-bit significand (counting the implicit bit), FP4 E2M1 a 2-bit one, so the multiplier array shrinks about four-fold; alignment and accumulation then dominate. NVIDIA's Blackwell gives FP4 twice the dense throughput of FP8. Accuracy at 4 bits depends on block scaling: MXFP4 shares a power-of-two scale per 32 elements; NVFP4 an E4M3 scale per 16 elements plus a per-tensor scale.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked round 1: bigger L2, more SMs, or more bandwidth, for LLM decode?</h3>
+<p><strong>Workload.</strong> Llama-3-70B in FP8 on 8 GPUs (tensor parallel), batch 64, 2,000-token contexts. Per GPU per step: 8.8 GB of weights and 2.6 GB of KV cache, 11.4 GB in all, which takes 4.3 ms at 80% of 3.35 TB/s; about 1.2 × 10¹² FLOPs, 1.2 ms at half the FP8 peak. Memory-bound by 3.5×.</p>
+<p><strong>Options.</strong> 30% more SMs: no change, since compute isn't the limit. A doubled L2: no change either, because each step streams 11 GB through a cache of tens of megabytes with no reuse inside the step. 30% more bandwidth: 1.3× faster. More HBM capacity: a bigger batch shares each weight read across more tokens, raising throughput per GPU if the latency target allows.</p>
+<p><strong>What flips it.</strong> If the mix is dominated by prefill or training (compute-bound GEMMs), SMs win. If many sequences share a long prefix and the attention kernel reads it once for all of them, a larger L2 starts to pay. Say both.</p>
+<h3>Worked round 2: where should accumulators live?</h3>
+<p>A Hopper-style GEMM tile of 128 × 256 FP32 accumulators is 128 KB, half of an SM's 256 KB register file. Split over two consumer warpgroups of 128 threads, that's 128 registers per thread before addresses, pipeline state or epilogue values, close to the 255-register limit. Register capacity therefore caps the tile size and pipeline depth, and so the arithmetic intensity. Blackwell moved MMA accumulators into a dedicated 256 KB tensor memory per SM: area spent on a special-purpose SRAM to free the general one. The trade: that SRAM serves only MMA, so non-GEMM kernels get nothing from it.</p>
+<h3>Worked round 3: bandwidth doubles; what else must change?</h3>
+<p>At 6.7 TB/s and 800 ns, 5.4 MB must be in flight, about 40 KB per SM on 132 SMs. That means twice the outstanding misses per SM, twice the landing space, and either twice the warps issuing loads or twice the bytes per load. Bulk asynchronous copies (one instruction moves a whole tile into shared memory) are the cheap way: they need neither registers nor warps per byte. A design that doubles HBM without these is a paper upgrade.</p>
+<h3>Worked round 4: a mixed fleet, decided per dollar</h3>
+<p>On today's chip, a fleet spends 50% of its time in decode (bandwidth-bound), 30% in prefill GEMMs (compute-bound) and 20% in other bandwidth-bound kernels. Option A adds 30% compute; option B adds 30% bandwidth and costs 20% more. A: 0.5 + 0.3/1.3 + 0.2 = 0.931 of the time, 1.07×. B: 0.7/1.3 + 0.3 = 0.838, 1.19×. Per dollar, A gives 1.07 and B 1.19/1.2 = 0.99: A wins on cost even though B is faster. The answer turns on the price assumption, so state it, and ask for it.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Answering before characterising the workload:</strong> "more SMs" is right for training GEMMs and useless for decode.</li>
+<li><strong>Raw speed instead of performance per dollar or per watt.</strong></li>
+<li><strong>Forgetting the second-order structures:</strong> bandwidth without bytes in flight, tensor throughput without operand delivery.</li>
+<li><strong>Treating 45 nm energy numbers as current:</strong> use them for ratios, and say so.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: three trade-off rounds</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then answer, in a page each, with numbers: (1) a chip for recommendation-model training dominated by embedding-table lookups (random 128-byte reads from a 2 TB table): what do you add? (2) Shared memory per SM grows from 228 KB to 456 KB: which kernels gain, and how would you tell? (3) Should a GPU for on-device inference keep FP32 units?</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; each answer characterises the workload with at least one number, models two options, states its cost assumption and names the measurement that would flip the decision.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Characterise, model per kernel, sum with Amdahl, cost per dollar or watt, stress the assumption. Little's law: bytes in flight = bandwidth × latency, and each byte needs a request slot and a landing place. DRAM access energy dwarfs arithmetic, so reuse and low precision are energy wins. Multiplier area scales with significand width squared; 4-bit formats need block scales. Decode wants bandwidth and capacity; GEMMs want compute and operand delivery.</p>
+<p><strong>Checklist.</strong> Workload mix with bounds · each option modelled per kernel · cost stated · the flipping assumption named · second-order structures checked.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Horowitz, "Computing's Energy Problem (and What We Can Do About It)", ISSCC 2014.</li>
+<li><strong>Required:</strong> NVIDIA, <em>NVIDIA Blackwell Architecture Technical Brief</em> (tensor memory, FP4 and the microscaling formats).</li>
+<li><strong>Optional:</strong> S. Han et al., "Learning both Weights and Connections for Efficient Neural Networks", NeurIPS 2015 (the energy table); Open Compute Project, <em>OCP Microscaling Formats (MX) Specification</em> v1.0, 2023.</li>
+</ul>
+</section>

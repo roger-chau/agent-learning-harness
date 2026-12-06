@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Tag lookups for a 4-byte load with a 4-byte offset from a line boundary, unit stride?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "The last lane spills into the next line."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Eight warps run FFMA R1, R0, R4, R8 with 4 banks and bank = r mod 4. Best single fix in hardware:",
+   "options": [
+    "Swizzle the bank map per warp",
+    "Raise the clock",
+    "Bigger L1",
+    "Add a fifth bank"
+   ],
+   "answer": 0,
+   "explanation": "Different warps then use different banks."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Bandwidth doubles at the same latency. What else must double for it to be usable?",
+   "options": [
+    "The clock",
+    "The L2",
+    "The SM count",
+    "Bytes in flight: outstanding requests and landing space"
+   ],
+   "answer": 3,
+   "explanation": "Little's law."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Option B is 11% faster than A but costs 20% more. On performance per dollar:",
+   "options": [
+    "It can't be decided",
+    "B wins",
+    "They tie",
+    "A wins"
+   ],
+   "answer": 3,
+   "explanation": "1.19/1.2 < 1.07."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "On Volta and later, code that assumes the lanes of a warp run in lockstep:",
+   "options": [
+    "Won't compile",
+    "Is guaranteed correct",
+    "Runs faster",
+    "May break: threads have their own program counters"
+   ],
+   "answer": 3,
+   "explanation": "Use the _sync primitives."
+  }
+ ]
+}
