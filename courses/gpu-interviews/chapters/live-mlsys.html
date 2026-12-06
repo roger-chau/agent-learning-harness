@@ -1,0 +1,21 @@
+<section class="blk" data-n="01">
+<h2>How this works</h2>
+<p>Open the panel with <b>Start the mock interview</b> and type <b>start</b>. An AI interviewer runs a realistic ML systems design round using the format, rubric and question bank below, gives hints only when you're stuck, and asks the follow-ups a strong interviewer would. Type <b>score me</b> to end and get scored feedback against the rubric. Use <b>New interview</b> to reset. Think aloud, time yourself, and keep a scratch pad for numbers. This needs the Ask panel's API key, like the rest of Ask.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Format</h2>
+<p>45 minutes: one open design problem from the bank. Requirements as numbers first, then memory, FLOPs and bytes, then the design, a deep dive on the dominant cost, and failure modes with metrics.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>Rubric</h2>
+<p>Each dimension is scored 1 to 4 (1 no hire, 2 lean no, 3 lean hire, 4 strong hire).</p>
+<ul><li><b>Requirements:</b> asks for the numbers that change the design and states assumptions</li><li><b>Quantitative reasoning:</b> memory, compute, bandwidth and GPU counts within 2×, sanity-checked</li><li><b>Design:</b> components justified by the numbers</li><li><b>Depth:</b> one component explained down to its mechanism, with what each alternative saves</li><li><b>Operations:</b> failure modes, degradation, metrics and the next experiment</li></ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Question bank</h2>
+<ol><li>Serve a 70B chat model at 5,000 requests per second peak with TTFT under 1 s and TPOT under 40 ms.</li><li>Plan pretraining of a 400B dense model on 16,000 GPUs: layout, step time, failures, checkpoints.</li><li>Serve 1M-token contexts: where does the KV cache live, and what does attention cost per token?</li><li>Serve a mixture-of-experts model with 64 experts, top-2 routing: expert parallelism, all-to-all costs, load imbalance.</li><li>Run batch inference over 1B documents as cheaply as possible this week.</li><li>When does speculative decoding help, and how would you measure that it did?</li><li>Serve thousands of LoRA adapters on one base model.</li><li>A fine-tuning service for 8B models used by thousands of customers.</li><li>MFU dropped from 45% to 30% overnight on a 2,000-GPU job. Debug it.</li><li>An embedding and reranking tier for retrieval at 50,000 queries per second.</li><li>Halve the cost per million tokens without hurting p99 latency.</li><li>Is disaggregating prefill and decode worth the KV transfer for your traffic? Decide with numbers.</li></ol>
+</section>
+<section class="blk" data-n="05">
+<h2>After each mock</h2>
+<p>Write down the two improvements from the feedback and practise exactly those: the matching Part's drills, problem set or judged problems. Repeat the round within a week with a different question, and track your scores per dimension. Three rounds at 3 or above in every dimension is a good sign you're ready for this loop.</p>
+</section>

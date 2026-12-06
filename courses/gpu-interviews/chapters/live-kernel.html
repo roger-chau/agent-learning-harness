@@ -1,0 +1,21 @@
+<section class="blk" data-n="01">
+<h2>How this works</h2>
+<p>Open the panel with <b>Start the mock interview</b> and type <b>start</b>. An AI interviewer runs a realistic kernel round using the format, rubric and question bank below, gives hints only when you're stuck, and asks the follow-ups a strong interviewer would. Type <b>score me</b> to end and get scored feedback against the rubric. Use <b>New interview</b> to reset. Think aloud, time yourself, and keep a scratch pad for numbers. This needs the Ask panel's API key, like the rest of Ask.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Format</h2>
+<p>45 minutes: one kernel problem from the bank, worked from requirements to an optimised design. Expect to write CUDA-like code, estimate the roofline time on a named GPU, then defend each optimisation with the counter it moves.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>Rubric</h2>
+<p>Each dimension is scored 1 to 4 (1 no hire, 2 lean no, 3 lean hire, 4 strong hire).</p>
+<ul><li><b>Framing and estimates:</b> sizes, types and hardware pinned down; bytes, FLOPs and the roofline time before code</li><li><b>Correctness:</b> indexing, bounds, synchronisation and edge cases right on the first pass, with a test plan</li><li><b>Performance reasoning:</b> names the bound, climbs the optimisation ladder in order, predicts each step's gain</li><li><b>Tools and measurement:</b> knows what Nsight Compute and compute-sanitizer would show and how to benchmark fairly</li><li><b>Communication:</b> thinks aloud, checks in, recovers from hints</li></ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Question bank</h2>
+<ol><li>Row-wise softmax over a 4,096 × 32,000 FP16 matrix. Make it correct, then fast; what fraction of bandwidth do you expect?</li><li>An exclusive prefix sum over 100M integers: single pass with decoupled look-back, or reduce-then-scan? Traffic for each.</li><li>Transpose an 8,192 × 8,192 float matrix: naive, tiled, conflict-free. Expected bandwidth of each.</li><li>Top-50 of each row of a 64 × 128,000 logits matrix.</li><li>A 256-bin histogram of 1 GB of bytes. What happens when the input is all one value?</li><li>Tile a BF16 GEMM for an H100: tile sizes, stages, warps, and the share of peak you expect. Where does the rest go?</li><li>Fused attention forward for one head: what lives in registers, what in shared memory, and how online softmax rescales.</li><li>This kernel reaches 40% of DRAM bandwidth. Walk through how you find out why.</li><li>A sum that returns bitwise-identical results on every run, at full bandwidth.</li><li>Stable stream compaction of the positive elements of 1 billion floats.</li><li>An embedding-bag kernel (sum of gathered rows). What bounds it, and how does the index distribution matter?</li><li>INT4 weight-only GEMV for decode: dequantisation, memory traffic, expected speed-up over FP16.</li><li>A kernel with a data-dependent branch that diverges: restructure it.</li><li>How do you benchmark a 20 µs kernel so the number means something?</li></ol>
+</section>
+<section class="blk" data-n="05">
+<h2>After each mock</h2>
+<p>Write down the two improvements from the feedback and practise exactly those: the matching Part's drills, problem set or judged problems. Repeat the round within a week with a different question, and track your scores per dimension. Three rounds at 3 or above in every dimension is a good sign you're ready for this loop.</p>
+</section>

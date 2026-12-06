@@ -983,35 +983,215 @@
    "id": "p8",
    "n": 8,
    "title": "Mock loops",
-   "summary": "Timed mock loops for each role, combining kernels, estimates, debugging and design, scored like an onsite.",
+   "summary": "A loop per role: a 120-minute written round with an unseen judged problem, then a live round with the mock interviewer, scored on the rubric interviewers use.",
    "items": [
     {
      "type": "exam",
      "id": "mock-kernel",
-     "title": "Mock loop: kernel engineer",
-     "summary": "Two kernels, an estimate and a debugging case in 120 minutes.",
-     "status": "planned"
+     "title": "Written loop: kernel engineer",
+     "summary": "120 minutes, unseen: an unseen judged problem (occupancy and headroom, 6 parts of credit), a kernel to read for bank conflicts and traffic, a LayerNorm estimate, a reduction bug and a starved profile.",
+     "blocks": [
+      [
+       "What this is",
+       "120 minutes, unseen"
+      ],
+      [
+       "How to run the loop",
+       "budget by credit"
+      ],
+      [
+       "Scoring and review",
+       "60% passes"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "live-kernel",
+     "title": "Live round: kernel engineer",
+     "summary": "A 45-minute kernel round with the mock interviewer, scored on five dimensions.",
+     "mock": {
+      "kind": "gpu-kernel",
+      "label": "kernel round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "14 questions"
+      ],
+      [
+       "After each mock",
+       "two fixes, then repeat"
+      ]
+     ]
     },
     {
      "type": "exam",
      "id": "mock-mlsys",
-     "title": "Mock loop: ML systems",
-     "summary": "A capacity plan, a training-memory problem and an estimation round in 120 minutes.",
-     "status": "planned"
+     "title": "Written loop: ML systems",
+     "summary": "120 minutes, unseen: an unseen judged problem (a continuous-batching scheduler over a paged KV cache, 6 parts of credit), capacity arithmetic, ZeRO memory, pipeline bubbles and symptom-to-fix questions.",
+     "blocks": [
+      [
+       "What this is",
+       "120 minutes, unseen"
+      ],
+      [
+       "How to run the loop",
+       "budget by credit"
+      ],
+      [
+       "Scoring and review",
+       "60% passes"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "live-mlsys",
+     "title": "Live round: ML systems",
+     "summary": "A 45-minute ML systems design round with the mock interviewer, scored on five dimensions.",
+     "mock": {
+      "kind": "ml-systems",
+      "label": "ML systems design round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "12 questions"
+      ],
+      [
+       "After each mock",
+       "two fixes, then repeat"
+      ]
+     ]
     },
     {
      "type": "exam",
      "id": "mock-compiler",
-     "title": "Mock loop: GPU compiler",
-     "summary": "Two compiler drills and a lowering question in 120 minutes.",
-     "status": "planned"
+     "title": "Written loop: GPU compiler",
+     "summary": "120 minutes, unseen: an unseen judged problem (dependence legality of a unimodular transformation, 6 parts of credit), dominance on a loop, SCCP by hand, register-driven occupancy and lowering questions.",
+     "blocks": [
+      [
+       "What this is",
+       "120 minutes, unseen"
+      ],
+      [
+       "How to run the loop",
+       "budget by credit"
+      ],
+      [
+       "Scoring and review",
+       "60% passes"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "live-compiler",
+     "title": "Live round: GPU compiler",
+     "summary": "A 45-minute GPU compiler round with the mock interviewer, scored on five dimensions.",
+     "mock": {
+      "kind": "gpu-compiler",
+      "label": "GPU compiler round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "12 questions"
+      ],
+      [
+       "After each mock",
+       "two fixes, then repeat"
+      ]
+     ]
     },
     {
      "type": "exam",
      "id": "mock-arch",
-     "title": "Mock loop: GPU architecture",
-     "summary": "A microarchitecture model, a trade-off round and an estimation round in 120 minutes.",
-     "status": "planned"
+     "title": "Written loop: GPU architecture",
+     "summary": "120 minutes, unseen: an unseen judged problem (a warp scheduler with a scoreboard under two policies, 6 parts of credit), coalescing, Little's law, register banks and a decision per dollar.",
+     "blocks": [
+      [
+       "What this is",
+       "120 minutes, unseen"
+      ],
+      [
+       "How to run the loop",
+       "budget by credit"
+      ],
+      [
+       "Scoring and review",
+       "60% passes"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "live-arch",
+     "title": "Live round: GPU architecture",
+     "summary": "A 45-minute GPU architecture round with the mock interviewer, scored on five dimensions.",
+     "mock": {
+      "kind": "gpu-arch",
+      "label": "GPU architecture round"
+     },
+     "blocks": [
+      [
+       "How this works",
+       "start / score me"
+      ],
+      [
+       "Format",
+       "45 minutes"
+      ],
+      [
+       "Rubric",
+       "5 dimensions"
+      ],
+      [
+       "Question bank",
+       "12 questions"
+      ],
+      [
+       "After each mock",
+       "two fixes, then repeat"
+      ]
+     ]
     }
    ]
   },

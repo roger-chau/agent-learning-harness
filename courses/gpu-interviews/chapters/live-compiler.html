@@ -1,0 +1,21 @@
+<section class="blk" data-n="01">
+<h2>How this works</h2>
+<p>Open the panel with <b>Start the mock interview</b> and type <b>start</b>. An AI interviewer runs a realistic GPU compiler round using the format, rubric and question bank below, gives hints only when you're stuck, and asks the follow-ups a strong interviewer would. Type <b>score me</b> to end and get scored feedback against the rubric. Use <b>New interview</b> to reset. Think aloud, time yourself, and keep a scratch pad for numbers. This needs the Ask panel's API key, like the rest of Ask.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Format</h2>
+<p>45 minutes: an algorithm to implement or a pass to design, then the GPU-specific follow-ups: legality, profitability, invariants, complexity and how you'd test it.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>Rubric</h2>
+<p>Each dimension is scored 1 to 4 (1 no hire, 2 lean no, 3 lean hire, 4 strong hire).</p>
+<ul><li><b>Algorithmic correctness:</b> the analysis or transformation is right, including the corner cases</li><li><b>Invariants and complexity:</b> states what holds before and after, and the cost</li><li><b>GPU specifics:</b> divergence, layouts, memory spaces, registers and occupancy handled</li><li><b>Testing and debugging:</b> differential testing, reduction, verification, bisection</li><li><b>Communication:</b> precise vocabulary, clear structure</li></ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Question bank</h2>
+<ol><li>Implement sparse conditional constant propagation; then explain how uniformity analysis differs.</li><li>Build SSA: dominators, frontiers, φ placement, renaming. Minimal versus pruned.</li><li>Register allocation for a GPU: how does occupancy change the objective? Linear scan or graph colouring? Where do spills go?</li><li>Lower a row softmax in a tile language: layouts, cross-warp reductions, what goes through shared memory.</li><li>Is this loop interchange legal? (Distance vectors given.) Make the nest tileable.</li><li>Design a fusion pass for elementwise operations feeding a reduction: legality and profitability.</li><li>A kernel got 20% slower after a compiler upgrade. Find out why.</li><li>How does a tile compiler choose layouts, and when must it insert a conversion?</li><li>Instruction scheduling for latency hiding versus register pressure.</li><li>Where does the compiler place reconvergence points for divergent branches, and why does it matter for correctness?</li><li>Design an autotuner for a GEMM template: search space, pruning, measurement noise.</li><li>How would you test a new optimisation pass before shipping it?</li></ol>
+</section>
+<section class="blk" data-n="05">
+<h2>After each mock</h2>
+<p>Write down the two improvements from the feedback and practise exactly those: the matching Part's drills, problem set or judged problems. Repeat the round within a week with a different question, and track your scores per dimension. Three rounds at 3 or above in every dimension is a good sign you're ready for this loop.</p>
+</section>

@@ -1,0 +1,177 @@
+{
+ "minutes": 120,
+ "pass": 0.6,
+ "coding_weight": 6,
+ "coding": [
+  "gi-x-batch-sched"
+ ],
+ "problems": [
+  {
+   "id": "m1",
+   "level": 2,
+   "title": "Capacity",
+   "statement": "<p>Llama-3-70B (80 layers, 8 KV heads, head dimension 128, 70.55B parameters) with FP8 weights and an FP8 KV cache, tensor-parallel over 4 GPUs of 80 GB with 10% reserved. Prompts are 3,000 tokens, outputs 500.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "KV-cache bytes per token for the whole model?",
+     "answer": 163840,
+     "unit": "bytes",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Largest batch that fits, sizing each request's cache at its full 3,500 tokens?",
+     "answer": 379,
+     "unit": "requests",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Bytes each GPU reads per decode step at that batch, with an average context of 3,250 tokens, GB?",
+     "answer": 68.08998,
+     "unit": "GB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "That step's time at 80% of 3.35 TB/s, ms?",
+     "answer": 25.40670895522388,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Weights and cache are split evenly over the 4 GPUs."
+   ],
+   "solution": "<p>160 KiB per token; 379 requests; 68.1 GB per GPU per step, 25.4 ms. The cache is nearly three times the weights' traffic: at long context, the cache, not the model, sets decode speed.</p>"
+  },
+  {
+   "id": "m2",
+   "level": 2,
+   "title": "Training memory",
+   "statement": "<p>An 8.03B-parameter model trained with mixed-precision Adam (2 + 2 + 12 bytes per parameter) on 64 data-parallel GPUs.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Model state per GPU with ZeRO-1, GB?",
+     "answer": 33.625625,
+     "unit": "GB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With ZeRO-2, GB?",
+     "answer": 17.8165625,
+     "unit": "GB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "With ZeRO-3, GB?",
+     "answer": 2.0075,
+     "unit": "GB",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Stage 1 shards the 12, stage 2 also the gradients, stage 3 also the weights."
+   ],
+   "solution": "<p>33.6, 17.8 and 2.0 GB, against 128.5 GB unsharded.</p>"
+  },
+  {
+   "id": "m3",
+   "level": 2,
+   "title": "Pipelines",
+   "statement": "<p>A pipeline of 8 stages runs 24 micro-batches per step with 1F1B.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bubble fraction, per cent?",
+     "answer": 22.58064516129032,
+     "unit": "%",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Bubble with an interleaved schedule of 4 virtual stages per GPU, (p − 1)/(v·m + p − 1), per cent?",
+     "answer": 6.796116504854369,
+     "unit": "%",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Micro-batches of activations the first stage holds at peak under 1F1B?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "(p − 1)/(m + p − 1)."
+   ],
+   "solution": "<p>22.6%, cut to 6.8% by interleaving at the price of more point-to-point traffic. The first stage holds p = 8 micro-batches.</p>"
+  },
+  {
+   "id": "m4",
+   "level": 2,
+   "title": "Symptoms to fixes",
+   "statement": "<p>Match each production symptom to the first change you'd make.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "TTFT p99 spikes for everyone whenever a few 100K-token prompts arrive.",
+     "options": [
+      "Speculative decoding",
+      "Chunked prefill, or separate prefill and decode pools",
+      "More tensor parallelism",
+      "An 8-bit KV cache"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Multi-turn chat; prefix-cache hit rate is 15% with 64 replicas behind a random load balancer.",
+     "options": [
+      "Route each conversation to the replica holding its prefix",
+      "Bigger blocks in the KV cache",
+      "Shorter outputs",
+      "FP8 weights"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Memory is full at batch 80 and TPOT is half its target.",
+     "options": [
+      "A faster CPU",
+      "Speculative decoding",
+      "An 8-bit KV cache (or more GPUs per replica) to raise the batch",
+      "Chunked prefill"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Name the bound first."
+   ],
+   "solution": "<p>Long prefills stall decode steps: chunk them or disaggregate. Random routing scatters prefixes: route by prefix. Memory binds with latency to spare: shrink the cache to raise the batch.</p>"
+  }
+ ]
+}

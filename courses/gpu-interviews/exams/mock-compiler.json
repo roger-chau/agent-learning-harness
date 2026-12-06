@@ -1,0 +1,174 @@
+{
+ "minutes": 120,
+ "pass": 0.6,
+ "coding_weight": 6,
+ "coding": [
+  "gi-x-dep-legal"
+ ],
+ "problems": [
+  {
+   "id": "c1",
+   "level": 2,
+   "title": "Dominance",
+   "statement": "<p>CFG: 0→1, 1→2, 1→6, 2→3, 2→4, 3→5, 4→5, 5→1. Block 0 is the entry; 6 is the exit.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Immediate dominator of block 5?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The block in DF(3)?",
+     "answer": 5,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "φs that minimal SSA places for a variable assigned only in block 3?",
+     "answer": 2,
+     "unit": "φs",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "The loop header is 1; the diamond is 2 → {3, 4} → 5."
+   ],
+   "solution": "<p>idom(5) = 2. DF(3) = {5}; DF(5) = {1} through the back edge, so the variable gets φs at 5 and at 1.</p>"
+  },
+  {
+   "id": "c2",
+   "level": 2,
+   "title": "SCCP by hand",
+   "statement": "<pre><code>0: a = const 3; b = param; c = lt a 2; br c 1 2\n1: d = add b b; jmp 3\n2: e = mul a a; jmp 3\n3: f = phi d 1 e 2; g = add f a; ret g</code></pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "SCCP's value for g?",
+     "answer": 12,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Block 1 is:",
+     "options": [
+      "Unknown",
+      "Executable only if b is positive",
+      "Never executable",
+      "Executable"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Number of executable blocks?",
+     "answer": 3,
+     "unit": "blocks",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "c = (3 < 2) = 0."
+   ],
+   "solution": "<p>c folds to 0, so only 0→2 is executable; e = 9, the φ sees only e, f = 9 and g = 12. Blocks 0, 2 and 3 execute.</p>"
+  },
+  {
+   "id": "c3",
+   "level": 2,
+   "title": "Registers and occupancy",
+   "statement": "<p>A kernel uses 168 registers per thread with 128-thread blocks on an SM with 65,536 registers, allocated per warp in units of 256.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Registers allocated per warp?",
+     "answer": 5376,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Blocks per SM?",
+     "answer": 3,
+     "unit": "blocks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Registers per thread that __launch_bounds__(128, 4) allows at most?",
+     "answer": 128,
+     "unit": "",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "168 × 32 = 5,376, already a multiple of 256."
+   ],
+   "solution": "<p>5,376 per warp, 21,504 per block: 3 blocks. Four blocks need 512 threads' registers within 65,536: 128 each, so the cap would force 40 fewer registers per thread, and probably spills.</p>"
+  },
+  {
+   "id": "c4",
+   "level": 2,
+   "title": "Lowering",
+   "statement": "<p>Questions a Triton or MLIR team asks after the algorithm round.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "An MMA accumulator must be stored with a layout where each thread writes contiguous memory. The conversion usually goes through:",
+     "options": [
+      "Shared memory",
+      "The L2 cache",
+      "Nothing: registers can be re-indexed freely",
+      "Global memory"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Hopper's wgmma reads its B operand from:",
+     "options": [
+      "Global memory",
+      "Registers only",
+      "Tensor memory",
+      "Shared memory, through a matrix descriptor"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "A pass reassociates a floating-point sum to vectorise it. It is legal:",
+     "options": [
+      "Only for doubles",
+      "Always",
+      "Never",
+      "Only when the program allows reassociation (fast-math or reassoc flags)"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Think about who owns which data."
+   ],
+   "solution": "<p>Register layouts can't exchange data across threads without shuffles or shared memory, and general layout conversions use shared memory. wgmma takes B (and optionally A) from shared memory via descriptors. Reassociation changes rounding, so it needs permission.</p>"
+  }
+ ]
+}

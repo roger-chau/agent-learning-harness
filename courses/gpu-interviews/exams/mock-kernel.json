@@ -1,0 +1,174 @@
+{
+ "minutes": 120,
+ "pass": 0.6,
+ "coding_weight": 6,
+ "coding": [
+  "gi-x-occupancy"
+ ],
+ "problems": [
+  {
+   "id": "k1",
+   "level": 2,
+   "title": "Read the kernel: a tiled transpose",
+   "statement": "<pre><code>__shared__ float tile[32][32];          // block (32, 32), 4-byte floats\nint x = blockIdx.x * 32 + threadIdx.x, y = blockIdx.y * 32 + threadIdx.y;\ntile[threadIdx.y][threadIdx.x] = in[y * N + x];\n__syncthreads();\nx = blockIdx.y * 32 + threadIdx.x; y = blockIdx.x * 32 + threadIdx.y;\nout[y * N + x] = tile[threadIdx.x][threadIdx.y];</code></pre><p>N is a multiple of 32; a warp is 32 consecutive threadIdx.x with the same threadIdx.y; shared memory has 32 four-byte banks.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Distinct words in the most-loaded bank for one warp's read of tile[threadIdx.x][threadIdx.y] (the conflict degree)?",
+     "answer": 32,
+     "unit": "-way",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The conflict degree if tile is declared [32][33]?",
+     "answer": 1,
+     "unit": "-way",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "32-byte sectors written by one warp's store to out?",
+     "answer": 4,
+     "unit": "sectors",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Bank = word address mod 32; the row stride is 32 words."
+   ],
+   "solution": "<p>The read walks a column: addresses 32·lane + c, all in bank c, so 32-way. Padding each row to 33 words makes the stride 33, which is odd, so the 32 lanes hit 32 different banks. The store writes 32 consecutive floats: 128 bytes, 4 sectors.</p>"
+  },
+  {
+   "id": "k2",
+   "level": 2,
+   "title": "Estimate: LayerNorm",
+   "statement": "<p>LayerNorm forward over 16,384 rows of 4,096 BF16 values (read x, write y; ignore the weights) on a GPU with 3.35 TB/s, achieving 80% of it.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes moved by a single-pass kernel, MB?",
+     "answer": 268.435456,
+     "unit": "MB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time for the single-pass kernel, µs?",
+     "answer": 100.16248358208955,
+     "unit": "µs",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Time if an unfused version reads x three times (mean, variance, normalise) and writes y once, µs?",
+     "answer": 200.3249671641791,
+     "unit": "µs",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "2 bytes per value, read once and written once."
+   ],
+   "solution": "<p>268 MB, 100 µs; four passes of x-sized traffic take 200 µs. A row is 8 KB, so one block per row can hold it in registers or shared memory and read it once: the fusion is the optimisation.</p>"
+  },
+  {
+   "id": "k3",
+   "level": 2,
+   "title": "Debug: the last warp of a reduction",
+   "statement": "<pre><code>for (int s = blockDim.x / 2; s &gt; 32; s &gt;&gt;= 1) {\n  if (tid &lt; s) sdata[tid] += sdata[tid + s];\n  __syncthreads();\n}\nif (tid &lt; 32) {\n  sdata[tid] += sdata[tid + 32]; sdata[tid] += sdata[tid + 16]; sdata[tid] += sdata[tid + 8];\n  sdata[tid] += sdata[tid + 4];  sdata[tid] += sdata[tid + 2];  sdata[tid] += sdata[tid + 1];\n}</code></pre><p>sdata is a plain (not volatile) shared array filled before the loop, followed by one <code>__syncthreads()</code>; blockDim.x = 1,024.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Why can this give wrong sums on Volta and later GPUs?",
+     "options": [
+      "The last warp assumes its lanes run in lockstep and that each store is visible to the next read without synchronisation",
+      "Integer overflow",
+      "Bank conflicts",
+      "The loop bound is off by one"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The cleanest correct fix for the last 32 values:",
+     "options": [
+      "Load into a register and reduce with __shfl_down_sync(0xffffffff, v, d) for d = 16, 8, 4, 2, 1",
+      "Add __syncthreads() inside if (tid < 32)",
+      "Make tid volatile",
+      "Use atomicAdd for each step"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Barriers executed per block, counting the one before the loop?",
+     "answer": 5,
+     "unit": "",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Independent thread scheduling."
+   ],
+   "solution": "<p>Without volatile and <code>__syncwarp()</code> between steps, the compiler may keep sdata in registers and lanes may diverge, so reads see stale values. <code>__syncthreads()</code> inside <code>if (tid &lt; 32)</code> is a divergent barrier. Shuffles keep the data in registers and synchronise by mask. Barriers: one before the loop plus s = 512, 256, 128, 64: five.</p>"
+  },
+  {
+   "id": "k4",
+   "level": 2,
+   "title": "Profile: a starved kernel",
+   "statement": "<p>An elementwise kernel launches 132 blocks of 256 threads on a 132-SM GPU (64 warps per SM at most; the kernel's theoretical occupancy is 50%). Nsight Compute: DRAM throughput 18%, SM throughput 9%, achieved occupancy 12.5%, top stall long scoreboard.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "The main problem:",
+     "options": [
+      "Bank conflicts",
+      "Register spills",
+      "Too few warps in flight: the grid fills only 8 warps per SM",
+      "Uncoalesced loads"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Blocks needed to reach the theoretical occupancy on every SM at once?",
+     "answer": 528,
+     "unit": "blocks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "If n is fixed and small, the best restructuring:",
+     "options": [
+      "Use tensor cores",
+      "Fewer, bigger blocks",
+      "Add shared memory",
+      "More, smaller-work blocks (or more independent loads per thread) so bytes in flight rise"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Theoretical 50% = 32 warps = 4 blocks of 8 warps per SM."
+   ],
+   "solution": "<p>One block per SM is 8 warps: 12.5% occupancy, too little in flight to cover DRAM latency, hence both throughputs low and long-scoreboard stalls. 528 blocks reach 32 warps per SM. Beyond that, ILP (several independent loads per thread) raises bytes in flight further.</p>"
+  }
+ ]
+}
