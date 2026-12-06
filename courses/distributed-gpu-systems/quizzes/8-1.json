@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Doubling a job's GPU count, the mean time between failures:",
+   "options": [
+    "Doubles",
+    "Halves",
+    "Stays the same",
+    "Quarters"
+   ],
+   "answer": 1,
+   "explanation": "M = 1/(Nλ)."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Young's interval is:",
+   "options": [
+    "2C",
+    "C·M",
+    "M/2",
+    "√(2CM)"
+   ],
+   "answer": 3,
+   "explanation": "Balances checkpoint cost against lost work."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Asynchronous checkpointing helps because:",
+   "options": [
+    "The training stall shrinks to a copy into host memory, cutting C",
+    "It prevents failures",
+    "It skips the optimizer state",
+    "It writes less data"
+   ],
+   "answer": 0,
+   "explanation": "Then T* and lost work shrink too."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Silent data corruption can be caught cheaply by:",
+   "options": [
+    "Watching GPU temperature",
+    "Comparing weight checksums across data-parallel replicas",
+    "More checkpoints",
+    "Bigger batches"
+   ],
+   "answer": 1,
+   "explanation": "Replicas should be bit-identical."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "One GPU throttles to 90% speed. A synchronous job:",
+   "options": [
+    "Slows about 10%",
+    "Speeds up",
+    "Fails",
+    "Is unaffected"
+   ],
+   "answer": 0,
+   "explanation": "Find it from per-rank step times."
+  }
+ ]
+}

@@ -677,7 +677,6 @@
      "id": "8-1",
      "title": "Failures, checkpoints and stragglers",
      "summary": "Mean time between failures at scale, Young's interval, asynchronous and in-memory checkpoints, stragglers and silent corruption.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -717,8 +716,7 @@
      "type": "checkpoint",
      "id": "p8-checkpoint",
      "title": "Part 8 checkpoint",
-     "summary": "Reliability at scale.",
-     "status": "planned"
+     "summary": "Reliability at scale."
     }
    ]
   },
