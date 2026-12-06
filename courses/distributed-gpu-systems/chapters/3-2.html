@@ -1,0 +1,62 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> why long sequences need their own dimension of parallelism, from activation memory and quadratic attention compute.</li>
+<li><strong>Derive</strong> ring attention's overlap condition, the tokens per GPU at which passing K and V hides behind compute.</li>
+<li><strong>Balance</strong> causal attention across context-parallel ranks with a zigzag split, and calculate the imbalance it removes.</li>
+<li><strong>Compare</strong> ring attention with all-to-all over heads (Ulysses): communication, limits and when each fits.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 3.1 here; FlashAttention's online softmax (<em>GPUs from First Principles</em> Part 8).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Context lengths went from thousands to hundreds of thousands and millions of tokens. At a million tokens, even with FlashAttention, one layer's activations are hundreds of gigabytes and attention compute grows with the square of the length. Tensor parallelism doesn't help (it splits h, not s), and data parallelism needs a whole sequence per replica. Context parallelism splits the sequence itself, and it is what long-context training and prefill run on.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>What grows with s</h3>
+<p>Per layer, activations are about 34·s·b·h bytes (with FlashAttention, nothing quadratic is stored) and attention compute is 4·s²·h FLOPs in the forward pass, against 24·s·h² for the matrix multiplies: attention dominates once s exceeds 6h. Splitting s across c GPUs divides both, but every query must still see every earlier key.</p>
+<h3>Ring attention</h3>
+<p>Each of c GPUs keeps its s/c queries and passes its K and V blocks around a ring. In each of c steps it computes attention between its queries and the visiting block, merging results with the online softmax (running max and sum), while sending the block onward. Per step it sends 2 · (s/c) · h<sub>kv</sub> · 2 bytes of K and V (h<sub>kv</sub> is the KV width, smaller than h with grouped-query attention) and computes 4 · (s/c)² · h FLOPs. Communication hides when (s/c) ≥ F · h<sub>kv</sub> / (β · h): with 8 query heads per KV head, F = 400 TFLOP/s and β = 50 GB/s, about 1,000 tokens per GPU; on NVLink, about 110.</p>
+<h3>Causal balance</h3>
+<p>With a causal mask and contiguous chunks, rank i's queries attend to chunks 0 … i only: rank 0 does one half-block of work, the last rank c − ½ blocks, and everyone waits for the last. The <strong>zigzag</strong> split cuts the sequence into 2c chunks and gives rank i chunks i and 2c − 1 − i: every rank then does the same work, (i + ½) + (2c − 1 − i + ½) = 2c of the smaller blocks.</p>
+<h3>All-to-all over heads</h3>
+<p>Ulysses (DeepSpeed) keeps the sequence split everywhere except attention. Before attention, an all-to-all switches from "s/c tokens, all heads" to "all tokens, H/c heads"; attention runs locally; another all-to-all switches back. Each all-to-all moves (c − 1)/c of the local Q, K, V or output. It is simple (any attention kernel works) and its traffic per GPU doesn't grow with c, but c can't exceed the number of heads, and with grouped-query attention the KV heads limit it further unless replicated. Ring attention has no head limit and overlaps naturally, at the cost of a custom kernel loop.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: one million tokens</h3>
+<p>h = 4,096 (an 8B-class model), s = 1,048,576, b = 1: activations 34 × s × h ≈ 146 GB per layer, and attention 4s²h ≈ 1.8 × 10¹⁶ FLOPs per layer forward, against 24sh² ≈ 4.2 × 10¹⁴ for the matrix multiplies: attention is 97% of the work. With c = 32: 4.6 GB per layer per GPU, still too much for 32 layers without recomputation, which is why long-context training combines context parallelism with activation checkpointing.</p>
+<h3>Worked example 2: does the ring hide?</h3>
+<p>c = 16 across two nodes, s = 131,072 (8,192 tokens per GPU), h = 4,096, h<sub>kv</sub> = 1,024. Per step: 2 × 8,192 × 1,024 × 2 bytes = 33.6 MB of K and V, 0.67 ms at 50 GB/s; compute 4 × 8,192² × 4,096 = 1.1 × 10¹² FLOPs, 2.75 ms at 400 TFLOP/s. It hides with room to spare: with h<sub>kv</sub>/h = ¼ the threshold here is 2,000 tokens per GPU.</p>
+<h3>Worked example 3: the causal imbalance</h3>
+<p>c = 4, contiguous: work 0.5, 1.5, 2.5 and 3.5 blocks; the step lasts 3.5 while the average is 2: 43% of GPU time idles. Zigzag on 8 chunks: rank i gets chunks i and 7 − i, (i + ½) + (7 − i + ½) = 8 of the smaller blocks for every rank: balanced.</p>
+<h3>Worked example 4: Ulysses' limit</h3>
+<p>A model with 32 query heads and 8 KV heads: c = 8 gives each GPU 4 query heads and 1 KV head; c = 16 would need the KV heads replicated (each GPU holding half of a KV head is impossible), doubling their memory and the K and V traffic. Combining both, Ulysses inside a node and a ring across nodes, is common.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Contiguous splits under causal masks:</strong> up to half the GPUs' time wasted.</li>
+<li><strong>Too few tokens per GPU</strong> for the ring to hide its traffic.</li>
+<li><strong>Ulysses beyond the head count,</strong> or beyond the KV-head count with GQA.</li>
+<li><strong>Forgetting the rest of the layer:</strong> context parallelism splits activations everywhere, so norms and MLPs run on s/c tokens too.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; you can derive the ring's overlap threshold and the zigzag balance from first principles.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Attention dominates once s &gt; 6h. Ring attention: pass K and V blocks around c GPUs with online-softmax merging; hides when s/c ≥ F·h<sub>kv</sub>/(β·h). Causal: zigzag 2c chunks, rank i takes i and 2c − 1 − i. Ulysses: all-to-all to heads and back; c ≤ heads (and KV heads with GQA). Long-context training pairs context parallelism with recomputation.</p>
+<p><strong>Checklist.</strong> Tokens per GPU against the threshold · causal split balanced · head limits checked · recomputation planned.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> H. Liu, M. Zaharia, P. Abbeel, "Ring Attention with Blockwise Transformers for Near-Infinite Context", ICLR 2024.</li>
+<li><strong>Required:</strong> S. A. Jacobs et al., "DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models", 2023.</li>
+</ul>
+</section>

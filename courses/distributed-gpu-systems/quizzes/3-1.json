@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why does Megatron's MLP split the first matrix by columns and the second by rows?",
+   "options": [
+    "GeLU is elementwise, so no collective is needed between them; one all-reduce ends the block",
+    "Rows are faster",
+    "To avoid GeLU",
+    "To balance memory"
+   ],
+   "answer": 0,
+   "explanation": "Row-then-column would need a collective in the middle."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "The f operator is:",
+   "options": [
+    "An all-gather",
+    "An all-reduce forward",
+    "The identity forward and an all-reduce backward",
+    "A reduce-scatter forward"
+   ],
+   "answer": 2,
+   "explanation": "g is the conjugate."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "All-reduces per transformer layer per training step (forward and backward) with tensor parallelism?",
+   "answer": 4,
+   "tolerance": "0%",
+   "explanation": "Two each way."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Sequence parallelism replaces each all-reduce with:",
+   "options": [
+    "A reduce-scatter and an all-gather: same bytes, activations split by sequence",
+    "An all-to-all",
+    "A broadcast",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explanation": "Memory falls to sbh·34/t."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "With 8 KV heads, tensor parallelism beyond 8 requires:",
+   "options": [
+    "Nothing special",
+    "Pipeline parallelism",
+    "Replicating KV heads",
+    "FP8"
+   ],
+   "answer": 2,
+   "explanation": "A GPU can't hold part of a head."
+  }
+ ]
+}

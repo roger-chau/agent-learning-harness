@@ -1,0 +1,110 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Does the ring hide?",
+   "statement": "<p>Ring attention with h = 8,192 and h<sub>kv</sub> = 1,024, F = 400 TFLOP/s, across nodes at β = 50 GB/s.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Tokens per GPU at which K and V passing just hides, F·h_kv/(β·h)?",
+     "answer": 1000.0,
+     "unit": "tokens",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "K and V bytes per step at 4,096 tokens per GPU, MB?",
+     "answer": 16.777216,
+     "unit": "MB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Compute per step at 4,096 tokens per GPU, ms?",
+     "answer": 1.37438953472,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Per step: 4(s/c)h_kv bytes and 4(s/c)²h FLOPs."
+   ],
+   "solution": "<p>1,000 tokens; at 4,096 tokens per GPU each step sends 16.8 MB (0.34 ms) against 1.4 ms of compute.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Causal balance",
+   "statement": "<p>Causal attention split contiguously over c = 8 ranks: rank i's work is i + ½ blocks.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Work of the busiest rank, blocks?",
+     "answer": 7.5,
+     "unit": "blocks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Average work per rank, blocks?",
+     "answer": 4,
+     "unit": "blocks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Share of GPU time idle, per cent?",
+     "answer": 46.666666666666664,
+     "unit": "%",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Σ(i + ½) for i = 0…7 is 32."
+   ],
+   "solution": "<p>7.5 against an average of 4: 47% idle. A zigzag split on 16 chunks gives every rank the same work.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Ulysses' limits",
+   "statement": "<p>A model with 48 query heads and 8 KV heads.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Largest context-parallel degree with whole query heads per GPU that divides 48 evenly and doesn't replicate KV heads?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "At c = 16 you'd have to:",
+     "options": [
+      "Replicate KV heads (each GPU can't hold half of one)",
+      "Nothing",
+      "Drop heads",
+      "Use FP8"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "c must divide both head counts."
+   ],
+   "solution": "<p>c = 8 gives 6 query heads and 1 KV head per GPU; beyond that, KV heads must be replicated.</p>"
+  }
+ ]
+}

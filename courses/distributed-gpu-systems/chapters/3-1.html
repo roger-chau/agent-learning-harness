@@ -1,0 +1,66 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Split</strong> a transformer layer across t GPUs the Megatron way: column-parallel then row-parallel matrices, heads across GPUs, and the f and g operators that place the collectives.</li>
+<li><strong>Calculate</strong> per-layer communication and the compute-to-communication ratio 3hβ/((t − 1)F), and from it where tensor parallelism stops scaling.</li>
+<li><strong>Apply</strong> sequence parallelism to remove replicated activations, and calculate what it saves.</li>
+<li><strong>Explain</strong> vocabulary-parallel embeddings and the cross-entropy that goes with them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1–2 here; matrix shapes of a transformer layer.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>When one layer's weights, or its activations at a long sequence, don't fit a GPU, or when per-GPU batches get too small for data parallelism to stay efficient, the layer itself has to be split. Tensor parallelism is how every large dense model is trained and how most large models are served across a node's GPUs. It's also the most communication-hungry dimension, so where it runs decides whether a node's NVLink is an asset or a bottleneck.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The MLP</h3>
+<p>Y = GeLU(XA)B. Split A by columns, A = [A₁ … A<sub>t</sub>]: GPU i computes GeLU(XA<sub>i</sub>) independently, since GeLU is elementwise. Split B by rows to match: GPU i computes GeLU(XA<sub>i</sub>)B<sub>i</sub>, a partial sum of Y, and one all-reduce finishes it. No communication between the two matrices: that is why the column split comes first.</p>
+<h3>Attention</h3>
+<p>Heads are independent, so the Q, K and V projections are split by columns (each GPU gets H/t heads, and with grouped-query attention, KVH/t key-value heads, which caps t at the number of KV heads unless they are replicated), attention runs locally, and the output projection is split by rows, ending in one all-reduce.</p>
+<h3>The f and g operators</h3>
+<p>Megatron writes the communication as two conjugate operators: <strong>f</strong> is the identity going forward and an all-reduce going backward (it sits where the replicated input enters the split region); <strong>g</strong> is an all-reduce going forward and the identity going backward (where the partial outputs leave). A layer has two split regions (attention and MLP), so two all-reduces of the b·s·h activation in the forward pass and two in the backward.</p>
+<h3>The ratio that decides scaling</h3>
+<p>Per layer, the forward pass computes 24bsh² FLOPs (2 FLOPs per weight, 12h² weights), split t ways, and communicates two all-reduces of 2bsh bytes, each costing 2(t − 1)/t · 2bsh/β. Compute over communication is 3hβ/((t − 1)F) for an achieved rate F. With h = 8,192, F = 400 TFLOP/s and t = 8: on NVLink (β = 450 GB/s) the ratio is 4, so communication costs about 20% if it doesn't overlap; across nodes (β = 50 GB/s) it's 0.4, and communication dominates. Bigger models (larger h) tolerate more tensor parallelism.</p>
+<h3>Sequence parallelism</h3>
+<p>Between the split regions, LayerNorm and dropout run on the full activation on every GPU: replicated work and memory. Sequence parallelism splits those regions along the sequence instead, and replaces each all-reduce with a reduce-scatter into the sequence split plus an all-gather back out: the same bytes, but activation memory falls from sbh(10 + 24/t) to sbh·34/t per layer (with attention scores not stored, as with FlashAttention).</p>
+<h3>Embeddings</h3>
+<p>The vocabulary is split across the t GPUs; each computes logits for its slice, and the softmax cross-entropy is computed in parallel with two small all-reduces (the max and the sum of exponentials) rather than gathering the full b·s·V logits.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: shapes for a 70B layer</h3>
+<p>h = 8,192, 64 heads, 8 KV heads, a gated MLP with 28,672 intermediate size, t = 8. Each GPU holds 8 query heads and 1 KV head: Q is 8,192 × 1,024, K and V 8,192 × 128 each, the output projection 1,024 × 8,192. The gate and up projections are 8,192 × 3,584 each (column-parallel), the down projection 3,584 × 8,192 (row-parallel). Two all-reduces per layer in the forward pass.</p>
+<h3>Worked example 2: the cost on NVLink</h3>
+<p>One 8,192-token micro-batch: the activation is 8,192 × 8,192 × 2 bytes = 134 MB. Each all-reduce moves 2 × 7/8 × 134 MB = 235 MB per GPU, 0.52 ms at 450 GB/s, 1.04 ms per layer forward. Compute: 24 × 8,192 × 8,192² / 8 = 1.65 × 10¹³ FLOPs per GPU, 4.1 ms at 400 TFLOP/s. Ratio 4, as the formula says.</p>
+<h3>Worked example 3: crossing nodes</h3>
+<p>t = 16 over two nodes at 50 GB/s: each all-reduce costs 2 × 15/16 × 134 MB / 50 GB/s = 5.0 ms, two per layer, against 2.1 ms of compute. Communication is five times the compute. Use pipeline or data parallelism across nodes instead.</p>
+<h3>Worked example 4: what sequence parallelism saves</h3>
+<p>s = 8,192, b = 1, h = 8,192, t = 8, attention scores not stored: tensor parallelism alone keeps sbh(10 + 24/8) = 13 sbh = 0.87 GB per layer; with sequence parallelism, sbh · 34/8 = 4.25 sbh = 0.29 GB. Across 10 layers held per pipeline stage, that is 5.8 GB per GPU saved at no extra communication.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Tensor parallelism across nodes:</strong> the ratio collapses by the NVLink-to-network factor.</li>
+<li><strong>More tensor-parallel ranks than KV heads:</strong> KV heads must then be replicated, wasting memory and compute.</li>
+<li><strong>Forgetting the backward pass:</strong> two more all-reduces per layer.</li>
+<li><strong>Splitting row-then-column:</strong> it needs a collective between the matrices.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below. Lab DL3 builds a column-then-row MLP with torch.distributed and checks your communication prediction on real hardware.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; you can derive 3hβ/((t − 1)F) from the FLOP and byte counts without notes.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> MLP: column split, then row split, one all-reduce. Attention: heads split, output projection by rows, one all-reduce. f: identity forward, all-reduce backward; g: the reverse. Per layer: 2 all-reduces of 2bsh bytes each way. Compute/communication = 3hβ/((t − 1)F): about 4 on NVLink at h = 8,192, t = 8; below 1 across nodes. Sequence parallelism: reduce-scatter plus all-gather instead of all-reduce, activations sbh·34/t.</p>
+<p><strong>Checklist.</strong> t ≤ GPUs per node · t ≤ KV heads · ratio computed · sequence parallelism on · backward collectives counted.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Shoeybi et al., "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism", 2019.</li>
+<li><strong>Required:</strong> V. Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models", MLSys 2023.</li>
+</ul>
+</section>

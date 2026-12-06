@@ -315,7 +315,6 @@
      "id": "3-1",
      "title": "Tensor and sequence parallelism",
      "summary": "Megatron's column-then-row split, the f and g operators, per-layer collectives, sequence parallelism, and where tensor parallelism stops scaling.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -356,7 +355,6 @@
      "id": "3-2",
      "title": "Context parallelism",
      "summary": "Ring attention and its overlap condition, all-to-all over heads (Ulysses), and load balance under causal masks.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -396,8 +394,7 @@
      "type": "checkpoint",
      "id": "p3-checkpoint",
      "title": "Part 3 checkpoint",
-     "summary": "Splitting layers.",
-     "status": "planned"
+     "summary": "Splitting layers."
     }
    ]
   },
