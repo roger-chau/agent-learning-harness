@@ -523,7 +523,6 @@
      "id": "6-1",
      "title": "Layouts",
      "summary": "Placing each dimension on the right links, the full memory and time model, and searching layouts for the fastest that fits.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -567,7 +566,6 @@
      "id": "6-2",
      "title": "Overlap and contention",
      "summary": "Streams, NCCL channels and SMs, overlapping collectives with compute, collective matmul, and reading a distributed timeline.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -607,8 +605,7 @@
      "type": "checkpoint",
      "id": "p6-checkpoint",
      "title": "Part 6 checkpoint",
-     "summary": "Planning a training run.",
-     "status": "planned"
+     "summary": "Planning a training run."
     }
    ]
   },

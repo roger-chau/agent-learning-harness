@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Pipeline parallelism sits across nodes because:",
+   "options": [
+    "It sends one activation per micro-batch per boundary, point to point",
+    "It shards optimizer state",
+    "It has no bubble",
+    "It needs NVLink"
+   ],
+   "answer": 0,
+   "explanation": "Cheap traffic."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A layout search returns nothing for 70B on 8 GPUs. The fix is:",
+   "options": [
+    "More GPUs (or offloading): the state alone exceeds 8 × 80 GB",
+    "More micro-batches",
+    "Tensor parallelism 16",
+    "A different schedule"
+   ],
+   "answer": 0,
+   "explanation": "16 bytes per parameter."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Overlapped time for 60 ms of compute and 40 ms of collectives using 22 of 132 SMs, ms?",
+   "answer": 72,
+   "tolerance": "1%",
+   "explanation": "60 × 132/110."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Exposed communication is:",
+   "options": [
+    "Host time",
+    "Bubble time",
+    "Time when collectives run and no compute does",
+    "All communication"
+   ],
+   "answer": 2,
+   "explanation": "Read it from the timeline."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Strong scaling a fixed global batch to more GPUs tends to lower MFU because:",
+   "options": [
+    "GPUs get slower",
+    "The bubble vanishes",
+    "Memory grows",
+    "Fixed costs per micro-batch and per collective grow as a share of shrinking per-GPU work"
+   ],
+   "answer": 3,
+   "explanation": "Worked example 2 of 6.1."
+  }
+ ]
+}

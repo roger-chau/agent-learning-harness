@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "NCCL collectives slow overlapped compute because:",
+   "options": [
+    "They run as kernels whose thread blocks occupy SMs and use memory bandwidth",
+    "They lock the GPU",
+    "They don't",
+    "They lower clocks"
+   ],
+   "answer": 0,
+   "explanation": "Channels are CTAs."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Slowdown factor S/(S − c) for c = 33 of S = 132 SMs (2 decimals)?",
+   "answer": 1.33,
+   "tolerance": "1%",
+   "explanation": "4/3."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Collective matmul hides an all-gather feeding a GEMM by:",
+   "options": [
+    "Chunking both so each chunk's transfer overlaps the previous chunk's multiply",
+    "Skipping the gather",
+    "Running the GEMM in FP8",
+    "Using more SMs"
+   ],
+   "answer": 0,
+   "explanation": "max + min/k."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "NCCL kernels running after the last backward kernel with no compute beside them are:",
+   "options": [
+    "Compute",
+    "A bubble",
+    "Exposed communication: usually the data-parallel tail",
+    "Free"
+   ],
+   "answer": 2,
+   "explanation": "Worked example 3."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "One rank starts its reduce-scatter 16 ms after the others. Everyone's collective:",
+   "options": [
+    "Speeds up",
+    "Finishes about 16 ms late",
+    "Fails",
+    "Is unaffected"
+   ],
+   "answer": 1,
+   "explanation": "Collectives wait for the slowest rank."
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which dimension belongs innermost, inside the NVLink domain?",
+   "options": [
+    "Pipeline parallelism",
+    "Data parallelism",
+    "Tensor parallelism",
+    "None"
+   ],
+   "answer": 2,
+   "explanation": "It communicates every layer."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why test memory before time in a layout search?",
+   "options": [
+    "Memory is harder to compute",
+    "It's cheap and eliminates most candidates",
+    "Time doesn't matter",
+    "Frameworks require it"
+   ],
+   "answer": 1,
+   "explanation": "The fastest layouts often don't fit."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "With gradient accumulation over m micro-batches, ZeRO-3's weight traffic per step:",
+   "options": [
+    "Disappears",
+    "Shrinks with m",
+    "Stays at 3Ψ",
+    "Grows with m, since weights are re-gathered for each micro-batch"
+   ],
+   "answer": 3,
+   "explanation": "2m + 1 collectives."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "In worked example 1, tp 4 without pipelining was fastest but lost because:",
+   "options": [
+    "ZeRO-3 was slower",
+    "It needed 94.5 GB per GPU",
+    "Its bubble was large",
+    "It crossed nodes"
+   ],
+   "answer": 1,
+   "explanation": "Memory first."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Before committing a cluster to a layout, first validate:",
+   "options": [
+    "The learning rate",
+    "Only the loss curve",
+    "Nothing",
+    "Memory on one stage, α–β on the fabric, then exposed communication on a short run"
+   ],
+   "answer": 3,
+   "explanation": "Fix the model's constants."
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Place</strong> each parallelism dimension on the links it can afford: tensor inside the NVLink domain, pipeline across nodes, data parallelism outermost, context and expert parallelism by their traffic.</li>
+<li><strong>Combine</strong> every memory and time term from Parts 2–4 into one model of a training step.</li>
+<li><strong>Search</strong> all layouts of a model on a cluster for the fastest that fits (judged).</li>
+<li><strong>Validate</strong> a chosen layout cheaply before committing a cluster to it.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1–4 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A large run's layout decides its cost for weeks: a configuration at 35% MFU instead of 45% on a thousand GPUs wastes the equivalent of hundreds of GPUs for the whole run. Teams spend days on this decision, and interviews for training-infrastructure roles reduce it to a whiteboard: "70B, 512 H100s, 4M-token batches. Which layout and why?" The answer is a search over a model like this chapter's, constrained by memory first and then by the links.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Placement rules</h3>
+<table>
+<tr><th>Dimension</th><th>Traffic</th><th>Where it goes</th></tr>
+<tr><td>Tensor (and sequence)</td><td>4 activation all-reduces per layer per micro-batch</td><td>Inside the NVLink domain; t ≤ GPUs per node and ≤ KV heads</td></tr>
+<tr><td>Context</td><td>K and V passed per layer, hidden above a token threshold</td><td>Inside or across nodes, depending on tokens per GPU</td></tr>
+<tr><td>Expert</td><td>Two all-to-alls per MoE layer</td><td>Inside the node where possible; node-limited routing across</td></tr>
+<tr><td>Pipeline</td><td>One activation per micro-batch per boundary</td><td>Across nodes</td></tr>
+<tr><td>Data (and ZeRO)</td><td>Gradients once per step (ZeRO-3: weights per micro-batch too)</td><td>Outermost, over the rails</td></tr>
+</table>
+<p>Frameworks fix a rank order so the fastest-varying dimension lands inside a node; Megatron-Core's default puts tensor parallelism innermost and pipeline outermost.</p>
+<h3>The full model</h3>
+<p>Memory per GPU: training state (by ZeRO stage, over P/(tp·pp) local parameters), gathered layers under ZeRO-3, and activations per layer (34sh/tp with selective recomputation, 2sh with full) times layers per stage times micro-batches in flight. Time per step: compute (6 or 8 FLOPs per parameter per token) stretched by the pipeline bubble, plus tensor-parallel all-reduces, pipeline transfers on the critical path, and whatever data-parallel traffic the compute can't hide. ZeRO-3 re-gathers weights for every micro-batch, so its traffic grows with the micro-batch count.</p>
+<h3>Search</h3>
+<p>The space is small: divisors of the node size for tp, divisors of the layer count for pp, the rest is dp, times a few ZeRO and recomputation choices. Enumerate it, test memory first (cheap, and it eliminates most candidates), compute the step time for the rest, and keep the fastest. Real planners add context and expert parallelism, virtual pipeline stages and micro-batch sizes, which multiplies the space but not the method.</p>
+<h3>Validation</h3>
+<p>Before launching, check the model where it is weakest: run one pipeline stage on one node to measure memory and per-layer time, run nccl-tests on the real fabric for α and β, and profile a few steps of the full job for exposed communication. Correct the model's constants, re-run the search, then commit.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: 70B on 512 H100s</h3>
+<p>s = 4,096, a 4M-token batch, 80 GB per GPU, 45% of 989 TFLOP/s, NVLink 450 GB/s, network 50 GB/s. Compute alone is 7.73 s per step. Candidates, all with selective recomputation:</p>
+<table>
+<tr><th>tp · pp, ZeRO</th><th>Memory (GB)</th><th>Step (s)</th><th>Where the extra time goes</th></tr>
+<tr><td>4 · 1, ZeRO-1</td><td>94.5 (doesn't fit)</td><td>8.35</td><td>tensor-parallel all-reduces 0.62</td></tr>
+<tr><td>4 · 2, ZeRO-1</td><td>59.5</td><td>8.84</td><td>bubble 0.48, all-reduces 0.62</td></tr>
+<tr><td>8 · 1, ZeRO-1</td><td>48.0</td><td>9.28</td><td>all-reduces 1.55</td></tr>
+<tr><td>2 · 4, ZeRO-1</td><td>82.3 (doesn't fit)</td><td>9.39</td><td>bubble 1.45</td></tr>
+<tr><td>2 · 1, ZeRO-3</td><td>49.6</td><td>12.77</td><td>exposed data-parallel traffic 4.84</td></tr>
+</table>
+<p>The winner, tp 4 with two pipeline stages, reaches 39% MFU. ZeRO-3 fits easily but loses: with four micro-batches per step it re-gathers the weights eight times.</p>
+<h3>Worked example 2: more GPUs, same batch</h3>
+<p>At 1,024 GPUs the search picks tp 8, no pipeline, dp 128 (4.64 s, 37.5% MFU); at 4,096, tp 8 and dp 512 with two micro-batches (1.23 s, 35.5%). With the global batch fixed, each GPU's share shrinks and fixed costs (all-reduces per micro-batch, latency per collective) take a growing share: strong scaling's usual tax.</p>
+<h3>Worked example 3: a published layout</h3>
+<p>Meta trained Llama 3 405B on 16,384 H100s with tensor parallelism 8, pipeline parallelism 16 and data parallelism 128 at 8K sequence length, reporting 38–43% MFU. Our simplified model can't express that layout (126 layers don't split into 16 equal stages; Meta rebalanced the first and last stages) or its interleaved schedule, and it prefers more data parallelism. Models guide the search; measurements decide it.</p>
+<h3>Worked example 4: when nothing fits</h3>
+<p>70B on one node of 8 GPUs: even tp 8 with ZeRO-3 over dp = 1 holds 16 bytes per parameter over 8 GPUs, 140 GB each. The search returns nothing: the job needs more GPUs (or offloading, or a smaller optimizer state), not a cleverer layout.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Choosing by speed before memory:</strong> the fastest layouts often don't fit.</li>
+<li><strong>Tensor parallelism across nodes</strong> to avoid pipeline parallelism: almost always worse.</li>
+<li><strong>Forgetting ZeRO-3's per-micro-batch gathers</strong> when accumulating gradients.</li>
+<li><strong>Trusting overlap fractions you didn't measure.</strong></li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: search layouts</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-layout-search</em>. Then reproduce worked example 1's table by evaluating each layout, and find the batch size at which 70B on 4,096 GPUs falls below 30% MFU.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your table matches; you can say in one sentence why each losing layout loses.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Tensor inside the node (≤ g, ≤ KV heads); pipeline across nodes; data parallelism outermost on the rails; context and experts by their traffic. Memory first: state by ZeRO stage, gathered layers, activations × layers per stage × micro-batches in flight. Then time: compute ÷ (1 − bubble) + tensor all-reduces + pipeline transfers + unhidden data-parallel traffic. ZeRO-3 traffic grows with micro-batches. Search exhaustively, then validate memory, α–β and exposed communication on the real cluster.</p>
+<p><strong>Checklist.</strong> Memory checked first · each dimension on its link · bubble and micro-batches · exposed communication measured · model constants corrected.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> D. Narayanan et al., "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM", SC 2021, section 3 (how dimensions interact).</li>
+<li><strong>Required:</strong> Llama Team, AI @ Meta, "The Llama 3 Herd of Models", 2024, section 3.3.2 (parallelism).</li>
+<li><strong>Optional:</strong> J. Austin et al., <em>How to Scale Your Model</em>, the chapters on training and on choosing a parallelism strategy.</li>
+</ul>
+</section>

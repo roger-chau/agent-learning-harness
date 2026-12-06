@@ -1,0 +1,118 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Contention",
+   "statement": "<p>Collectives occupying 24 of 132 SMs overlap 80 ms of compute-bound work and 50 ms of communication.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Overlapped time with contention, ms?",
+     "answer": 97.77777777777777,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Serial time, ms?",
+     "answer": 130,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Saving from overlap with contention, ms?",
+     "answer": 32.22222222222223,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "max(T_m, T_c · S/(S − c))."
+   ],
+   "solution": "<p>97.8 ms against 130 ms serial: overlap saves 32 ms, not the 50 ms an ideal model promises.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Collective matmul",
+   "statement": "<p>An all-gather of 2 ms feeds a 3 ms GEMM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Serial, ms?",
+     "answer": 5,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Decomposed into 4 chunks, ms?",
+     "answer": 3.5,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Into 8 chunks, ms?",
+     "answer": 3.25,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "max + min/k."
+   ],
+   "solution": "<p>5, 3.5 and 3.25 ms, if the smaller GEMMs keep their efficiency.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Accounting for a step",
+   "statement": "<p>A step takes 420 ms. On rank 0's timeline: 290 ms of compute kernels, 60 ms of NCCL after the last backward kernel with nothing else running, 40 ms of forward compute waiting on all-gathers, and the rest idle on both streams.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Exposed communication, ms?",
+     "answer": 100,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time with neither compute nor communication, ms?",
+     "answer": 30,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "The 30 ms most likely come from:",
+     "options": [
+      "NVLink",
+      "The host: data loading, a synchronising call or logging",
+      "Bank conflicts",
+      "The bubble"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Exposed = communication with no compute."
+   ],
+   "solution": "<p>60 + 40 = 100 ms exposed; 420 − 290 − 100 = 30 ms idle on both streams: a host-side stall.</p>"
+  }
+ ]
+}
