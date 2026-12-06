@@ -466,7 +466,6 @@
      "id": "5-1",
      "title": "Experts, routing and all-to-all",
      "summary": "Top-k routing, capacity factors and dropping, balancing losses, dispatch and combine traffic, and expert placement.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -509,8 +508,7 @@
      "type": "checkpoint",
      "id": "p5-checkpoint",
      "title": "Part 5 checkpoint",
-     "summary": "Mixture of experts.",
-     "status": "planned"
+     "summary": "Mixture of experts."
     }
    ]
   },

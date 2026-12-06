@@ -1,0 +1,63 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> a mixture-of-experts layer: router, top-k selection, combination, and why parameters and compute per token decouple.</li>
+<li><strong>Calculate</strong> expert capacity, dropped tokens, and the dispatch and combine all-to-all under expert parallelism.</li>
+<li><strong>Simulate</strong> a layer's capacity, traffic and busiest GPU from real routing decisions (judged).</li>
+<li><strong>Evaluate</strong> balancing methods, dropless kernels, node-limited routing and low-precision dispatch by what each changes.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 1 (all-to-all) and Part 3 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Many of the largest recent models are sparse: Mixtral 8x7B has about 47B parameters but uses about 13B per token; DeepSeek-V3 has 671B parameters and activates 37B per token. Sparsity buys parameters without proportional compute, but it moves the bottleneck to communication and balance: every MoE layer becomes two all-to-alls whose cost depends on where the router sends tokens. Designing and debugging these systems is a large share of ML infrastructure work.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The layer</h3>
+<p>The dense MLP is replaced by E experts (each an MLP). A router scores each token against all experts; the top k (often 1, 2 or 8) are chosen, and the output is the weighted sum of those experts' outputs. Parameters grow with E; compute per token with k. Some designs add always-on shared experts and use many small, fine-grained experts (DeepSeekMoE).</p>
+<h3>Capacity and dropping</h3>
+<p>For fixed-shape batched matmuls, each expert gets a buffer of capacity C = c · T·k/E for T tokens and capacity factor c. Assignments beyond it are dropped: the token skips that expert and keeps its residual. GShard's rule processes every token's first choice before any second choice. A larger c drops less but computes padding; <strong>dropless</strong> MoEs (MegaBlocks) use block-sparse kernels with variable-sized groups to avoid both.</p>
+<h3>Balance</h3>
+<p>Routers drift toward favourite experts. An auxiliary loss (Switch Transformer's E · Σ f<sub>i</sub>P<sub>i</sub>, the fraction of tokens routed to expert i times its mean router probability) pushes towards uniform load; DeepSeek-V3 instead adds a per-expert bias to routing scores, adjusted against each expert's recent load, without a loss term. Imbalance costs twice: drops (quality) and a straggler GPU (time).</p>
+<h3>Expert parallelism</h3>
+<p>Experts are spread over G GPUs. A <strong>dispatch</strong> all-to-all sends each token to the GPUs holding its k experts; a <strong>combine</strong> all-to-all returns the outputs. Per GPU and direction, about T<sub>local</sub> · k · h · bytes, less what stays local. The layer's time is dispatch + the busiest GPU's expert compute + combine, unless overlapped with other work. Levers: FP8 dispatch (half the bytes), <strong>node-limited routing</strong> (each token's experts restricted to a few nodes, bounding network traffic), replicating hot experts, and overlapping one micro-batch's all-to-all with another's compute.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: capacity</h3>
+<p>T = 4,096 tokens, E = 64, k = 2, c = 1.25: C = 1.25 × 8,192 / 64 = 160 per expert. An expert receiving 2% of assignments instead of the uniform 1.56% wants 164 slots: 4 drops. One receiving 3% wants 246: 86 drops, more than a third of its tokens.</p>
+<h3>Worked example 2: dispatch volume</h3>
+<p>4,096 tokens per GPU, k = 8, h = 7,168: 4,096 × 8 × 7,168 = 235M values each way. In BF16, 470 MB; in FP8, 235 MB, 4.7 ms at 50 GB/s if all of it crosses the network. Per MoE layer, each direction. That's why node-limited routing and overlap aren't optional at this scale.</p>
+<h3>Worked example 3: the straggler</h3>
+<p>8 GPUs with 4 experts each; uniform routing puts 1/8 of assignments on each GPU. If one GPU's experts receive 1.5× the average, that GPU's compute takes 1.5× as long and the layer waits for it: a 33% loss of the layer's compute throughput, before counting drops.</p>
+<h3>Worked example 4: a small dispatch, by hand</h3>
+<p>Four tokens, two GPUs, four experts (two per GPU), k = 2, capacity 2 per expert. First choices: tokens 0, 1, 2 all want expert 0; token 2 is dropped there. Second choices fill experts 1, 2 and 3 except token 3's second choice, expert 0, which is now full. Two drops; GPU 0 processes 4 assignments and GPU 1 two; the busiest GPU sets the compute time. This is the judged problem's second sample.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Measuring average load instead of the maximum:</strong> the busiest GPU and the fullest expert decide time and drops.</li>
+<li><strong>Raising the capacity factor to hide imbalance:</strong> it pads everyone to the worst case.</li>
+<li><strong>Ignoring local assignments:</strong> they don't cross the network, which is what placement exploits.</li>
+<li><strong>Serving with training-time balance:</strong> inference traffic routes differently; replicate hot experts.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: simulate dispatch</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-moe-dispatch</em>. Then, with routes drawn from a skewed distribution, plot drops and the busiest GPU's load against the capacity factor from 1.0 to 2.0.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your plot shows the trade-off, and you name the capacity factor you'd pick and why.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Parameters ∝ E, compute per token ∝ k. Capacity C = c·T·k/E; overflow drops (first choices first). Dispatch and combine all-to-alls: about T·k·h·bytes per GPU each way, less local traffic. Layer time = dispatch + busiest GPU's compute + combine. Balance with auxiliary losses or bias adjustment; cut traffic with FP8, node-limited routing and overlap; avoid drops with block-sparse kernels.</p>
+<p><strong>Checklist.</strong> Capacity and drop rate · maximum load per GPU · bytes per GPU per direction · placement and node limits · overlap plan.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Fedus, B. Zoph, N. Shazeer, "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity", JMLR 2022.</li>
+<li><strong>Required:</strong> DeepSeek-AI, "DeepSeek-V3 Technical Report", 2024 (auxiliary-loss-free balancing, node-limited routing, communication).</li>
+<li><strong>Optional:</strong> D. Lepikhin et al., "GShard", ICLR 2021; T. Gale et al., "MegaBlocks: Efficient Sparse Training with Mixture-of-Experts", MLSys 2023.</li>
+</ul>
+</section>
