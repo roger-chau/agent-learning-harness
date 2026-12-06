@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Bubble for p = 4, m = 12, per cent (1 decimal)?",
+   "answer": 20.0,
+   "tolerance": "1%",
+   "explanation": "3/15."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Pipeline parallelism suits crossing nodes because:",
+   "options": [
+    "It uses NVLink",
+    "Only one activation per micro-batch crosses each boundary, point to point",
+    "It all-reduces less",
+    "It needs no communication"
+   ],
+   "answer": 1,
+   "explanation": "Small, local traffic."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which stage holds the most activations under 1F1B?",
+   "options": [
+    "The last",
+    "The middle",
+    "The first",
+    "All equally"
+   ],
+   "answer": 2,
+   "explanation": "p micro-batches."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Raising m to shrink the bubble is cheap under 1F1B because:",
+   "options": [
+    "In-flight memory doesn't grow with m",
+    "Compute shrinks",
+    "The bubble is fixed",
+    "Transfers vanish"
+   ],
+   "answer": 0,
+   "explanation": "Bounded by p."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The first and last stages are often given fewer transformer layers because:",
+   "options": [
+    "They have less memory",
+    "They also carry the embedding and the output layer with the loss",
+    "NCCL requires it",
+    "They're slower GPUs"
+   ],
+   "answer": 1,
+   "explanation": "Balance the work."
+  }
+ ]
+}

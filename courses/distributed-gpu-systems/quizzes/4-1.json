@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "GPipe and 1F1B with uniform stages have:",
+   "options": [
+    "No bubble",
+    "The same memory",
+    "The same bubble, but 1F1B bounds in-flight activations",
+    "Different bubbles"
+   ],
+   "answer": 2,
+   "explanation": "Memory is 1F1B's advantage."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Peak live micro-batches on stage 2 of a 6-stage 1F1B pipeline with m = 20?",
+   "answer": 4,
+   "tolerance": "0%",
+   "explanation": "min(p − s, m)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Interleaving v chunks per device:",
+   "options": [
+    "Removes transfers",
+    "Changes nothing",
+    "Cuts the bubble about v-fold for v times the transfers",
+    "Halves memory"
+   ],
+   "answer": 2,
+   "explanation": "More, smaller stages."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Zero-bubble schedules fill bubbles with:",
+   "options": [
+    "Extra forwards",
+    "Weight-gradient computation, split from the input-gradient part of the backward",
+    "Idle time",
+    "Optimizer steps"
+   ],
+   "answer": 1,
+   "explanation": "W isn't needed by the previous stage."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "One stage is 25% slower than the rest. The step:",
+   "options": [
+    "Is unaffected",
+    "Speeds up",
+    "Slows down for every stage, since the pipeline runs at the slowest stage's pace",
+    "Slows only that stage"
+   ],
+   "answer": 2,
+   "explanation": "Rebalance layers."
+  }
+ ]
+}

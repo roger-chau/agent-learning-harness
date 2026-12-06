@@ -1,0 +1,69 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> pipeline parallelism: stages of layers on different devices, micro-batches flowing through them, and point-to-point activation transfers.</li>
+<li><strong>Calculate</strong> the bubble and the in-flight activation memory of GPipe, 1F1B and interleaved schedules.</li>
+<li><strong>Simulate</strong> any stage times, micro-batch count and transfer time under GPipe and 1F1B (judged).</li>
+<li><strong>Evaluate</strong> zero-bubble and bidirectional schedules by what they move into the bubbles and what it costs.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 2 here; the backward pass of a layer.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Tensor parallelism must stay inside a node, and sharding stops scaling once per-GPU compute is too small. Pipeline parallelism is the dimension that crosses nodes cheaply: between stages it sends only the activations of one micro-batch at one layer boundary. It is how the largest dense models spread their layers over many nodes, and its bubble and memory are what limit how far it goes.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Stages and micro-batches</h3>
+<p>Split L layers into p stages of L/p layers, one per device (or per tensor-parallel group). Split each batch into m micro-batches. A micro-batch's forward pass flows through the stages in order, its backward pass in reverse; between stages travel activations forward and their gradients backward, b·s·h elements per micro-batch per boundary.</p>
+<h3>The bubble</h3>
+<p>The first stage can't start its first backward until that micro-batch has gone through every stage and back; the last stage idles at the start. With uniform stages taking f and b per micro-batch, a step takes (m + p − 1)(f + b) against m(f + b) of work: a bubble of (p − 1)/(m + p − 1) of the time. More micro-batches shrink it.</p>
+<h3>GPipe and 1F1B</h3>
+<p><strong>GPipe</strong> runs every forward, then every backward: each stage holds the activations of all m micro-batches at once. <strong>1F1B</strong> (one forward, one backward) runs a few warm-up forwards, then alternates, then drains: stage s holds at most min(p − s, m) micro-batches, so the first stage holds p regardless of m. Same bubble, bounded memory, which makes large m affordable.</p>
+<h3>Shrinking the bubble</h3>
+<ul>
+<li><strong>Interleaved 1F1B</strong> gives each device v non-contiguous chunks of layers (virtual stages): the bubble falls to about (p − 1)/(v·m) of the ideal time, for v times as many transfers and somewhat more activation memory.</li>
+<li><strong>Zero-bubble</strong> schedules split each backward into B (gradients for the activations, needed by the previous stage) and W (gradients for the weights, needed by no one until the optimizer step), and slide W into the bubbles: near-zero bubble at about 1F1B's memory, more with more aggressive variants.</li>
+<li><strong>Bidirectional</strong> schedules (DualPipe in DeepSeek-V3) feed micro-batches from both ends and overlap compute with communication inside each chunk.</li>
+</ul>
+<h3>Balance and transfers</h3>
+<p>The slowest stage sets the pace for everyone. The first and last stages carry the embedding and the output layer with the loss, so layers are usually moved to balance them. Transfers are small (one activation per micro-batch per boundary) but sit on the critical path at every stage crossing, so latency matters more than bandwidth. Schedules that alternate pay it repeatedly: with p = 4, m = 8, f = 2 ms, b = 4 ms and 0.5 ms transfers, GPipe takes 69 ms and 1F1B 74 ms, against 66 ms for both without transfers.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: bubble against micro-batches</h3>
+<p>p = 8, f = 1, b = 2 (arbitrary units). m = 8: the step takes 45 units against 24 of work per stage, a 47% bubble. m = 32: 117 units against 96, 18%. m = 64: 9.9%.</p>
+<h3>Worked example 2: memory, GPipe against 1F1B</h3>
+<p>p = 4, m = 8: GPipe holds 8 micro-batches' activations on every stage; 1F1B holds 4, 3, 2 and 1. At 8 GB of activations per micro-batch per stage, that's 64 GB against 32 GB on the first stage: the difference between not fitting and fitting.</p>
+<h3>Worked example 3: one slow stage</h3>
+<p>p = 4, m = 8, stage 1 taking 20% longer than the others: the step grows from 33 to 37.6 units (14%) and every other stage waits. Moving one layer off stage 1 is worth more than any schedule change.</p>
+<h3>Worked example 4: interleaving</h3>
+<p>p = 8, m = 16: the plain bubble is 7/23 = 30% of the step. With v = 4 chunks per device it is about 7/(4 × 16) = 11% of the ideal step time, at four times the stage-boundary transfers: worth it on fast links, less so across a congested network.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Too few micro-batches</strong> for the depth: the bubble dominates.</li>
+<li><strong>GPipe's memory at large m</strong> without recomputation.</li>
+<li><strong>Unbalanced stages,</strong> especially the first and last.</li>
+<li><strong>Treating transfers as free</strong> on slow or congested links: they sit on the critical path.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: simulate schedules</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-pipeline-sim</em>. Then reproduce worked examples 1–3 with it, and find the micro-batch count at which the bubble falls below 10% for p = 16.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your numbers match the formulas for uniform stages, and you explain why the imbalanced case is worse than the formula.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Bubble = (p − 1)/(m + p − 1) for GPipe and 1F1B. GPipe holds m micro-batches per stage; 1F1B holds min(p − s, m). Interleaving: about (p − 1)/(v·m), v× the transfers. Zero-bubble: split the backward into B and W, fill bubbles with W. The slowest stage sets the pace. Transfers are small but on the critical path.</p>
+<p><strong>Checklist.</strong> m ≫ p · first-stage memory at p micro-batches · stages balanced (embedding, loss) · transfer latency counted · interleaving if links are fast.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Y. Huang et al., "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism", NeurIPS 2019.</li>
+<li><strong>Required:</strong> D. Narayanan et al., "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM", SC 2021 (1F1B and interleaving).</li>
+<li><strong>Optional:</strong> P. Qi et al., "Zero Bubble Pipeline Parallelism", ICLR 2024; DeepSeek-AI, "DeepSeek-V3 Technical Report", 2024 (DualPipe).</li>
+</ul>
+</section>

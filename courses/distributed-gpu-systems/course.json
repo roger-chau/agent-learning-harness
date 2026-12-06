@@ -409,7 +409,6 @@
      "id": "4-1",
      "title": "Pipeline schedules",
      "summary": "Stages and micro-batches, bubbles and memory for GPipe, 1F1B, interleaving and zero-bubble schedules, and simulating any of them.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -452,8 +451,7 @@
      "type": "checkpoint",
      "id": "p4-checkpoint",
      "title": "Part 4 checkpoint",
-     "summary": "Pipeline parallelism.",
-     "status": "planned"
+     "summary": "Pipeline parallelism."
     }
    ]
   },
