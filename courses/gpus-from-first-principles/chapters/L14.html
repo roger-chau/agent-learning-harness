@@ -1,0 +1,38 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Decoding a large model is a chain of matrix-vector products and gathers whose floor is set by bytes, not FLOPs. Four-bit weights cut the bytes by almost four, but only if unpacking them fits the ALU budget of Chapter 14.2; on an A100 or H100 a kernel that converts every code with an integer-to-float instruction runs out of arithmetic before it runs out of bandwidth. A mixture-of-experts layer adds two more kernels: the dispatch, which decides deterministically which row of which expert's batch each (token, choice) pair lands in, and drops what exceeds capacity; and the combine, which brings the experts' outputs back to token order. These are the kernels of every serving engine's decode path.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L14-inference/l14.cu</code>. It runs on your own GPU; the ALU limit shows best on an A100 or H100, so if you rent one for Lab 13, run this lab there too (<code>ARCH=sm_80</code> or <code>sm_90</code>).</p>
+<ul>
+<li><strong>A. INT4 GEMV.</strong> The format is the judged problem's (two codes per byte, the even weight in the low nibble), with an FP16 scale and a zero point per group of 128. An FP16 GEMV and a naive INT4 GEMV are given. Write <code>int4_gemv</code>, the kernel and its launch, for a 28,672 &times; 8,192 matrix (a 70B-class model's MLP projection): 16-byte loads with several in flight, conversion by exponent bias, paired FP16 arithmetic within a group and FP32 across groups, and group-sum factoring. The weights come in three copies used in turn, so no run finds them in L2.</li>
+<li><strong>B. Dispatch.</strong> 8,192 tokens choose 8 of 128 experts with a skewed popularity; capacity is 1.25 times the average load. Given: per-chunk expert counts and a scan of them. Write <code>dispatch</code>: one thread per (token, choice) key in GShard order, its rank among earlier keys of the same expert from <code>__match_any_sync</code> within the warp and per-warp counts in shared memory across warps. It must match the reference placement exactly, drops included.</li>
+<li><strong>C. Combine.</strong> Given: a gather that copies each kept pair's token row into its expert row, scaled by a stand-in for the expert. Write <code>combine</code>: each token's weighted sum of its kept rows, in FP32, rounded to FP16 once.</li>
+</ul>
+<p>Read your INT4 kernel's machine code with <code>make sass</code> and count the instructions per weight in the inner loop.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>A: the bytes each GEMV moves and its floor at your GPU's peak. Your GPU's budget: its bandwidth divided by SMs and clock gives bytes, and so weights, per SM per cycle; compare the naive kernel's instructions per weight (and its conversions, which run at a quarter of the FP32 rate or less) with what the SM can issue. Which limit binds the naive kernel, and by how much?</li>
+<li>B: from the printed counts, the fraction of pairs dropped, and why the GShard order drops second and later choices first. Dispatch moves kilobytes, the gather and combine hundreds of megabytes: predict each one's time.</li>
+<li>C: the combine's bytes (kept rows read, token rows written) and its floor. How many loads must each thread have in flight to reach 60% of peak on your GPU (Little's law, with Lab 12's latency)?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Batch 2 to 16: turn the GEMV into a skinny GEMM that dequantises each weight once for all columns. At what batch does it stop being memory-bound, and what happens to your instruction count per weight?</li>
+<li>Reorder the weights offline, as Marlin does, so that one LOP3 yields pairs already in <code>x</code>'s order and the shared-memory shuffle of <code>x</code> disappears.</li>
+<li>Fuse the gather into the first expert GEMM's loads (an indexed load of the A tile), so the permuted rows are never written.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass, dispatch exactly; your INT4 GEMV reaches 70% of peak bandwidth and your combine 60%. The report gives the floors, the instructions per weight you counted in the SASS against the budget, why your dispatch is deterministic, and what limits the combine.</p>
+</section>

@@ -27,3 +27,4 @@ __half __hsub(__half, __half);
 __half __hfma(__half, __half, __half);
 __half __ushort_as_half(unsigned short);
 unsigned short __half_as_ushort(__half);
+__half2 __hneg2(__half2);

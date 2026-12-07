@@ -4557,6 +4557,60 @@
      ]
     },
     {
+     "type": "lab",
+     "id": "L14",
+     "title": "Lab 14: Inference kernels at the bandwidth floor",
+     "summary": "A group-quantised INT4 GEMV that fits the ALU budget, against FP16 and a naive conversion; a deterministic, capacity-limited MoE dispatch in GShard order; and the weighted combine back to token order.",
+     "dir": "labs/L14-inference",
+     "hours": 6,
+     "where": "Your GPU · an A100 or H100 shows the ALU limit best",
+     "blocks": [
+      [
+       "Why this lab",
+       "bytes set the floor"
+      ],
+      [
+       "What to do",
+       "INT4 GEMV, dispatch, combine"
+      ],
+      [
+       "Predict, then measure",
+       "floors, the ALU budget, Little's law"
+      ],
+      [
+       "Going further",
+       "skinny GEMM, Marlin order, fused gather"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "int4_pct_peak",
+       "op": ">=",
+       "value": 70,
+       "label": "INT4 GEMV, % of peak bandwidth"
+      },
+      {
+       "metric": "combine_pct_peak",
+       "op": ">=",
+       "value": 60,
+       "label": "MoE combine, % of peak bandwidth"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "The floors: bytes per call for the FP16 and INT4 GEMVs and the combine, the time each implies at your GPU's peak, and how close each kernel came.",
+       "Your INT4 inner loop: the instructions per weight you counted in the SASS, against your GPU's budget, and what bound the naive kernel and how you know.",
+       "Dispatch: how ranks within a warp and counts across warps give each key its exact GShard position without a sort, and why the result is the same on every run.",
+       "The combine: the loads you kept in flight per thread, the bandwidth you reached, and how the dropped pairs changed the traffic."
+      ]
+     }
+    },
+    {
      "type": "checkpoint",
      "id": "p14-checkpoint",
      "title": "Part 14 checkpoint",
