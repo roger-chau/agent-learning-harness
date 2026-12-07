@@ -1,0 +1,35 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>A kernel that passes its tests can still be wrong: a race that doesn't bite on this GPU, a read past the end that lands in padding, memory nobody initialised that happens to be zero, a barrier in divergent code that this compiler and this GPU tolerate. And a kernel that looks 3% faster may not be. This lab drills the two habits of Part 15: show correctness with tools rather than with lucky outputs, and claim a speed-up only with an interval and a test behind it. Reviewers of kernel code ask for both.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L15-correctness/l15.cu</code>. It runs on your own GPU.</p>
+<ul>
+<li><strong>A. Four planted bugs.</strong> <code>transpose</code>, <code>saxpy4</code>, <code>row_sums</code> and <code>block_max</code> each hold one bug; one of them lives in the host code that calls its kernel. Run <code>make sanitize</code>: it runs memcheck, racecheck, initcheck and synccheck on the four kernels (<code>./L15 --bugs</code>) and stops at the first tool that reports anything. Read the report (the kind of error, the kernel, the line, the threads involved), fix the bug without changing what the kernel computes, and repeat until all four tools are clean. Then <code>make run</code>, which checks the outputs and that the sanitized build is the one being run.</li>
+<li><strong>B. Statistics.</strong> Write <code>mann_whitney</code> (by sorting, with average ranks for ties) and <code>hodges_lehmann</code> (the shift and its Moses interval); the formulas are in the comments and match the judged problem bench-compare. They are checked on six fixed cases, then used on real timings of the transpose: an A/A comparison run the naive way after the GPU has rested, the same A/A interleaved, and unpadded against padded tiles, interleaved.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>A: before running any tool, read the four kernels and predict which tool catches each bug and why its output might look right anyway. After <code>make run</code> on the unfixed code, which outputs were visibly wrong on your GPU?</li>
+<li>B: from Lab 2's bank conflicts, predict the padded tile's speed-up. What p-values should the two A/A comparisons give if your setup is sound, and what might the first one show after the GPU has rested for three seconds?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Repeat the naive A/A twenty times and count how often p &lt; 0.05; the test promises 5%.</li>
+<li>From the A/A noise you measured, compute how many runs per kernel you need to detect a 1% speed-up with 80% power (Chapter 15.3, worked example 3), and check it by simulation.</li>
+<li>Hand a value from one block to another through global memory with a flag and no fence (Chapter 15.1, worked example 4). What do the four tools say? Fix it with <code>cuda::atomic_ref</code> release and acquire operations.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All four kernels give the right output, every compute-sanitizer tool is clean on the build you run, and your statistics match all 36 values of the fixed cases. The report covers each bug from report to fix, and reads the three comparisons with their intervals.</p>
+</section>

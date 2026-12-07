@@ -4756,6 +4756,59 @@
      ]
     },
     {
+     "type": "lab",
+     "id": "L15",
+     "title": "Lab 15: Prove it correct, prove it faster",
+     "summary": "Four planted bugs found with memcheck, racecheck, initcheck and synccheck and fixed until every tool is clean; then Mann–Whitney U and the Hodges–Lehmann shift with its interval, used on interleaved timings with A/A controls.",
+     "dir": "labs/L15-correctness",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "lucky outputs prove nothing"
+      ],
+      [
+       "What to do",
+       "four bugs, then the statistics"
+      ],
+      [
+       "Predict, then measure",
+       "which tool, which p-value"
+      ],
+      [
+       "Going further",
+       "false positives, power, an unfenced flag"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "bug_outputs_correct",
+       "op": ">=",
+       "value": 4,
+       "label": "Kernels with the right output"
+      },
+      {
+       "metric": "stats_mismatches",
+       "op": "<=",
+       "value": 0,
+       "label": "Statistics: mismatches on the fixed cases"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Each bug: the tool that found it, what its report said (the kind of error, the kernel, the line), why the output could still look right, and your fix.",
+       "Which of the four your GPU's outputs alone revealed, and what that says about testing kernels by their results.",
+       "The three comparisons: each one's shift with its interval and its p-value, and what the two A/A controls say about your setup.",
+       "The benchmark protocol you will use for every speed-up you claim from now on, and why."
+      ]
+     }
+    },
+    {
      "type": "checkpoint",
      "id": "p15-checkpoint",
      "title": "Part 15 checkpoint",
