@@ -1,0 +1,37 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Part 11 leaves the single kernel: data crossing the bus, launches costing microseconds, and numbers stored in eight bits. All three decide real systems, from an inference server replaying a graph of hundreds of small kernels to a training run quantising activations to FP8. This lab measures the first two on your machine and makes you build the third bit for bit.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L11-host/l11.cu</code>.</p>
+<ul>
+<li><strong>A. Moving data.</strong> The harness times 256 MB host-to-device copies from pageable and from pinned memory, then a kernel touching managed memory that lives on the host (first touch) and again once it's resident. Write <code>prefetch_to_gpu</code>: one call that migrates the buffer before the kernel needs it. On Windows and WSL, managed pages don't migrate on demand, so this part prints a note instead; say so in the report.</li>
+<li><strong>B. Launch overhead.</strong> 2,048 launches of a kernel that does almost nothing. Write <code>capture_tiny</code>: begin a stream capture, make the same launches on the stream, end the capture, instantiate the graph. The harness checks that replaying it runs every launch exactly once, then times both.</li>
+<li><strong>C. FP8 E4M3.</strong> Write <code>encode_e4m3</code>: sign, exponent with bias 7 and three mantissa bits, round to nearest with ties to even, saturation to ±448 (infinity included), NaN to NaN, and subnormals. The harness compares it with CUDA's own conversion on every one of the 2<sup>32</sup> float bit patterns and prints the first mismatch it finds.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>A: your PCIe generation and width give a ceiling (about 16 GB/s for Gen3 ×16, 32 for Gen4). Predict the pinned bandwidth as a share of it, and why a pageable copy is slower (a staging copy through a pinned buffer). Predict the first-touch time from the page-fault rate and the page size, and the prefetched time from the copy bandwidth.</li>
+<li>B: predict the time per launch (a few microseconds) and per graph node (well under one). How many launches per token does a decode step of a 32-layer model make if every operation is its own kernel, and what does that cost?</li>
+<li>C: list the cases before you write code: normal, subnormal, the subnormal–normal boundary, ties, values between 448 and 480, infinities, NaNs, negative zero. Which of them can round up into the next exponent?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Write the E5M2 encoder too (bias 15, two mantissa bits, with infinities) and check it the same way with <code>__NV_E5M2</code>.</li>
+<li>Time a graph whose nodes are your Lab 7 softmax and LayerNorm kernels at a decode-sized batch, against direct launches.</li>
+<li>Oversubscribe: allocate managed memory larger than the GPU and run the touch kernel. What does the time per page tell you?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass, including an exact E4M3 encoder on all 2<sup>32</sup> inputs; pinned copies are at least 1.2× faster than pageable ones; graph replay is at least 1.3× faster than launching one by one. The report explains each number from the chapter's model.</p>
+</section>

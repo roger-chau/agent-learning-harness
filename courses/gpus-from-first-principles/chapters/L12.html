@@ -1,0 +1,37 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Chapter 12.3 says that the numbers a performance model needs (load latencies, pipeline latencies, the cost of a bank conflict) are often undocumented, and that you measure them with microbenchmarks you design so they can't lie. This lab builds three: a pointer chase for the memory hierarchy, dependency chains for the FMA pipeline, and a shared-memory access pattern for the banks.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L12-sm/l12.cu</code>.</p>
+<ul>
+<li><strong>A. Latency ladder.</strong> Write <code>build_cycle</code>: one random cycle through the first 4-byte slot of every 128-byte line, starting and ending at slot 0. The harness verifies the cycle, then one thread follows it through working sets from 4 KB to 128 MB, timing each dependent load with <code>clock64()</code>.</li>
+<li><strong>B. FFMA chains.</strong> Fill in the loop body of <code>ffma_chains</code>: update each of ILP independent accumulators with one FFMA. One warp runs ILP = 1, 2, 4 and 8.</li>
+<li><strong>C. Banks.</strong> Write <code>index_padded</code>: the position of element (row, col) in a 32 × 32 tile whose rows are padded by one float. One warp reads rows, unpadded columns and padded columns.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>A: where should the plateaus begin and end, given your GPU's L1 (shared with shared memory) and L2 sizes? Expect tens of cycles for L1, a few hundred for L2, more for DRAM, and a further rise at the largest sizes from TLB misses.</li>
+<li>B: with one chain, every FFMA waits for the previous one, so cycles per iteration ≈ the FFMA latency (about 4 on recent NVIDIA GPUs). At what ILP should the time per FFMA stop falling, and what limits it then?</li>
+<li>C: how many cycles should a 32-way conflict cost compared with a conflict-free read? Why does one float of padding per row remove it?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Run the lab on a rented H100 (<code>ARCH=sm_90</code>) and compare the ladder and the FFMA numbers with your card's.</li>
+<li>Repeat A with a 32-byte stride: which levels change, and what does that say about sector and line sizes?</li>
+<li>Measure throughput instead of latency in B: launch enough warps to fill every scheduler and compute FFMAs per cycle per SM.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass; DRAM latency is at least 3× L1's; ILP 8 cuts the time per FFMA at least 2× compared with ILP 1; padded column reads take at most 1.5× as long as row reads. The report puts your three tables next to the chapter's expectations and explains every difference.</p>
+</section>

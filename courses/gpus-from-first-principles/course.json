@@ -3954,6 +3954,59 @@
      ]
     },
     {
+     "type": "lab",
+     "id": "L11",
+     "title": "Lab 11: The host, the bus and FP8",
+     "summary": "Pageable against pinned copies, managed memory faulted against prefetched, launch overhead against CUDA graphs, and an FP8 E4M3 encoder checked on all 2³² floats.",
+     "dir": "labs/L11-host",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "beyond one kernel"
+      ],
+      [
+       "What to do",
+       "prefetch, capture, encode"
+      ],
+      [
+       "Predict, then measure",
+       "bus, launches, rounding cases"
+      ],
+      [
+       "Going further",
+       "E5M2, real graphs, oversubscription"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "pinned_speedup",
+       "op": ">=",
+       "value": 1.2,
+       "label": "Pinned / pageable copy"
+      },
+      {
+       "metric": "graph_speedup",
+       "op": ">=",
+       "value": 1.3,
+       "label": "Graph replay / one-by-one launches"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Copy bandwidths against your PCIe link's rating, and why pageable copies are slower.",
+       "Managed memory: first touch, resident and prefetched times explained from page size and bandwidth (or why your platform can't prefetch).",
+       "Launch overhead per kernel and per graph node, and what it means for a decode step made of many small kernels.",
+       "Your E4M3 encoder: the cases you listed, the ones that broke it before it passed, and the rule that fixed each."
+      ]
+     }
+    },
+    {
      "type": "checkpoint",
      "id": "p11-checkpoint",
      "title": "Part 11 checkpoint",
@@ -4097,6 +4150,65 @@
        "Jia et al., Wong et al."
       ]
      ]
+    },
+    {
+     "type": "lab",
+     "id": "L12",
+     "title": "Lab 12: Inside the SM, measured",
+     "summary": "Microbenchmarks you design: a pointer-chase latency ladder through L1, L2 and DRAM, FFMA latency against instruction-level parallelism, and shared-memory bank conflicts with and without padding.",
+     "dir": "labs/L12-sm",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "numbers the documentation omits"
+      ],
+      [
+       "What to do",
+       "cycle, chains, padding"
+      ],
+      [
+       "Predict, then measure",
+       "plateaus, latency, conflicts"
+      ],
+      [
+       "Going further",
+       "H100, sector strides, throughput"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "dram_vs_l1",
+       "op": ">=",
+       "value": 3,
+       "label": "DRAM / L1 load latency"
+      },
+      {
+       "metric": "ilp_gain",
+       "op": ">=",
+       "value": 2,
+       "label": "Time per FFMA, ILP 1 / ILP 8"
+      },
+      {
+       "metric": "smem_padded_vs_row",
+       "op": "<=",
+       "value": 1.5,
+       "label": "Padded column read / row read"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your latency ladder: each plateau, the cache it belongs to, and where the transitions fall relative to the documented sizes.",
+       "FFMA latency and the ILP at which the time per FFMA stopped falling, with the reason.",
+       "Bank conflicts: cycles per read for rows, columns and padded columns, and the bank arithmetic that predicts them.",
+       "One way each of your three benchmarks could have misled you, and what in its design prevents it."
+      ]
+     }
     },
     {
      "type": "checkpoint",
