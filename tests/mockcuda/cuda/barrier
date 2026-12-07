@@ -1,0 +1,25 @@
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include "../cuda.h"
+namespace cuda {
+enum thread_scope { thread_scope_system, thread_scope_device, thread_scope_block, thread_scope_thread };
+template <thread_scope Scope> class barrier {
+ public:
+  using arrival_token = uint64_t;
+  arrival_token arrive(ptrdiff_t update = 1);
+  void wait(arrival_token&& phase) const;
+  void arrive_and_wait();
+  friend void init(barrier*, ptrdiff_t) {}
+};
+namespace device {
+template <thread_scope Scope> typename barrier<Scope>::arrival_token barrier_arrive_tx(barrier<Scope>&, ptrdiff_t arrive_count, ptrdiff_t tx_count);
+namespace experimental {
+template <thread_scope Scope> void cp_async_bulk_tensor_2d_global_to_shared(void* dest, const CUtensorMap* map, int c0, int c1, barrier<Scope>& bar);
+void cp_async_bulk_tensor_2d_shared_to_global(const CUtensorMap* map, int c0, int c1, const void* src);
+void fence_proxy_async_shared_cta();
+void cp_async_bulk_commit_group();
+template <int N> void cp_async_bulk_wait_group_read();
+}  // namespace experimental
+}  // namespace device
+}  // namespace cuda

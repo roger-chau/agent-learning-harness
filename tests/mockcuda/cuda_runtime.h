@@ -13,6 +13,7 @@
 #define __noinline__
 #define __launch_bounds__(...)
 #define __grid_constant__
+#define __cluster_dims__(...)
 #define __align__(n) alignas(n)
 struct dim3 { unsigned x = 1, y = 1, z = 1; dim3(unsigned a = 1, unsigned b = 1, unsigned c = 1) : x(a), y(b), z(c) {} };
 struct uint3 { unsigned x, y, z; };
@@ -26,7 +27,7 @@ inline float4 make_float4(float a, float b, float c, float d) { return {a, b, c,
 extern uint3 threadIdx, blockIdx;
 extern dim3 blockDim, gridDim;
 extern int warpSize;
-enum cudaError_t { cudaSuccess = 0, cudaErrorInvalidValue = 1 };
+enum cudaError_t { cudaSuccess = 0, cudaErrorInvalidValue = 1, cudaErrorNotReady = 600 };
 inline const char* cudaGetErrorName(cudaError_t) { return ""; }
 inline const char* cudaGetErrorString(cudaError_t) { return ""; }
 typedef struct CUstream_st* cudaStream_t;
@@ -118,3 +119,15 @@ template <class F> cudaError_t cudaFuncGetAttributes(cudaFuncAttributes*, F);
 template <class F> cudaError_t cudaOccupancyMaxActiveBlocksPerMultiprocessor(int*, F, int, size_t);
 enum cudaDataType_t { CUDA_R_16F, CUDA_R_32F, CUDA_R_16BF, CUDA_R_8F_E4M3, CUDA_R_8F_E5M2, CUDA_R_8I, CUDA_R_32I };
 typedef cudaDataType_t cudaDataType;
+
+// Labs 13-16
+enum cudaLaunchAttributeID { cudaLaunchAttributeClusterDimension };
+struct cudaLaunchAttributeValue { struct { unsigned x, y, z; } clusterDim; };
+struct cudaLaunchAttribute { cudaLaunchAttributeID id; cudaLaunchAttributeValue val; };
+struct cudaLaunchConfig_t { dim3 gridDim, blockDim; size_t dynamicSmemBytes; cudaStream_t stream; cudaLaunchAttribute* attrs; unsigned numAttrs; };
+template <class F> cudaError_t cudaOccupancyMaxActiveClusters(int*, F, const cudaLaunchConfig_t*);
+cudaError_t cudaStreamQuery(cudaStream_t);
+unsigned __match_any_sync(unsigned, int);
+unsigned __byte_perm(unsigned, unsigned, unsigned);
+int __ffs(int);
+int __clz(int);

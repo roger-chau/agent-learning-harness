@@ -1,0 +1,37 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Chapter 13 described how Hopper feeds its tensor cores: a copy engine (TMA) that moves whole tiles described by a tensor map, barriers that complete when a transaction's bytes have landed, thread block clusters whose blocks read and write each other's shared memory, and warpgroup MMA reading its operands straight from shared memory. This lab makes you use the first three directly and read the fourth in the machine code of cuBLAS. The ring you write in part A is the skeleton of every Hopper GEMM and attention kernel: only what happens between the wait and the store changes. It needs a Hopper GPU, so it is the course's first rented-H100 lab.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L13-hopper/l13.cu</code>. Build it on your own machine first (<code>make</code>; any CUDA 12 or later toolkit builds for <code>sm_90</code> without the GPU), so the rented hours go to measuring.</p>
+<ul>
+<li><strong>A. A TMA ring.</strong> <code>tma_scale_1stage</code> is given: a persistent kernel, one block per SM, that loads a 4 KB tile (16 rows of 64 floats) with a TMA load completing on a <code>cuda::barrier</code> (thread 0 arrives with the expected byte count), scales it in shared memory, fences the async proxy and stores it with a TMA store. Write <code>tma_scale_ring&lt;S&gt;</code>: S buffers and S barriers, the loads of the next S &minus; 1 tiles in flight while one is scaled, stores committed without waiting. The comment above it gives the steps in order; the harness runs S = 2, 4 and 8.</li>
+<li><strong>B. Clusters.</strong> Write the loop in <code>hist_cluster</code>: each element's bin lives in the shared memory of one of the cluster's four blocks; map that block's array with <code>cluster.map_shared_rank</code> and add to it atomically. The harness compares it with a private 128 KB histogram per block, each kernel launched as one full wave.</li>
+<li><strong>C. cuBLAS.</strong> The harness times an 8,192&sup3; FP16 GEMM. Then run <code>make ncu-gemm</code> and read the kernel: its name (tile shape, cluster shape, warpgroups), its SASS (look for <code>HGMMA</code> and <code>UTMALDG</code>), the tensor-pipe utilisation and the stall reasons.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>A: take your DRAM latency from Lab 12 (or about 600 ns). With one block per SM and one 4 KB tile in flight, how many bytes are in flight across the GPU, and what read bandwidth does Little's law allow? Remember that every byte read is also written. Predict the one-stage kernel and each ring depth as a share of peak, and say which depth should reach the LD/ST reference and why deeper rings stop helping.</li>
+<li>B: the private kernel needs 128 KB of shared memory per block, a cluster block 32 KB. How many threads per SM does each version get, and what does a remote shared-memory atomic cost compared with a local one? Which do you expect to win?</li>
+<li>C: compute cuBLAS's share of the H100's dense FP16 peak (set <code>GW_PEAK_TFLOPS</code> to 989 for an H100 SXM, 756 for a PCIe card). Which tile and cluster shapes would you expect for a square 8,192&sup3; problem on 132 SMs, and why?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Warp specialisation: give the loads to one producer warp and the scaling to consumer warps, with a second set of "empty" barriers on which consumers release buffers, so no thread ever waits for a store before issuing a load. This is the structure of FlashAttention-3 and CUTLASS's Hopper GEMMs.</li>
+<li>TMA multicast: load each tile once per cluster and deliver it to every block's shared memory, the pattern GEMMs use for the operand that neighbouring blocks share.</li>
+<li>Build one of CUTLASS's Hopper GEMM examples with CuTe, change its tile shape, stage count and cluster shape, and compare with cuBLAS.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass; your best ring is at least 1.3&times; faster than the one-stage kernel and at least 0.75&times; as fast as the LD/ST reference. The report explains each measurement from bytes in flight, walks through your ring's barrier phases, compares the two histograms from occupancy and atomic costs, and describes the cuBLAS kernel you profiled: its shape, its instructions and what limits it.</p>
+</section>
