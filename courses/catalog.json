@@ -17,7 +17,7 @@
  },
  {
   "slug": "distributed-gpu-systems",
-  "status": "planned",
+  "status": "available",
   "track": "GPU & compilers",
   "title": "Distributed GPU Systems",
   "summary": "Collectives, data, tensor, pipeline, context and expert parallelism, layout planning, serving and reliability across many GPUs, with judged simulators and multi-GPU cloud labs.",
