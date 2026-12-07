@@ -1,0 +1,40 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Capstone II's judged problem pinned down what paged decode attention computes, to the last index, mask and merge; its write-up asked you to design the kernel. Here you build it. Decode attention is the kernel a serving engine runs most: every generated token of every sequence reads that sequence's whole KV cache once, so the step is bandwidth-bound, and the engineering is in keeping the GPU's memory system saturated across batches that mix a few long sequences with many short ones. It is also the most common kernel in GPU inference interviews.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What to do</h2>
+<p>Open <code>labs/L16-decode/l16.cu</code> and write <code>paged_decode&lt;D&gt;</code> for D = 64 and 128: your kernels, your split plan (you get the sequence lengths on the host, as a scheduler has them, and 256 MB of workspace) and the merge. Develop on your own GPU; the harness checks seven configurations against the specification in double precision:</p>
+<ul>
+<li>multi-head, grouped-query (8:1) and multi-query attention; sequences of 1 token, exactly one block, one past a block edge;</li>
+<li>a sliding window with soft-capping and blocks of 32; a window of 5 with sequences shorter than, equal to and longer than it;</li>
+<li>a 20-block prefix shared by six sequences;</li>
+<li>timed: one sequence of 32,768 tokens (8 KV heads: without splits, 8 blocks for the whole GPU) and 64 sequences of mixed lengths, 404 MB of K and V.</li>
+</ul>
+<p>Unwritten outputs start as NaN, and tolerances are tight enough that dropping one token of 32,768 fails. Profile with <code>make ncu</code>. When it passes, rerun it on a rented H100 (<code>ARCH=sm_90</code>) for the numbers you will quote.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>Predict, then measure</h2>
+<ul>
+<li>The floor for each timed configuration at your GPU's peak (the harness counts each attended K and V row once, plus queries and outputs).</li>
+<li>For the long sequence: blocks without splits, blocks needed to fill your GPU, and the split count that gives them; what the merge costs in bytes and launches.</li>
+<li>For the batch: how many blocks the longest sequence gets against the shortest, and what a split plan that ignores the lengths would do to the tail.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Going further</h2>
+<ul>
+<li>Use tensor cores for the scores: with 4 or 8 query heads per KV head, Q·K<sup>T</sup> for a tile of tokens is a small matrix product (the trick FlashInfer and FlashAttention use for grouped-query decode).</li>
+<li>An FP8 (E4M3) KV cache with a per-head scale: half the bytes, and a conversion in the loop (Lab 11's encoder in reverse).</li>
+<li>Speculative-decoding verification: 4 query tokens per sequence, each with its own causal limit. How does the arithmetic intensity change?</li>
+<li>Compare against FlashInfer's or vLLM's decode kernel on the same shapes, with Lab 15's protocol.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All seven configurations are correct; the long sequence reaches 40% of peak bandwidth and the batch 50%. The report explains your mapping and split plan, accounts for the gap to the floor from a profile, and says which configuration caught which of your bugs.</p>
+</section>

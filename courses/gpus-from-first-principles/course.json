@@ -4843,6 +4843,60 @@
        "Verification and measurement: the oracle, tolerance and input suite you would use for the CUDA kernel, and the benchmark protocol against a library kernel."
       ]
      }
+    },
+    {
+     "type": "lab",
+     "id": "L16",
+     "title": "Lab 16: Capstone II in CUDA",
+     "summary": "Paged decode attention at the bandwidth floor: query heads sharing each K and V row, split-KV with the exact log-sum-exp merge, sliding windows and soft-capping, checked against the specification on seven configurations.",
+     "dir": "labs/L16-decode",
+     "hours": 10,
+     "where": "Your GPU · rerun on a rented H100 for the numbers you quote",
+     "blocks": [
+      [
+       "Why this lab",
+       "the kernel a serving engine runs most"
+      ],
+      [
+       "What to do",
+       "the kernel, the split plan, the merge"
+      ],
+      [
+       "Predict, then measure",
+       "floors, splits, the tail"
+      ],
+      [
+       "Going further",
+       "tensor cores, FP8 caches, verification"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "long_pct_peak",
+       "op": ">=",
+       "value": 40,
+       "label": "One 32,768-token sequence, % of peak bandwidth"
+      },
+      {
+       "metric": "batch_pct_peak",
+       "op": ">=",
+       "value": 50,
+       "label": "64 mixed sequences, % of peak bandwidth"
+      }
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Your mapping and split plan: what each block computes, how you choose the number of splits from the lengths and the SM count, and how the merge combines them.",
+       "Both timed configurations against their floors: what limits each, from a profile (bytes in flight, occupancy, stall reasons), and what you changed because of it.",
+       "Which configuration caught which of your bugs, and what each configuration is there to catch.",
+       "How your kernel would change for an FP8 KV cache, for verifying four speculative tokens per sequence, and on Hopper with TMA loads of whole pages."
+      ]
+     }
     }
    ]
   }
