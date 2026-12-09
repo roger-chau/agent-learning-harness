@@ -1,0 +1,69 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Amdahl",
+   "statement": "<p>95% of a program parallelises perfectly.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Speedup on 64 GPUs?",
+     "answer": 15.42169,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Maximum speedup with unlimited GPUs?",
+     "answer": 20,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "S = 1/((1 − f) + f/P)."
+   ],
+   "solution": "<p>15.42× on 64; at most 1/0.05 = 20×.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "An iteration",
+   "statement": "<p>256³ grid on 8 slabs, radius 1, 8-byte cells, 10¹⁰ cells/s per GPU, 25 GB/s links with 10 µs latency.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Compute time per rank in µs?",
+     "answer": 209.7152,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Exchange time per face in µs?",
+     "answer": 30.9715,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Iteration time with overlap in µs (middle rank: two faces)?",
+     "answer": 209.7152,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Boundary: two faces of 256² cells."
+   ],
+   "solution": "<p>Compute 209.7 µs; exchange 31.0 µs; boundary 13.1 µs, so overlap gives 209.7 µs.</p>"
+  }
+ ]
+}

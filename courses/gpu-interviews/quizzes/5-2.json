@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Bytes of model state per parameter for mixed-precision Adam without ZeRO?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "2 + 2 + 12."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "ZeRO stage 2 shards over the data-parallel group:",
+   "options": [
+    "Optimiser state and gradients",
+    "Weights, gradients and optimiser state",
+    "Only the optimiser state",
+    "Activations"
+   ],
+   "answer": 0,
+   "explanation": "Stage 3 adds the weights."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Pipeline bubble for pp = 4 and 12 micro-batches?",
+   "answer": 0.2,
+   "tolerance": "1%",
+   "explanation": "(pp − 1)/(m + pp − 1) = 0.2."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "With full recomputation the GPUs are just as busy, yet MFU drops. Why?",
+   "options": [
+    "Memory traffic rises",
+    "MFU counts only the model's 6·P FLOPs per token, not the recomputed ones",
+    "The bubble grows",
+    "Recomputation lowers clock speed"
+   ],
+   "answer": 1,
+   "explanation": "Hardware FLOPs utilisation would not drop."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Tensor parallelism belongs:",
+   "options": [
+    "Across nodes, on InfiniBand",
+    "Only in inference",
+    "Inside a node, on NVLink",
+    "Only with ZeRO-3"
+   ],
+   "answer": 2,
+   "explanation": "Two all-reduces per layer per pass."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Selective recomputation (or FlashAttention) removes which activation term?",
+   "options": [
+    "The attention scores, 5·a·s/h",
+    "The layer inputs",
+    "The optimiser state",
+    "The MLP activations"
+   ],
+   "answer": 0,
+   "explanation": "34·s·b·h/tp remains."
+  }
+ ]
+}

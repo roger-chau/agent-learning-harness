@@ -1,0 +1,93 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> a recipe that fetches pinned sources, applies patches, builds with the right class and installs into <code>${D}</code> with the standard path variables.</li>
+<li><strong>Use</strong> Yocto 6.0's source layout (UNPACKDIR, S, B) and know what changed since Scarthgap.</li>
+<li><strong>Diagnose</strong> the common recipe failures from their messages: checksums, missing DEPENDS, host contamination, files not shipped.</li>
+<li><strong>Bootstrap and iterate</strong> on recipes with <code>devtool</code> and <code>recipetool</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1 and 2.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most day-to-day Yocto work is writing, upgrading and fixing recipes: bringing in an application, carrying a patch, moving to a new upstream release. A recipe that works on your machine but fetches a moving branch, links against the build machine's libraries or installs to a hard-coded path fails later, on someone else's machine or in the field. The rules below are what keep a recipe correct when nobody is watching it.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Anatomy</h3>
+<p>A recipe named <code>tool_1.4.bb</code> has PN <code>tool</code> and PV <code>1.4</code>. It declares a SUMMARY, a LICENSE with LIC_FILES_CHKSUM (checksums of the licence text, so a licence change upstream fails the build: Part 7), SRC_URI, what it needs at build time (DEPENDS), the classes it inherits, configuration for its build system (EXTRA_OECONF, EXTRA_OECMAKE, EXTRA_OEMESON, EXTRA_OEMAKE) and, when the class's default isn't enough, task functions such as <code>do_install</code>.</p>
+<h3>Fetching</h3>
+<p>SRC_URI lists sources by fetcher: <code>https://</code> archives need <code>SRC_URI[sha256sum]</code>; <code>git://…;protocol=https;branch=main</code> needs SRCREV pinned to a commit; <code>file://</code> names files found through FILESPATH (the recipe's directory, <code>files/</code>, and anything FILESEXTRAPATHS adds). Downloads land in DL_DIR and are reused. Only do_fetch may use the network: since Yocto 4.0 every other task runs without it unless its <code>[network]</code> flag says otherwise. <code>SRCREV = "${AUTOREV}"</code> follows a branch: useful while developing, never in a release, because the build is no longer reproducible and parsing itself needs the network.</p>
+<h3>Where things go</h3>
+<p>Everything happens under WORKDIR (<code>tmp/work/&lt;arch&gt;/&lt;pn&gt;/&lt;pv&gt;</code>). From Yocto 5.1 sources unpack into <code>UNPACKDIR = ${WORKDIR}/sources</code>, and in 6.0 git sources unpack into <code>${BP}</code> there too, so the default <code>S = "${UNPACKDIR}/${BP}"</code> is right for tarballs and git alike: a 6.0 recipe that still says <code>S = "${WORKDIR}/git"</code> fails with a fatal QA error. A recipe built only from <code>file://</code> sources sets <code>S = "${UNPACKDIR}"</code>. B, the build directory, defaults to S; cmake and meson build out of tree. do_install writes into D (<code>${WORKDIR}/image</code>), using <code>${bindir}</code>, <code>${libdir}</code>, <code>${sysconfdir}</code> and the other path variables rather than literal paths. On Scarthgap, sources unpack directly into WORKDIR and git recipes set <code>S = "${WORKDIR}/git"</code>.</p>
+<h3>Patches</h3>
+<p>Every <code>.patch</code> or <code>.diff</code> in SRC_URI is applied in do_patch, in order (<code>striplevel=</code> and <code>apply=no</code> adjust that). OE-Core's QA expects an <code>Upstream-Status:</code> line in each patch header, saying whether it was submitted, accepted, or is inappropriate upstream and why.</p>
+<h3>Build-system classes</h3>
+<p><code>inherit autotools</code> runs configure with the right <code>--build</code>, <code>--host</code> and sysroot; <code>inherit cmake</code> and <code>inherit meson</code> write a cross toolchain or cross file; <code>inherit pkgconfig</code> points pkg-config at the recipe sysroot. A plain Makefile is driven with <code>oe_runmake</code>, which passes EXTRA_OEMAKE, and must use the CC, CFLAGS and LDFLAGS BitBake exports rather than its own.</p>
+<h3>devtool and recipetool</h3>
+<p><code>devtool add tool https://…</code> fetches the source into a workspace layer and writes a first recipe; <code>devtool modify busybox</code> checks an existing recipe's source out for editing as a git tree; <code>devtool build</code> builds it, <code>devtool deploy-target</code> copies the result to a running device, and <code>devtool finish</code> turns your commits into patches in the layer you name. <code>recipetool create</code> writes a recipe from a source tree on its own.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a git recipe for 6.0</h3>
+<pre>SUMMARY = "Example tool"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=&lt;md5 of the licence file&gt;"
+SRC_URI = "git://github.com/example/tool.git;protocol=https;branch=main \
+           file://0001-cmake-honour-the-toolchain-file.patch"
+SRCREV = "&lt;40-character commit id&gt;"
+PV = "1.4+git"
+DEPENDS = "zlib"
+inherit cmake pkgconfig
+EXTRA_OECMAKE = "-DTOOL_TESTS=OFF"</pre>
+<p>No S line: the source is in <code>${UNPACKDIR}/tool-1.4+git</code>, which is the default. The patch comes from <code>files/</code> next to the recipe. PV ends in <code>+git</code> and BitBake appends the revision to the package version itself; SRCPV is no longer needed.</p>
+<h3>Worked example 2: local sources and a Makefile</h3>
+<pre>SRC_URI = "file://hello.c file://Makefile"
+S = "${UNPACKDIR}"
+do_compile() {
+    oe_runmake
+}
+do_install() {
+    install -Dm 0755 hello ${D}${bindir}/hello
+}</pre>
+<p>If the Makefile says <code>cc -o hello hello.c</code>, the build machine's compiler runs and QA stops the build: the binary is for the wrong architecture. If it honours CC but ignores LDFLAGS, QA reports that the binary has no GNU_HASH (the <em>ldflags</em> check), because OE-Core's linker flags never reached it. The fix is in the Makefile: <code>$(CC) $(CFLAGS) $(LDFLAGS) -o hello hello.c</code>.</p>
+<h3>Worked example 3: reading failures</h3>
+<table>
+<tr><th>Message</th><th>Meaning</th></tr>
+<tr><td><em>Fetcher failure … checksum mismatch</em></td><td>The archive changed upstream or SRC_URI[sha256sum] is wrong: never just update the checksum without finding out why.</td></tr>
+<tr><td><em>Package 'openssl' … not found</em> in do_configure</td><td>A build dependency missing from DEPENDS, so it isn't in the recipe sysroot.</td></tr>
+<tr><td><em>QA Issue: … installed in the build directory but not shipped in any package [installed-vs-shipped]</em></td><td>do_install wrote files that no FILES pattern claims (Part 4).</td></tr>
+<tr><td><em>QA Issue: … the directory … pointed to by the S variable doesn't exist</em></td><td>S is wrong for how this source unpacks.</td></tr>
+</table>
+<h3>Worked example 4: upgrading with devtool</h3>
+<p><code>devtool upgrade tool --srcrev &lt;new commit&gt;</code> moves the recipe to the new revision in the workspace and rebases your patches; conflicts stop it with the tree ready to fix. Build and test, then <code>devtool finish tool ../meta-mine</code> writes the upgraded recipe and refreshed patches back into the layer.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>AUTOREV or a branch name in a release:</strong> pin SRCREV.</li>
+<li><strong>Scarthgap habits on 6.0:</strong> <code>S = "${WORKDIR}/git"</code> or anything relative to WORKDIR is now a fatal QA error.</li>
+<li><strong>Build machine leaking in:</strong> a hard-coded compiler, <code>-I/usr/include</code>, a pkg-config that isn't the one the class provides.</li>
+<li><strong>Literal paths in do_install:</strong> <code>${D}/usr/bin</code> breaks distros that move bindir; use the variables.</li>
+<li><strong>Network outside do_fetch:</strong> a build system that downloads during configure fails; fetch everything in SRC_URI.</li>
+<li><strong>Patches without Upstream-Status:</strong> QA flags them, and nobody later knows whether they can be dropped.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: write recipes</h2>
+<p><strong>Brief.</strong> Work the problem set: review four recipes and find what will break. Lab Y2, at the end of this Part, has you write two versions of a recipe, a patch carried by a bbappend and a runtime test.</p>
+<p><strong>Self-grading rubric.</strong> For each defect you can name the QA check or the failure it causes and write the corrected line.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> PN and PV from the file name. SRC_URI with sha256sum (archives) or a pinned SRCREV (git); network only in do_fetch. 6.0: UNPACKDIR = WORKDIR/sources, S = UNPACKDIR/BP for tarballs and git, S = UNPACKDIR for local files; B defaults to S; install into D with path variables. Patches need Upstream-Status. Classes: autotools, cmake, meson, pkgconfig; oe_runmake for Makefiles that honour CC, CFLAGS and LDFLAGS.</p>
+<p><strong>Checklist.</strong> LICENSE and LIC_FILES_CHKSUM · pinned source · every build dependency in DEPENDS · no WORKDIR in S · path variables in do_install · patches with Upstream-Status · <code>devtool finish</code> rather than hand-copying.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Writing a New Recipe" and "Using devtool in Your SDK Workflow".</li>
+<li><strong>Required:</strong> Yocto Project Migration Guides for 5.1 (UNPACKDIR) and 6.0 (git sources unpacked under BP).</li>
+<li><strong>Optional:</strong> Yocto Project Reference Manual, "QA Error and Warning Messages".</li>
+</ul>
+</section>

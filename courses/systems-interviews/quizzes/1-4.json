@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Compilers treat UB as…",
+   "options": [
+    "a runtime error",
+    "something that never happens (an optimisation assumption)",
+    "implementation-defined"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Debug/release behaviour differences: suspect…",
+   "options": [
+    "the OS",
+    "UB first",
+    "the compiler"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Detect UB in tests with…",
+   "options": [
+    "-O3",
+    "-fsanitize=address,undefined",
+    "-g"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Type punning safely:",
+   "options": [
+    "reinterpret_cast reads",
+    "std::bit_cast or memcpy",
+    "unions in C++"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "std::unordered_map lookup costs…",
+   "options": [
+    "O(1) with no memory access",
+    "O(1) average with a pointer chase per node",
+    "O(log n)"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

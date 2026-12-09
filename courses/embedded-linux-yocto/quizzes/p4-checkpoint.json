@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "<code>PACKAGES += \"${PN}-extras\"</code> with FILES inside ${datadir}/${BPN} gives an empty package. Fix:",
+   "options": [
+    "Insert it with PACKAGE_BEFORE_PN",
+    "Set ALLOW_EMPTY",
+    "Use RRECOMMENDS",
+    "Raise BBFILE_PRIORITY"
+   ],
+   "answer": 0,
+   "explanation": "The main package claimed the files first."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "installed-vs-shipped lists <code>/opt/tool</code>. The right fix is:",
+   "options": [
+    "INSANE_SKIP installed-vs-shipped",
+    "Delete tmp/",
+    "Add it to DEPENDS",
+    "Ship it in a package's FILES, or don't install it"
+   ],
+   "answer": 3,
+   "explanation": "Skipping the check still ships nothing."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<em>Multiple shlib providers for libx.so.1</em> means:",
+   "options": [
+    "libx.so.1 is registered in more than one directory",
+    "The RPATH is wrong",
+    "libx.so.1 has two versions in one directory",
+    "Two packages need libx.so.1"
+   ],
+   "answer": 0,
+   "explanation": "RPATH doesn't decide it."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>EXCLUDE_FROM_SHLIBS = \"0\"</code> in a recipe:",
+   "options": [
+    "Has no effect",
+    "Is a parse error",
+    "Still turns shared-library processing off",
+    "Turns it on"
+   ],
+   "answer": 2,
+   "explanation": "Any non-empty value does."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What does <code>bitbake package-index</code> do?",
+   "options": [
+    "Uploads packages to a server",
+    "Signs the packages",
+    "Lists packages in the image",
+    "Writes the indexes that make tmp/deploy/&lt;format&gt; a package feed"
+   ],
+   "answer": 3,
+   "explanation": "Serve the tree over HTTP and point PACKAGE_FEED_URIS at it."
+  }
+ ]
+}

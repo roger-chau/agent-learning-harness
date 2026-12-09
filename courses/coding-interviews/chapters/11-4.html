@@ -1,0 +1,120 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Debug</strong> unfamiliar code systematically: reproduce, minimise, hypothesise, test the hypothesis, fix, and add a regression test.</li>
+<li><strong>Recognise</strong> the bug families that account for most interview and production defects (boundaries, comparators, state, aliasing, overflow) from their symptoms.</li>
+<li><strong>Review</strong> a pull request in a fixed order (correctness, edge cases, complexity, clarity, tests) and phrase findings so they're actionable.</li>
+<li><strong>Diagnose</strong> a failing case by deriving the smallest input that shows it, by hand or by delta debugging.</li>
+</ul>
+<p><strong>Prerequisites:</strong> binary search (2.3), intervals (5.3), Dijkstra (4.3), sliding windows (1.4). You'll debug implementations of all four.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Engineers spend far more time reading and fixing code than writing it from scratch, and several companies now run "debugging" or "code review" rounds to measure that directly: here is a function and a bug report; find and fix the problem without breaking anything else, and talk through how you found it. The interviewer is watching your <em>method</em>. Candidates who stare at the code and guess tend to fix a symptom, introduce a second bug, or never find the real cause. Candidates who reproduce, shrink the input and test one hypothesis at a time look like people you'd trust with a production incident.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>A failure has a cause chain.</strong> An <em>infection</em> (a variable takes a wrong value) propagates until it becomes a visible <em>failure</em> (a wrong output, a crash). Debugging walks the chain backwards from the failure to the first infected state; the defect is the code that produced it (Zeller, <em>Why Programs Fail</em>). Fixing the failure site without finding the origin is how symptom patches happen.</p>
+<p><strong>The scientific loop.</strong></p>
+<ol>
+<li><strong>Reproduce</strong> deterministically. A bug you can't trigger on demand can't be confirmed fixed.</li>
+<li><strong>Minimise</strong> the input. Delta debugging (Zeller &amp; Hildebrandt, 2002) automates it: repeatedly remove chunks of the input while the failure persists. By hand: halve the array, drop elements, simplify values.</li>
+<li><strong>Hypothesise</strong> one cause that explains <em>all</em> observations, including inputs that work.</li>
+<li><strong>Predict and test</strong>: if the hypothesis is right, what should a specific new input or a print statement show? Run it.</li>
+<li><strong>Fix the origin</strong>, then run the original failing case, the minimal case and the previously passing cases. Add the minimal case as a regression test.</li>
+</ol>
+<p><strong>Bug families and their fingerprints.</strong></p>
+<table>
+<tr><th>Family</th><th>Typical symptom</th><th>Where to look</th></tr>
+<tr><td>Boundary / off-by-one</td><td>Fails only at the ends: empty, length 1, target larger than everything, equal elements</td><td>Loop bounds, <code>&lt;</code> vs <code>≤</code>, <code>hi = n</code> vs <code>n − 1</code></td></tr>
+<tr><td>Wrong invariant</td><td>Wrong on "touching" or tied inputs; works on generic random ones</td><td>The condition that maintains the invariant (merge when <code>start ≤ end</code>?)</td></tr>
+<tr><td>Premature commitment</td><td>Greedy-looking code wrong on graphs or schedules with a better later option</td><td>Marking visited at push instead of pop; finalising before all candidates are seen</td></tr>
+<tr><td>Stale or shared state</td><td>Second call or second test differs from the first; mutation of the input</td><td>Default mutable arguments, globals, aliasing (<code>row = [[0]*n]*m</code>)</td></tr>
+<tr><td>Overflow / precision</td><td>Fails only on large values</td><td>Products, sums of many values, float equality</td></tr>
+</table>
+<p><strong>Code review order.</strong> Correctness first (does it do what the spec says on all inputs?), then edge cases, then complexity, then clarity and naming, then tests. Phrase findings as <em>observation → consequence → suggestion</em>: "Line 12 marks a node visited when it's pushed, so a cheaper path found later is ignored; mark it when it's popped instead." Separate blocking issues from nits.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure in an interview</h3>
+<ol>
+<li>Read the code once top to bottom and say what it's trying to do and the invariant it seems to rely on.</li>
+<li>Run (or trace) the reported failing case. Then shrink it out loud: "does it still fail with three elements? with two?"</li>
+<li>Write the bug family down, state the hypothesis, and predict a second failing input before touching code.</li>
+<li>Make the smallest fix at the origin. Re-run every case you've tried, then a couple of boundary cases.</li>
+<li>Close with what test would have caught it.</li>
+</ol>
+<h3>Worked example 1: a binary search that's off at the end</h3>
+<pre><code>def first_at_least(nums, target):      # report: returns 2 for nums=[1,3,5], target=6
+    lo, hi = 0, len(nums) - 1
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if nums[mid] &lt; target: lo = mid + 1
+        else: hi = mid
+    return lo</code></pre>
+<p>Reproduce: [1,3,5], 6 → 2, expected 3 (no element qualifies, so the answer is n). Minimise: [1], 2 → 0, expected 1. Hypothesis: the search space $[lo, hi]$ never includes $n$, so "past the end" is unrepresentable. Prediction: any target larger than the maximum fails, and others pass. Confirmed. Fix: <code>hi = len(nums)</code> (half-open search space $[0, n]$). Regression test: target above the maximum, and the empty array.</p>
+<h3>Worked example 2: Dijkstra that commits too early</h3>
+<p>Report: on edges 0→1 (4), 0→2 (1), 2→1 (1), the distance to 1 is 4, not 2. The code marks a node visited when it's <em>pushed</em>, so when 2 relaxes 1 to distance 2, node 1 is already "visited" and the improvement is dropped. Family: premature commitment. The invariant Dijkstra needs is "a node's distance is final when it's <em>popped</em> with the smallest key". Fix: skip stale entries on pop (<code>if d &gt; dist[u]: continue</code>) and allow relaxation of any node whose distance improves.</p>
+<h3>Worked example 3: reviewing an interval merge</h3>
+<pre><code>def merge(intervals):
+    out = []
+    for s, e in intervals:
+        if out and s &lt; out[-1][1]:
+            out[-1][1] = e
+        else:
+            out.append([s, e])
+    return out</code></pre>
+<p>Review comments, blocking first: (1) the input isn't sorted by start, so overlapping intervals that aren't adjacent in the input are never compared; sort first. (2) <code>s &lt; out[-1][1]</code> doesn't merge touching intervals like [1,2],[2,3]; the spec says they merge, so use <code>≤</code>. (3) <code>out[-1][1] = e</code> shrinks the interval when it contains the new one ([1,10],[2,3] becomes [1,3]); use <code>max</code>. Non-blocking: it also mutates nothing, which is good; add tests for nested, touching and unsorted inputs.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Fixing the symptom.</strong> Adding <code>if target &gt; nums[-1]: return len(nums)</code> makes the report pass and leaves the empty array crashing. Fix the invariant, not the case.</li>
+<li><strong>Changing several things at once.</strong> If three edits make it pass, you don't know which was the fix and whether the others broke something. One hypothesis, one change, one run.</li>
+<li><strong>Not re-running the passing cases.</strong> A fix that breaks previously correct inputs is a regression. Keep the original working examples and run them every time.</li>
+<li><strong>Trusting the bug report's diagnosis.</strong> Reports describe symptoms; their guesses at causes are often wrong. Reproduce first.</li>
+<li><strong>Silent debugging.</strong> In an interview, narrate the loop. The process is most of the score.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: four bug reports</h2>
+<p><strong>Brief.</strong> You've joined a team and inherited four utility functions, each with a bug report. The starter code for each problem below is the current, buggy implementation. Fix each one so it meets its specification.</p>
+<p><strong>Constraints.</strong> Change as little as possible; keep the function's interface and complexity. For each fix, write down (in your own notes) the minimal failing input, the bug family and the regression test you'd add.</p>
+<p><strong>Deliverables.</strong> The four coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass.</td></tr>
+<tr><td>Minimality</td><td>Each fix touches only the defective lines (diff of a few lines).</td></tr>
+<tr><td>Method</td><td>For each, you recorded a minimal failing input found by shrinking, and a hypothesis you tested before editing.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Debug like a scientist: reproduce, minimise, hypothesise, predict, test, then fix the origin of the infection rather than the failure site, and keep the minimal case as a regression test. Most bugs are boundaries, wrong invariants, premature commitment, stale state or overflow, and each leaves a fingerprint in which inputs fail. Review in order: correctness, edge cases, complexity, clarity, tests; write each finding as observation, consequence, suggestion; separate blocking from nits.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Reproduce the reported case exactly.</li>
+<li>Shrink to the smallest failing input.</li>
+<li>Name the bug family; state one hypothesis; predict another failing input.</li>
+<li>One change, then re-run failing and passing cases.</li>
+<li>Say which test would have caught it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> A. Zeller, <em>Why Programs Fail: A Guide to Systematic Debugging</em> (2nd ed.), Chapters 1 (how failures come to be) and 6 (scientific debugging).</li>
+<li><strong>Required:</strong> A. Zeller, R. Hildebrandt, "Simplifying and isolating failure-inducing input", <em>IEEE Transactions on Software Engineering</em> 28(2), 2002 (delta debugging).</li>
+<li><strong>Optional:</strong> Google Engineering Practices, "How to do a code review" and "The CL author's guide".</li>
+<li><strong>Practice:</strong> Take any accepted solution of yours from Parts 1–8, introduce one bug from each family in the table, and ask a friend (or the Ask panel) to find them with only failing outputs.</li>
+</ul>
+</section>

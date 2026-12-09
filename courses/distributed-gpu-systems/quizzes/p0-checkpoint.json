@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Largest model whose 16-byte-per-parameter training state fits on one 80 GB GPU, billions of parameters?",
+   "answer": 5,
+   "tolerance": "1%",
+   "explanation": "80/16."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "NVLink 4's 900 GB/s per GPU is:",
+   "options": [
+    "Per link",
+    "Per node",
+    "Per direction",
+    "The total over both directions: 450 GB/s each way"
+   ],
+   "answer": 3,
+   "explanation": "Compare one-way with one-way."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Achieved bandwidth share for a message equal to n½?",
+   "answer": 50,
+   "tolerance": "1%",
+   "explanation": "Half, by definition."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Which term dominates a 1 GB ring all-reduce at 1,024 GPUs with α = 10 µs, β = 50 GB/s?",
+   "options": [
+    "Compute",
+    "Bandwidth only; latency is negligible",
+    "Latency, by far",
+    "Neither alone: latency 20 ms against bandwidth 40 ms, and latency keeps growing"
+   ],
+   "answer": 3,
+   "explanation": "Worked example 4."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "GPUDirect RDMA lets:",
+   "options": [
+    "NVLink cross nodes",
+    "The NIC read and write GPU memory without staging through host memory",
+    "GPUs share registers",
+    "The CPU skip PCIe"
+   ],
+   "answer": 1,
+   "explanation": "Fewer copies, lower latency."
+  }
+ ]
+}

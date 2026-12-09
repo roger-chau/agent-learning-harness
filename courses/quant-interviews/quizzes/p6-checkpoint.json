@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "d(W²) =",
+   "options": [
+    "dt",
+    "2W dW",
+    "2W dW + dt"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "GBM log-drift:",
+   "options": [
+    "σ",
+    "μ − σ²/2",
+    "μ"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "One-step price uses…",
+   "options": [
+    "1/2 always",
+    "real p",
+    "risk-neutral q"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "C − P =",
+   "options": [
+    "0",
+    "S − Ke^{−rT}",
+    "K − S"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "ATM call approx:",
+   "options": [
+    "S/2",
+    "S σ",
+    "0.4 S σ√T"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Delta of a call:",
+   "options": [
+    "N(d₂)",
+    "N(d₁)",
+    "1"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Long hedged option makes money if…",
+   "options": [
+    "always",
+    "implied > realised",
+    "realised > implied"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "American put vs European put:",
+   "options": [
+    "less",
+    "worth at least as much",
+    "equal always"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

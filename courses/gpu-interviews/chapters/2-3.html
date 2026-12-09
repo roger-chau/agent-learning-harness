@@ -1,0 +1,67 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> a tiled tensor-core GEMM that stages tiles in shared memory and loads each once per block.</li>
+<li><strong>Calculate</strong> a tiling's global traffic and arithmetic intensity, and the tile size a GPU needs.</li>
+<li><strong>Write</strong> GEMV, and explain why LLM decode is memory-bound, with the tokens-per-second number.</li>
+<li><strong>Evaluate</strong> the GEMM optimisation ladder in order.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> Part 4 and 13.2.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Matrix multiplication is most of the FLOPs in deep learning, and "how would you write a fast GEMM" is the deepest single question in kernel interviews: it touches tiling, reuse, shared memory, registers, tensor cores, pipelining and epilogues. Its sibling, GEMV, is the most important memory-bound kernel today: LLM decode at small batch is mostly GEMV over the weights.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Reuse is the whole game</h3>
+<p>Naively each of the 2MNK FLOPs needs two loads. With a BM × BN output tile per block, each A element is loaded N/BN times and each B element M/BM times. Global traffic ≈ 4·MNK(1/BN + 1/BM) bytes in FP32 (half in FP16), so intensity grows with the tile: for BM = BN = T, about T/4 FLOPs per FP32 byte, T/2 per FP16 byte. To be compute-bound on an H100 (about 300 FLOPs per DRAM byte), tiles alone can't do it; L2 reuse across blocks, grouped block order and clusters with multicast do the rest.</p>
+<h3>The ladder</h3>
+<ol>
+<li>Shared-memory tiles (reuse within a block).</li>
+<li>Register tiles: each warp computes several MMA tiles and reuses fragments.</li>
+<li>Tensor cores (mma.sync, then wgmma on Hopper, tcgen05 on Blackwell).</li>
+<li>Pipelining: several k stages in flight (cp.async or TMA plus mbarriers).</li>
+<li>Swizzled shared layouts (no bank conflicts), grouped block order (L2 reuse), split-K or stream-K for skinny shapes.</li>
+<li>Fused epilogues.</li>
+</ol>
+<h3>GEMV</h3>
+<p>y = Ax reads every weight once for 2 FLOPs: 1 FLOP per FP16 byte. No tiling helps, so time = weight bytes / bandwidth. Batching B vectors reuses each weight B times, so decode throughput grows almost linearly with batch until compute or KV-cache traffic takes over.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the drill's tiling</h3>
+<p>32 × 32 tiles on 128³: A loaded 4 times, B 4 times, so 2 × 128² × 4 × 4 bytes = 524 KB of loads for 4.2 MFLOP: 8 FLOPs per byte. 128 × 128 tiles would cut the traffic by 4.</p>
+<h3>Worked example 2: decode tokens per second</h3>
+<p>8B parameters in FP16 (16 GB) on an H100: 16 GB / 3.35 TB/s ≈ 4.8 ms per token at batch 1, about 210 tokens per second. With INT4 weights (4 GB): about 1.2 ms, ignoring dequantisation cost and KV traffic.</p>
+<h3>Worked example 3: how big a batch</h3>
+<p>At batch B in FP16, decode does B FLOPs per weight byte. Against an H100's ~300 FLOPs per byte, B ≈ 300 before compute binds, but long contexts make KV-cache reads dominate much earlier (Part 5).</p>
+<h3>Worked example 4: tile registers</h3>
+<p>A 128 × 128 FP32 accumulator over 256 threads is 64 registers per thread, plus A and B fragments and addresses: about 128 or more. That limits occupancy to 1 or 2 blocks per SM, which is fine when pipelining keeps the tensor cores fed.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Calling MMA on global tiles</strong> per warp: each warp reloads tiles other warps also load.</li>
+<li><strong>A missing barrier</strong> before overwriting the shared tile for the next k step.</li>
+<li><strong>Treating GEMV like GEMM:</strong> tiling doesn't help; bandwidth and quantisation do.</li>
+<li><strong>Ignoring the epilogue's layout:</strong> the accumulator fragment layout decides how C is written.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass both drills. For the GEMM, first call MMA directly on global memory per warp, watch the traffic check fail, then stage tiles.</p>
+<p><strong>Self-grading rubric.</strong> Both pass; you can compute any tiling's traffic and intensity; you can recite the ladder and say what each step buys.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Each A element is loaded N/BN times and each B element M/BM times, so intensity is about T/4 FLOPs per FP32 byte for T × T tiles. The ladder: shared tiles, register tiles, tensor cores, pipelining, swizzles, block order and split-K, fused epilogues. GEMV: 1 FLOP per FP16 byte, so time = weight bytes / bandwidth, and batching multiplies reuse.</p>
+<p><strong>Checklist.</strong> Traffic and intensity computed · barriers on both sides of the MMA · accumulator layout known · decode tokens/s from bytes.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Boehm, "How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance: a Worklog", 2022.</li>
+<li><strong>Optional:</strong> NVIDIA, the CUTLASS documentation, "Efficient GEMM in CUDA".</li>
+</ul>
+</section>

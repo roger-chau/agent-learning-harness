@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The first ten minutes of a design round should produce:",
+   "options": [
+    "Requirements and the numbers: memory, FLOPs, bytes, GPUs",
+    "The API",
+    "A list of frameworks",
+    "A component diagram"
+   ],
+   "answer": 0,
+   "explanation": "Numbers decide which component matters."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In worked round 1, prefill needed about three times decode's GPUs. The first lever:",
+   "options": [
+    "Prefix caching with cache-aware routing",
+    "More tensor parallelism",
+    "Speculative decoding",
+    "INT4 weights"
+   ],
+   "answer": 0,
+   "explanation": "Most prompt tokens were already computed in the previous turn."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Young's interval √(2CM) for C = 30 s and M = 8 h, in minutes (1 decimal)?",
+   "answer": 21.9,
+   "tolerance": "1%",
+   "explanation": "√(1,728,000) s ≈ 21.9 min."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Disaggregating prefill and decode mainly buys:",
+   "options": [
+    "Fewer FLOPs",
+    "Better accuracy",
+    "Lower memory per request",
+    "No interference between phases, and pools sized and parallelised separately"
+   ],
+   "answer": 3,
+   "explanation": "DistServe, Splitwise."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Offline summarisation of documents is mostly:",
+   "options": [
+    "Prefill-bound: FP8 compute and length sorting matter most",
+    "Decode-bound",
+    "Network-bound",
+    "CPU-bound"
+   ],
+   "answer": 0,
+   "explanation": "Ten prompt tokens per output token."
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> how uniform values reach hardware: NVIDIA's uniform datapath and AMD's scalar unit.</li>
+<li><strong>Calculate</strong> the vector registers and instructions a divergence analysis saves in a kernel.</li>
+<li><strong>Decide</strong> whether a transformation is legal around convergent operations such as barriers, votes and shuffles.</li>
+<li><strong>Evaluate</strong> divergence-aware versions of classic optimisations: loop unswitching, hoisting and if-conversion.</li>
+</ul>
+<p><strong>Prerequisites:</strong> divergence analysis (1.1), barriers and warp-level primitives, and register pressure's effect on occupancy.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An analysis is worth what the back end does with it. On a GPU the gains are concrete: a uniform value held once instead of in 32 lanes leaves vector registers for other warps, a uniform branch needs no masking and no reconvergence, a uniform load can come through a scalar cache once per warp. Uniformity also guards correctness. A barrier, vote or shuffle is a <strong>convergent operation</strong>: its meaning depends on which threads execute it together, so moving it into or out of divergent control flow can deadlock a block or change a result. Compilers that don't track uniformity must forbid most transformations near such operations; compilers that do can optimise around them safely.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Uniform hardware</h3>
+<ul>
+<li><strong>NVIDIA</strong>, since Turing, gives each warp a <strong>uniform datapath</strong>: uniform registers (UR0, UR1, …) and uniform instructions that execute once per warp, used for address arithmetic, loop counters and constants. Uniform values in ordinary registers still cost a lane per thread.</li>
+<li><strong>AMD</strong> GPUs have scalar registers (SGPRs) and a scalar ALU beside the vector ones, a scalar data cache for uniform loads (<code>s_load</code>), and scalar branches on uniform conditions. The divergence analysis directly decides which values get SGPRs.</li>
+</ul>
+<h3>What uniformity enables</h3>
+<ul>
+<li><strong>Register savings.</strong> Each uniform 32-bit value moved to the scalar side frees a vector register for every thread of the warp.</li>
+<li><strong>Uniform branches.</strong> A branch on a uniform condition can be an ordinary jump; a divergent one needs mask manipulation (AMD's exec mask) or convergence bookkeeping (Part 2).</li>
+<li><strong>Uniform loads.</strong> A load from a uniform address of memory that doesn't change during the kernel can be issued once per warp, through the scalar or constant cache.</li>
+</ul>
+<h3>Convergent operations</h3>
+<p><code>__syncthreads()</code> requires every thread of the block to arrive; <code>__ballot_sync</code>, <code>__shfl_sync</code> and reductions require the threads named by their mask to execute them together. LLVM marks such calls <code>convergent</code>: a transformation may not make them control-dependent on additional values. Sinking a barrier into an <code>if</code>, unswitching a loop that contains a shuffle on a divergent condition, or duplicating a vote on two paths (tail duplication, jump threading) can all break them. The divergence analysis softens the rule: a condition that is uniform across the threads involved (across the block, for a barrier) can't split them, so transformations conditioned on it remain legal.</p>
+<h3>Divergence-aware optimisation</h3>
+<ul>
+<li><strong>Loop unswitching</strong> (hoisting an invariant branch out of a loop by duplicating the loop) is profitable on a uniform condition and pointless on a divergent one: both loop copies run anyway, serialised.</li>
+<li><strong>If-conversion</strong> (Part 2) is cheap when a branch is likely divergent, since both arms run anyway, and wasteful when it is uniform.</li>
+<li><strong>Hoisting</strong> uniform computations out of divergent regions lets them run once, at full warp width, instead of once per path.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: counting registers</h3>
+<p>A kernel keeps 40 live 32-bit values in its hot loop, of which 12 are uniform (a base pointer, strides, the loop counter, bounds). Without a uniform datapath it needs 40 vector registers per thread; with one, 28 vector registers plus 12 uniform registers per warp. At 40 registers an SM with 65,536 registers fits 1,638 threads by registers alone, at 28 it fits 2,340, so the register limit stops being the one that binds (Part 5 makes this exact with allocation granularity).</p>
+<h3>Worked example 2: a barrier's legality</h3>
+<p><code>if (tid &lt; 16) __syncthreads();</code> is undefined: half the block never arrives. <code>if (ctaid &lt; 4) __syncthreads();</code> is legal, because ctaid is uniform across the block: every thread of a block agrees. A compiler may sink a barrier into a branch only if the branch is uniform across the block, a stronger condition than warp uniformity, which is why barrier-related analyses track the scope of uniformity.</p>
+<h3>Worked example 3: unswitching</h3>
+<p>A loop of 100 iterations contains <code>if (flag) a(); else b();</code> with flag loop-invariant. If flag is a kernel parameter (uniform), unswitching produces two loops and each warp runs one of them, saving 100 branches per thread. If flag depends on tid, a divergent warp runs both loops one after the other: unswitching saves no time and doubles the code.</p>
+<h3>Worked example 4: hoisting out of divergence</h3>
+<p>Both arms of a divergent branch compute <code>base + ctaid * ntid</code>. Inside the arms it is computed twice per warp, once for each subset of lanes. Hoisted above the branch it is computed once, and as a uniform value it can live in a uniform register.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Warp-uniform is not block-uniform.</strong> A value uniform within each warp can differ between warps (anything derived from <code>tid / 32</code>), so it can't justify moving a block-wide barrier.</li>
+<li><strong>Scalar loads from memory that changes.</strong> A scalar load cached once per warp misses another thread's store. Only invariant memory qualifies.</li>
+<li><strong>Duplicating convergent operations.</strong> Tail duplication and jump threading that copy a shuffle onto two divergent paths change which lanes execute each copy together. Check the <code>convergent</code> attribute before duplicating.</li>
+<li><strong>Unswitching on divergent conditions.</strong> It looks like a win in a single-thread cost model and is a loss on a SIMT machine.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: count what it saves</h2>
+<p><strong>Brief.</strong> Take three kernels you have written (or the course's sample GIR programs) and, using your divergence analysis from 1.1: (1) list the uniform values live in the hottest loop and the vector registers saved; (2) find every barrier or warp-level operation and state whether each enclosing branch is uniform at the required scope; (3) identify one transformation (unswitching, hoisting or if-conversion) that uniformity makes profitable or legal, and one that divergence rules out.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Every claimed uniform value is justified by a rule from 1.1.</li>
+<li>Barriers are judged against block uniformity, warp operations against their masks.</li>
+<li>Each transformation's cost or legality argument names the uniform or divergent condition it depends on.</li>
+</ul>
+<p>The checkable parts are this chapter's problem set.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Uniform values map to NVIDIA's uniform registers and instructions or to AMD's SGPRs and scalar unit; they free vector registers, allow ordinary jumps for uniform branches and once-per-warp loads from invariant memory. Barriers, votes and shuffles are convergent: transformations must not add control dependences to them, except on conditions uniform across the threads involved (the block, for a barrier). Unswitch only on uniform conditions, predicate likely-divergent branches, and hoist uniform work out of divergent regions.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Uniform values identified in hot loops and counted against register pressure.</li>
+<li>Scope of uniformity checked (warp versus block) for every barrier.</li>
+<li>No duplication of convergent operations onto divergent paths.</li>
+<li>Unswitching and if-conversion decided by uniformity.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> LLVM documentation, "Convergence And Uniformity" and "Convergent Operation Semantics".</li>
+<li><strong>Required:</strong> B. Coutinho, D. Sampaio, F. M. Q. Pereira, W. Meira Jr., "Divergence Analysis and Optimizations", PACT 2011.</li>
+<li><strong>Optional:</strong> AMD, <em>RDNA</em> or <em>CDNA Instruction Set Architecture</em> reference guide, the chapters on scalar and vector ALU operations.</li>
+<li><strong>Optional:</strong> Z. Jia, M. Maggioni, J. Smith, D. P. Scarpazza, "Dissecting the NVIDIA Turing T4 GPU via Microbenchmarking", arXiv:1903.07486, 2019, on the uniform datapath.</li>
+</ul>
+</section>

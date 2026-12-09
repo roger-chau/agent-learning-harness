@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Cold applications: 10% get a screen, 40% of screens reach a final round, 30% of final rounds give an offer. Probability one application becomes an offer, in %?",
+   "answer": 1.2,
+   "tolerance": "1%",
+   "explanation": "0.1 × 0.4 × 0.3 = 0.012."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Same funnel. Cold applications needed for two offers in expectation?",
+   "answer": 167,
+   "tolerance": "2%",
+   "explanation": "2/0.012 ≈ 167."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Each final round gives an offer with probability 0.25, independently. Minimum number of final rounds for at least a 90% chance of one offer?",
+   "answer": 9,
+   "tolerance": 0,
+   "explanation": "1 − 0.75ᵏ ≥ 0.9 needs k ≥ ln 0.1/ln 0.75 = 8.0, so 9 (eight gives 89.99%)."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A large tech company takes about six weeks from screen to offer, a trading firm about two. You want offers close together. What do you do?",
+   "options": [
+    "Start the slower process first and time the faster one to finish alongside it",
+    "Start the faster one first to get an offer sooner",
+    "Only apply to one",
+    "Run them one after the other"
+   ],
+   "answer": 0,
+   "explanation": "Offers that arrive together give you a choice and a negotiating position."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What makes a referral request effective?",
+   "options": [
+    "Asking for a referral to 'any role'",
+    "A message asking 'can you refer me?' to many strangers",
+    "Sending your résumé without context",
+    "A specific role, your résumé and a short paragraph they can forward, sent to someone who knows your work"
+   ],
+   "answer": 3,
+   "explanation": "Make it easy for the referrer to vouch for you specifically."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "You get many recruiter screens but few final rounds. Which stage should you work on?",
+   "options": [
+    "The résumé",
+    "The technical screens",
+    "Your referral network",
+    "Negotiation"
+   ],
+   "answer": 1,
+   "explanation": "Stage counts locate the failing step; here it's between screen and final round."
+  }
+ ]
+}

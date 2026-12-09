@@ -1,0 +1,40 @@
+# Lab Y6: the course build as a kas project. Pin every repository to a commit (TODO markers), adjust the
+# meta-groundwork path (absolute, so the fresh build finds it too), then: kas build gw.yml
+header:
+  version: 18
+
+machine: qemuarm64
+distro: poky
+target: gw-image-small
+
+repos:
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    commit: TODO
+    layers:
+      .: disabled
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    branch: wrynose
+    commit: TODO
+    layers:
+      meta:
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    branch: wrynose
+    commit: TODO
+    layers:
+      meta-poky:
+  meta-groundwork:
+    path: TODO  # the absolute path of your meta-groundwork
+
+local_conf_header:
+  shared: |
+    DL_DIR = "/srv/gw/downloads"
+    SSTATE_DIR = "/srv/gw/sstate"
+    BB_HASHSERVE = "127.0.0.1:8686"
+  testing: |
+    IMAGE_CLASSES += "testimage"
+    TEST_RUNQEMUPARAMS = "slirp"
+    TEST_SUITES = "ping ssh"

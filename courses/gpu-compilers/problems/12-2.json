@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Random search odds",
+   "statement": "<p>A space has 2,000 feasible configurations; the best 20 are good enough.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Probability that 100 draws with replacement all miss?",
+     "answer": 0.3660323412732292,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "…without replacement?",
+     "answer": 0.35668597888540143,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Draws (with replacement) for a 99% chance of a hit?",
+     "answer": 459,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Without replacement: the product of (1,980 − i) / (2,000 − i) over i = 0 … 99."
+   ],
+   "solution": "<p>0.366 with replacement and 0.357 without, so about 64% success. 99% needs ⌈ln 0.01 / ln 0.99⌉ = 459 draws. Random search is a fair baseline: a smarter search must beat these numbers to justify itself.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "A tuning budget",
+   "statement": "<p>Compiling a configuration takes 2 s and timing it once takes 0.2 s. A model ranks all 2,000 configurations; you time the top 40 once, then the best 4 another 20 times each.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Seconds spent?",
+     "answer": 104.0,
+     "unit": "s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Seconds for exhaustive single timing of all 2,000?",
+     "answer": 4400.0,
+     "unit": "s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The ratio of (b) to (a)?",
+     "answer": 42.30769230769231,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "The finalists are already compiled."
+   ],
+   "solution": "<p>88 + 16 = 104 s against 4,400 s, a factor of 42, provided the model's top 40 contains the true best.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "The winner's curse",
+   "statement": "<p>Ten configurations have identical true times of 100 µs. Each is timed once with normally distributed noise of standard deviation 2 µs. The expected minimum of 10 standard normal draws is about −1.54.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The expected fastest measured time, in µs?",
+     "answer": 96.92,
+     "unit": "µs",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The apparent gain over the true time, in per cent?",
+     "answer": 3.08,
+     "unit": "%",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Repetitions of the winner for a standard error of 0.4 µs?",
+     "answer": 25.0,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "σ / √n."
+   ],
+   "solution": "<p>About 96.9 µs, a fictitious 3.1% gain. 25 repetitions give a standard error of 0.4 µs and expose it.</p>"
+  }
+ ]
+}

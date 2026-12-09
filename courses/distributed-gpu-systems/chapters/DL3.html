@@ -1,0 +1,20 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Megatron's column-then-row split is short enough to write by hand, and writing it is the surest way to know where the all-reduce goes and why. Then you test Chapter 3.1's cost model: does DL1's α and β predict the all-reduce your split needs?</p>
+</section>
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<p>Fill in <code>shard_weights()</code> and <code>tp_mlp()</code> in <code>lab.py</code>, run Lab DL1 on the same machine first, then <code>make run</code>. The harness builds x (4,096 tokens × 8,192) and an MLP with 4× expansion in BF16, runs your split on t = 1, 2, 4, … GPUs, checks every result against a single-GPU reference, and times the whole layer and its all-reduce separately.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<p>Which collective your split needs and where; the bytes it moves (tokens × h × 2); its time at the largest t from DL1's α and β; how the layer's time scales with t, and the t at which the all-reduce becomes a significant share.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>Relative errors around 10⁻³ (BF16 rounding) if the split is right, and far larger if the all-reduce is in the wrong place or missing. Compute time falls almost linearly with t; the all-reduce time grows towards 2·n/β, so the speed-up flattens, quickly over PCIe and slowly over NVLink, as 3hβ/((t − 1)F) predicts.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>Relative error at most 0.01 at every t, the predicted all-reduce within 30% of the measurement, and a write-up of 300 words or more answering the three prompts.</p>
+</section>

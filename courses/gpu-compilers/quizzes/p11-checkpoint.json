@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Batch sizes 2, 3, 4, 1, 0, 5 under automatic dynamic shapes: compilations?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "2 (static), 3 (dynamic), then 1 and 0."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A data-dependent Python branch in a Dynamo-compiled function causes:",
+   "options": [
+    "A graph break",
+    "An error",
+    "A guard failure every call",
+    "A silent bake-in"
+   ],
+   "answer": 0,
+   "explanation": "The branch runs in Python between graphs."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "A, B, C of 4,096 bytes live at steps 0–1, 1–2 and 2–3, and D of 1,024 bytes at steps 0–3: greedy peak with alignment 256?",
+   "answer": 9216,
+   "tolerance": 0,
+   "explanation": "It meets the bound."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A view's base must stay allocated:",
+   "options": [
+    "For the whole program",
+    "Never: views copy",
+    "Until the view's last use",
+    "Until the base's own last use only"
+   ],
+   "answer": 2,
+   "explanation": "Views share memory."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Activation checkpointing trades:",
+   "options": [
+    "Nothing",
+    "Accuracy for memory",
+    "About one extra forward pass for O(√n) activation memory",
+    "Memory for bandwidth"
+   ],
+   "answer": 2,
+   "explanation": "Chen et al., 2016."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "FX graphs after AOTAutograd are:",
+   "options": [
+    "Functional graphs of ATen ops, with the backward traced jointly",
+    "PTX",
+    "Linalg on tensors",
+    "Python bytecode"
+   ],
+   "answer": 0,
+   "explanation": "A partitioner then decides what to save and what to recompute."
+  }
+ ]
+}

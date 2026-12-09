@@ -1,0 +1,89 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Blocked layout spt [1, 4], tpw [8, 4], wpc [2, 1], order [1, 0] on a [16, 16] tensor: elements per thread?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "An exact cover: 256 elements over 64 threads."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "…on a [64, 64] tensor?",
+   "answer": 64,
+   "tolerance": 0,
+   "explanation": "The 16 × 16 tile repeats 16 times."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "…on an [8, 8] tensor: how many threads hold each element?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "A lane basis and the warp basis wrap to 0."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "order = [1, 0] means:",
+   "options": [
+    "Dimension 1 (columns) varies fastest: row-major",
+    "Dimension 0 (rows) varies fastest",
+    "Warps are numbered before lanes",
+    "The tensor is transposed"
+   ],
+   "answer": 0,
+   "explanation": "order lists the dimensions from fastest to slowest."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "After tl.max(x, axis=1) on a blocked [M, N] tensor, the result's layout is:",
+   "options": [
+    "The MMA layout",
+    "A slice of the parent along dimension 1, where threads that differed only in columns hold copies",
+    "A new blocked layout chosen for coalescing",
+    "A shared-memory layout"
+   ],
+   "answer": 1,
+   "explanation": "And broadcasting back to [M, N] in the parent moves no data."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Two layouts differ only in the order of their register bases. Converting costs:",
+   "options": [
+    "A global-memory round trip",
+    "Nothing: registers are renamed",
+    "Warp shuffles",
+    "A shared-memory round trip"
+   ],
+   "answer": 1,
+   "explanation": "Every thread already holds its elements."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A conversion that changes which warp holds some elements is lowered through:",
+   "options": [
+    "Global memory",
+    "Shared memory, with a barrier",
+    "Register renaming",
+    "Warp shuffles alone"
+   ],
+   "answer": 1,
+   "explanation": "Shuffles can't cross warps."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "In q1's layout, which element (row × 16 + column) do register 3, lane 13, warp 1 hold?",
+   "answer": 183,
+   "tolerance": 0,
+   "explanation": "128 ⊕ 52 ⊕ 3: row 11, column 7."
+  }
+ ]
+}

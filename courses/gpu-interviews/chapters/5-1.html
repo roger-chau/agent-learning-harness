@@ -1,0 +1,70 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> the memory (weights, KV cache, reserve) and step time of an LLM deployment for any batch.</li>
+<li><strong>Build</strong> a capacity planner that finds the largest batch under memory and latency limits and the GPUs needed for a traffic level (the judged problem).</li>
+<li><strong>Evaluate</strong> continuous batching, paged KV caches, chunked prefill, quantisation, speculative decoding and tensor parallelism by what each changes in the numbers.</li>
+<li><strong>Explain</strong> time to first token and time per output token, and which design choices trade one for the other.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 3.2 here; <em>GPUs from First Principles</em> Part 14.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Design a system to serve model X to Y users" is the most common ML-systems round, because every company deploying LLMs pays for GPUs by the hour. Strong answers turn requirements into memory and time numbers in the first five minutes, find which limit binds, and only then talk about batching schedulers and caches. Weak answers draw boxes.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Two phases, two metrics</h3>
+<p><strong>Prefill</strong> processes the prompt in one compute-bound pass and sets the <strong>time to first token</strong> (TTFT). <strong>Decode</strong> generates one token per sequence per step, is bandwidth-bound at small batch, and sets the <strong>time per output token</strong> (TPOT). Users feel both; throughput (tokens per second per GPU) is what the budget pays for.</p>
+<h3>Memory</h3>
+<p>Weights (P × bytes per weight), plus the KV cache (2·L·KVH·dh × bytes per value, per token, per sequence), plus workspace. The cache is what limits batch size at long contexts: Llama-3-70B in FP16 holds 320 KB per token, so a 32K-token sequence needs 10.7 GB of cache.</p>
+<h3>The batching trade-off</h3>
+<p>A decode step reads all the weights once regardless of batch, so throughput rises almost linearly with batch until either memory runs out or the step's time (rising with KV traffic and compute) breaks the TPOT target. The planner finds that batch.</p>
+<h3>The techniques, in numbers</h3>
+<ul>
+<li><strong>Continuous batching:</strong> requests join and leave the batch every step, so the batch stays full despite variable lengths.</li>
+<li><strong>Paged KV cache</strong> (vLLM): cache in fixed blocks, so memory isn't reserved for the maximum length: effective batch rises by the ratio of maximum to average length.</li>
+<li><strong>Chunked prefill:</strong> split long prompts into chunks interleaved with decode steps, so prefill doesn't stall TPOT for everyone.</li>
+<li><strong>Quantisation:</strong> 8- or 4-bit weights cut weight bytes 2–4×, and an 8-bit cache cuts cache bytes 2×.</li>
+<li><strong>Speculative decoding:</strong> a small draft proposes k tokens that the big model verifies in one step; it pays when acceptance is high and decode is bandwidth-bound.</li>
+<li><strong>Tensor parallelism:</strong> splits weights and cache over GPUs (more memory and bandwidth per replica) at the cost of two all-reduces per layer.</li>
+</ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: Llama-3-8B on one H100</h3>
+<p>1,024-token prompts, 256-token outputs, 30 ms TPOT, 10% reserve: weights 16 GB, cache 168 MB per request, so memory allows 333 requests. A step at that batch takes 24.8 ms, under target. That's 13,400 tokens per second per GPU, so 50 requests per second at 256 tokens each need one GPU. Memory binds, not latency.</p>
+<h3>Worked example 2: Llama-3-70B</h3>
+<p>FP16 weights are 141 GB: one 80 GB GPU can't hold them (the planner returns 0). With TP = 4, 2,048 + 512 tokens and 50 ms TPOT: batch 175 at 27.8 ms per step, 6,300 tokens per second per replica, so 20 requests per second need 2 replicas, 8 GPUs.</p>
+<h3>Worked example 3: long context</h3>
+<p>The same 70B at 8K prompts and 1K outputs with an 8-bit cache and 8-bit weights on TP = 8: batch 334, 29.7 ms steps, 11,200 tokens per second; 100 requests per second need 10 replicas, 80 GPUs. The 8-bit cache doubles the batch that fits, as doubling the memory would.</p>
+<h3>Worked example 4: TTFT</h3>
+<p>An 8K-token prompt on the 70B model is about 1.2 PFLOP of prefill (2·P per token plus attention); on 8 H100s at 50% that's 0.3 s. Without chunking, every decoding request waits for it: a TPOT spike of 300 ms. Chunked prefill (say 512 tokens per step) spreads it over 16 steps.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Sizing the cache at average length</strong> when requests can run to the maximum: use paged allocation, or size for the maximum.</li>
+<li><strong>Quoting throughput without latency</strong> (or the reverse): every number needs its target.</li>
+<li><strong>Ignoring prefill:</strong> it shows up as TTFT and as decode stalls.</li>
+<li><strong>Assuming TP is free:</strong> all-reduces per layer cost latency, and beyond a node they cost much more.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: plan a deployment</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>gi-serving-plan</em>. Then plan Llama-3-70B for 500 requests per second at 1,024-token prompts and 256-token outputs, TPOT ≤ 40 ms, on H100s: compare TP = 2, 4 and 8 with FP16, FP8 and INT4 weights, and pick a configuration by cost.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your table has GPUs for each of the nine configurations; the choice is justified by cost and by one risk the model ignores.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Prefill is compute-bound and sets TTFT; decode is bandwidth-bound at small batch and sets TPOT. Memory = weights + KV cache (2·L·KVH·dh·bytes per token per sequence) + reserve. Batch until memory or TPOT binds; throughput ≈ batch / step time; replicas = demand / throughput. Continuous batching and paged caches keep batches full, chunked prefill protects TPOT, quantisation cuts bytes, speculation trades compute for steps, TP trades all-reduces for memory.</p>
+<p><strong>Checklist.</strong> Requirements as numbers · weights and cache sized · binding limit named · GPUs computed · what the model ignores stated.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention", SOSP 2023.</li>
+<li><strong>Required:</strong> R. Pope et al., "Efficiently Scaling Transformer Inference", MLSys 2023.</li>
+<li><strong>Optional:</strong> A. Agrawal et al., "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve", OSDI 2024 (chunked prefill); Y. Leviathan, M. Kalman, Y. Matias, "Fast Inference from Transformers via Speculative Decoding", ICML 2023.</li>
+</ul>
+</section>

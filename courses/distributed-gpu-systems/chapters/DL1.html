@@ -1,0 +1,20 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Every cost model in this course rests on two numbers per link, α and β. Here you measure them on the machine you'll use, see where messages stop being latency-bound, and test whether one fitted model predicts a different collective. Read 0.1 and 1.1 first.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<p><code>make run</code> launches one process per GPU with torchrun and times all-reduce, all-gather, reduce-scatter and all-to-all on float32 buffers from 1 KiB to 1 GiB (fewer, smaller sizes with <code>make quick</code>). For each it prints time, algorithm bandwidth and bus bandwidth (the nccl-tests definition), fits T = 2(p − 1)α + 2(p − 1)/p · n/β to the all-reduce, and predicts the all-gather at 256 MiB as (p − 1)α + (p − 1)/p · n/β. The lab README has setup and cost.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<p>Before you rent, write down for your instance type: β (the one-way link bandwidth per GPU, from its specification: NVLink or PCIe), α (a few to tens of microseconds), the half-performance size αβ, and the bus bandwidth you expect at 1 GiB for each collective. Which collective should reach the lowest bus bandwidth, and why?</p>
+</section>
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>Below some tens to hundreds of kilobytes the time barely changes with size: latency. Above a few megabytes, bus bandwidth plateaus, near the link's one-way figure on a well-configured NVLink machine and far lower over PCIe. Kinks where the curve jumps are NCCL switching algorithm or protocol. The all-gather prediction should land within tens of per cent, because all-gather is half of a ring all-reduce. All-to-all usually falls short of the others: nothing is reduced, every byte crosses, and every pair of GPUs talks.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>The α–β fit of all-reduce reaches R² ≥ 0.95 and the all-gather prediction is within 25% of the measurement; then the write-up (300 words or more) answers the four prompts. Keep <code>results.json</code>: Lab DL3 uses its α and β.</p>
+</section>

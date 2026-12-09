@@ -1,0 +1,114 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Unpacking",
+   "statement": "<p>One row of four weights in bytes 0x7E and 0x93 (low nibble first), one group with scale 0.1 and zero point 8, and x = (1, 2, 3, 5).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The code of weight 1 (counting from 0)?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "y, asymmetric?",
+     "answer": -0.6,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "y, symmetric?",
+     "answer": -1.4,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "The codes are 14, 7, 3, 9.",
+    "Symmetric: 14 is −2 and 9 is −7."
+   ],
+   "solution": "<p>Codes 14, 7, 3, 9. Asymmetric: 0.1 × (6·1 − 1·2 − 5·3 + 1·5) = -0.6. Symmetric: 0.1 × (−2·1 + 7·2 + 3·3 − 7·5) = -1.4.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "The ALU budget",
+   "statement": "<p>An A100-like GPU: 2.0 TB/s, 108 SMs at 1.41 GHz, 64 FP32 lanes per SM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Four-bit weights arriving per SM per cycle at full bandwidth?",
+     "answer": 26.267402153926977,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "FP32 lane operations available per weight?",
+     "answer": 2.43648,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Fraction of full bandwidth a loop needing 3 operations per weight can reach?",
+     "answer": 0.81216,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Bytes per SM per cycle = bandwidth / (SMs × clock); two weights per byte."
+   ],
+   "solution": "<p>26.3 weights per cycle, 2.44 operations each, so a 3-operation loop reaches 81% of bandwidth: paired FP16 operations, which handle two weights each, are what close the gap.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Where GEMV ends",
+   "statement": "<p>An H100's BF16 ridge is 989 TFLOPS / 3.35 TB/s ≈ 295 FLOPs per byte. Ignore activation traffic.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Intensity of a 4-bit weight-only GEMM at batch 16, in FLOPs per byte?",
+     "answer": 64,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Batch at which 4-bit weights reach the ridge?",
+     "answer": 73.83582089552239,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Batch at which 8-bit weights reach it?",
+     "answer": 147.67164179104478,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Each weight serves 2B FLOPs; a 4-bit weight is half a byte."
+   ],
+   "solution": "<p>4 × 16 = 64; 295 / 4 ≈ 74; 295 / 2 ≈ 148. Fewer bits per weight move the compute-bound regime to smaller batches, where dequantisation must already be amortised.</p>"
+  }
+ ]
+}

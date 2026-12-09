@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Ring all-reduce rounds for p = 16?",
+   "answer": 30,
+   "tolerance": "0%",
+   "explanation": "2(p − 1)."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "busbw for an all-reduce on 4 ranks with algbw 200 GB/s?",
+   "answer": 300,
+   "tolerance": "1%",
+   "explanation": "× 2(3)/4."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "For a 1 GB all-reduce over 128 GPUs in 16 nodes, which is slowest?",
+   "options": [
+    "They're equal",
+    "Hierarchical ring",
+    "Recursive halving and doubling",
+    "Flat ring"
+   ],
+   "answer": 3,
+   "explanation": "Worked example 1: 45 ms against about 9."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "After reduce-scatter step p − 1 of a ring, rank r holds:",
+   "options": [
+    "The full vector",
+    "Its own chunk only",
+    "Nothing",
+    "The complete sum of one chunk, (r + 1) mod p"
+   ],
+   "answer": 3,
+   "explanation": "Then the all-gather circulates them."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The crossover size between latency- and bandwidth-optimal algorithms grows with:",
+   "options": [
+    "The GPU's clock",
+    "α_out (and with less network bandwidth)",
+    "The number of NICs",
+    "FP precision"
+   ],
+   "answer": 1,
+   "explanation": "More latency per round makes rounds costlier."
+  }
+ ]
+}

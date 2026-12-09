@@ -1,0 +1,99 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which value is uniform within a warp?",
+   "options": [
+    "laneid",
+    "the result of an atomic_add",
+    "ctaid",
+    "tid"
+   ],
+   "answer": 2,
+   "explanation": "Every thread of a CTA, hence of a warp, shares its ctaid."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "After a branch on tid, both arms compute values from ctaid only, and the join has a phi of them. The phi is:",
+   "options": [
+    "Undefined",
+    "Divergent: the join is a join point of a divergent branch",
+    "Uniform if the arms are equally long",
+    "Uniform: both incoming values are uniform"
+   ],
+   "answer": 1,
+   "explanation": "Sync dependence: threads arrive along different edges."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A loop's exit test depends on tid. The LCSSA phi in its exit block, carrying a value that was uniform inside the loop, is:",
+   "options": [
+    "Uniform if the loop runs at least once",
+    "Divergent: threads leave in different iterations",
+    "Divergent only if the header phis are",
+    "Uniform"
+   ],
+   "answer": 1,
+   "explanation": "Temporal divergence."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "prompt": "A divergent branch in B goes to S1 or S2. S1 → J1; S2 → J1 and S2 → J2; J1 → J2; J2 exits. Which blocks are join points? Select all that apply.",
+   "options": [
+    "J2",
+    "S2",
+    "B",
+    "J1"
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explanation": "J1: S1→J1 and S2→J1. J2: S1→J1→J2 and S2→J2 share only J2."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "With %k = param 0 and %a = add %k 4, this course's analysis treats %x = load %a as:",
+   "options": [
+    "Divergent: loads are always divergent",
+    "Uniform: its address is uniform",
+    "Uniform only in constant memory",
+    "Divergent if any thread stores"
+   ],
+   "answer": 1,
+   "explanation": "Scalarising it additionally needs memory to be invariant."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why does the fixed-point iteration terminate?",
+   "options": [
+    "SSA has no cycles",
+    "Values only ever become divergent, and there are finitely many",
+    "Join points are computed once per block",
+    "Each iteration halves the work"
+   ],
+   "answer": 1,
+   "explanation": "A monotone iteration over a finite lattice."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A compiler forgets sync dependence and scalarises a phi at a divergent branch's join. What goes wrong?",
+   "options": [
+    "The branch becomes uniform",
+    "The kernel deadlocks",
+    "Every thread gets one of the incoming values, whichever was computed for the scalar copy",
+    "Nothing: the phi's inputs were uniform"
+   ],
+   "answer": 2,
+   "explanation": "A silent miscompile."
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which directories of a target recipe's install reach other recipes' sysroots?",
+   "options": [
+    "Only ${bindir}",
+    "Only pkg-config files",
+    "Headers, libraries and ${datadir}, but not ${bindir}",
+    "Everything in ${D}"
+   ],
+   "answer": 2,
+   "explanation": "SYSROOT_DIRS; binaries only for native and cross recipes."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A Makefile adds <code>-I/usr/include</code>. With OE's cross gcc:",
+   "options": [
+    "It works only on Debian hosts",
+    "It silently uses the build machine's headers",
+    "Compilation fails: system directories are poisoned",
+    "It's ignored"
+   ],
+   "answer": 2,
+   "explanation": "--enable-poison-system-directories=error."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "do_compile fails with <em>bc: command not found</em>. The fix:",
+   "options": [
+    "<code>RDEPENDS += \"bc\"</code>",
+    "Add bc to HOSTTOOLS",
+    "Install bc on the build machine",
+    "<code>DEPENDS += \"bc-native\"</code>"
+   ],
+   "answer": 3,
+   "explanation": "Host tools outside HOSTTOOLS are invisible, by design."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Two ABIs on one CPU in one image (64-bit with some 32-bit programs) calls for:",
+   "options": [
+    "Multiconfig",
+    "BBCLASSEXTEND = \"native\"",
+    "Two images",
+    "Multilib"
+   ],
+   "answer": 3,
+   "explanation": "Multiconfig is for other machines, distros or toolchains."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "<code>do_rootfs[mcdepends] = \"mc::mcu:fw:do_deploy\"</code> means:",
+   "options": [
+    "fw is built for every configuration",
+    "mcu depends on the image",
+    "fw is added to IMAGE_INSTALL",
+    "The default configuration's do_rootfs waits for fw's do_deploy in the mcu configuration"
+   ],
+   "answer": 3,
+   "explanation": "mc:&lt;from&gt;:&lt;to&gt;:&lt;recipe&gt;:&lt;task&gt;; the default configuration's name is empty."
+  }
+ ]
+}

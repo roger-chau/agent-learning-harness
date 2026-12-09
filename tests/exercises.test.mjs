@@ -21,3 +21,16 @@ for (const course of fs.readdirSync(root)) {
     });
   }
 }
+
+// Reference solutions kept beside a course (courses/<slug>/solutions/<id>.js, never served) must pass.
+for (const course of fs.readdirSync(root)) {
+  const sdir = path.join(root, course, "solutions");
+  if (!fs.existsSync(sdir)) continue;
+  for (const f of fs.readdirSync(sdir).filter((x) => x.endsWith(".js"))) {
+    test(`${course}/solutions/${f}: passes its exercise`, async () => {
+      const ex = loadExercise(path.join(root, course, "exercises", f));
+      const r = await runChecks(ex, fs.readFileSync(path.join(sdir, f), "utf8"));
+      assert.equal(r.passed, true, r.results.filter((x) => !x.pass).map((x) => `${x.name}: ${x.detail}`).join("; "));
+    });
+  }
+}

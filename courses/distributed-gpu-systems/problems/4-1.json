@@ -1,0 +1,126 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Bubbles",
+   "statement": "<p>Uniform stages, GPipe or 1F1B.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bubble for p = 16, m = 32, per cent?",
+     "answer": 31.914893617021278,
+     "unit": "%",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Smallest m with a bubble under 10% for p = 16?",
+     "answer": 136,
+     "unit": "micro-batches",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Interleaved bubble for p = 16, m = 32, v = 2, (p − 1)/(v·m), per cent of the ideal time?",
+     "answer": 23.4375,
+     "unit": "%",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "(p − 1)/(m + p − 1) < 0.1 ⇔ m > 9(p − 1)."
+   ],
+   "solution": "<p>32%; m = 136; 23% with two chunks per device.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Memory",
+   "statement": "<p>p = 8, m = 32, 3 GB of activations per micro-batch per stage.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "GPipe's activation memory on stage 0, GB?",
+     "answer": 96,
+     "unit": "GB",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "1F1B's on stage 0, GB?",
+     "answer": 24,
+     "unit": "GB",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "1F1B's on the last stage, GB?",
+     "answer": 3,
+     "unit": "GB",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "1F1B: min(p − s, m) micro-batches on stage s."
+   ],
+   "solution": "<p>96 GB under GPipe (it won't fit without recomputation), 24 GB on 1F1B's first stage and 3 GB on its last: the first stage is the one to plan for.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Transfers on the critical path",
+   "statement": "<p>p = 4 uniform stages, f = 2 ms and b = 4 ms per micro-batch, m = 8, each boundary transfer 0.5 ms.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Step time without transfers, ms?",
+     "answer": 66,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "GPipe with transfers: the first micro-batch's trip adds 2(p − 1) of them. Step time, ms?",
+     "answer": 69,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "1F1B with transfers, from your simulator, ms?",
+     "answer": 74,
+     "unit": "ms",
+     "tolerance": "0%"
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "prompt": "Why does 1F1B lose more to the same transfers?",
+     "options": [
+      "It has more micro-batches",
+      "In its steady state each backward waits on a round trip through the later stages, so transfer latency is paid again and again",
+      "It sends more data",
+      "It doesn't; the simulator is wrong"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Simulate both schedules with the same inputs."
+   ],
+   "solution": "<p>66 ms without transfers; GPipe pays them once on the way out and once on the way back (69 ms); 1F1B alternates, so its steady state includes the latency of the round trip to the last stage and back (74 ms). Transfer latency matters more as schedules interleave more.</p>"
+  }
+ ]
+}

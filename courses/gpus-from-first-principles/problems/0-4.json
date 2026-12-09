@@ -191,11 +191,11 @@
      "prompt": "What's the limiting resource?",
      "options": [
       "Threads",
-      "Blocks",
       "Registers",
+      "Blocks",
       "Shared memory"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [

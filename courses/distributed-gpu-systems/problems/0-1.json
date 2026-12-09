@@ -1,0 +1,121 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "The walls for a 34B model",
+   "statement": "<p>A 34B-parameter model is trained with mixed-precision Adam (16 bytes per parameter of state) on 4T tokens, on 80 GB GPUs sustaining 400 TFLOP/s each.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Training state, TB?",
+     "answer": 0.544,
+     "unit": "TB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "GPUs needed just to hold the state?",
+     "answer": 6.8,
+     "unit": "GPUs",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "GPU-years of compute (6 FLOPs per parameter per token)?",
+     "answer": 64.68797564687975,
+     "unit": "GPU-years",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "6 · P · tokens."
+   ],
+   "solution": "<p>0.544 TB of state, 6.8 GPUs' worth; 8.16 × 10²³ FLOPs is about 65 GPU-years, so a two-month run needs about 400 GPUs.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Fit α and β",
+   "statement": "<p>A point-to-point benchmark measures 9.311 µs for 64 KiB and 1350.18 µs for 64 MiB.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "β, GB/s?",
+     "answer": 50.0,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "α, µs?",
+     "answer": 8.0,
+     "unit": "µs",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Half-performance message size αβ, KB (1,000 bytes)?",
+     "answer": 400.0,
+     "unit": "KB",
+     "tolerance": "2%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Share of β that a 64 KiB message achieves, per cent?",
+     "answer": 14.077536431124555,
+     "unit": "%",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Subtract the two equations to remove α."
+   ],
+   "solution": "<p>β = 50 GB/s, α = 8 µs, n½ = 400 KB, and 64 KiB reaches 14% of the link: small messages are latency-bound.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Ring all-reduce, inside and across nodes",
+   "statement": "<p>Ring all-reduce costs 2(p − 1)α + 2(p − 1)/p · n/β. The gradients are 2 GB.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Time across 64 GPUs over the network (α = 15 µs, β = 50 GB/s), ms?",
+     "answer": 80.64,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time across 8 GPUs on NVLink (α = 5 µs, β = 450 GB/s), ms?",
+     "answer": 7.847777777777778,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Latency's share of (a), per cent?",
+     "answer": 2.34375,
+     "unit": "%",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Latency term plus bandwidth term."
+   ],
+   "solution": "<p>80.6 ms over the network against 7.85 ms on NVLink; at 64 GPUs latency is only 2.3% of a 2 GB all-reduce, but it grows with p.</p>"
+  }
+ ]
+}

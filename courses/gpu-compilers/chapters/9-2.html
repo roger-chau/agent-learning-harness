@@ -1,0 +1,91 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> the loop nest and index arithmetic of a fused kernel from pointwise ops, broadcasts and a reduction.</li>
+<li><strong>Calculate</strong> the strides of broadcasts, transposes and other views, and decide when an index needs 64 bits.</li>
+<li><strong>Evaluate</strong> reduction strategies: persistent, looped and split, and in-thread, shuffle and shared-memory steps within a program.</li>
+<li><strong>Diagnose</strong> the index, mask and precision bugs that dominate fused-kernel failures.</li>
+</ul>
+<p><strong>Prerequisites:</strong> fusion planning (9.1), tile kernels and masks (7.1), layouts (7.2), and reductions on GPUs (<em>GPUs from First Principles</em> 3.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Once a plan says "these ops are one kernel", something has to write that kernel: one loop nest over a common iteration space, every op's indices mapped onto it, masks for the edges, and reductions placed where the data is. ML compilers generate this code (Inductor writes Triton source, XLA emits LLVM IR), and when a fused kernel is wrong, an index is usually to blame: a broadcast read with the wrong stride, a 32-bit offset that wraps past 2³¹ elements, or a mask that misses the tail of a reduction. When a fused kernel is slow, a strategy is usually to blame: a transposed input read uncoalesced, or a reduction too long for one pass.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>One iteration space, many index maps</h3>
+<p>A pointwise kernel iterates over its output's index space. Every input is a <strong>view</strong>: sizes, strides and an offset, so element (i₀, …, i_d) is at offset + Σ iₖ · strideₖ. A broadcast dimension has stride 0, a transpose permutes strides, and a slice changes the offset. Generated code typically flattens the space: each program covers a block of flat indices, splits each into coordinates by division and remainder with the sizes, and computes each input's offset from its own strides. When the innermost dimension is contiguous for every input, the division drops out and accesses vectorise; when one input is transposed, a single flat order can't make every access coalesced.</p>
+<h3>Reductions: three strategies</h3>
+<ul>
+<li><strong>Persistent:</strong> the whole reduced range fits in one program's registers. One pass reads the input once, and several reductions over the same rows (softmax's max and sum, a norm's mean and variance) share the kernel.</li>
+<li><strong>Looped:</strong> the program walks the reduced range in chunks, accumulating, then makes a second pass for any epilogue that needs the result per element, such as a normalisation. Online formulas cut passes: softmax's running max and rescaled sum, or Welford's running mean and M₂ for variance.</li>
+<li><strong>Split:</strong> when there are few rows and each is long, one program per row leaves the GPU idle. Split each row across programs, write partial results, and combine them in a second kernel (or with atomics, if order-dependent rounding is acceptable).</li>
+</ul>
+<p>Within a program a reduction runs in three steps: each thread combines its own registers, then lanes combine across the warp with shuffles (log₂ 32 = 5 steps), then warps combine through shared memory after a barrier.</p>
+<h3>Partial results must combine</h3>
+<p>A split or looped reduction needs a combine for partial states, not just values. For a sum that is addition. For softmax statistics it is (m, s) ⊕ (m′, s′) = (M, s·e^(m−M) + s′·e^(m′−M)) with M = max(m, m′). For a variance it is Chan's update: with δ = mean_b − mean_a and n = n_a + n_b, the mean is mean_a + δ·n_b / n and M₂ is M₂ₐ + M₂_b + δ²·n_a·n_b / n. FP16 inputs accumulate in FP32.</p>
+<h3>Index width</h3>
+<p>32-bit offsets overflow at 2³¹ elements, which is only 4 GiB of FP16. So does pid · BLOCK computed in 32 bits, at pid ≥ 2³¹ / BLOCK. Code generators use 32-bit indexing where they can prove the sizes fit, which saves registers and instructions, and 64-bit otherwise.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: broadcasting by strides</h3>
+<p>out[i, j] = relu(x[i, j] + b[j]) · s[i], with x and out of shape [M, N] row-major, b of shape [N] and s of shape [M]. Over the iteration space (i, j) the strides are x: (N, 1), b: (0, 1), s: (1, 0). From a flat index k: i = k div N and j = k mod N, so x is read at k, b at j and s at i. If N is a power of two and every program's block lies within one row, i is constant per program and the division costs one shift.</p>
+<h3>Worked example 2: a transposed input</h3>
+<p>y[i, j] = x[j, i] + z[i, j], with x stored as [N, M]. In y's flat order, consecutive j are M elements apart in x, so a warp's 32 FP32 reads of x touch 32 different 32-byte sectors. That is 1,024 bytes fetched for 128 used, 8 times the traffic of a coalesced read. The fix is a 2-D tile: load a tile of x coalesced along i, convert its layout through shared memory (7.2), and add and store coalesced along j.</p>
+<h3>Worked example 3: softmax over long rows</h3>
+<p>4,096 rows of 32,768 FP32 values. A persistent reduction would hold a row in one program: 32,768 / 256 threads = 128 registers per thread for the row alone, too many. Looped, the naive kernel makes three passes over each row (max, sum, normalise) and writes once: 4 × 128 KiB per row. The online version makes the max and the sum one pass: 3 × 128 KiB, a quarter less traffic. Over 4,096 rows that is 2 GiB against 1.5 GiB, about 0.54 ms at 3 TB/s.</p>
+<h3>Worked example 4: the overflow you won't see in tests</h3>
+<p>An FP16 tensor of 3 · 2³⁰ elements (6 GiB) has flat indices up to 3,221,225,471, past 2³¹ − 1 = 2,147,483,647. With BLOCK = 1,024, pid · BLOCK wraps from pid = 2²¹ = 2,097,152 on. Every test with smaller tensors passes, and the big one writes over memory it doesn't own. The generator must choose 64-bit indexing from the sizes, or guard with a runtime check that dispatches to a 64-bit variant.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Broadcast strides.</strong> A size-1 dimension can carry any stride in a legal view. Treat it as stride 0, or the code reads past the tensor.</li>
+<li><strong>Masks in both ranges.</strong> A reduction kernel needs masks on the kept rows and on the reduced range, and masked lanes must enter the reduction as its identity (7.1).</li>
+<li><strong>Precision.</strong> Accumulate FP16 and BF16 in FP32, and use combines that are stable (Welford or Chan for variances, not E[x²] − E[x]²).</li>
+<li><strong>32-bit indices.</strong> Decide the index width from the largest tensor and the grid, not from the test sizes.</li>
+<li><strong>Atomics in split reductions.</strong> Float atomics make results depend on arrival order. Use a second kernel when bitwise reproducibility matters.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: write the kernel</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then: (1) write, by hand, one Triton kernel for y = gelu(x + b), followed by layer normalisation of y over its rows, for x of shape [B, 4,096] in FP16, as a persistent reduction with one program per row; (2) compute its traffic against running the five operations separately; (3) decide whether it needs 64-bit indexing at B = 2²⁰, and with how many warps a row's statistics take how many shuffle steps.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem set passes.</li>
+<li>(1) One load of x and b, mean and variance from one pass in FP32 (Welford or a two-moment form with a justification), masks with identity values, and one store.</li>
+<li>(2) Fused: one read and one write of each row, 2 × 4,096 × 2 bytes. Separately: 8 row-sized transfers (add and GELU each read and write, mean and variance each read, the normalisation reads and writes), so 4 times the traffic.</li>
+<li>(3) B · 4,096 = 2³² elements: yes, 64-bit. With 8 warps, 5 shuffle steps within each warp and 3 for the 8 warp partials after a barrier.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A fused kernel is one iteration space with an index map per input: offset + Σ index · stride, with stride 0 for broadcasts and permuted strides for transposes. A transposed input breaks coalescing for a flat order, and 2-D tiles with a layout conversion fix it. There are three reduction strategies: persistent (the row in registers, one pass, multi-reductions fuse), looped (chunks plus a second pass, with online formulas to cut passes) and split (partials and a combine, for few long rows). Within a program, a reduction is in-thread, then 5 shuffle steps, then shared memory across warps. Partial states need associative combines (softmax's (m, s), Chan's variance). Use 32-bit indices only when the sizes provably fit.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Strides derived from views, with size-1 dimensions treated as broadcasts.</li>
+<li>Every input checked for coalescing along the kernel's fast dimension.</li>
+<li>Reduction strategy chosen from the row length and the row count.</li>
+<li>Masks and identities in both ranges; FP32 accumulation.</li>
+<li>Index width chosen from the sizes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Milakov, N. Gimelshein, "Online normalizer calculation for softmax", arXiv 2018.</li>
+<li><strong>Required:</strong> the Triton tutorials on fused softmax and layer normalisation (triton-lang.org).</li>
+<li><strong>Optional:</strong> T. F. Chan, G. H. Golub, R. J. LeVeque, "Algorithms for Computing the Sample Variance: Analysis and Recommendations", <em>The American Statistician</em> 37(3), 1983.</li>
+<li><strong>Optional:</strong> B. P. Welford, "Note on a Method for Calculating Corrected Sums of Squares and Products", <em>Technometrics</em> 4(3), 1962.</li>
+</ul>
+</section>

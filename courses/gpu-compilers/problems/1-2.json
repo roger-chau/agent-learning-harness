@@ -1,0 +1,85 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Registers and warps",
+   "statement": "<p>An SM has 65,536 registers and holds at most 64 warps. A kernel keeps 64 values live per thread, 24 of them uniform. Ignore allocation granularity.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Warps per SM by registers, without a uniform datapath?",
+     "answer": 32,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With the uniform values in uniform registers?",
+     "answer": 51,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The occupancy (warps ÷ 64) in (b)?",
+     "answer": 0.796875,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Each warp needs registers per thread × 32."
+   ],
+   "solution": "<p>65,536 / 2,048 = 32 warps; 65,536 / 1,280 = 51 warps; 51/64 = 0.80. Part 5 adds the allocation granularity that rounds these down further.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Unswitching",
+   "statement": "<p>A loop of 100 iterations has 2 cycles of overhead per iteration and a branch costing 3 cycles on a loop-invariant flag; each arm costs 8 cycles. Unswitching produces two loops without the branch.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Cycles per warp, original loop, uniform flag?",
+     "answer": 1300,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Unswitched, uniform flag?",
+     "answer": 1000,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Original, divergent flag (both arms run)?",
+     "answer": 2100,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Unswitched, divergent flag (both loops run)?",
+     "answer": 2000,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "A divergent warp executes both arms, or both loops."
+   ],
+   "solution": "<p>1,300 against 1,000 when uniform (saving 23%); 2,100 against 2,000 when divergent: the second loop's overhead eats most of the saved branches, and the code doubles.</p>"
+  }
+ ]
+}

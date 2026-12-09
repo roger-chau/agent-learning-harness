@@ -1,0 +1,164 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Quorum sizes",
+   "statement": "<p>A leaderless store has N = 7 replicas.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Smallest W such that W + R > N with R = 3?",
+     "answer": 5
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With W = R = 4, how many replicas can be down while both reads and writes still succeed?",
+     "answer": 3
+    }
+   ],
+   "hints": [
+    "W + R > 7."
+   ],
+   "solution": "<p>(a) W ≥ 5. (b) N − 4 = 3.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Quorum availability",
+   "statement": "<p>Each replica is independently up with probability 0.995.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "N = 3, majority quorum: probability the quorum is unavailable (in units of 10⁻⁵)?",
+     "answer": 7.475,
+     "tolerance": "3%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "N = 5, majority quorum: probability unavailable (in units of 10⁻⁷)?",
+     "answer": 12.4,
+     "tolerance": "5%"
+    }
+   ],
+   "hints": [
+    "Unavailable when at least N − Q + 1 replicas are down.",
+    "Binomial tail: Σ C(N,k) qᵏ (1 − q)^(N−k) with q = 0.005."
+   ],
+   "solution": "<p>(a) q = 0.005: 3q²(1 − q) + q³ = 3(2.5×10⁻⁵)(0.995) + 1.25×10⁻⁷ ≈ 7.48×10⁻⁵. (b) 10q³(1 − q)² + 5q⁴(1 − q) + q⁵ ≈ 10(1.25×10⁻⁷)(0.990) + 3.1×10⁻¹⁰ ≈ 1.24×10⁻⁶ = 12.4×10⁻⁷. Five replicas are about 60× better, if failures are independent.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Cross-region write latency",
+   "statement": "<p>A leader in us-east synchronously replicates each write to one follower in eu-west (round trip 80 ms) and asynchronously to others. Local disk commit takes 2 ms; the follower's commit also takes 2 ms; both happen in parallel with the network round trip where possible.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Approximate minimum write latency seen by a client next to the leader (ms)?",
+     "answer": 82,
+     "tolerance": "5%"
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which PACELC branch does this choice reflect?",
+     "options": [
+      "Partition: Consistency over Availability",
+      "Partition: Availability over Consistency",
+      "Else: Latency over Consistency",
+      "Else: Consistency over Latency"
+     ],
+     "answer": 3
+    }
+   ],
+   "hints": [
+    "The leader waits for the follower's acknowledgement: one round trip plus the follower's commit."
+   ],
+   "solution": "<p>(a) ≈ 80 ms round trip + 2 ms remote commit (the local commit overlaps) ≈ 82 ms. (b) In normal operation it pays latency for durability and consistency: the 'Else, Consistency' branch.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 2,
+   "title": "Classify the anomaly",
+   "statement": "<p>A user refreshes a page twice. The first refresh is served by a follower at log position 120 and shows 5 comments; the second by a follower at position 100 and shows 4.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which session guarantee is violated?",
+     "options": [
+      "Monotonic writes",
+      "Writes follow reads",
+      "Monotonic reads",
+      "Read your writes"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which fix targets it?",
+     "options": [
+      "Pin each user's reads to one replica, or require replicas at or beyond the last position the user saw",
+      "Make the leader synchronous",
+      "Use last-writer-wins",
+      "Add more followers"
+     ],
+     "answer": 0
+    }
+   ],
+   "hints": [
+    "Time appears to go backwards for one reader."
+   ],
+   "solution": "<p>Seeing older data after newer data is a monotonic-reads violation. Sticky routing per user, or a 'minimum position' token, fixes it.</p>"
+  },
+  {
+   "id": "p5",
+   "level": 3,
+   "title": "Choose a design",
+   "statement": "<p>A configuration service stores feature flags for 10⁴ servers. Flag changes are rare (a few per hour) but every server must never act on a flag older than one it has already seen, and an operator must be able to read back a change immediately after making it.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Best replication approach?",
+     "options": [
+      "Asynchronous replication without version tracking",
+      "Multi-leader with last-writer-wins",
+      "Leaderless with W = R = 1",
+      "Single leader with a consensus-replicated log; servers read from followers with a minimum-version token"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "b",
+     "type": "multi",
+     "prompt": "Which guarantees does that design provide? Select all that apply.",
+     "options": [
+      "No conflicts between concurrent flag edits",
+      "Linearisable reads from every follower",
+      "Read-your-writes for the operator",
+      "Monotonic reads per server (via the token)"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ]
+    }
+   ],
+   "hints": [
+    "Writes are rare: a single ordered log is cheap.",
+    "Followers can lag; tokens stop readers going backwards."
+   ],
+   "solution": "<p>A consensus-replicated single log (ZooKeeper/etcd style) orders all changes, so concurrent edits don't conflict. Version tokens give each server monotonic reads and the operator read-your-writes. Follower reads aren't linearisable (they may lag), which is acceptable here.</p>"
+  }
+ ]
+}

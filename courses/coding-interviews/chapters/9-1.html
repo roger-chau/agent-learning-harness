@@ -1,0 +1,147 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Compute</strong> the strongly connected components of a directed graph in $O(V+E)$ with Tarjan's algorithm, iteratively, and explain why each line of the low-link update is there.</li>
+<li><strong>Build</strong> the condensation DAG and run a DP over it to answer "best walk" questions in graphs with cycles.</li>
+<li><strong>Reduce</strong> a set of two-choice constraints to 2-SAT, decide satisfiability, and construct a satisfying assignment.</li>
+<li><strong>Diagnose</strong> the classic bugs: cross edges into finished components, recursion depth, and literal encoding.</li>
+</ul>
+<p><strong>Prerequisites:</strong> DFS with entry and exit times and topological order (4.1, 4.2), and why a DAG has a topological order. If "a DFS finishes a vertex only after everything reachable from it" doesn't feel obvious, reread 4.2 first.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Topological order (4.2) needs a DAG, and real dependency graphs have cycles: services that call each other, modules that import each other, accounts that pay each other. The question is usually "treat each cycle as one unit, then reason about the DAG that's left". That's exactly the strongly connected components (SCCs) and their condensation.</p>
+<p>In interviews it hides behind phrasings like "you may revisit cities; maximise the coins you collect", "the minimum number of one-way roads to add so everyone can reach everyone", or "each guest sits at table A or B, subject to pairwise constraints". Without SCCs these become exponential searches or subtly wrong DFS-with-visited-set answers that loop or double count. A wrong answer here often passes small examples (no nested cycles) and fails hidden tests with cycles inside cycles.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Definition.</strong> In a directed graph $G=(V,E)$, write $u \leadsto v$ if there's a directed path from $u$ to $v$. Vertices $u,v$ are <em>strongly connected</em> if $u \leadsto v$ and $v \leadsto u$. This relation is reflexive, symmetric and transitive, so it partitions $V$ into equivalence classes: the <strong>strongly connected components</strong>.</p>
+<p><strong>The condensation is a DAG.</strong> Contract each SCC to one vertex and keep an edge $C \to C'$ when some edge goes from $C$ to $C'$. If the condensation had a cycle $C_1 \to C_2 \to \dots \to C_1$, every vertex on it would reach every other, so they'd be one SCC: contradiction. So every directed graph is a DAG of SCCs, and every DAG technique (topological order, DP in topological order, sources and sinks) applies to the condensation.</p>
+<p><strong>Tarjan's algorithm (1972).</strong> Run one DFS. Give each vertex an index $\mathrm{idx}[v]$ (discovery order) and maintain a stack of vertices that have been discovered but not yet assigned to an SCC. Define</p>
+<p>$$\mathrm{low}[v] = \min\big(\mathrm{idx}[v],\ \min\{\mathrm{low}[w] : w \text{ a DFS child of } v\},\ \min\{\mathrm{idx}[w] : v\to w,\ w \text{ on the stack}\}\big).$$</p>
+<p>The <em>invariant</em>: a vertex stays on the stack exactly while its SCC is unfinished, and $\mathrm{low}[v]$ is the smallest index on the stack reachable from $v$'s DFS subtree using at most one non-tree edge. When DFS finishes $v$ with $\mathrm{low}[v]=\mathrm{idx}[v]$, nothing in $v$'s subtree can reach anything discovered before $v$ that's still open, so $v$ is the root (first-discovered vertex) of its SCC. Pop the stack down to $v$: those vertices are exactly the SCC.</p>
+<p>Why "on the stack" and not "visited": an edge $v\to w$ where $w$ is visited but already popped goes into a <em>finished</em> SCC. $w$ can't reach back to $v$ (otherwise they'd be in the same SCC and $w$ would still be on the stack), so that edge must not lower $\mathrm{low}[v]$. Using $\mathrm{idx}[w]$ for any visited $w$ merges unrelated components.</p>
+<p><strong>Output order.</strong> Tarjan emits SCCs in <em>reverse topological order</em> of the condensation: the first SCC completed has no edges to unfinished components, so it's a sink. Number SCCs in emission order and every condensation edge goes from a larger number to a smaller one. That's free topological order.</p>
+<p><strong>Kosaraju's algorithm</strong> is the two-pass alternative: DFS on $G$ recording finish order, then DFS on the reversed graph $G^T$ in decreasing finish time; each second-pass tree is an SCC. Its correctness rests on one lemma: if $C\to C'$ in the condensation, the latest finish time in $C$ exceeds the latest in $C'$. It's easier to remember; Tarjan is one pass and needs no reversed graph.</p>
+<p><strong>2-SAT.</strong> Variables $x_1..x_n$; each clause is $(a \lor b)$ with $a,b$ literals ($x_i$ or $\lnot x_i$). The clause is equivalent to two implications, $\lnot a \Rightarrow b$ and $\lnot b \Rightarrow a$. Build the <em>implication graph</em> on $2n$ literal vertices with those edges. Then:</p>
+<div class="callout key"><b>The theorem (Aspvall, Plass &amp; Tarjan, 1979)</b>The formula is satisfiable if and only if no variable has $x_i$ and $\lnot x_i$ in the same SCC. If it's satisfiable, setting $x_i$ true exactly when $\mathrm{comp}[x_i]$ comes after $\mathrm{comp}[\lnot x_i]$ in topological order gives a satisfying assignment.</div>
+<p>Necessity: if $x \leadsto \lnot x$ and $\lnot x \leadsto x$, then $x$ true forces $\lnot x$ true and vice versa, so neither value works. Sufficiency sketch: choosing, for each variable, the literal whose SCC is later in topological order means we never choose a literal that implies a chosen literal's negation. If chosen $a$ implied $\lnot b$ for chosen $b$, then by the graph's symmetry ($p\Rightarrow q$ iff $\lnot q \Rightarrow \lnot p$) $b$ implies $\lnot a$, and the topological positions of $a,\lnot a,b,\lnot b$ give a contradiction. With Tarjan numbering (reverse topological), "later in topological order" means <em>smaller</em> component number: $x_i = (\mathrm{comp}[x_i] &lt; \mathrm{comp}[\lnot x_i])$.</p>
+<p>Encoding: literal $x_i \mapsto 2i$, $\lnot x_i \mapsto 2i+1$, so negation is <code>v ^ 1</code>. The whole thing is $O(n+m)$.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li><strong>Spot it.</strong> Directed graph plus cycles plus a question about reachability, "revisits allowed", or making things mutually reachable. Or: every entity picks one of two options under pairwise constraints (2-SAT).</li>
+<li><strong>Compute SCCs</strong> with the iterative Tarjan below. Record <code>comp[v]</code>.</li>
+<li><strong>Build the condensation</strong>: for each edge $u\to v$ with $\mathrm{comp}[u]\ne\mathrm{comp}[v]$, add $\mathrm{comp}[u]\to\mathrm{comp}[v]$ (duplicates are harmless for DP; deduplicate for degree counts).</li>
+<li><strong>Solve on the DAG</strong>: DP in topological order (decreasing Tarjan number), or count sources and sinks.</li>
+</ol>
+<h3>Iterative Tarjan (no recursion limit)</h3>
+<pre><code>def scc(n, adj):
+    idx = [-1] * n; low = [0] * n; on = [False] * n
+    comp = [-1] * n; stack = []; counter = 0; ncomp = 0
+    for s in range(n):
+        if idx[s] != -1: continue
+        work = [(s, 0)]                      # (vertex, next edge position)
+        idx[s] = low[s] = counter; counter += 1; stack.append(s); on[s] = True
+        while work:
+            v, i = work[-1]
+            if i &lt; len(adj[v]):
+                work[-1] = (v, i + 1)
+                w = adj[v][i]
+                if idx[w] == -1:              # tree edge: descend
+                    idx[w] = low[w] = counter; counter += 1
+                    stack.append(w); on[w] = True
+                    work.append((w, 0))
+                elif on[w]:                   # back or cross edge into an open SCC
+                    low[v] = min(low[v], idx[w])
+            else:                             # v finished
+                work.pop()
+                if work:                      # propagate to the parent
+                    p = work[-1][0]; low[p] = min(low[p], low[v])
+                if low[v] == idx[v]:          # v is the root of an SCC
+                    while True:
+                        w = stack.pop(); on[w] = False; comp[w] = ncomp
+                        if w == v: break
+                    ncomp += 1
+    return ncomp, comp                        # comp numbers: reverse topological order</code></pre>
+<h3>Worked example 1: a trace</h3>
+<p>Edges: 0→1, 1→2, 2→0, 2→3, 3→4, 4→5, 5→3, 6→5, 6→7, 7→6. DFS from 0:</p>
+<table>
+<tr><th>Step</th><th>Event</th><th>idx / low</th><th>Stack</th></tr>
+<tr><td>1</td><td>visit 0, 1, 2</td><td>0:0/0 1:1/1 2:2/2</td><td>0 1 2</td></tr>
+<tr><td>2</td><td>2→0, 0 on stack</td><td>low[2]=0</td><td>0 1 2</td></tr>
+<tr><td>3</td><td>visit 3, 4, 5; 5→3 on stack</td><td>3:3/3 4:4/4 5:5/3</td><td>0 1 2 3 4 5</td></tr>
+<tr><td>4</td><td>finish 5, 4 (low 3), then 3: low[3]=idx[3]</td><td>pop 5,4,3 → SCC #0</td><td>0 1 2</td></tr>
+<tr><td>5</td><td>finish 2 (low 0), 1 (low 0), 0: low=idx</td><td>pop 2,1,0 → SCC #1</td><td>(empty)</td></tr>
+<tr><td>6</td><td>visit 6; 6→5: 5 visited but <em>not on stack</em>, ignored; visit 7; 7→6 on stack</td><td>6:6/6 7:7/6</td><td>6 7</td></tr>
+<tr><td>7</td><td>finish 7, 6: low[6]=idx[6]</td><td>pop 7,6 → SCC #2</td><td></td></tr>
+</table>
+<p>Three SCCs: {3,4,5}=#0, {0,1,2}=#1, {6,7}=#2. Condensation edges #1→#0 and #2→#0: larger to smaller, as promised. Step 6 is the line people get wrong: if the edge 6→5 lowered low[6] to idx[5]=5, then 6 would never be a root, and {6,7} would be wrongly glued to whatever is open.</p>
+<h3>Worked example 2: best walk with revisits</h3>
+<p>Each room $v$ holds $c_v \ge 0$ coins, collected the first time you enter. Start anywhere and follow tunnels; maximise coins. Inside an SCC you can collect everything and leave by any exit, so give each component weight $W_C=\sum_{v\in C}c_v$ and solve the longest-path DP on the condensation: $\mathrm{best}[C] = W_C + \max(0, \max_{C\to D}\mathrm{best}[D])$. With Tarjan numbering, edges go from larger to smaller, so process components in <em>increasing</em> number (sinks first). Example: coins 1,2,3,4 on vertices 0..3 with edges 0→1, 1→0, 1→2, 3→2: SCCs {2}, {0,1}, {3} (numbered 0, 1, 2 in emission order if DFS starts at 0), weights 3, 3, 4; best = max(3, 3+3, 4+3) = 7.</p>
+<h3>Worked example 3: a 2-SAT instance</h3>
+<p>Three people, each chooses tea ($x_i$) or coffee ($\lnot x_i$). Constraints: $(x_1\lor x_2)$, $(\lnot x_1\lor x_3)$, $(\lnot x_2\lor\lnot x_3)$, $(\lnot x_3 \lor \lnot x_1)$. Implications:</p>
+<pre><code>(x1 ∨ x2):    ¬x1 → x2,  ¬x2 → x1
+(¬x1 ∨ x3):    x1 → x3,  ¬x3 → ¬x1
+(¬x2 ∨ ¬x3):   x2 → ¬x3,  x3 → ¬x2
+(¬x3 ∨ ¬x1):   x3 → ¬x1,  x1 → ¬x3</code></pre>
+<p>$x_1 \to x_3 \to \lnot x_1$, so $x_1$ forces its own negation: $x_1$ must be false. Then $(x_1\lor x_2)$ forces $x_2$ true, and $x_2 \to \lnot x_3$ forces $x_3$ false. No literal shares an SCC with its negation, and the SCC rule gives the same assignment: $x_1=F, x_2=T, x_3=F$. Check every clause: $(F\lor T)$, $(T\lor F)$, $(F\lor T)$, $(T\lor T)$. Satisfied.</p>
+<h3>Worked example 4: minimum edges to make a graph strongly connected</h3>
+<p>Condense. If there's one SCC the answer is 0. Otherwise let $s$ = number of source components (in-degree 0) and $t$ = number of sinks (out-degree 0); the answer is $\max(s,t)$. The lower bound is clear: every source needs a new incoming edge and every sink a new outgoing one, and each new edge supplies one of each. Achievability is a known construction (Eswaran &amp; Tarjan, 1976); in an interview, state the bound, sketch "pair sinks to sources around a cycle", and move on.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Lowering low-link through finished components.</strong> Symptom: too few SCCs, typically on graphs where a later DFS tree has edges into an earlier one. Fix: only edges to vertices <em>on the stack</em> update <code>low</code>. Test: two cycles joined by a single edge must give two components.</li>
+<li><strong>Recursion depth.</strong> A path of $10^4$ vertices exceeds Python's default recursion limit of 1000. Raising the limit works on recent CPython for moderate depths, but it's fragile: older versions and other platforms can crash the process outright. Fix: the iterative version above, or Kosaraju with explicit stacks. In C++, recursion to depth $10^5$ often fits in a default 8 MB stack but isn't guaranteed (it depends on the frame size), and $10^6$ won't.</li>
+<li><strong>Using idx[w] vs low[w] for the tree-edge update.</strong> For a <em>child</em>, propagate <code>low[child]</code>; for a non-tree edge to an on-stack vertex, use <code>idx[w]</code> (using <code>low[w]</code> there is also correct for SCCs, but not for bridges and articulation points in 9.2, so learn the safe form).</li>
+<li><strong>2-SAT encoding mistakes.</strong> Negation must be an involution: with $x_i \mapsto 2i$, $\lnot x_i\mapsto 2i+1$, use <code>v ^ 1</code>. A unit clause "$x$ must be true" is $(x\lor x)$: the edge $\lnot x\to x$. Forgetting the second implication of each clause makes unsatisfiable instances look satisfiable.</li>
+<li><strong>Edge case: assignment direction.</strong> With Kosaraju (components in topological order) the rule flips to $\mathrm{comp}[x] &gt; \mathrm{comp}[\lnot x]$. If your assignment fails a clause on a satisfiable instance, you've used the wrong direction for your numbering.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a dependency analyser</h2>
+<p><strong>Brief.</strong> You're given a module import graph from a large monorepo ($n\le 1.2\times10^4$, $m\le 2\times10^4$). Build three tools with one shared iterative SCC routine: count the import cycles' components, find the most valuable chain of modules to load when cycles must be loaded whole, and decide whether a set of two-way build-flag constraints can be satisfied.</p>
+<p><strong>Constraints.</strong> One SCC function shared by all three problems; no recursion; $O(n+m)$ per query.</p>
+<p><strong>Deliverables.</strong> The three coding problems below pass in at least one language; for 2-SAT, any satisfying assignment is accepted.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass, including the $1.2\times10^4$-vertex path and nested cycles.</td></tr>
+<tr><td>Reuse</td><td>The SCC routine is written once and imported by the other two solutions.</td></tr>
+<tr><td>Explanation</td><td>You can state the low-link invariant and the 2-SAT assignment rule from memory, with their direction for your numbering.</td></tr>
+<tr><td>Interview delivery</td><td>You can explain example 2 aloud in under two minutes, including why the DP order is valid.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Mutual reachability is an equivalence relation; its classes are SCCs, and contracting them always leaves a DAG. Tarjan: one DFS with discovery index and low-link; only edges to vertices still on the stack lower low; a vertex with low = idx roots an SCC; pop to it. SCCs come out sinks first, so component numbers are a reverse topological order: DP from small numbers to large. 2-SAT: each clause $(a\lor b)$ gives $\lnot a\to b$ and $\lnot b\to a$; unsatisfiable iff some $x$ and $\lnot x$ share an SCC; with Tarjan numbering, $x$ is true iff $\mathrm{comp}[x]&lt;\mathrm{comp}[\lnot x]$. Minimum edges to strongly connect: 0 if one SCC, else max(sources, sinks).</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Does the story have cycles and ask about reachability, revisits or mutual reachability? Condense first.</li>
+<li>Iterative DFS if $n$ can exceed ~10⁴ in Python.</li>
+<li>Low-link updates only from on-stack vertices.</li>
+<li>Know your component numbering's direction before writing the DP or the 2-SAT rule.</li>
+<li>2-SAT: two implications per clause; unit clauses as $(x\lor x)$; negation is <code>^ 1</code>.</li>
+<li>Test: single vertex, self-loop, two cycles joined by one edge, a long path, a graph that's one big cycle.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Cormen, Leiserson, Rivest &amp; Stein, <em>Introduction to Algorithms</em> (4th ed.), §20.5, Strongly connected components (Kosaraju's algorithm, with the finishing-time lemma and its proof).</li>
+<li><strong>Required:</strong> R. Tarjan, "Depth-first search and linear graph algorithms", <em>SIAM Journal on Computing</em> 1(2), 1972, sections on strong connectivity.</li>
+<li><strong>Optional:</strong> B. Aspvall, M. Plass, R. Tarjan, "A linear-time algorithm for testing the truth of certain quantified Boolean formulas", <em>Information Processing Letters</em> 8(3), 1979 (2-SAT).</li>
+<li><strong>Practice:</strong> CSES Problem Set, Graph Algorithms: Flight Routes Check, Planets and Kingdoms, Coin Collector, Giant Pizza. LeetCode 2360 (Longest Cycle in a Graph), 2127 (Maximum Employees to Be Invited to a Meeting), 1557, 802.</li>
+</ul>
+</section>

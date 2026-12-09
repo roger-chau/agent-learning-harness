@@ -288,9 +288,9 @@
      "type": "single",
      "prompt": "…what still limits the kernel to about a third of peak?",
      "options": [
-      "DRAM bandwidth",
-      "Each FMA still needs operand loads as separate instructions",
       "Bank conflicts",
+      "Each FMA still needs operand loads as separate instructions",
+      "DRAM bandwidth",
       "Barrier cost"
      ],
      "answer": 1

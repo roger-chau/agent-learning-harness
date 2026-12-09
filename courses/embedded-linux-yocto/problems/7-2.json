@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Read the CVE report",
+   "statement": "<p>The report for your image lists, for busybox 1.37.0: CVE-A Patched, CVE-B Unpatched, CVE-C Ignored; for gwhello nothing.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "CVE-A is Patched because:",
+     "options": [
+      "A patch in the recipe names it, or CVE_STATUS maps it to Patched (or the version is out of range)",
+      "It's older than ten years",
+      "Someone fixed it upstream after release",
+      "The SBOM omits it"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "You confirm the vulnerable applet isn't built. The right record:",
+     "options": [
+      "Rename the recipe",
+      "<code>CVE_STATUS[CVE-B] = \"not-applicable-config: applet disabled in our defconfig\"</code>",
+      "<code>CVE_STATUS[CVE-B] = \"ignored\"</code> with no reason",
+      "Delete the CVE from the database"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "gwhello has no CVEs because:",
+     "options": [
+      "It's in your layer",
+      "No CVE in the databases matches its CVE_PRODUCT and version",
+      "It's statically linked",
+      "It's MIT licensed"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Status comes from patches, CVE_STATUS and version ranges."
+   ],
+   "solution": "<p>(a) Patches named after a CVE or carrying a CVE: line, statuses that map to Patched, and versions outside the affected range all count. (b) A justification another engineer can check. (c) Matching is by product name and version; your own software has no entries until someone reports one.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Two builds, one difference",
+   "statement": "<p>Your packages are identical between build A and build B except gwtool, built in a directory with a longer path. diffoscope shows a string <code>/home/ci/build-reproducible-b/tmp/work/…/gwtool-1.0/src/main.c</code> in the binary.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "The most likely cause:",
+     "options": [
+      "Parallel make",
+      "The clock",
+      "The program embeds __FILE__ through a path the prefix maps don't cover",
+      "Different compilers"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The best fix:",
+     "options": [
+      "Disable the buildpaths QA check",
+      "Build in the same directory every time",
+      "Strip the binary",
+      "Make the build use relative paths or add the missing directory to the prefix map (DEBUG_PREFIX_MAP_EXTRA)"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Which QA check should have caught it?",
+     "options": [
+      "installed-vs-shipped",
+      "ldflags",
+      "buildpaths",
+      "license-checksum"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "What's different between A and B? Only the path and the time."
+   ],
+   "solution": "<p>(a) A longer path changing the binary means the path is in it. (b) Fixing the cause keeps every future build reproducible; building in the same place only hides it. (c) buildpaths is an error in 6.0 because embedded build paths break reproducibility.</p>"
+  }
+ ]
+}

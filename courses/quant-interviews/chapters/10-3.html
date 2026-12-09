@@ -1,0 +1,87 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the standard error of a Sharpe ratio, including the effect of skewness and fat tails, and a confidence interval for it.</li>
+<li><strong>Compute</strong> the probabilistic Sharpe ratio and the expected maximum Sharpe ratio among many unskilled trials, and deflate a result by the number of trials.</li>
+<li><strong>Apply</strong> family-wise (Bonferroni, Holm) and false-discovery-rate (Benjamini–Hochberg) corrections, and choose between them.</li>
+<li><strong>Judge</strong> whether a reported strategy or factor is likely to be a discovery or luck.</li>
+</ul>
+<p><strong>Prerequisites:</strong> testing and p-values (5.3), the CLT and standard errors (5.1), and backtesting (10.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A research team that tries a thousand ideas will find several with impressive backtests even if none has any skill. Harvey, Liu and Zhu (2016) counted over 300 published return predictors and argued that new factors should clear a t-statistic of about 3, not 2. Interviewers ask "how many years to trust a Sharpe of 1?", "you tried 200 variants; what does a 2.5 Sharpe mean now?" and "what's the difference between Bonferroni and BH?". These questions decide whether capital is allocated to a signal or to noise.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The Sharpe ratio and its error</h3>
+<p>Per period, $SR = \mu/\sigma$ of excess returns; with independent periods, the annual figure is $SR\sqrt{q}$ for $q$ periods a year (252 for daily). For $T$ independent normal returns, $\operatorname{SE}(\widehat{SR}) \approx \sqrt{(1 + SR^2/2)/T}$ (Lo, 2002). For a daily strategy, SR is small per day, so the annual standard error is about $1/\sqrt{\text{years}}$: three years of data pins an annual Sharpe of 1 to roughly $\pm 1.1$ at 95%.</p>
+<p>Non-normal returns widen it (Mertens, 2002): $\operatorname{Var}(\widehat{SR}) \approx \left(1 - \gamma_3 SR + \frac{\gamma_4 - 1}{4}SR^2\right)/T$, with skewness $\gamma_3$ and kurtosis $\gamma_4$ (3 for a normal). Strategies that sell insurance (negative skew, fat tails) look better than they are. Autocorrelated returns make $\sqrt q$ annualisation wrong as well (Lo, 2002).</p>
+<h3>The probabilistic Sharpe ratio</h3>
+<p>Bailey and López de Prado's <strong>probabilistic Sharpe ratio</strong> is the probability that the true Sharpe ratio exceeds a benchmark $SR^*$, given the sample's length and shape:</p>
+<p>$$PSR(SR^*) = \Phi\!\left(\frac{(\widehat{SR} - SR^*)\sqrt{T-1}}{\sqrt{1 - \gamma_3\widehat{SR} + \frac{\gamma_4-1}{4}\widehat{SR}^2}}\right).$$</p>
+<h3>Many trials</h3>
+<p>If you test $N$ strategies with no skill whose estimated Sharpe ratios have standard deviation $\sqrt V$ across trials, the expected best one is approximately</p>
+<p>$$SR_0 = \sqrt V\left[(1-\gamma)\,\Phi^{-1}\!\left(1 - \tfrac1N\right) + \gamma\,\Phi^{-1}\!\left(1 - \tfrac{1}{Ne}\right)\right],$$</p>
+<p>with $\gamma \approx 0.5772$ the Euler–Mascheroni constant: about $1.57\sqrt V$ for 10 trials, $2.53\sqrt V$ for 100 and $3.26\sqrt V$ for 1,000. The <strong>deflated Sharpe ratio</strong> is $PSR(SR_0)$: the probability that your best result beats what luck alone would produce from that many tries (Bailey and López de Prado, 2014). It requires recording every trial, which is the real discipline.</p>
+<h3>Multiple-testing corrections</h3>
+<ul>
+<li><strong>Family-wise error rate</strong> (any false rejection): Bonferroni tests each of $m$ hypotheses at $\alpha/m$; Holm's step-down version is uniformly more powerful. Right when a single false discovery is costly.</li>
+<li><strong>False discovery rate</strong> (the expected fraction of rejections that are false): Benjamini–Hochberg sorts p-values, finds the largest $k$ with $p_{(k)} \le kq/m$, and rejects the $k$ smallest. Valid for independent or positively dependent tests and much more powerful when many hypotheses are tested, which suits screening many candidate signals.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: how precise is a Sharpe ratio?</h3>
+<p>An annual Sharpe of 1.0 from 3 years of daily returns: per day $SR = 1/\sqrt{252} = 0.063$, $T = 756$, $\operatorname{SE} = \sqrt{(1 + 0.063^2/2)/756} = 0.0364$ per day, or $0.0364\sqrt{252} = 0.58$ a year. The 95% interval is about $1.0 \pm 1.13$, which includes zero.</p>
+<h3>Worked example 2: the probabilistic Sharpe ratio</h3>
+<p>An annual Sharpe of 1.5 over two years of daily data ($T = 504$, per-day SR 0.0945). With normal returns, $PSR(0) = \Phi(0.0945\sqrt{503}/\sqrt{1 + 0.0945^2/2}) = 0.983$. With skewness −1 and kurtosis 6 the denominator grows and $PSR(0)$ falls to 0.978: a small change here, much larger for strategies with higher per-period Sharpe ratios or heavier tails.</p>
+<h3>Worked example 3: deflating for trials</h3>
+<p>You ran 100 variants of a strategy on 3 years of data; their annual Sharpe ratios have a standard deviation of 0.5 across variants. The expected best of 100 unskilled variants is $0.5 \times 2.53 = 1.27$ a year. Your best variant's 1.4 is barely above what luck delivers: its deflated Sharpe ratio (assuming normal returns) is about 0.59, against a PSR(0) of 0.99. The judged problem <em>sharpe-stats</em> below computes these statistics.</p>
+<h3>Worked example 4: Benjamini–Hochberg</h3>
+<p>Ten candidate signals with p-values 0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212, 0.216 at $q = 0.05$. Thresholds $k \times 0.005$: the first two pass (0.001 ≤ 0.005, 0.008 ≤ 0.010), the third fails (0.039 > 0.015), and no later one passes its threshold. Reject 2. Bonferroni at 0.005 would reject only the first. The judged problem <em>benjamini-hochberg</em> below implements the procedure.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Not counting trials.</strong> Every parameter setting, universe and period you looked at is a trial. Keep a log, or the deflation is impossible.</li>
+<li><strong>Annualising autocorrelated returns with √252.</strong> Positive autocorrelation (smoothed or illiquid returns) makes the annual Sharpe ratio look higher than it is.</li>
+<li><strong>Ignoring skew and tails.</strong> Option-selling and carry strategies have high Sharpe ratios and occasional large losses. Use PSR's correction and look at drawdowns.</li>
+<li><strong>Treating p = 0.049 and p = 0.051 differently.</strong> Report effect sizes and intervals; corrections change the threshold, not the evidence.</li>
+<li><strong>Applying BH to strongly negatively dependent tests.</strong> The guarantee needs independence or positive dependence; otherwise use the Benjamini–Yekutieli variant.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: separate signal from luck</h2>
+<p><strong>Brief.</strong> Implement the judged problems <em>sharpe-stats</em> and <em>benjamini-hochberg</em> below. Then, in your own environment, simulate 1,000 strategies with zero true Sharpe ratio over 3 years of daily data and record the distribution of their maximum annual Sharpe ratio; compare its average with $SR_0$.</p>
+<p><strong>Self-grading rubric.</strong> Both problems pass. Your simulated maximum's average is close to $SR_0 = \sqrt V \times 3.26$, where $\sqrt V$ is the cross-trial standard deviation of annual Sharpe ratios (about $1/\sqrt3 = 0.58$ for 3 years), so around 1.9. You can explain why a single backtest with an annual Sharpe of 1.9 from such a search is unremarkable.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> SE of a per-period Sharpe ratio ≈ $\sqrt{(1 + SR^2/2)/T}$, widened by negative skew and fat tails; annual SE ≈ $1/\sqrt{\text{years}}$ for daily strategies. PSR = Φ of the standardised distance from a benchmark. The best of $N$ unskilled trials has expected Sharpe $SR_0 \approx \sqrt V[(1-\gamma)\Phi^{-1}(1-1/N) + \gamma\Phi^{-1}(1 - 1/(Ne))]$ (≈ 2.5√V for 100 trials); DSR = PSR(SR₀). Bonferroni/Holm control any false discovery; BH controls the false-discovery rate: reject the $k$ smallest p-values for the largest $k$ with $p_{(k)} \le kq/m$.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every trial logged; N and the cross-trial variance known.</li>
+<li>Sharpe ratios reported with standard errors, skew and kurtosis.</li>
+<li>Deflated Sharpe ratio for the chosen strategy.</li>
+<li>The right correction for the decision: FWER for single bets, FDR for screening.</li>
+<li>A new factor's t-statistic compared with 3, not 2.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> D. Bailey, M. López de Prado, "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality", <em>Journal of Portfolio Management</em>, 2014.</li>
+<li><strong>Required:</strong> A. Lo, "The Statistics of Sharpe Ratios", <em>Financial Analysts Journal</em>, 2002.</li>
+<li><strong>Optional:</strong> Y. Benjamini, Y. Hochberg, "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing", <em>Journal of the Royal Statistical Society B</em>, 1995.</li>
+<li><strong>Optional:</strong> D. Bailey, M. López de Prado, "The Sharpe Ratio Efficient Frontier", <em>Journal of Risk</em>, 2012.</li>
+</ul>
+</section>

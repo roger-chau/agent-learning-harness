@@ -1,0 +1,105 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "How far tensor parallelism goes",
+   "statement": "<p>A model with h = 12,288 trains at F = 400 TFLOP/s achieved. Use compute/communication = 3hβ/((t − 1)F).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Ratio at t = 8 on NVLink (β = 450 GB/s)?",
+     "answer": 5.924571428571428,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Ratio at t = 8 across nodes (β = 50 GB/s)?",
+     "answer": 0.6582857142857143,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Largest t on NVLink keeping the ratio at least 4 (round down)?",
+     "answer": 11,
+     "unit": "",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Solve 3hβ/((t − 1)F) ≥ 4 for t."
+   ],
+   "solution": "<p>5.9 on NVLink, 0.66 across nodes; t up to 11 keeps the ratio above 4, so this model could use all of an 8-GPU node (and more in a larger NVLink domain).</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Per-layer communication",
+   "statement": "<p>t = 8 on NVLink at 450 GB/s, a micro-batch of 4,096 tokens, h = 8,192, BF16 activations.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes of one activation tensor, MB?",
+     "answer": 67.108864,
+     "unit": "MB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time of one all-reduce, ms?",
+     "answer": 0.2609789155555556,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Tensor-parallel communication per layer per training step (forward and backward), ms?",
+     "answer": 1.0439156622222223,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Two all-reduces forward, two backward."
+   ],
+   "solution": "<p>67 MB per activation; 0.26 ms per all-reduce; four per layer per step, 1.04 ms.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Sequence parallelism's saving",
+   "statement": "<p>s = 4,096, b = 2, h = 8,192, t = 8, attention scores not stored.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Activation bytes per layer with tensor parallelism alone, sbh(10 + 24/t), GB?",
+     "answer": 0.872415232,
+     "unit": "GB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With sequence parallelism, sbh·34/t, GB?",
+     "answer": 0.285212672,
+     "unit": "GB",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "sbh = 4,096 × 2 × 8,192."
+   ],
+   "solution": "<p>0.87 GB against 0.29 GB per layer, a threefold cut at no extra traffic.</p>"
+  }
+ ]
+}

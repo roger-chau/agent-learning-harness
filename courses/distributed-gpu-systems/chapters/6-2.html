@@ -1,0 +1,62 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> how communication overlaps compute on a GPU: streams, events, and collectives running as kernels on SMs.</li>
+<li><strong>Calculate</strong> the cost of contention: compute slowed by the SMs and memory bandwidth that collectives take.</li>
+<li><strong>Apply</strong> decomposition (collective matmul) to hide tensor-parallel communication, and calculate what it hides.</li>
+<li><strong>Read</strong> a distributed timeline to find exposed communication and its cause.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 6.1 here; CUDA streams (<em>GPUs from First Principles</em> Part 7).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every model in this course assumed some overlap: buckets behind the backward pass, gathers behind the previous layer, transfers behind the next micro-batch. Whether a run achieves that overlap is decided on the timeline, and the gap between the planned and the real step is usually there: a collective waiting on the wrong stream, compute slowed by communication kernels, a synchronisation nobody meant to add.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Streams and kernels</h3>
+<p>Frameworks issue compute on one CUDA stream and collectives on others, ordered by events. Overlap needs the two to be independent and both to have resources. NCCL runs a collective as a kernel whose thread blocks (one or more per channel) occupy SMs for its whole duration and move data with loads and stores, so overlapped compute gets fewer SMs and shares memory bandwidth. Megatron-LM sets <code>CUDA_DEVICE_MAX_CONNECTIONS=1</code> so kernels reach the GPU in issue order, which its communication-overlap scheduling relies on.</p>
+<h3>Contention</h3>
+<p>If collectives hold c of S SMs while a compute-bound kernel runs, that kernel slows by about S/(S − c). Overlapping compute time T<sub>c</sub> with communication T<sub>m</sub> then takes max(T<sub>m</sub>, T<sub>c</sub> · S/(S − c)), not max(T<sub>m</sub>, T<sub>c</sub>). Libraries let you cap channels (NCCL_MAX_NCHANNELS, NCCL_MIN_NCHANNELS) to trade collective bandwidth for compute.</p>
+<h3>Decomposition</h3>
+<p>Some communication sits directly before the compute that needs it: an all-gather feeding a GEMM under sequence parallelism, for example. <strong>Collective matmul</strong> splits both into k chunks: while chunk i is multiplied, chunk i + 1 arrives. Total time ≈ max(T<sub>m</sub>, T<sub>c</sub>) + min(T<sub>m</sub>, T<sub>c</sub>)/k, at the cost of k smaller GEMMs (lower efficiency if they get too small). PyTorch's asynchronous tensor parallelism and fused communication-GEMM kernels implement this.</p>
+<h3>Reading a timeline</h3>
+<p>Nsight Systems (or the PyTorch profiler's trace) shows compute and NCCL kernels per stream per GPU. <strong>Exposed communication</strong> is time when collectives run and no compute does. Look for: collectives after the last backward kernel (the data-parallel tail), compute stalls waiting for a gather (prefetch too shallow), long gaps with neither (host-side stalls, data loading, a synchronisation), and one rank finishing late (a straggler everyone waits for at the next collective).</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the price of overlap</h3>
+<p>100 ms of compute overlaps 60 ms of collectives that hold 16 of 132 SMs. Ideal: 100 ms. With contention: max(60, 100 × 132/116) = 114 ms. Serial: 160 ms. Overlap still wins, but by 46 ms, not 60.</p>
+<h3>Worked example 2: collective matmul</h3>
+<p>A sequence-parallel layer all-gathers its input (1 ms) before a 4 ms GEMM. Serial: 5 ms. With 4 chunks: 4 + 1/4 = 4.25 ms; with 16, 4.06 ms, if the 16 smaller GEMMs, each a sixteenth of the original, keep their efficiency.</p>
+<h3>Worked example 3: finding exposed time</h3>
+<p>A step takes 300 ms; compute kernels total 200 ms and NCCL kernels 150 ms. The timeline shows 45 ms of NCCL after the last backward kernel, 30 ms of forward kernels waiting on gathers, and 25 ms with nothing running before the step's first kernel. That's 100 ms exposed: a data-parallel tail (bigger final bucket, or overlap with the next step's forward), shallow prefetch, and a host stall (data loading or a synchronising call).</p>
+<h3>Worked example 4: the straggler on the timeline</h3>
+<p>All ranks but one start their gradient reduce-scatter at 180 ms; one starts at 196 ms. Every rank's collective ends 16 ms late. The slow rank's own timeline shows a longer backward: thermal throttling or a slower card, not the network.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Assuming overlap is free:</strong> collectives take SMs and bandwidth.</li>
+<li><strong>Measuring one rank:</strong> collectives finish at the slowest rank's pace.</li>
+<li><strong>Chunking too finely:</strong> small GEMMs lose efficiency faster than overlap gains.</li>
+<li><strong>Host synchronisation</strong> hidden in logging, checkpointing hooks or data loading.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below. In Lab DL2, capture a timeline of one step with Nsight Systems and account for every millisecond of exposed communication.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; your timeline accounting sums to the measured step time within 5%.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Collectives are kernels on SMs: overlap costs compute a factor S/(S − c). Overlapped time = max(T<sub>m</sub>, T<sub>c</sub> · S/(S − c)). Collective matmul: max(T<sub>m</sub>, T<sub>c</sub>) + min/k. Exposed communication = collectives with no compute; find the tail, the waits, the gaps and the stragglers on the timeline.</p>
+<p><strong>Checklist.</strong> Streams independent · channels and SMs accounted · decomposition where communication feeds compute · timeline per rank · host stalls ruled out.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Wang et al., "Overlap Communication with Dependent Computation via Decomposition in Large Deep Learning Models", ASPLOS 2023.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>NCCL User Guide</em>, environment variables (channels); Nsight Systems documentation on NCCL and NVTX tracing.</li>
+</ul>
+</section>

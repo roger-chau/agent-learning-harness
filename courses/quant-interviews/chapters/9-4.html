@@ -1,0 +1,96 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Derive</strong> the Avellaneda–Stoikov reservation price and optimal spread, and explain each term.</li>
+<li><strong>Compute</strong> skewed quotes for a given inventory, risk aversion and horizon, and the resulting fill intensities.</li>
+<li><strong>Decompose</strong> a market maker's P&amp;L into spread capture, inventory P&amp;L and adverse selection.</li>
+<li><strong>Evaluate</strong> inventory controls (skewing, limits, hedging) and when the basic model's assumptions break.</li>
+</ul>
+<p><strong>Prerequisites:</strong> making markets (4.1), Brownian motion (6.1), adverse selection (9.2), and the order book (9.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A market maker earns the spread on round trips, but fills don't arrive in neat pairs: after a run of sells to you, you're long, and every tick down costs money. Quoting symmetrically around the mid leaves inventory to chance; skewing quotes so that the next fill is more likely to reduce inventory turns a volatile P&amp;L into a steady one at a small cost in spread. Trading interviews probe exactly this ("you're long 10 lots: where do you quote now?"), and the Avellaneda–Stoikov model is the standard way to make the intuition quantitative.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The model</h3>
+<p>The mid price follows $dS = \sigma\,dW$. You quote a bid at distance $\delta^b$ below the mid and an ask at $\delta^a$ above it; market orders hit them as Poisson processes with intensities $\lambda(\delta) = Ae^{-k\delta}$, so quoting farther away earns more per fill but fills less often. You hold inventory $q$ and cash $X$, and maximise expected exponential utility $-E[e^{-\gamma(X_T + q_TS_T)}]$ at horizon $T$, where $\gamma$ is risk aversion.</p>
+<h3>Reservation price and spread</h3>
+<p>Avellaneda and Stoikov (2008) show, with an approximation for small inventory, that the optimal quotes centre on a <strong>reservation price</strong> and have a total spread</p>
+<p>$$r = s - q\gamma\sigma^2(T - t), \qquad \delta^a + \delta^b = \gamma\sigma^2(T - t) + \frac{2}{\gamma}\ln\!\left(1 + \frac{\gamma}{k}\right).$$</p>
+<ul>
+<li>$r$ is the price at which you'd be indifferent to holding one more unit: lower than the mid when you're long, because inventory carries risk $\gamma\sigma^2$ per unit per unit time for the remaining $T - t$.</li>
+<li>The first spread term is compensation for the inventory risk of a fill; the second is the monopoly-like markup set by how fast fills fall off with distance ($k$). As $\gamma \to 0$ it tends to $2/k$, the risk-neutral optimum.</li>
+<li>Both quotes shift by $-q\gamma\sigma^2(T-t)$: when long, the ask comes closer to the mid (more sells) and the bid moves away (fewer buys).</li>
+</ul>
+<p>Without a terminal horizon, Guéant, Lehalle and Fernandez-Tapia (2013) solve the model with inventory limits: the skew is then roughly linear in $q$ and doesn't fade with time.</p>
+<h3>Where the P&amp;L comes from</h3>
+<p>Over a period, P&amp;L splits into <strong>spread capture</strong> (the distance of each fill from the mid at that moment), <strong>inventory P&amp;L</strong> ($\int q\,dS$), and, in real markets, <strong>adverse selection</strong>: fills cluster just before the mid moves against you, so the inventory term is negative on average for a naive maker. The basic model has no adverse selection (fills are independent of future price moves), which is its largest gap.</p>
+<h3>Inventory controls in practice</h3>
+<ul>
+<li><strong>Skew</strong> quotes with inventory, as above.</li>
+<li><strong>Limits:</strong> stop quoting the side that would grow inventory past a cap.</li>
+<li><strong>Hedge:</strong> lay off inventory in a correlated instrument (a future against stocks, the underlying against options), paying its spread.</li>
+<li><strong>Widen</strong> when volatility or informed flow rises; pull quotes around news.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: quotes for a long inventory</h3>
+<p>$s = 100$, $\sigma = 2$, $\gamma = 0.1$, $k = 1.5$, $A = 140$, $T - t = 0.5$, inventory $q = 3$.</p>
+<ul>
+<li>$r = 100 - 3 \cdot 0.1 \cdot 4 \cdot 0.5 = 99.4$.</li>
+<li>Spread: $0.1 \cdot 4 \cdot 0.5 + 20\ln(1 + 0.1/1.5) = 0.2 + 1.291 = 1.491$.</li>
+<li>Bid $99.4 - 0.745 = 98.655$ (1.345 below the mid); ask $100.145$ (0.145 above).</li>
+<li>Intensities: bid $140e^{-1.5 \cdot 1.345} = 18.6$, ask $140e^{-1.5\cdot0.145} = 112.6$ fills per unit time: about six times as many sells as buys until the inventory comes down.</li>
+</ul>
+<h3>Worked example 2: a simulation</h3>
+<p>With $T = 1$ and 200 steps of $dt = 0.005$, fill probabilities per step are $\lambda dt \approx 0.7e^{-k\delta}$. The judged problem <em>avellaneda-stoikov</em> below simulates the strategy from given random draws. Running it many times (in your own environment) against a symmetric strategy with the same total spread shows the classic result: a slightly lower mean P&amp;L for the inventory strategy, a much smaller standard deviation (less than half, in Avellaneda and Stoikov's own simulations with γ = 0.1), and final inventory concentrated near zero.</p>
+<h3>Worked example 3: the interview version</h3>
+<p>"You make a market in a stock at 100.00–100.10 and get lifted three times; you're short 3. Where do you quote?" Fair value may have moved up (adverse selection: three buys are information), and you carry short inventory risk. Both push quotes up: perhaps 100.05–100.13, tighter on the bid side to buy back inventory and wider on the offer. Say both reasons out loud.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Ignoring adverse selection.</strong> The model's fills are uninformed; real ones aren't. Measure markouts (9.2) and widen or skew further when flow is toxic.</li>
+<li><strong>Using the horizon term literally.</strong> $T - t$ makes the skew vanish at the horizon; in a continuous business, use a fixed risk horizon or the infinite-horizon solution with limits.</li>
+<li><strong>Mis-scaled parameters.</strong> σ is per unit time in price units, $k$ per price unit; get $A$ and $k$ by regressing log fill rates on quote distance from your own data.</li>
+<li><strong>Treating ticks as continuous.</strong> Real quotes sit on a price grid, often one tick wide; the optimal continuous quote must be rounded, and queue position (9.1) matters more than the formula.</li>
+<li><strong>No hard limits.</strong> Skew reduces inventory on average; only limits bound it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: simulate the strategy</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>avellaneda-stoikov</em> below. Then, using worked example 1's parameters, compute the quotes for $q = -3$, 0 and 3 at $T - t = 1$ and $T - t = 0.1$, and explain how the skew changes as the horizon approaches.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. The total spread is $0.4 + 1.291 = 1.691$ at $T - t = 1$ and $0.04 + 1.291 = 1.331$ at $0.1$; the reservation price is $100 \mp 1.2$ for $q = \pm3$ at $T - t = 1$ and $100 \mp 0.12$ at $0.1$. You explain that near the horizon there's little time for the price to move, so inventory carries less risk and the quotes recentre on the mid.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Fills arrive at $Ae^{-k\delta}$ per unit time at distance δ. Avellaneda–Stoikov: reservation price $r = s - q\gamma\sigma^2(T - t)$, total spread $\gamma\sigma^2(T - t) + (2/\gamma)\ln(1 + \gamma/k)$, quotes $r \pm$ half-spread. Long inventory lowers both quotes; short raises them. P&amp;L = spread capture + inventory P&amp;L − adverse selection. Control inventory with skew, hard limits and hedges; widen when flow is informed. The infinite-horizon version with limits keeps a constant, roughly linear skew.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Quotes centred on an inventory-adjusted fair value, not the mid.</li>
+<li>Fill-intensity parameters estimated from your own fills.</li>
+<li>Markouts monitored; widening rules for toxic flow.</li>
+<li>Hard inventory limits and a hedge instrument.</li>
+<li>Quotes rounded to ticks with queue position in mind.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Avellaneda, S. Stoikov, "High-Frequency Trading in a Limit Order Book", <em>Quantitative Finance</em>, 2008.</li>
+<li><strong>Required:</strong> O. Guéant, C.-A. Lehalle, J. Fernandez-Tapia, "Dealing with the Inventory Risk: A Solution to the Market Making Problem", <em>Mathematics and Financial Economics</em>, 2013.</li>
+<li><strong>Optional:</strong> Á. Cartea, S. Jaimungal, J. Penalva, <em>Algorithmic and High-Frequency Trading</em>, Chapter 10 (market making).</li>
+<li><strong>Optional:</strong> T. Ho, H. Stoll, "Optimal Dealer Pricing under Transactions and Return Uncertainty", <em>Journal of Financial Economics</em>, 1981.</li>
+</ul>
+</section>

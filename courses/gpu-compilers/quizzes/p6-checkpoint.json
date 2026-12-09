@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Latencies 4, 4, 1, 1, 4 with 2 depending on 0 and 1 and 4 on 2: list-schedule length?",
+   "answer": 10,
+   "tolerance": 0,
+   "explanation": "Instruction 3 fills a stall; see 6.1."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Stall count after an ALU op of latency 6 whose result the very next instruction needs?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "Issue the consumer 6 cycles later."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "ResMII for 5 ops on one unit?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "⌈5/1⌉."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "RecMII for a cycle of latency 9 and distance 1, with ResMII 3?",
+   "answer": 9,
+   "tolerance": 0,
+   "explanation": "The recurrence binds."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which of these does ptxas encode per SASS instruction?",
+   "options": [
+    "The warp's occupancy",
+    "Stall cycles, barriers to set and wait on, and operand reuse",
+    "The cache policy of every load",
+    "The thread block's size"
+   ],
+   "answer": 1,
+   "explanation": "Control information."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Pipelining a loop that runs 2 iterations is often not worth it because:",
+   "options": [
+    "Recurrences forbid it",
+    "Registers can't rotate",
+    "Prologue and epilogue cost more than the overlap saves",
+    "II must be at least 3"
+   ],
+   "answer": 2,
+   "explanation": "Check the trip count."
+  }
+ ]
+}

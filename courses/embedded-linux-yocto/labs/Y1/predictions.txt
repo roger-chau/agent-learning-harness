@@ -1,0 +1,4 @@
+# Lab Y1: every task you predict the experiment build will RUN (not restore from shared state, not skip
+# because its stamp is valid), one per line, as <recipe>:<task>, for example busybox:do_compile.
+# Recipe names are the recipe file's name without the version (busybox_1.37.0.bb is busybox; native
+# variants end in -native). Write them before you build, then run `make check`.

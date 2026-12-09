@@ -1,0 +1,70 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> a job's mean time between failures from a per-GPU failure rate, and how it shrinks with scale.</li>
+<li><strong>Choose</strong> a checkpoint interval (Young's √(2CM)) and strategy (synchronous, asynchronous, sharded, in-memory) from checkpoint size and storage bandwidth.</li>
+<li><strong>Calculate</strong> goodput: the share of wall-clock time that advances training.</li>
+<li><strong>Diagnose</strong> stragglers and silent data corruption, and plan detection and recovery.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 2 here (state size per GPU).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>At thousands of GPUs, something breaks every few hours. Meta's report on Llama 3 405B counted 419 unexpected interruptions in a 54-day snapshot on 16,384 H100s, about one every three hours, most of them hardware: faulty GPUs (148) and HBM3 memory (72) led the list. They kept more than 90% effective training time only through fast checkpointing, automated diagnosis and restart. A run planned without this arithmetic loses days; one that checkpoints too often loses them differently.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Failure rates scale with the job</h3>
+<p>If each GPU (with its share of hosts, NICs and links) fails at rate λ per hour independently, a job on N GPUs fails at Nλ, so its mean time between failures is M = 1/(Nλ). Llama 3's numbers give λ ≈ 2 × 10⁻⁵ per GPU-hour: about 50 hours at 1,024 GPUs, 3 hours at 16,384, half an hour at 100,000. Every synchronous job stops when any one part fails.</p>
+<h3>Checkpoint intervals</h3>
+<p>Checkpointing every T seconds costs C seconds each time; a failure loses on average T/2 of work plus a restart R. The expected overhead fraction is about C/T + (T/2 + R)/M, minimised at <strong>Young's interval</strong> T* = √(2CM). Cutting C is the lever: it shortens the best interval and both losses.</p>
+<h3>Checkpoint strategies</h3>
+<ul>
+<li><strong>Size.</strong> Training state is 16 bytes per parameter: 1.12 TB for 70B, 6.5 TB for 405B, spread over the data-parallel shards.</li>
+<li><strong>Sharded:</strong> every rank writes its own shard in parallel (PyTorch Distributed Checkpoint), so C ≈ size / aggregate storage bandwidth.</li>
+<li><strong>Asynchronous:</strong> copy each GPU's shard to host memory (a short stall), then write in the background while training continues.</li>
+<li><strong>In-memory:</strong> replicate shards to peers' host memory (as in Gemini), so most recoveries never touch storage.</li>
+</ul>
+<h3>Stragglers and silent corruption</h3>
+<p>A synchronous job runs at its slowest rank's pace: a GPU throttling at 10% slows everything 10%. Per-rank step times and collective wait times find it; the fix is to drain the node. <strong>Silent data corruption</strong>, wrong arithmetic without any error, shows up as loss spikes or NaNs, or not at all. Data-parallel replicas should hold bit-identical weights, so comparing their checksums periodically catches it; Meta and Google have both reported SDC as a fleet-scale reality.</p>
+<h3>Goodput</h3>
+<p>Goodput is useful training time over wall time: 1 − (checkpoint stalls + lost work + restarts + idle time waiting for capacity)/total. Elastic training (continuing on fewer nodes) and hot spares raise it by cutting R.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: MTBF by scale</h3>
+<p>λ = 419 / (54 × 24 × 16,384) = 1.97 × 10⁻⁵ per GPU-hour. 1,024 GPUs: M = 49.5 hours. 16,384: 3.1 hours. 100,000: 0.51 hours. Restart time that is tolerable at a thousand GPUs is ruinous at a hundred thousand.</p>
+<h3>Worked example 2: a checkpoint interval</h3>
+<p>70B on 1,024 GPUs: 1.12 TB of state; at 200 GB/s aggregate storage, a synchronous checkpoint takes C = 5.6 s. With M = 49.5 hours, T* = √(2 × 5.6 × 178,200) = 1,410 s, about 24 minutes; overhead 5.6/1,410 + (705 + R)/178,200, about 0.8% plus R/M. With asynchronous checkpointing stalling only 0.1 s, T* falls to about 3 minutes and lost work per failure to 1.5 minutes.</p>
+<h3>Worked example 3: goodput at 16,384 GPUs</h3>
+<p>M = 3.1 hours (11,160 s), C = 30 s synchronous, R = 10 minutes. T* = √(2 × 30 × 11,160) = 818 s. Overhead: 30/818 + (409 + 600)/11,160 = 3.7% + 9.0% = 12.7%: goodput about 87%. Asynchronous checkpoints (C = 1 s, T* = 149 s) and a 3-minute restart: 0.7% + 2.3%: about 97%.</p>
+<h3>Worked example 4: catching silent corruption</h3>
+<p>Every 1,000 steps, each data-parallel rank hashes its weight shard and the hashes are compared across replicas (a small all-gather of 32-byte digests). A mismatch names the replica group; re-running the last steps on spare GPUs and comparing names the GPU. Cost: negligible; value: catching a corruption before it spreads through a week of training.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Checkpointing on a schedule set at small scale:</strong> M shrinks linearly with GPUs.</li>
+<li><strong>Synchronous checkpoints to slow storage</strong> at large scale: C dominates.</li>
+<li><strong>Ignoring restart time:</strong> at high failure rates it outweighs the lost work.</li>
+<li><strong>Treating every loss spike as optimisation:</strong> some are hardware.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below, then write a one-page reliability plan for a 4,096-GPU, 60-day run: interval, strategy, storage bandwidth needed, detection and restart.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; your plan states M, C, T*, R and the resulting goodput, and names two detection mechanisms.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> M = 1/(Nλ); λ ≈ 2 × 10⁻⁵ per GPU-hour from Llama 3's report. Overhead ≈ C/T + (T/2 + R)/M; T* = √(2CM). Cut C with sharded, asynchronous and in-memory checkpoints; cut R with automation, hot spares and elasticity. Stragglers set the pace; data-parallel replicas' checksums catch silent corruption. Goodput is the metric.</p>
+<p><strong>Checklist.</strong> M at full scale · C from size and aggregate bandwidth · T* · R measured · straggler and SDC detection in place.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Llama Team, AI @ Meta, "The Llama 3 Herd of Models", 2024, section 3.3.4 (reliability).</li>
+<li><strong>Required:</strong> J. W. Young, "A First Order Approximation to the Optimum Checkpoint Interval", Communications of the ACM, 1974.</li>
+<li><strong>Optional:</strong> Z. Wang et al., "Gemini: Fast Failure Recovery in Distributed Training with In-Memory Checkpoints", SOSP 2023; H. D. Dixit et al., "Silent Data Corruptions at Scale", 2021.</li>
+</ul>
+</section>

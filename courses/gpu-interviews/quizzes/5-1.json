@@ -1,0 +1,82 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Decode at batch 1 on an H100 is bound by:",
+   "options": [
+    "PCIe",
+    "The CPU",
+    "Tensor-core FLOPs",
+    "Memory bandwidth: every step reads all the weights"
+   ],
+   "answer": 3,
+   "explanation": "2 FLOPs per weight read: far below the ridge point."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "KV-cache bytes per token for L = 32, 8 KV heads, head dimension 128, 2-byte values?",
+   "answer": 131072,
+   "tolerance": "0.5%",
+   "explanation": "2·L·KVH·dh·bytes = 131,072 (128 KiB)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Continuous batching exists because:",
+   "options": [
+    "GPUs need batches of 64",
+    "Requests finish at different times, which would leave static batches half empty",
+    "Prefill is compute-bound",
+    "KV caches are paged"
+   ],
+   "answer": 1,
+   "explanation": "Requests join and leave every step."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Chunked prefill protects:",
+   "options": [
+    "Memory",
+    "Accuracy",
+    "Time to first token of the long prompt",
+    "The time per output token of requests already decoding"
+   ],
+   "answer": 3,
+   "explanation": "Long prefills no longer stall a whole decode step."
+  },
+  {
+   "id": "q5",
+   "type": "multi",
+   "prompt": "Which raise the decode batch that fits in memory?",
+   "options": [
+    "An 8-bit KV cache",
+    "Paged KV allocation instead of reserving the maximum length",
+    "More tensor parallelism per replica",
+    "Speculative decoding"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "Speculation changes steps per token, not memory per request."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Speculative decoding pays most when:",
+   "options": [
+    "The KV cache is 8-bit",
+    "The batch is large and compute-bound",
+    "Prompts are long",
+    "Decode is bandwidth-bound and the draft's tokens are usually accepted"
+   ],
+   "answer": 3,
+   "explanation": "Verification is nearly free only while the step is memory-bound."
+  }
+ ]
+}

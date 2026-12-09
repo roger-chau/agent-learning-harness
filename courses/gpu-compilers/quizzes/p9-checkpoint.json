@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Op-by-op traffic of GEMM + bias + ReLU (inputs 8,192 + 8,192 + 64 bytes, each output 4,096, launch 2,048 per kernel)?",
+   "answer": 43072,
+   "tolerance": 0,
+   "explanation": "Each op reads its inputs and writes its output, plus a launch."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which plan property makes a DP over downward-closed sets exact for fusion?",
+   "options": [
+    "Fusion is NP-hard",
+    "Greedy is optimal",
+    "Kernels are always contiguous in program order",
+    "A plan is legal exactly when its kernels form a chain of such sets, and its cost is a sum over kernels"
+   ],
+   "answer": 3,
+   "explanation": "Each kernel's cost depends only on itself."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A softmax becomes one kernel when:",
+   "options": [
+    "It is fused into a GEMM's prologue",
+    "The row is longer than 65,536",
+    "Its reductions share one iteration space and a whole row fits in one program (a persistent reduction)",
+    "It has no reductions"
+   ],
+   "answer": 2,
+   "explanation": "Then both reductions and every pointwise op share the kernel."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A 64-bit index is needed when:",
+   "options": [
+    "The tensor has a broadcast",
+    "Some offset or pid · BLOCK can exceed 2³¹ − 1",
+    "The tensor is FP64",
+    "The kernel is fused"
+   ],
+   "answer": 1,
+   "explanation": "Decide from the sizes, not the tests."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A transposed input in a flat pointwise kernel is best handled by:",
+   "options": [
+    "A split reduction",
+    "Atomics",
+    "2-D tiles with a layout conversion through shared memory",
+    "Reading it uncoalesced: there is no alternative"
+   ],
+   "answer": 2,
+   "explanation": "Coalesced in both directions."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Combine two variance partials with Chan's update: n_a = n_b = 2, mean_a = 1, mean_b = 3, M₂ₐ = M₂_b = 2. The combined M₂?",
+   "answer": 8.0,
+   "tolerance": 0,
+   "explanation": "M₂ = M₂ₐ + M₂_b + δ²·n_a·n_b / n with δ = 2 and n = 4."
+  }
+ ]
+}

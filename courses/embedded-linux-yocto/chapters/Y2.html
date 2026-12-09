@@ -1,0 +1,35 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>This is the shape of real product work: your software in your layer, a change to it carried by another layer without touching the first, a version chosen on purpose, and an automated test that proves the result on the target. Every piece is small; getting all of them right at once, and proving it, is the skill.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>Two layers.</strong> From your build directory: <code>bitbake-layers create-layer ../meta-groundwork</code> and <code>../meta-groundwork-product</code>, then <code>bitbake-layers add-layer</code> each. Set BBFILE_PRIORITY to 7 for meta-groundwork and 8 for the product layer, and LAYERSERIES_COMPAT to your release.</li>
+<li><strong>Two versions of a recipe.</strong> In <code>meta-groundwork/recipes-apps/gwhello/</code>, write <code>gwhello_1.0.bb</code> and <code>gwhello_2.0.bb</code> that build <code>labs/Y2/src</code> (copy both files into <code>files/</code>): MIT licence (<code>file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302</code>), local sources, <code>EXTRA_OEMAKE = "VERSION=${PV}"</code>, the binary installed to <code>${bindir}</code>. Mark 2.0 <code>DEFAULT_PREFERENCE = "-1"</code>.</li>
+<li><strong>A bbappend with a patch.</strong> In <code>meta-groundwork-product/recipes-apps/gwhello/</code>, write <code>gwhello_%.bbappend</code> that adds <code>labs/Y2/patches/0001-say-patched.patch</code> (in a <code>files/</code> directory next to it) through FILESEXTRAPATHS.</li>
+<li><strong>Configuration.</strong> In <code>local.conf</code>: <code>PREFERRED_VERSION_gwhello = "2.0"</code>, <code>CORE_IMAGE_EXTRA_INSTALL += "gwhello"</code>, and the testimage settings from the labs README.</li>
+<li><strong>A runtime test.</strong> Copy <code>labs/Y2/oeqa/gwhello.py</code> to <code>meta-groundwork/lib/oeqa/runtime/cases/</code>, complete its TODO, and set <code>TEST_SUITES = "ping ssh gwhello"</code>.</li>
+<li><strong>Build and test:</strong> <code>bitbake core-image-minimal</code>, then <code>bitbake core-image-minimal -c testimage</code>. Then, in <code>labs/Y2</code>, <code>make check</code> and <code>make submit</code>.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>What <code>bitbake -s | grep gwhello</code> prints before and after you set PREFERRED_VERSION, and what it would print if you removed DEFAULT_PREFERENCE from 2.0.</li>
+<li>Which file <code>bitbake-layers show-appends</code> lists against each gwhello recipe, and what happens if the product layer is removed from bblayers.conf.</li>
+<li>Which tasks rerun when you edit the patch, and which when you change PREFERRED_VERSION back to 1.0.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>On the target, <code>gwhello</code> prints <em>gwhello 2.0: hello from your layer, patched by the product layer</em>. testimage reports ping, ssh and your test as passed. <code>make check</code> reads <code>bitbake-layers show-layers</code> for your layers and their priorities, uses <code>bitbake-getvar</code> for the chosen recipe file and its SRC_URI, finds gwhello in the image manifest, and reads the latest testimage run from <code>tmp/log/oeqa/testresults.json</code>.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass and at least three image tests pass, yours among them. The report explains your layers' structure and priorities, how you chose the version and proved BitBake took it, and what your test checks and how it reaches the program inside QEMU.</p>
+</section>

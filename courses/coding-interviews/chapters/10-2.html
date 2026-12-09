@@ -1,0 +1,128 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Prove</strong> that the optimal split point is monotone when the cost satisfies the quadrangle inequality, and use it for divide-and-conquer DP in $O(kn\log n)$.</li>
+<li><strong>Rewrite</strong> a transition as a minimum over lines and evaluate it with the convex hull trick in $O(n)$ (monotone) or $O(n\log n)$.</li>
+<li><strong>Apply</strong> Knuth's optimisation to interval DP, cutting $O(n^3)$ to $O(n^2)$.</li>
+<li><strong>Diagnose</strong> overflow in hull comparisons and non-monotone slope or query orders.</li>
+</ul>
+<p><strong>Prerequisites:</strong> interval and partition DP (7.1, 6.3), monotonic-queue DP (10.1), and comfort with algebra on inequalities.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Partition DP is everywhere: split a sequence into $k$ groups, choose where to place $k$ facilities, decide where to cut a schedule into shifts. The textbook recurrence is $dp[k][i]=\min_{j&lt;i}\big(dp[k-1][j]+C(j,i)\big)$: $O(kn^2)$, which is $10^{11}$ at $n=10^5$, $k=10$. Hard online assessments and quant-firm coding rounds set exactly these sizes. The speed-ups in this chapter don't change the recurrence; they exploit structure in $C$. Knowing which structure licenses which trick, and how to check it quickly (often by testing monotonicity of the argmin on random inputs), separates a fast correct submission from a fast wrong one.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Monotone optima.</strong> Let $\mathrm{opt}(i)$ be the smallest $j$ achieving $dp[i]=\min_j \big(f(j)+C(j,i)\big)$. If $C$ satisfies the <strong>quadrangle inequality</strong></p>
+<p>$$C(a,c)+C(b,d)\ \le\ C(a,d)+C(b,c)\qquad\text{for } a\le b\le c\le d,$$</p>
+<p>then $\mathrm{opt}(i)\le\mathrm{opt}(i+1)$. <em>Proof sketch.</em> Suppose $b=\mathrm{opt}(i)$ but some $a&lt;b$ were strictly better for $i+1$. Adding $f(b)+C(b,i)\le f(a)+C(a,i)$ (optimality of $b$ at $i$) to the quadrangle inequality with $(a,b,i,i+1)$ gives $f(b)+C(b,i+1)\le f(a)+C(a,i+1)$, contradicting the strictness. The inequality says, informally, that "long intervals cost at least as much extra as short ones": typical for costs like $(S_i-S_j)^2$ with non-negative values, or sums of distances to a median.</p>
+<p><strong>Divide and conquer.</strong> To fill one layer $dp[\cdot]$ for $i\in[lo,hi]$ knowing that their optima lie in $[optlo, opthi]$: compute $dp[mid]$ by scanning $j\in[optlo,\min(mid-1,opthi)]$, record $p=\mathrm{opt}(mid)$, then recurse on $[lo,mid-1]$ with optima in $[optlo,p]$ and on $[mid+1,hi]$ with optima in $[p,opthi]$. At each recursion depth the scanned ranges overlap only at endpoints, so a depth costs $O(n)$ and there are $\log n$ depths: $O(n\log n)$ per layer, $O(kn\log n)$ in all.</p>
+<p><strong>The convex hull trick.</strong> Many transitions expand to $dp[i]=g(i)+\min_j\big(m_j\,x_i+c_j\big)$: each candidate $j$ is a <em>line</em> with slope $m_j$ and intercept $c_j$, evaluated at $x_i$. The minimum of a set of lines is a concave, piecewise-linear lower envelope; only lines on it matter. If lines arrive with decreasing slopes, keep the envelope in a deque: when adding line $\ell_3$, the previous last line $\ell_2$ is useless if $\ell_3$ overtakes $\ell_1$ no later than $\ell_2$ does, i.e. $\mathrm{x}(\ell_1,\ell_3)\le \mathrm{x}(\ell_1,\ell_2)$, where $\mathrm{x}(\ell_a,\ell_b) = \frac{c_b-c_a}{m_a-m_b}$. Cross-multiplying (denominators positive because slopes decrease) gives an exact integer test:</p>
+<p>$$(c_3-c_1)(m_1-m_2)\ \le\ (c_2-c_1)(m_1-m_3)\ \Rightarrow\ \text{drop } \ell_2.$$</p>
+<p>If queries $x_i$ also increase, a front pointer moves monotonically: $O(n)$ total. Otherwise binary-search the envelope ($O(\log n)$ per query), or use a <strong>Li Chao tree</strong>, which accepts lines in any order: $O(\log X)$ per operation over a coordinate range $X$.</p>
+<p><strong>Knuth's optimisation.</strong> For interval DP $dp[i][j]=\min_{i&lt;k&lt;j}\big(dp[i][k]+dp[k][j]\big)+w(i,j)$, if $w$ satisfies the quadrangle inequality and is monotone under inclusion, then $\mathrm{opt}[i][j-1]\le\mathrm{opt}[i][j]\le\mathrm{opt}[i+1][j]$. Scanning only that range for each $(i,j)$ telescopes along each diagonal to $O(n)$, so the whole table costs $O(n^2)$.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure</h3>
+<ol>
+<li>Write the naive recurrence and its cost.</li>
+<li>Expand the cost. If it's $m_j x_i + c_j$ plus terms of $i$ alone: convex hull trick. If it's a partition cost $C(j,i)$ with the quadrangle inequality: divide and conquer. If it's an interval DP with a nice $w$: Knuth.</li>
+<li>Can't prove the inequality in the time you have? Run the naive DP on random small inputs and check that the argmin is monotone. It's not a proof, but it catches wrong guesses.</li>
+<li>Choose integer arithmetic for comparisons; check the largest product fits (use <code>__int128</code> in C++ if not).</li>
+</ol>
+<h3>Worked example 1: the frog, with the convex hull trick</h3>
+<p>Stones with strictly increasing heights $h_1&lt;\dots&lt;h_n$; jumping from $j$ to $i&gt;j$ costs $(h_i-h_j)^2+C$. Minimise the cost from stone 1 to stone $n$. Naive $O(n^2)$. Expand:</p>
+<p>$$dp[i]=h_i^2+C+\min_{j&lt;i}\big(\underbrace{-2h_j}_{m_j}\,h_i+\underbrace{dp[j]+h_j^2}_{c_j}\big).$$</p>
+<p>Slopes $-2h_j$ decrease as $j$ grows, and queries $h_i$ increase: the monotone deque applies.</p>
+<pre><code>def frog(h, C):
+    n = len(h); dp = [0] * n
+    lines = []; ptr = 0                        # (m, c); slopes decreasing
+    def bad(l1, l2, l3):                       # l2 never strictly best?
+        return (l3[1] - l1[1]) * (l1[0] - l2[0]) &lt;= (l2[1] - l1[1]) * (l1[0] - l3[0])
+    def add(m, c):
+        nonlocal ptr
+        lines.append((m, c))
+        while len(lines) &gt;= 3 and bad(lines[-3], lines[-2], lines[-1]):
+            lines.pop(-2)
+        ptr = min(ptr, len(lines) - 1)
+    add(-2 * h[0], h[0] ** 2)
+    for i in range(1, n):
+        x = h[i]
+        while ptr + 1 &lt; len(lines) and lines[ptr + 1][0] * x + lines[ptr + 1][1] &lt;= lines[ptr][0] * x + lines[ptr][1]:
+            ptr += 1
+        dp[i] = x * x + C + lines[ptr][0] * x + lines[ptr][1]
+        add(-2 * x, dp[i] + x * x)
+    return dp[-1]</code></pre>
+<p>Check with $h=[10,30,40,50,70]$, $C=6$. $dp[1]=400+6=406$ (from stone 0). $dp[2]=\min(900+6,\ 406+100+6)=512$. $dp[3]=\min(1600+6,\ 406+400+6,\ 512+100+6)=618$. $dp[4]=\min(3606,\ 406+1606,\ 512+906,\ 618+406)=1024$. Each step's min is the hull's value at $x=h_i$.</p>
+<h3>Worked example 2: k groups, divide and conquer</h3>
+<p>Split non-negative $a$ into $k$ contiguous groups minimising $\sum(\text{group sum})^2$. $C(j,i)=(S_i-S_j)^2$ with prefix sums $S$ non-decreasing. Quadrangle inequality: with $p=S_b-S_a$, $q=S_c-S_b$, $r=S_d-S_c$ all $\ge 0$, it reads $(p+q)^2+(q+r)^2\le(p+q+r)^2+q^2$, i.e. $0\le 2pr$. True.</p>
+<pre><code>def layer(prev, S, n):                           # cur[i] = min_{j&lt;i} prev[j] + (S[i]-S[j])^2
+    cur = [INF] * (n + 1)
+    def solve(lo, hi, olo, ohi):
+        if lo &gt; hi: return
+        mid = (lo + hi) // 2; best = (INF, olo)
+        for j in range(olo, min(mid - 1, ohi) + 1):
+            v = prev[j] + (S[mid] - S[j]) ** 2
+            if v &lt; best[0]: best = (v, j)
+        cur[mid] = best[0]
+        solve(lo, mid - 1, olo, best[1]); solve(mid + 1, hi, best[1], ohi)
+    solve(1, n, 0, n - 1)
+    return cur</code></pre>
+<p>Run $k$ layers starting from $prev = [0, \infty, \dots]$; the answer is the last layer at $n$. For $a=[1,2,3,4]$, $k=2$: the splits give $1^2+9^2=82$, $3^2+7^2=58$, $6^2+4^2=52$: best 52, split after the third element.</p>
+<h3>Worked example 3: merging piles, Knuth</h3>
+<p>Piles $[3,4,5,6]$ in a row; merging two adjacent piles costs their total; minimise the cost of merging everything. $dp[i][j]=\min_k dp[i][k]+dp[k][j]+\text{sum}(i,j)$ on half-open ranges. Here $w=\text{sum}(i,j)$ satisfies the quadrangle inequality with equality and is monotone, so Knuth applies. Answer: merge 3+4 (7), 5+6 (11), then 7+11 (18): total 36.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Assuming monotone optima without the inequality.</strong> Symptom: correct on small samples, wrong on random large tests. Fix: prove the quadrangle inequality, or at least test argmin monotonicity against the naive DP on thousands of random small inputs.</li>
+<li><strong>Floating-point intersections.</strong> Comparing $\frac{c_2-c_1}{m_1-m_2}$ as doubles loses precision when values reach $10^{12}$ and breaks ties wrongly. Use the cross-multiplied integer test; in C++ the products can exceed $2^{63}$, so use <code>__int128</code>.</li>
+<li><strong>Slope or query order assumptions.</strong> The monotone deque needs slopes sorted and queries sorted the matching way. If either isn't, binary-search the hull or use a Li Chao tree. Symptom: the pointer skips past the true optimum.</li>
+<li><strong>Equal slopes.</strong> Two lines with the same slope divide by zero in the intersection formula. Keep only the one with the smaller intercept (for minima) before calling the test.</li>
+<li><strong>Divide-and-conquer bounds.</strong> The recursive calls share the boundary optimum: $[olo, p]$ and $[p, ohi]$, not $[p+1, ohi]$. Excluding $p$ can miss the true optimum when several $i$ share it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: three schedulers</h2>
+<p><strong>Brief.</strong> A logistics team needs (a) the cheapest hop sequence across rising terrain with a fixed landing fee, (b) the best split of a day's orders into $k$ consecutive batches where a batch's cost is the square of its size, and (c) the cheapest way to consolidate adjacent pallets.</p>
+<p><strong>Constraints.</strong> (a) $O(n)$; (b) $O(kn\log n)$; (c) $O(n^2)$. Integer arithmetic only in comparisons.</p>
+<p><strong>Deliverables.</strong> The three coding problems below.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Correctness</td><td>All hidden tests pass at the largest sizes in your chosen language.</td></tr>
+<tr><td>Proof</td><td>You can verify the quadrangle inequality for $(S_i-S_j)^2$ and explain why it gives monotone optima.</td></tr>
+<tr><td>Arithmetic</td><td>You can state the largest intermediate product in the frog's hull test and why your types hold it.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Partition DP $\min_j f(j)+C(j,i)$ has monotone optima when $C(a,c)+C(b,d)\le C(a,d)+C(b,c)$; then divide and conquer fills a layer in $O(n\log n)$ by solving the middle and splitting the optimum range. If the transition expands to $\min_j m_j x_i+c_j$, it's a lower envelope of lines: with sorted slopes and queries, a deque and a moving pointer give $O(n)$; otherwise binary search or a Li Chao tree. Interval DP with a quadrangle-inequality weight uses Knuth's bounds $\mathrm{opt}[i][j-1]\le\mathrm{opt}[i][j]\le\mathrm{opt}[i+1][j]$ for $O(n^2)$. Compare intersections by cross-multiplication in wide integers.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Expand the cost: lines in $x_i$? A partition cost? An interval weight?</li>
+<li>Check the quadrangle inequality, or test argmin monotonicity on random inputs.</li>
+<li>Sorted slopes and queries for the deque; otherwise binary search or Li Chao.</li>
+<li>Integer cross-multiplication; <code>__int128</code> when products pass $9\times10^{18}$.</li>
+<li>Equal slopes: keep the better intercept.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> F. F. Yao, "Efficient dynamic programming using quadrangle inequalities", <em>STOC</em> 1980 (Knuth's optimisation, generalised).</li>
+<li><strong>Required:</strong> cp-algorithms.com, "Divide and Conquer DP", "Convex hull trick and Li Chao tree" and "Knuth's Optimization".</li>
+<li><strong>Optional:</strong> D. Knuth, "Optimum binary search trees", <em>Acta Informatica</em> 1, 1971.</li>
+<li><strong>Practice:</strong> AtCoder Educational DP Contest Z (Frog 3) and N (Slimes); Codeforces 321E (Ciel and Gondolas), 1083E (The Fair Nut and Rectangles); LeetCode 1478 (Allocate Mailboxes), 410 (Split Array Largest Sum, which also yields to binary search).</li>
+</ul>
+</section>

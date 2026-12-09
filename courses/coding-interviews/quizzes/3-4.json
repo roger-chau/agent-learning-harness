@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A trie lookup costs…",
+   "options": [
+    "O(length of the query)",
+    "O(log n)",
+    "O(number of words)"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "search(w) differs from starts_with(w) by…",
+   "options": [
+    "hashing",
+    "checking the end-of-word flag",
+    "nothing"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In Word Search II the trie is used to…",
+   "options": [
+    "count letters",
+    "walk all candidate words at once and prune",
+    "sort the grid"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Max XOR of a pair uses…",
+   "options": [
+    "a binary trie, preferring opposite bits",
+    "a heap",
+    "sorting"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "For exact membership only, the simpler choice is…",
+   "options": [
+    "a BST",
+    "a trie",
+    "a hash set"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

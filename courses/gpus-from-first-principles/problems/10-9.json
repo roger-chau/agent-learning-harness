@@ -96,10 +96,10 @@
      "type": "single",
      "prompt": "Electrostatic potential",
      "options": [
-      "Output-centric gather",
-      "Input-centric scatter"
+      "Input-centric scatter",
+      "Output-centric gather"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -174,14 +174,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "To fuse operations the library runs separately",
-      "For an unusual data type or shape it handles badly",
       "Always",
-      "When a measurement shows the library is the bottleneck and a better design exists"
+      "When a measurement shows the library is the bottleneck and a better design exists",
+      "For an unusual data type or shape it handles badly",
+      "To fuse operations the library runs separately"
      ],
      "answer": [
-      0,
       1,
+      2,
       3
      ]
     }
@@ -246,10 +246,10 @@
      "type": "single",
      "prompt": "First optimisation target?",
      "options": [
-      "Bytes",
-      "FLOPs"
+      "FLOPs",
+      "Bytes"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -268,11 +268,11 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "all blocks are guaranteed resident (cooperative launch)",
+      "always",
       "blocks are small",
-      "always"
+      "all blocks are guaranteed resident (cooperative launch)"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -293,13 +293,13 @@
      "options": [
       "Spatial binning of reference points (like cutoff binning)",
       "Per-query top-10 in registers or a small sorting network",
-      "A dense 10⁶ × 10⁶ distance matrix in memory",
-      "Gather: a thread (or warp) per query"
+      "Gather: a thread (or warp) per query",
+      "A dense 10⁶ × 10⁶ distance matrix in memory"
      ],
      "answer": [
       0,
       1,
-      3
+      2
      ]
     }
    ],

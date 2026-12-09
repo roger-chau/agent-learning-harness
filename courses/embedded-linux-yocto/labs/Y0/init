@@ -1,0 +1,9 @@
+#!/bin/sh
+# Lab Y0: your PID 1. The kernel runs it from the initramfs as process 1, with /dev/console as stdin,
+# stdout and stderr if the archive has that node. It must never exit: if it does, the kernel panics.
+#
+# TODO 1: mount proc on /proc, sysfs on /sys and devtmpfs on /dev.
+# TODO 2: print the marker the checker waits for, on a line of its own: GROUNDWORK-Y0-OK
+# TODO 3: print the kernel release (uname -r) and the seconds since boot (the first field of /proc/uptime).
+# TODO 4: hand over to an interactive shell without ever returning, for example:
+#         exec setsid cttyhack sh

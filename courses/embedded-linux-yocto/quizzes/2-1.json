@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "<code>do_prepare_recipe_sysroot[deptask] = \"do_populate_sysroot\"</code> makes the task depend on:",
+   "options": [
+    "every recipe in the build",
+    "the recipe's own do_populate_sysroot",
+    "do_populate_sysroot of every recipe in DEPENDS",
+    "do_populate_sysroot of every recipe in RDEPENDS"
+   ],
+   "answer": 2,
+   "explanation": "deptask follows DEPENDS."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which OE-Core flag makes <code>bitbake foo</code> also build the packages foo needs at run time?",
+   "options": [
+    "<code>do_rootfs[noexec] = \"1\"</code>",
+    "<code>do_build[deptask] += \"do_compile\"</code>",
+    "<code>do_build[rdeptask] += \"do_package_write_rpm\"</code>",
+    "<code>do_compile[depends] = \"foo:do_install\"</code>"
+   ],
+   "answer": 2,
+   "explanation": "rdeptask follows RDEPENDS."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A recipe needs a code generator that recipe gen builds. The right dependency:",
+   "options": [
+    "<code>do_compile[depends] = \"gen-native:do_install\"</code>",
+    "<code>RDEPENDS:${PN} += \"gen-native\"</code>",
+    "<code>do_compile[deptask] = \"do_compile\"</code>",
+    "<code>DEPENDS += \"gen-native\"</code>, an edge to its do_populate_sysroot"
+   ],
+   "answer": 3,
+   "explanation": "do_install's output is never copied into another recipe's sysroot."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>do_build[noexec] = \"1\"</code> means:",
+   "options": [
+    "do_build runs no code; it exists to tie dependencies together",
+    "do_build never runs, so its dependencies don't either",
+    "do_build runs only with -f",
+    "do_build is skipped for images"
+   ],
+   "answer": 0,
+   "explanation": "It's the default target and a pure collection point."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does an image's do_rootfs wait for the kernel's do_packagedata when the image only DEPENDS on the kernel?",
+   "options": [
+    "The kernel is always in IMAGE_INSTALL",
+    "deptask includes do_packagedata",
+    "recrdeptask follows DEPENDS as well as RDEPENDS, and then everything those tasks reach",
+    "do_rootfs[depends] names the kernel explicitly"
+   ],
+   "answer": 2,
+   "explanation": "Worked example 3."
+  }
+ ]
+}

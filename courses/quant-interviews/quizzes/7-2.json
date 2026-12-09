@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Market-data tasks are…",
+   "options": [
+    "streaming folds with small state",
+    "batch only",
+    "random access"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Stable rolling variance:",
+   "options": [
+    "doubles always fine",
+    "E[x²] − E[x]²",
+    "centre / Welford"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Top of book in Python:",
+   "options": [
+    "list scan",
+    "dict + lazy heap",
+    "sort every update"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Empty bars in this task are…",
+   "options": [
+    "skipped",
+    "emitted with zeros",
+    "errors"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "L2 updates usually carry…",
+   "options": [
+    "trades",
+    "always deltas",
+    "new level totals (check the spec)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> a B-tree's height and the I/O per lookup and per update from page size, key size and row count.</li>
+<li><strong>Explain</strong> an LSM-tree's write path (WAL, memtable, SSTables, compaction) and compute its write, read and space amplification under levelled and tiered compaction.</li>
+<li><strong>Size</strong> a Bloom filter for a target false-positive rate and say how it changes the LSM read path.</li>
+<li><strong>Choose</strong> between the two structures for a workload, with numbers.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the memory hierarchy (2.1) for page-granular I/O, logarithms, and the basic probability of independent events.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Which database?" in a design round is usually a disguised question about storage engines: B-trees (PostgreSQL, MySQL InnoDB, SQLite) or LSM-trees (RocksDB, Cassandra, ScyllaDB, LevelDB). The difference shows up as numbers that decide the hardware bill: an LSM-tree may write every byte ten or more times through compaction, wearing out SSDs and spending bandwidth; a B-tree may do a random page write per update, which collapses on write-heavy workloads. Interviewers test whether you can reason from first principles ("one update touches how many pages?") instead of recalling slogans like "LSM is for writes".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Amplification.</strong> Three ratios describe any storage engine: <em>write amplification</em> (bytes written to storage per byte written by the user), <em>read amplification</em> (I/Os or bytes read per lookup) and <em>space amplification</em> (bytes stored per byte of live data). You can't minimise all three at once (the RUM conjecture, Athanassoulis et al., 2016).</p>
+<p><strong>B-trees.</strong> A B-tree stores keys in fixed-size pages (typically 4–16 KB). With $f$ keys per internal page (fanout), $N$ rows need height $h = \lceil \log_f N \rceil$. A lookup reads $h$ pages; the top levels are almost always cached, so in practice 1–2 disk reads. An update rewrites the leaf page (plus a WAL record): writing a 100-byte row costs a whole page write, a write amplification of page size ÷ row size (e.g. 16 KB ÷ 100 B ≈ 160× for random updates, less with batching and when several rows on a page change together). Pages are usually only partly full after splits, so space amplification is about 1.3–1.5×.</p>
+<p><strong>LSM-trees</strong> (O'Neil et al., 1996). Writes go to a write-ahead log (sequential) and an in-memory sorted <em>memtable</em>. When the memtable fills, it's flushed as an immutable sorted file (an SSTable). Background <em>compaction</em> merges SSTables to discard overwritten and deleted entries.</p>
+<ul>
+<li><strong>Levelled compaction</strong> (LevelDB, RocksDB default): level $L_i$ is $T$ times larger than $L_{i-1}$ (size ratio $T$, typically 10), and each level holds one sorted run. Moving data from one level to the next rewrites it about $T$ times on average (merging into the overlapping key range of the next level), so write amplification ≈ $T$ per level × number of levels $\approx T \cdot \log_T(N/\text{memtable})$. Read amplification: one run per level. Space amplification: small (≈ 1.1×), since only the last level dominates.</li>
+<li><strong>Tiered (size-tiered) compaction</strong> (Cassandra default): each level accumulates up to $T$ runs before merging them into one run of the next level. Each byte is rewritten about once per level: write amplification ≈ number of levels. Reads may check up to $T$ runs per level, and space amplification can reach 2× during a merge.</li>
+</ul>
+<p><strong>Bloom filters</strong> make LSM point lookups cheap. A filter of $m$ bits with $k$ hash functions, after inserting $n$ keys, gives a false-positive rate $p\approx(1-e^{-kn/m})^k$, minimised at $k=(m/n)\ln 2$, where $p\approx 0.6185^{m/n}$. About 10 bits per key gives $p\approx1\%$; each extra 4.8 bits per key divides $p$ by 10. With one filter per SSTable, a lookup for a missing key reads a run only with probability $p$, so expected extra I/O is about (number of runs) × $p$.</p>
+<p><strong>Range scans.</strong> B-trees read one sorted structure; LSM-trees must merge one iterator per run, so tiered compaction scans are costlier. Filters don't help scans (prefix Bloom filters help only for fixed prefixes).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure</h3>
+<ol>
+<li>Characterise the workload: write rate, read rate, point versus range reads, key and value sizes, total data.</li>
+<li>Compute the B-tree height and the I/O per operation, and the LSM levels and amplification.</li>
+<li>Translate amplification into bandwidth and device wear: user write rate × write amplification.</li>
+<li>Choose, and state the knob you'd tune (fanout and page size; size ratio, compaction style, bits per key).</li>
+</ol>
+<h3>Worked example 1: B-tree height</h3>
+<p>1 billion rows, 16 KB pages, 16-byte keys plus 8-byte child pointers: fanout ≈ 16,384 / 24 ≈ 680. Height: $680^3 \approx 3.1\times10^8 &lt; 10^9 \le 680^4$, so 4 levels. The top three levels have about $1 + 680 + 680^2 \approx 4.6\times10^5$ pages ≈ 7.6 GB; caching them leaves 1 disk read per lookup.</p>
+<h3>Worked example 2: LSM write amplification</h3>
+<p>1 TB of data, 64 MB memtable, levelled compaction with $T=10$. Levels above the memtable: L1 = 640 MB, L2 = 6.4 GB, L3 = 64 GB, L4 = 640 GB, L5 = 6.4 TB (holding the 1 TB): five levels. Write amplification ≈ 1 (WAL) + 1 (flush) + about 10 per level transition × 4 ≈ 40 or so in the worst case; measured RocksDB deployments commonly see 10–30. A sustained 50 MB/s of user writes becomes 0.5–1.5 GB/s of device writes: a real bandwidth and SSD-endurance budget item.</p>
+<h3>Worked example 3: Bloom filter sizing</h3>
+<p>Target 0.1% false positives for 10⁹ keys: $m/n = \ln(0.001)/\ln(0.6185) \approx 14.4$ bits per key, so $m \approx 1.44\times10^{10}$ bits ≈ 1.8 GB, with $k = 14.4\ln 2 \approx 10$ hashes. A lookup for a missing key across 6 runs costs about $6\times0.001 = 0.006$ wasted reads on average.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>"LSM is always better for writes."</strong> Its writes are sequential, but compaction multiplies them. On SSDs with a fixed write budget, a 30× write amplification can cost more than a B-tree's random writes. Compute both.</li>
+<li><strong>Ignoring compaction debt.</strong> If user writes exceed what compaction can absorb, runs pile up, reads slow down and the engine eventually stalls writes. Symptom: periodic write stalls. Fix: rate-limit or provision compaction bandwidth.</li>
+<li><strong>Bloom filters for range queries.</strong> They answer "is this exact key here?" only. Range scans still touch every run whose key range overlaps.</li>
+<li><strong>Deletes in LSM-trees.</strong> A delete writes a tombstone that hides older versions until compaction reaches the bottom level. Mass deletes followed by scans read through tombstones. Symptom: slow scans after a purge.</li>
+<li><strong>Edge case: B-tree page splits.</strong> Inserting sequential keys splits only the rightmost page (good); random inserts leave pages about 2/3 full on average, which is where the 1.5× space figure comes from.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: storage engine sizing</h2>
+<p><strong>Brief.</strong> Implement a Bloom filter exactly as specified in the coding problem below, then measure its false-positive rate for 10⁴ inserted keys at 6, 10 and 14 bits per key and compare with $0.6185^{m/n}$. Then, for a key-value store with 2 TB of data, 30,000 writes/s of 1 KB and 80,000 point reads/s, write a half-page recommendation: engine, its parameters, device write bandwidth, and expected I/O per read.</p>
+<p><strong>Self-grading rubric.</strong> The coding problem passes; measured false-positive rates are within 30% of the formula; the recommendation includes write amplification in GB/s and per-read I/O, and names one tuning knob with its trade-off.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Every engine trades write, read and space amplification. B-tree: height $\lceil\log_f N\rceil$, top levels cached, about one read per lookup, a page write per random update, about 1.5× space. LSM: WAL plus memtable plus immutable runs; levelled compaction has write amplification ≈ $T$ per level, one run per level, low space overhead; tiered has write amplification ≈ levels, more runs to read and up to 2× space. Bloom filters: $p\approx0.6185^{m/n}$ at the best $k=(m/n)\ln2$; 10 bits per key gives 1%. Turn amplification into bandwidth and device wear before choosing.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Workload: write rate, point versus range reads, sizes.</li>
+<li>B-tree height and cache size of the top levels.</li>
+<li>LSM levels and write amplification → device bandwidth.</li>
+<li>Bloom filter bits per key from the target false-positive rate.</li>
+<li>Compaction debt and tombstones considered.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> P. O'Neil, E. Cheng, D. Gawlick, E. O'Neil, "The log-structured merge-tree (LSM-tree)", <em>Acta Informatica</em> 33(4), 1996.</li>
+<li><strong>Required:</strong> A. Petrov, <em>Database Internals</em>, Chapters 2–4 (B-trees) and 7 (log-structured storage).</li>
+<li><strong>Optional:</strong> M. Athanassoulis et al., "Designing access methods: the RUM conjecture", <em>EDBT</em> 2016.</li>
+<li><strong>Optional:</strong> B. Bloom, "Space/time trade-offs in hash coding with allowable errors", <em>Communications of the ACM</em> 13(7), 1970.</li>
+</ul>
+</section>

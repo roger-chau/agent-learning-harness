@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Compute/communication 3hβ/((t − 1)F) for h = 4,096, β = 450 GB/s, t = 8, F = 400 TFLOP/s (1 decimal)?",
+   "answer": 2.0,
+   "tolerance": "2%",
+   "explanation": "Smaller models tolerate less tensor parallelism."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Tensor parallelism across two nodes at 50 GB/s for h = 8,192:",
+   "options": [
+    "Is faster than within a node",
+    "Is free",
+    "Makes communication several times the compute",
+    "Halves memory for free"
+   ],
+   "answer": 2,
+   "explanation": "Worked example 3."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Ring attention's per-step traffic hides when tokens per GPU are at least:",
+   "options": [
+    "c²",
+    "F·h_kv/(β·h)",
+    "√s",
+    "h"
+   ],
+   "answer": 1,
+   "explanation": "Compute grows as (s/c)², traffic as s/c."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Idle share with contiguous causal chunks on c = 2 ranks (work ½ and 1½), per cent (1 decimal)?",
+   "answer": 33.3,
+   "tolerance": "1%",
+   "explanation": "1 − average/max."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Sequence parallelism's memory saving comes from:",
+   "options": [
+    "Fewer weights",
+    "Smaller KV heads",
+    "Splitting the norms' and dropouts' activations that tensor parallelism replicates",
+    "Recomputation"
+   ],
+   "answer": 2,
+   "explanation": "The 10·sbh term."
+  }
+ ]
+}

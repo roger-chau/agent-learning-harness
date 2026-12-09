@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why does a pointer chase measure latency rather than throughput?",
+   "options": [
+    "It disables caches",
+    "It uses one warp",
+    "Each load's address comes from the previous load's value, so no two loads overlap",
+    "It runs at low clock speed"
+   ],
+   "answer": 2,
+   "explanation": "Dependence serialises the loads; independent loads would overlap and measure throughput."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In a footprint sweep at a stride of one line, the time per load jumps from 30 to 200 cycles between footprints of 32 KB and 64 KB. What have you learned?",
+   "options": [
+    "The first-level cache holds between 32 and 64 KB, and the next level's latency is about 200 cycles",
+    "Nothing; it's noise",
+    "The line size is 32 KB",
+    "DRAM latency is 200 cycles"
+   ],
+   "answer": 0,
+   "explanation": "Refine with finer footprints between the two to pin the capacity."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Model: L1 lines of 128 bytes, L1 latency 30, the next level 200. A chase at stride 64 over a footprint far larger than L1 but inside the next level. Average cycles per load?",
+   "answer": 115.0,
+   "tolerance": "0.5%",
+   "explanation": "Every other load starts a new L1 line: (200 + 30)/2 = 115."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A microbenchmark loop runs implausibly fast. What's the first thing to check?",
+   "options": [
+    "The PCIe bandwidth",
+    "Whether the timer is accurate to the nanosecond",
+    "Whether the GPU is new",
+    "Whether the compiler removed the work because its result is unused: read the SASS and consume the result"
+   ],
+   "answer": 3,
+   "explanation": "Dead-code elimination is the most common microbenchmark bug."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why lock GPU clocks (or report cycles) for microbenchmarks?",
+   "options": [
+    "It reduces memory latency",
+    "Locked clocks are faster",
+    "Boost and throttling change clock frequency during the run, so seconds don't map to cycles consistently",
+    "It's required for clock64()"
+   ],
+   "answer": 2,
+   "explanation": "Short runs also include clock ramp-up."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which belong in a credible microbenchmark report? Select all that apply.",
+   "options": [
+    "A single fastest run only",
+    "The clock settings",
+    "The access pattern (stride, footprint, dependence)",
+    "Median and spread over many runs",
+    "The SASS of the timed loop"
+   ],
+   "answer": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "The fastest run alone hides variability."
+  }
+ ]
+}

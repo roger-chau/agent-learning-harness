@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Errors appear at warp boundaries and move when the block size changes. First suspect:",
+   "options": [
+    "Wrong grid size",
+    "A missing __syncthreads between shared writes and reads",
+    "Bank conflicts",
+    "Integer overflow"
+   ],
+   "answer": 1,
+   "explanation": "racecheck confirms."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A kernel hangs only when n isn't a multiple of the block size. First suspect:",
+   "options": [
+    "Uncoalesced access",
+    "Too many registers",
+    "A barrier inside a condition on the thread's index",
+    "A race"
+   ],
+   "answer": 2,
+   "explanation": "Some threads never reach it."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which tool reports uninitialised shared-memory reads?",
+   "options": [
+    "nvidia-smi",
+    "cuobjdump",
+    "compute-sanitizer initcheck",
+    "Nsight Systems"
+   ],
+   "answer": 2,
+   "explanation": "memcheck finds out-of-bounds accesses."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Nsight Compute shows about 32 sectors per request for 4-byte loads. The fix:",
+   "options": [
+    "Use more registers",
+    "Add a barrier",
+    "Increase the grid",
+    "Map the fastest thread index to the contiguous dimension"
+   ],
+   "answer": 3,
+   "explanation": "Uncoalesced access."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Since Volta, code that relies on lanes of a warp running in lockstep without syncs is:",
+   "options": [
+    "Unsafe: use __syncwarp or the _sync intrinsics",
+    "Safe",
+    "Rejected by the compiler",
+    "Faster"
+   ],
+   "answer": 0,
+   "explanation": "Independent thread scheduling."
+  }
+ ]
+}

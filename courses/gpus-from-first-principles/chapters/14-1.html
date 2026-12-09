@@ -1,0 +1,95 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> a model's KV-cache bytes per token and the bandwidth floor on decode attention.</li>
+<li><strong>Implement</strong> split-KV decode attention and merge its partial results exactly with log-sum-exp.</li>
+<li><strong>Choose</strong> the number of splits and the work assignment (grouping query heads by KV head) for a batch on a given GPU.</li>
+<li><strong>Evaluate</strong> a paged KV cache's block size by its fragmentation and gather cost.</li>
+</ul>
+<p><strong>Prerequisites:</strong> attention from first principles (7.2), the FlashAttention and PagedAttention papers (Parts 7 and 8), reductions (3.1), and tail effects (5.4).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>When a model generates text, each new token attends to every cached key and value of its sequence. For Llama-3-70B at an 8,192-token context, that is 2.7 GB per sequence per token, 0.8 ms of an H100's bandwidth before a single weight is read. The arithmetic per byte is tiny, so decode attention is bandwidth-bound, and only two questions matter: does the kernel read each byte once, and are enough SMs reading? A FlashAttention kernel built for training parallelises over query tiles, and at decode there is one query per sequence, so at batch 1 it launches a handful of CTAs and leaves most of the GPU idle. Serving systems live or die by this kernel: its speed sets the latency per token, and the cache's size sets how many sequences fit.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The KV cache and its bandwidth floor</h3>
+<p>Each layer stores a key and a value vector per token for each KV head, so the cache costs</p>
+<p>$$\text{bytes per token} = 2 \cdot n_{\text{layers}} \cdot n_{\text{kv heads}} \cdot d_{\text{head}} \cdot \text{bytes per element}.$$</p>
+<p>For one query head, each cached token costs $4d$ FLOPs ($2d$ for $q \cdot k$, $2d$ for the weighted sum of $v$) and, in BF16, $4d$ bytes of K and V: one FLOP per byte. Every GPU's ridge point is hundreds of FLOPs per byte, so the time is the cache's bytes divided by bandwidth, and everything else is overhead to remove.</p>
+<h3>Grouped-query attention</h3>
+<p>Multi-head attention has a KV head for every query head. <strong>Multi-query attention</strong> (MQA) shares one KV head among all query heads, and <strong>grouped-query attention</strong> (GQA) shares each KV head among a group of $g$ query heads; Llama-3-70B has 64 query heads and 8 KV heads, so $g = 8$. The cache shrinks by $g$, but only if the kernel uses that: one CTA per (sequence, KV head) loads each K and V tile once and applies it to all $g$ query rows, raising the intensity to $g$ FLOPs per byte. The $g \times d$ query tile also gives the tensor cores an M dimension, padded up to the MMA's shape. A kernel that assigns one CTA per query head reads each KV head $g$ times.</p>
+<h3>Split-KV and the exact merge</h3>
+<p>To occupy the GPU when batch × KV heads is small, <strong>Flash-Decoding</strong> splits each sequence's keys into chunks, one CTA per chunk. Chunk $i$ computes its scores $s_j$, its maximum $m_i$, its sum $l_i = \sum_j e^{s_j - m_i}$ and its normalised output $o_i = \sum_j e^{s_j - m_i} v_j / l_i$. The chunks combine exactly:</p>
+<p>$$M = \max_i m_i,\quad a_i = l_i\, e^{m_i - M},\quad L = \sum_i a_i,\quad \text{lse} = M + \ln L,\quad O = \sum_i \frac{a_i}{L}\, o_i.$$</p>
+<p>The merge is an associative operation on (m, l, o) triples, so it can run in any order: a second small kernel, the last CTA to finish (found with an atomic counter), or a tree. Each split writes only $d + 2$ numbers per query head, and the log-sum-exp it produces is also what a later merge (with another split, or with a prefix computed elsewhere) needs.</p>
+<p>Choosing the split count trades occupancy against overhead. Batch × KV heads × splits should be at least the SM count (one or two full waves, 5.4), while each split should be long enough, a few hundred keys, that loading the query, writing partials and the merge stay small. The right count depends on the batch and the sequence lengths, so serving libraries choose it per call.</p>
+<h3>Paged caches</h3>
+<p>A paged cache stores each sequence's tokens in fixed-size <strong>blocks</strong> (for example 16 tokens), found through a per-sequence <strong>block table</strong> mapping logical block $\lfloor t / B \rfloor$ to a physical block, with token $t$ at offset $t \bmod B$. If a physical block is laid out as [KV head][token][dim], one KV head's keys for one block are a contiguous $16 \times 128 \times 2 = 4$ KB, so the gather costs one table lookup per 4 KB and stays coalesced. Larger blocks mean longer contiguous reads but more waste in each sequence's last block and coarser sharing, since prefix caching shares whole blocks.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the cache's size</h3>
+<p>Llama-3-70B: 80 layers, 8 KV heads, head dimension 128, BF16. Bytes per token: 2 × 80 × 8 × 128 × 2 = 327,680 (320 KB). An 8,192-token sequence holds 2.68 GB; a batch of 32 such sequences holds 85.9 GB, more than the model's 8-bit weights. At long contexts, the cache, not the weights, limits the batch.</p>
+<h3>Worked example 2: the floor</h3>
+<p>Per layer, one 8,192-token sequence's cache is 8,192 × 2 × 8 × 128 × 2 = 33.5 MB. At 3.35 TB/s that takes 10.0 µs, and 0.80 ms across 80 layers. A decode-attention kernel is good when it gets close to this, whatever its FLOP rate.</p>
+<h3>Worked example 3: filling the GPU</h3>
+<p>At batch 1, one CTA per KV head is 8 CTAs on 132 SMs: 6% of the machine. Sixteen splits per KV head make 128 CTAs, about one wave, each reading 512 tokens. The partials are 64 query heads × 16 splits × (128 + 2) FP32 values = 532 KB per layer, 1.6% of the 33.5 MB of cache read, so the split costs almost nothing.</p>
+<h3>Worked example 4: a merge by hand</h3>
+<p>Two splits with (m, l) = (2.0, 3.0) and (5.0, 1.5). M = 5; a₁ = 3 e⁻³ = 0.149 and a₂ = 1.5; L = 1.649, so lse = 5 + ln 1.649 = 5.500, and the output is 0.091 o₁ + 0.909 o₂. Averaging the two outputs instead would weight them equally and be wrong by far more than rounding.</p>
+<h3>Worked example 5: paging versus reserving</h3>
+<p>With 16-token blocks, a sequence wastes on average half a block: 8 tokens × 320 KB = 2.6 MB across all layers. Reserving the maximum length instead (8,192 tokens) for a conversation that ends at 1,024 tokens wastes 7,168 × 320 KB = 2.3 GB. That factor of almost a thousand is why paged caches let servers run several times larger batches.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Merging with the wrong weights.</strong> Averaging the splits' outputs, or weighting them by $l_i$ without the $e^{m_i - M}$ factor, is close when scores are uniform and wrong when they aren't. Test against a single-pass softmax on skewed scores.</li>
+<li><strong>Exponentiating raw scores.</strong> Scores above about 89 overflow $e^s$ in FP32, and above about 710 in FP64. Subtract each split's maximum. A split whose keys are all masked has $m = -\infty$ and $l = 0$; give it weight 0 explicitly, because $-\infty - (-\infty)$ is NaN.</li>
+<li><strong>Too many splits for short sequences.</strong> At a few hundred tokens, the partial writes and the merge launch dominate. Make the split count depend on the sequence length.</li>
+<li><strong>Ignoring the query grouping.</strong> One CTA per query head reads each KV head $g$ times. Group query heads by KV head.</li>
+<li><strong>Off-by-one at block boundaries.</strong> The last block of a sequence is partly filled, and its remaining slots may hold another sequence's old data. Mask by the sequence's length, not by the block's capacity.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: split and merge</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>flash-decode</em> below. Then (1) show what a naive softmax (exponentiating raw scores) returns on a test with scores near 4,000, (2) merge the splits of a 1,000-key example in two different orders (left to right, and as a balanced tree) and report the largest difference, and (3) choose split counts for Llama-3-70B at an 8,192-token context on a 132-SM GPU, for batches of 1, 4, 16 and 64, with at least 256 keys per split.</p>
+<p><strong>Constraints.</strong> Use your implementation and double precision. For (3), state your rule.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) shows overflow (infinities, then NaN), and you explain which line of your solution prevents it.</li>
+<li>(2) differs only by rounding, around 10⁻¹⁵ relative, because the merge is associative.</li>
+<li>(3) gives batch × 8 × splits ≥ 132 with splits ≤ 32: for example 17, 5, 2 and 1 splits.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> KV bytes per token = 2 · layers · KV heads · head dimension · bytes (320 KB for Llama-3-70B in BF16). Decode attention is one FLOP per byte per query head, $g$ with GQA grouping, so time = cache bytes / bandwidth. Assign one CTA per (sequence, KV head, split), process all $g$ query heads together, and split the keys until there are at least a wave of CTAs with a few hundred keys each. Each split returns $(m_i, l_i, o_i)$; merge with $M = \max m_i$, $a_i = l_i e^{m_i - M}$, $O = \sum a_i o_i / \sum a_i$, lse $= M + \ln \sum a_i$, in any order. Paged caches map tokens through block tables ($t \to \lfloor t/B \rfloor$, $t \bmod B$), waste at most one block per sequence, and need masking by length.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>The cache's bytes and the bandwidth floor computed before optimising.</li>
+<li>Query heads grouped by KV head.</li>
+<li>Split count chosen from batch, heads, SMs and sequence length.</li>
+<li>Max subtraction per split; masked splits weighted 0.</li>
+<li>Last block masked by sequence length.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Dao, D. Haziza, F. Massa, G. Sizov, "Flash-Decoding for long-context inference", blog post, 2023.</li>
+<li><strong>Required:</strong> J. Ainslie et al., "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints", EMNLP 2023.</li>
+<li><strong>Optional:</strong> N. Shazeer, "Fast Transformer Decoding: One Write-Head is All You Need", arXiv:1911.02150, 2019.</li>
+<li><strong>Optional:</strong> W. Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention", SOSP 2023.</li>
+<li><strong>Optional:</strong> Z. Ye et al., "FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving", MLSys 2025.</li>
+</ul>
+</section>

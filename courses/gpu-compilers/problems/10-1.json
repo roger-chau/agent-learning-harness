@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Tiling arithmetic",
+   "statement": "<p>A 2,048 × 2,048 × 2,048 FP16 matmul is tiled with 128 × 256 output tiles and k steps of 64.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Parallel output tiles?",
+     "answer": 128,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "k steps per tile?",
+     "answer": 32,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "KiB of A and B slices one tile loads over its whole k loop?",
+     "answer": 1536.0,
+     "unit": "KiB",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Each tile reads a 128 × K panel of A and a K × 256 panel of B."
+   ],
+   "solution": "<p>16 × 8 = 128 tiles, 32 steps, and (262,144 + 524,288) × 2 B = 1,536 KiB per tile. All 128 tiles together read 192 MiB, about 12 times the 16 MiB of A and B: the reuse that L2 and larger tiles have to provide.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "In place or a copy",
+   "statement": "<p>Assume an op is written in place over its destination exactly when no later op reads the destination's old value, and otherwise gets a fresh buffer plus a copy. All tensors are 1,024 × 1,024 FP32 (4 MiB). The program: e = empty; f = fill(e); m1 = matmul(A, B) into f; m2 = matmul(C, D) into f; r = add(m1, m2) into a new empty tensor g.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "How many of m1 and m2 can be written in place over f's buffer?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "How many 4 MiB buffers are allocated in all (e, any copy, g)?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "How many MiB are copied?",
+     "answer": 4,
+     "unit": "MiB",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "m2 reads f after m1 would have overwritten it."
+   ],
+   "solution": "<p>m1 can't overwrite f because m2 reads f afterwards, so m1 gets a new buffer initialised by copying f (4 MiB). m2 is f's last reader, so it writes in place. With g: three buffers. Reordering the two matmuls changes which one copies, not whether one does; giving m1 its own fill avoids the copy.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Loops from maps",
+   "statement": "<p>Count the loops of linalg operations.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Loop dimensions of a batched matmul [B, M, K] × [B, K, N]?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Reduction dimensions of a 2-D convolution in NHWC with an HWCF filter (stride 1, no padding)?",
+     "answer": 3,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "All loop dimensions of that convolution?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Write the loops: every index of every operand appears in some map."
+   ],
+   "solution": "<p>A batched matmul has b, m, n parallel and k reduction. The convolution has n, oh, ow, f parallel and kh, kw, c reduction: 7 loops, 3 of them reductions.</p>"
+  }
+ ]
+}

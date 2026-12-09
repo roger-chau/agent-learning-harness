@@ -160,11 +160,11 @@
      "type": "single",
      "prompt": "Best validation?",
      "options": [
-      "Assume it's fine",
       "Compare the application's output (image quality, e.g. PSNR) against a full-precision reference",
+      "Assume it's fine",
       "Check one value"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -184,8 +184,8 @@
      "prompt": "should be…",
      "options": [
       "accumulated in a register and written once",
-      "written after every input",
-      "kept in shared memory"
+      "kept in shared memory",
+      "written after every input"
      ],
      "answer": 0
     }
@@ -216,10 +216,10 @@
      "type": "single",
      "prompt": "Fix?",
      "options": [
-      "Split inputs across blocks and reduce partial results (split-K)",
-      "Bigger blocks"
+      "Bigger blocks",
+      "Split inputs across blocks and reduce partial results (split-K)"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -266,15 +266,15 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "N-body gravity",
       "Attention",
+      "Vector addition",
       "Kernel density estimation",
-      "Vector addition"
+      "N-body gravity"
      ],
      "answer": [
       0,
-      1,
-      2
+      2,
+      3
      ]
     }
    ],

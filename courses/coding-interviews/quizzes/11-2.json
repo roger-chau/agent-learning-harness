@@ -1,0 +1,53 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Nested transactions with 10⁴ fields and frequent BEGINs. Why prefer an undo log to copying the database at each BEGIN?",
+   "options": ["Copying breaks COUNT", "Copies can't be nested", "Undo logs use no memory", "The undo log costs O(1) per write and O(changes) per rollback; copying costs O(size) per BEGIN even if nothing changes"],
+   "answer": 3,
+   "explanation": "Snapshots pay for the whole database on every BEGIN; undo logs pay only for what actually changes. Both nest (a stack of copies or a stack of logs), and both need memory, but the undo log's is proportional to the work done inside transactions."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Your COUNT is correct after SETs and DELETEs but wrong after a ROLLBACK. What's the most likely cause?",
+   "options": ["Rollback restores fields directly instead of through the function that updates cnt", "Counts must be stored per transaction", "Rollback should run forwards through the log", "COUNT should rescan the database"],
+   "answer": 0,
+   "explanation": "Derived state drifts when some mutation path bypasses it. Restoring old states is a mutation like any other; route it through the same function that adjusts cnt for the value leaving and the value arriving. Replaying the log forwards would apply the undos in the wrong order when a field changed twice."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "SET_TTL k f v 5 at clock 0, BEGIN, SET k f w, TICK 7, ROLLBACK, GET k f. What's printed for the GET?",
+   "options": ["v until time 12, then NULL", "v: rollback restores the old value", "w: TICK committed the transaction", "NULL: the restored state keeps its expiry at time 5, which has passed"],
+   "answer": 3,
+   "explanation": "Time isn't transactional. Rollback restores the previous state exactly (value v, expiry 5), and at clock 7 that field is expired, so it behaves as absent. Re-applying the TTL from the current time would wrongly revive it."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "prompt": "Which are good habits for a levelled practical round? Select all that apply.",
+   "options": ["Read every visible level before designing the data model", "Submit after finishing each level", "Write an edge-case table per command from the spec's wording", "Optimise level 1 for speed before reading level 2"],
+   "answer": [0, 1, 2],
+   "explanation": "Scoring is per level and per hidden test, so banking each level matters; designing for later levels avoids a rewrite; the spec's exact wording ('closes all', 'strictly less') is where hidden tests live. Optimising before you know the later requirements spends time on code you may restructure."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Expiry is scheduled with a heap of (expiry time, key, field). A field is overwritten before it expires. When its old heap entry pops, what must the handler check?",
+   "options": ["Nothing: delete the field", "That the value is unchanged", "That no transaction is open", "That the field still holds the exact write that was scheduled (compare write ids); otherwise ignore the entry"],
+   "answer": 3,
+   "explanation": "This is lazy deletion: stale entries stay in the heap and are discarded when they surface. Comparing values isn't enough, since the field may have been rewritten with the same value and a different expiry. A write id identifies the state uniquely."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "COMMIT with three nested transactions open. Under this spec, what happens?",
+   "options": ["Only the outermost closes", "Only the innermost closes", "It's an error", "All three close; their changes become permanent"],
+   "answer": 3,
+   "explanation": "The spec says COMMIT makes every open transaction permanent and closes them all, as in the classic 'simple database' problem. Other systems define nested commits differently (savepoints release only the innermost), which is exactly why you implement the spec's wording, not your assumption."
+  }
+ ]
+}

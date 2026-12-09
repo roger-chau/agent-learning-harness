@@ -6,11 +6,11 @@
    "type": "single",
    "prompt": "im2col turns a convolution layer into…",
    "options": [
+    "a reduction",
     "a GEMM Y = W X",
-    "an FFT",
-    "a reduction"
+    "an FFT"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Filters as rows, input patches as columns."
   },
   {
@@ -30,11 +30,11 @@
    "type": "single",
    "prompt": "Implicit GEMM…",
    "options": [
-    "computes im2col addresses while loading tiles, never writing X",
     "skips the GEMM",
-    "uses FFTs"
+    "uses FFTs",
+    "computes im2col addresses while loading tiles, never writing X"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Same math, no buffer."
   },
   {
@@ -42,11 +42,11 @@
    "type": "single",
    "prompt": "A training step of a conv layer needs…",
    "options": [
+    "no GEMMs",
     "three GEMMs (forward, weight gradient, input gradient)",
-    "one GEMM",
-    "no GEMMs"
+    "one GEMM"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Plus col2im."
   },
   {
@@ -54,11 +54,11 @@
    "type": "single",
    "prompt": "Why did tensor cores matter so much for CNNs?",
    "options": [
-    "CNN layers are GEMMs after lowering",
     "CNNs use FP64",
+    "CNN layers are GEMMs after lowering",
     "CNNs are memory-bound"
    ],
-   "answer": 0,
+   "answer": 1,
    "explanation": "Compute-bound GEMMs at high intensity."
   }
  ]

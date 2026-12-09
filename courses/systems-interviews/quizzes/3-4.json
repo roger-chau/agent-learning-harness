@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Little's law:",
+   "options": [
+    "in-flight = rate × time",
+    "throughput = latency",
+    "rate = time / items"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Fan-out makes tails…",
+   "options": [
+    "less likely",
+    "much more likely",
+    "irrelevant"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Retry storms are prevented with…",
+   "options": [
+    "timeouts of zero",
+    "backoff with jitter, budgets, circuit breakers",
+    "more retries"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Metrics systems scale with…",
+   "options": [
+    "CPU cores",
+    "series cardinality",
+    "dashboard count"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "After removing a bottleneck…",
+   "options": [
+    "find the next one",
+    "add caches",
+    "stop"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

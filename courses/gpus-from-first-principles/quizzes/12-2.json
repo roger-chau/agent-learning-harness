@@ -1,0 +1,76 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A warp loads 32 consecutive 4-byte words starting at a 128-byte boundary. How many 32-byte sectors?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "128 bytes = 4 sectors of one line."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "A warp loads 4-byte words at a stride of 64 bytes (lane l reads byte 64l). How many sectors does it request?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "32 distinct sectors in 16 lines: 8× the coalesced case."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "An L1 line is present (tag hit) but only one of its sectors is valid, and the warp needs all four. What happens?",
+   "options": [
+    "A tag miss and four misses",
+    "The whole line is refetched",
+    "Four hits",
+    "One sector hit and three sector misses; only the missing sectors are fetched from L2"
+   ],
+   "answer": 3,
+   "explanation": "Sectored caches fill and track validity per 32-byte sector."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Little's law: 3 TB/s with 500 ns of DRAM latency. Bytes in flight needed chip-wide, in MB?",
+   "answer": 1.5,
+   "tolerance": "1%",
+   "explanation": "3×10¹² × 5×10⁻⁷ = 1.5×10⁶ bytes."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Same chip with 120 SMs: bytes in flight per SM, in KB (1 KB = 1000 B)?",
+   "answer": 12.5,
+   "tolerance": "1%",
+   "explanation": "1.5 MB / 120 = 12.5 KB, about 100 coalesced 128-byte warp loads."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A kernel uses 160 KB of shared memory per SM on an H100 and also relies on L1 hits for global loads. What should you check?",
+   "options": [
+    "The carve-out: L1 and shared memory share 256 KB, so a large shared-memory allocation leaves a small L1",
+    "Nothing; they're separate",
+    "The L2 size",
+    "The register file"
+   ],
+   "answer": 0,
+   "explanation": "With 160 KB of shared memory, at most 96 KB of the SRAM is left for L1."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "A streaming kernel's loads evict data that another phase of the kernel reuses. A good fix?",
+   "options": [
+    "Use more registers",
+    "Mark the stream with a streaming or L1-bypassing cache hint",
+    "Increase the block size",
+    "Use atomics"
+   ],
+   "answer": 1,
+   "explanation": "Data read once shouldn't displace data read many times."
+  }
+ ]
+}

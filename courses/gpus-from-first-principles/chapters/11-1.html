@@ -1,0 +1,93 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Choose</strong> between pageable, pinned, zero-copy and managed memory for a given access pattern, and estimate each one's transfer cost.</li>
+<li><strong>Explain</strong> how unified memory's demand paging works: faults, migration, eviction under oversubscription, and what prefetching and memory advice change.</li>
+<li><strong>Diagnose</strong> unified-memory thrashing and CPU–GPU ping-pong from counts of faults and migrations.</li>
+<li><strong>Reduce</strong> launch overhead for many small kernels with CUDA graphs.</li>
+</ul>
+<p><strong>Prerequisites:</strong> streams and overlap (7.3), the memory hierarchy (Part 2), and virtual memory (pages, page tables, TLBs).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A kernel that runs at 3 TB/s is no help if its data crosses PCIe at 25 GB/s every iteration, or if a page fault stalls it for tens of microseconds every few kilobytes. The host–device boundary decides the speed of whole applications: data loaders that starve training, inference servers whose latency is dominated by copies and launches, and programs ported to unified memory "for convenience" that suddenly run ten times slower. PMPP's chapter on advanced practices surveys these mechanisms; this chapter turns them into numbers you can predict.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Four kinds of host memory</h3>
+<ul>
+<li><strong>Pageable</strong> memory (ordinary <code>malloc</code>) can be paged out by the operating system, so the GPU's DMA engines can't read it directly. <code>cudaMemcpy</code> from pageable memory copies through a pinned staging buffer: lower bandwidth, and <code>cudaMemcpyAsync</code> from pageable memory doesn't overlap with host work as you'd expect.</li>
+<li><strong>Pinned</strong> (page-locked) memory, from <code>cudaMallocHost</code> or <code>cudaHostRegister</code>, can be read by DMA at full link bandwidth and copied asynchronously in streams. It's a scarce operating-system resource: pin buffers you reuse, not everything.</li>
+<li><strong>Zero-copy</strong> (mapped pinned) memory is accessed by kernels directly over the link, with no copy. Every access crosses PCIe or NVLink, so it pays off for data read once, in coalesced order; data reused many times should be copied.</li>
+<li><strong>Managed</strong> (unified) memory, from <code>cudaMallocManaged</code>, has one pointer valid on host and device; the driver migrates pages to whichever processor touches them.</li>
+</ul>
+<p>With <strong>unified virtual addressing</strong> (UVA, every 64-bit platform) host and device allocations share one address space, so the runtime can tell from a pointer where memory lives and copies can use <code>cudaMemcpyDefault</code>.</p>
+<h3>Demand paging</h3>
+<p>Since Pascal, a GPU access to a managed page that isn't resident raises a <strong>page fault</strong>. The faulting warps stall while the driver, running on the CPU, services faults in batches: it allocates GPU memory (evicting other pages back to the host if the GPU is full), migrates the data, updates both page tables, and replays the accesses. Each batch costs on the order of tens of microseconds, and the driver may migrate more than the faulting page (from 4 KB up to 2 MB regions) when it detects a dense access pattern. Even so, fault-driven migration usually achieves far less bandwidth than an explicit, prefetched copy. Because pages can be evicted, a working set larger than GPU memory still runs (<strong>oversubscription</strong>), but if it's swept repeatedly with least-recently-used eviction, every access can fault.</p>
+<p>Two hints change the behaviour without changing correctness: <code>cudaMemPrefetchAsync</code> migrates ahead of use, in a stream, at near copy bandwidth and without faults; and <code>cudaMemAdvise</code> sets policies: <em>read-mostly</em> (keep read-only copies on several processors), <em>preferred location</em> (resist migrating away), and <em>accessed-by</em> (map the page for remote access instead of migrating it). On Linux, heterogeneous memory management (HMM) lets recent drivers give kernels access to ordinary <code>malloc</code> memory with the same paging machinery, and coherent CPU–GPU systems such as Grace Hopper can access each other's memory over NVLink-C2C without migrating at all.</p>
+<h3>Launch overhead and graphs</h3>
+<p>Each kernel launch costs the CPU a few microseconds, and a GPU executing a chain of tiny kernels can spend more time between kernels than inside them. A <strong>CUDA graph</strong> records a sequence of kernels, copies and dependencies once (by stream capture or explicit construction); launching the instantiated graph submits the whole sequence with one call and lets the driver prepare work in advance. Graphs are standard in inference servers, where a decode step can be hundreds of small kernels.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Procedure</h3>
+<ol>
+<li>For each buffer, write down who touches it, how often, in what order, and how big it is.</li>
+<li>Copied every iteration and reused on the GPU: pinned memory and asynchronous copies in streams (7.3).</li>
+<li>Read once, sequentially, by a kernel: consider zero-copy.</li>
+<li>Large, sparse or irregular access, or prototyping: managed memory, then add prefetches and advice where the profiler shows faults.</li>
+<li>Many small kernels per step: capture them in a graph.</li>
+</ol>
+<h3>Worked example 1: copy costs</h3>
+<p>A 1 GB input over PCIe Gen4 x16 at about 25 GB/s achieved: 40 ms from pinned memory. From pageable memory, staging typically lowers the bandwidth further, and the copy can't overlap with host work. A kernel that processes the gigabyte at 2 TB/s takes 0.5 ms: the copy, not the kernel, is the job, so keep data resident across calls or overlap copies with compute in chunks.</p>
+<h3>Worked example 2: zero-copy or copy?</h3>
+<p>A kernel reads a 200 MB lookup table once per call in coalesced order: zero-copy streams it at link speed, about 8 ms, overlapped with the computation; copying first costs the same 8 ms and then serialises. If the kernel reads the table three times per call, zero-copy pays 24 ms of link traffic while a copy pays 8 ms plus three fast passes from device memory, so copy.</p>
+<h3>Worked example 3: oversubscription</h3>
+<p>A managed array of 1.5 times the GPU's memory is swept start to end every iteration. With LRU eviction, by the time the sweep returns to a page it has been evicted, so every page faults every iteration: 1.5 memories' worth of migration per sweep, at fault-driven bandwidth. A chunked pipeline with explicit copies, or prefetches issued one chunk ahead with the oldest chunk advised back to the host, turns the same traffic into overlapped, full-bandwidth copies. The judged problem <em>um-paging</em> below models exactly this LRU behaviour.</p>
+<h3>Worked example 4: a graph for a decode step</h3>
+<p>A decode step launches 400 small kernels, each running 5 µs, with about 4 µs of launch overhead each when issued from Python through a framework: roughly 3.6 ms per step, almost half of it overhead. Capturing the step once and replaying the graph removes most of the per-kernel CPU cost, which is why graph capture is a default optimisation in LLM serving engines.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>"Async" copies from pageable memory.</strong> Symptom: no overlap in the timeline. Pin the buffers.</li>
+<li><strong>Pinning everything.</strong> Pinned memory can't be paged out; pinning tens of gigabytes can starve the operating system. Pin reusable staging buffers.</li>
+<li><strong>Managed memory without prefetching.</strong> Symptom: the profiler shows thousands of page faults and low achieved bandwidth. Prefetch before kernels, and advise read-mostly data.</li>
+<li><strong>CPU–GPU ping-pong.</strong> Host code touching a managed buffer between kernels migrates it back each time. Keep the host off the data, or use accessed-by mappings.</li>
+<li><strong>Graphs that capture changing shapes.</strong> A captured graph replays fixed parameters. Use graph update APIs, or capture one graph per shape bucket.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: model the paging</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>um-paging</em> below. Then use it to compare three strategies for sweeping 1,200 pages on a GPU that holds 1,000: plain faulting, prefetching each page just before use, and processing the array in two halves that each fit.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your experiment shows that plain sweeping faults on every access after the first pass, that prefetching moves the same number of pages but with no faults (the GPU stops stalling, but the link traffic is unchanged), and that only restructuring the access (the halves) cuts migrations. You can say which of these helps when the link, rather than fault latency, is the bottleneck.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Pageable copies stage through pinned buffers and don't overlap; pinned memory gives full-bandwidth asynchronous copies; zero-copy pays the link on every access, so it suits data read once; managed memory migrates pages on demand. GPU page faults stall warps while the driver migrates in batches (tens of µs per batch), with LRU-like eviction under oversubscription; prefetch and advise to avoid faults and ping-pong. UVA gives one address space; HMM and coherent links extend access to ordinary host memory. Graphs amortise launch overhead across many small kernels.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every buffer's lifetime, owner and access pattern known.</li>
+<li>Pinned staging buffers for repeated copies; transfers overlapped.</li>
+<li>Faults and migrations checked in the profiler for managed memory.</li>
+<li>Working sets compared with GPU memory before relying on oversubscription.</li>
+<li>Graphs for steps made of many small kernels.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> W. Hwu, D. Kirk, I. El Hajj, <em>Programming Massively Parallel Processors</em>, 4th ed., Chapter 22 (advanced practices: host/device interaction).</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, the chapters on unified memory programming and CUDA graphs.</li>
+<li><strong>Optional:</strong> T. Allen, R. Ge, "In-Depth Analyses of Unified Virtual Memory System for GPU Accelerated Computing", SC 2021.</li>
+<li><strong>Optional:</strong> N. Sakharnykh, "Maximizing Unified Memory Performance in CUDA", NVIDIA Technical Blog, 2017.</li>
+</ul>
+</section>

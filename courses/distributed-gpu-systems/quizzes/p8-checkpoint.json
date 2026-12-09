@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "MTBF in hours at 2,048 GPUs with λ = 2 × 10⁻⁵ per GPU-hour (1 decimal)?",
+   "answer": 24.4,
+   "tolerance": "1%",
+   "explanation": "1/(Nλ)."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Young's interval in seconds for C = 8 s and M = 10 hours (nearest second)?",
+   "answer": 759,
+   "tolerance": "1%",
+   "explanation": "√(2CM)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "At very large scale, restart time R often matters more than C because:",
+   "options": [
+    "C is zero",
+    "R is always larger",
+    "R grows with the model",
+    "Failures are frequent, and each one costs R in full"
+   ],
+   "answer": 3,
+   "explanation": "(T/2 + R)/M."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "In-memory checkpoints replicated to peers mainly cut:",
+   "options": [
+    "Training FLOPs",
+    "Failures",
+    "Recovery time, since most restores never touch storage",
+    "Model size"
+   ],
+   "answer": 2,
+   "explanation": "Gemini."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Goodput is:",
+   "options": [
+    "Checkpoint bandwidth",
+    "Useful training time over wall-clock time",
+    "Tokens per second",
+    "MFU"
+   ],
+   "answer": 1,
+   "explanation": "The metric for reliability work."
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Write</strong> SIMT kernels in GIR, this course's SSA intermediate representation, including loops with phis.</li>
+<li><strong>Explain</strong> what a SIMT compiler must preserve: each thread's semantics, and the communication between threads through memory and barriers.</li>
+<li><strong>Evaluate</strong> phis correctly, as parallel copies on edges, and recognise the swap problem.</li>
+<li><strong>Build</strong> an interpreter that serves as the oracle for every later transformation.</li>
+</ul>
+<p><strong>Prerequisites:</strong> SSA form and dominance from an undergraduate compilers course, and chapter 0.1.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A GPU kernel is written for one thread and run by thousands, and a compiler for it must reason about both views at once: the single-thread program it transforms, and the warp that executes many copies of it in lockstep. Every analysis in this course (divergence, liveness, layouts, schedules) is a statement about such programs, and the only way to be sure a statement or a transformation is right is to run the program before and after and compare. Production compilers are tested exactly this way. An interpreter for a small, precise IR gives you that oracle from the first week, so that from now on "correct" means "leaves the same memory on every input", not "looks right".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>SPMD semantics</h3>
+<p>A kernel is a <strong>single program</strong> run by <strong>multiple data</strong> instances (SPMD): every thread runs the same code with its own registers and its own indices (<code>tid</code>, <code>ctaid</code>). The compiler's contract is per thread: each thread must compute what the source says, and threads may observe each other only through memory, atomics and barriers, under the memory model (GPUs from First Principles, 15.1). The hardware's SIMT execution (warps, masks, reconvergence, Part 2) is an implementation of this contract, not part of it.</p>
+<h3>SSA and phis</h3>
+<p>In <strong>static single assignment</strong> form every value has exactly one definition, and every use is dominated by its definition. Where control flow merges, a <strong>phi</strong> selects a value by the edge the thread arrived on: <code>%p = phi %a B1 %b B2</code> is <code>%a</code> if the thread came from B1. A block's phis execute <em>simultaneously</em>: all of them read their inputs on the incoming edge, then all are written. That is a <strong>parallel copy</strong>, and it matters whenever one phi's input is another phi of the same block. In a loop that swaps two values, <code>%a = phi … %b loop</code> and <code>%b = phi … %a loop</code>, evaluating the phis one at a time copies an already-updated value and loses the swap. Out-of-SSA translation must sequentialise parallel copies with care for the same reason (the "swap" and "lost copy" problems of Briggs et al.).</p>
+<h3>GIR</h3>
+<p>GIR is SSA over 64-bit integers, chosen so that every result is exact. A program is a list of blocks; each block is a list of instructions ending in a terminator (<code>br</code>, <code>cbr</code> or <code>ret</code>). It has the arithmetic and comparisons of a GPU's integer pipe, the special values <code>tid</code>, <code>ctaid</code>, <code>ntid</code> and <code>laneid</code>, kernel parameters, and <code>load</code>, <code>store</code> and <code>atomic_add</code> on one global memory (the full grammar is in the judged problem below). There are no floating-point values, no barriers and no shared memory yet; later Parts add what they need.</p>
+<h3>The reference semantics</h3>
+<p>The interpreter runs threads one at a time, each to completion. For programs without data races, that order gives the same final memory as any interleaving, which is all the contract allows anyone to rely on. Racy programs have no defined result, and the course's tests contain none, apart from atomics, whose effect on memory is the same in any order.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: from CUDA to GIR</h3>
+<p><code>if (tid &lt; n) out[tid] = in[tid] * 2;</code> with <code>in</code> at address 0, <code>out</code> at 64 and n the first parameter:</p>
+<pre><code>entry:
+  %t = tid
+  %n = param 0
+  %c = lt %t %n
+  cbr %c body done
+body:
+  %x = load %t
+  %y = mul %x 2
+  %a = add %t 64
+  store %a %y
+  br done
+done:
+  ret</code></pre>
+<h3>Worked example 2: a loop in SSA</h3>
+<p>The sum 0 + 1 + … + (n − 1) needs a phi for the counter and one for the sum at the loop header, each with an initial value from the entry and an updated value from the latch:</p>
+<pre><code>head:
+  %i = phi 0 entry %i1 body
+  %s = phi 0 entry %s1 body
+  %c = lt %i %n
+  cbr %c body out
+body:
+  %s1 = add %s %i
+  %i1 = add %i 1
+  br head</code></pre>
+<h3>Worked example 3: the swap, traced</h3>
+<p>In the first sample test, the loop is entered four times with (a, b) = (1, 2). Parallel evaluation gives (1, 2), (2, 1), (1, 2), (2, 1): thread 0 stores 2 and 1. Sequential evaluation computes a = old b = 2, then b = new a = 2, and stays at (2, 2) forever: the bug shows up as a wrong word in memory, which is exactly what the judge compares.</p>
+<h3>Worked example 4: an atomic ticket</h3>
+<p>In the third sample, each thread takes <code>atomic_add 0 1</code> and stores its tid × 10 + ctaid at slot ticket + 1. With 2 CTAs of 3 threads, the counter ends at 6 and slots 1 to 6 hold 0, 10, 20, 1, 11, 21: in this course's reference order, tickets follow (ctaid, tid). On a real GPU the tickets would arrive in some other order; the final counter wouldn't change.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Evaluating phis one at a time.</strong> Wrong whenever phis of a block read each other. Read all inputs first, then write.</li>
+<li><strong>Using a value where its definition doesn't dominate.</strong> That's not SSA: a value defined in one arm of a branch must reach the join through a phi.</li>
+<li><strong>C versus Python integer division.</strong> GIR's <code>div</code> truncates toward zero and <code>rem</code> takes the dividend's sign, as in C and PTX. Python's <code>//</code> and <code>%</code> floor instead.</li>
+<li><strong>Phis that miss a predecessor.</strong> Every phi needs an entry for every incoming edge. A missing one is a malformed program, not a value of zero.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: build the interpreter</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>gir-run</em> below. Then write three programs of your own: a nested loop, a loop whose phis rotate three values, and a kernel where every thread uses an atomic counter to append to a list. Predict each one's final memory before running it.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>Your three programs run, and your predictions match.</li>
+<li>Switching your interpreter to sequential phi evaluation breaks the rotation program, and you can say which word changes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A kernel is an SPMD program: per-thread semantics, plus communication through memory, atomics and barriers; SIMT execution is an implementation detail beneath that contract. SSA gives each value one dominating definition; phis select by incoming edge and execute together as a parallel copy (read all, then write all). GIR is integer SSA with tid, ctaid, ntid, laneid, params, load, store, atomic_add, br, cbr and ret, C-style division, and an interpreter that runs threads one at a time to completion, which is exact for race-free programs. That interpreter is the oracle: a transformation is correct if memory matches on every input.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every use dominated by its definition; every phi covering every predecessor.</li>
+<li>Phis evaluated as one parallel copy.</li>
+<li>Truncating division and remainder.</li>
+<li>Every transformation tested by running before and after.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Cytron, J. Ferrante, B. Rosen, M. Wegman, F. K. Zadeck, "Efficiently Computing Static Single Assignment Form and the Control Dependence Graph", <em>ACM TOPLAS</em> 13(4), 1991.</li>
+<li><strong>Required:</strong> F. Rastello, F. Bouchez Tichadou (eds.), <em>SSA-based Compiler Design</em>, Springer, 2022, Chapters 2 and 3 (properties and construction).</li>
+<li><strong>Optional:</strong> P. Briggs, K. D. Cooper, T. J. Harvey, L. T. Simpson, "Practical Improvements to the Construction and Destruction of Static Single Assignment Form", <em>Software: Practice and Experience</em> 28(8), 1998.</li>
+</ul>
+</section>

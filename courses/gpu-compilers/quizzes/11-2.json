@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The lower bound on any plan's peak, for a fixed schedule, is:",
+   "options": [
+    "The sum of all tensor sizes",
+    "The maximum over steps of the bytes live at that step",
+    "The number of tensors times the alignment",
+    "The largest tensor"
+   ],
+   "answer": 1,
+   "explanation": "Any placement must hold every tensor live at once."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Greedy by size on tensors W [192, steps 2–3], X [256, 0–1], Y [256, 3–3], Z [192, 0–2], alignment 64: the peak?",
+   "answer": 640,
+   "tolerance": 0,
+   "explanation": "Y goes to 0 next to X, which pushes W above Z."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "…and the lower bound?",
+   "answer": 448,
+   "tolerance": 0,
+   "explanation": "X and Z at steps 0–1; W and Y at step 3."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "An elementwise op may write its output over its input when:",
+   "options": [
+    "The input is a graph input",
+    "The shapes match",
+    "The op is cheap",
+    "The input dies at this op and nothing else aliases it"
+   ],
+   "answer": 3,
+   "explanation": "A live view of the input breaks it."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "100 layers of 64 MiB activations, checkpointing every 10 layers: approximate peak activation memory in MiB?",
+   "answer": 1280,
+   "tolerance": 0,
+   "explanation": "10 checkpoints plus one recomputed segment."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why do replayed executions such as CUDA graphs favour static plans?",
+   "options": [
+    "They can't allocate",
+    "They forbid in-place ops",
+    "They are single-threaded",
+    "They need every address fixed in advance"
+   ],
+   "answer": 3,
+   "explanation": "A plan gives fixed offsets in one arena."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Optimal placement of intervals with sizes is:",
+   "options": [
+    "Always equal to the lower bound",
+    "NP-hard (dynamic storage allocation)",
+    "Linear time",
+    "Solved by greedy by size"
+   ],
+   "answer": 1,
+   "explanation": "Hence the heuristics."
+  }
+ ]
+}

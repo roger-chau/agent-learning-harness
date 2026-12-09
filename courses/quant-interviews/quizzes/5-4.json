@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Model ___ rather than prices.",
+   "options": [
+    "levels",
+    "returns",
+    "volumes"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "AR(1) half-life:",
+   "options": [
+    "1/φ",
+    "φ/2",
+    "ln 0.5 / ln φ"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Time-series validation:",
+   "options": [
+    "walk-forward with purging",
+    "train = test",
+    "shuffled k-fold"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Volatility clustering means…",
+   "options": [
+    "prices mean-revert",
+    "returns are",
+    "squared returns are autocorrelated"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Strong backtest, chance-level live performance: first suspect…",
+   "options": [
+    "bad luck",
+    "the broker",
+    "leakage / look-ahead"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

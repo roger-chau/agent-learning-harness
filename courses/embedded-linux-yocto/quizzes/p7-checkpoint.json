@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Where should a product's licence policy live?",
+   "options": [
+    "In each recipe",
+    "In its distro configuration",
+    "In local.conf",
+    "In the image recipe"
+   ],
+   "answer": 1,
+   "explanation": "Every build of the product then has it."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "All packages of a recipe have incompatible licences. Then:",
+   "options": [
+    "A warning is printed",
+    "Its packages are built but not installed",
+    "It's built with an exception",
+    "The recipe is skipped, and whatever depends on it fails"
+   ],
+   "answer": 3,
+   "explanation": "With some packages left, only the incompatible ones are dropped."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The archiver's default source form is:",
+   "options": [
+    "Original tarballs only",
+    "Configured build trees",
+    "Patched source",
+    "Binary packages"
+   ],
+   "answer": 2,
+   "explanation": "ARCHIVER_MODE[src] ?= \"patched\"."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A CVE_STATUS value must have:",
+   "options": [
+    "Only the CVE number",
+    "A patch",
+    "A CVSS score",
+    "A status from CVE_CHECK_STATUSMAP and a justification"
+   ],
+   "answer": 3,
+   "explanation": "\"not-applicable-config: why\"."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Two builds of the same commit in different directories differ. That points at:",
+   "options": [
+    "A CVE",
+    "A licence problem",
+    "Normal behaviour",
+    "Something path- or time-dependent the build didn't neutralise"
+   ],
+   "answer": 3,
+   "explanation": "diffoscope shows what."
+  }
+ ]
+}

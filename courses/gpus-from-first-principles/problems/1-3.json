@@ -315,24 +315,24 @@
      "type": "single",
      "prompt": "Code that exchanges data between lanes through shared memory, assuming they run in lockstep, must now…",
      "options": [
-      "Do nothing: lanes of a warp are still in lockstep",
-      "Use __syncwarp() (or *_sync intrinsics) to synchronise the lanes explicitly",
       "Use __syncthreads() for every exchange",
-      "Be rewritten with atomics"
+      "Be rewritten with atomics",
+      "Use __syncwarp() (or *_sync intrinsics) to synchronise the lanes explicitly",
+      "Do nothing: lanes of a warp are still in lockstep"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "To be portable across vendors, warp-size-dependent code should use…",
      "options": [
-      "32",
-      "warpSize",
       "blockDim.x",
-      "64"
+      "32",
+      "64",
+      "warpSize"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [

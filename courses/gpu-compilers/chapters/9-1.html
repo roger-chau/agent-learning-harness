@@ -1,0 +1,96 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the memory traffic of a graph run op by op and fused, and the time it saves under a bandwidth roofline.</li>
+<li><strong>Evaluate</strong> whether a fusion is legal: no cycles between kernels, compatible iteration spaces, and what each kind of kernel can host.</li>
+<li><strong>Build</strong> an exact fusion plan for a small graph by searching legal partitions (the judged problem), and compare it with greedy merging.</li>
+<li><strong>Diagnose</strong> fusions that hurt: recomputation, register pressure and lost parallelism.</li>
+</ul>
+<p><strong>Prerequisites:</strong> arithmetic intensity and the roofline (<em>GPUs from First Principles</em> 2.1), tile kernels (7.1), and topological order in a DAG.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most operations in a neural network (activations, normalisations, residual adds, casts, softmax) do a few FLOPs per byte, while a modern GPU can do a few hundred FLOPs per byte of DRAM bandwidth, so each runs at the speed of memory. Run them one at a time and every intermediate tensor makes a round trip through DRAM; fuse them and the intermediates stay in registers. For a memory-bound chain the speed-up is roughly the ratio of bytes moved, often several times, plus the launches saved. That is why fusion is the optimisation ML compilers are built around: XLA, TorchInductor and TVM all centre on deciding what to fuse.</p>
+<p>The decisions can go wrong both ways. An illegal fusion, such as one that creates a cycle between kernels, either can't be scheduled or computes the wrong thing. An unprofitable one, such as recomputing an expensive producer for every consumer or piling an epilogue onto a GEMM until it spills, is slower than not fusing at all.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Traffic is the cost</h3>
+<p>A memory-bound kernel takes about bytes moved / bandwidth. Op by op, a graph moves the sum over ops of (inputs + output). A fused kernel reads only the tensors entering it and writes only those leaving it: graph outputs and tensors that other kernels read. Fusing a producer P into its only consumer saves 2·|P| bytes (P is neither written nor read back) and one launch, which costs a few microseconds and dominates for small tensors.</p>
+<h3>Kinds of fusion</h3>
+<ul>
+<li><strong>Producer–consumer (vertical):</strong> pointwise chains; pointwise producers into a reduction's input; pointwise consumers onto a GEMM's or reduction's output, the <strong>epilogue</strong>.</li>
+<li><strong>Horizontal (siblings):</strong> ops that read the same input share a kernel and read it once, as when computing a mean and a variance in one pass.</li>
+<li><strong>Reductions as roots:</strong> a reduction sets its kernel's loop structure. Ops over its input space fuse in before it, ops over its output fuse after, and two reductions over the same space can share the kernel. When a whole row fits in one program, Inductor calls this a persistent reduction, which is how a softmax becomes one kernel.</li>
+</ul>
+<h3>Legality</h3>
+<ol>
+<li><strong>No cycles between kernels.</strong> If A feeds C and C feeds B, merging A and B would have to run both before and after C. The condition is global: two merges can each be legal and together form a cycle. Kernels can be ordered exactly when the plan is a chain of downward-closed sets (sets that contain every producer of their members).</li>
+<li><strong>A shared iteration space.</strong> A kernel's ops must fit one loop nest the code generator can express: the same pointwise space, or a reduction with its input and output spaces. Broadcasts are fine (zero strides). Transposes may need a layout conversion inside the kernel.</li>
+<li><strong>What a kernel can host.</strong> A GEMM's main loop is fixed by its tensor-core pipeline. Pointwise ops fuse after it, but rarely before it on its operands, because each operand tile is reloaded by many CTAs and a fused producer would be recomputed on every reload.</li>
+<li><strong>Opaque calls.</strong> Library kernels, collectives and custom ops can't be fused into.</li>
+</ol>
+<h3>Profitability</h3>
+<p>Under a pure traffic model, merging two kernels legally never costs more: shared inputs are read once and internal tensors vanish. The real costs are what the model leaves out. Recomputation repeats a duplicated producer's reads and FLOPs per consumer. Register pressure grows with every live tensor in one kernel. A large pointwise op fused into a reduction inherits the reduction's grid, which may be small. Compile time and code size grow too. Production fusers are greedy: they score candidate pairs by the memory saved, check legality including cycles against the current plan, merge the best and repeat. For small graphs, an exact search over legal partitions measures what greedy leaves behind.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<p>All examples use the judged problem's model (sizes in bytes, launch cost 2,048 unless stated otherwise).</p>
+<h3>Worked example 1: a GEMM epilogue</h3>
+<p>o0 = mm(x0, x1) (8,192-byte inputs, 4,096-byte output), o1 = o0 + bias (64 bytes), o2 = relu(o1). Op by op: 22,528 + 10,304 + 10,240 = 43,072. Fused into one kernel: read x0, x1 and the bias, write o2, one launch: 22,592. The epilogue costs almost nothing, so the fused kernel moves half the bytes.</p>
+<h3>Worked example 2: softmax, and when a reduction should stand alone</h3>
+<p>x (4,096 bytes) → m = max(x) (64) → x − m → exp → s = sum → divide. Op by op the graph moves 43,264. If both reductions share an iteration space (label r), one kernel reads x and writes the result: 10,240, a factor of 4.2. Give the second reduction a different label and the best plan has 2 kernels and costs 16,512. It puts the max alone and the rest in a second kernel that reads x again. The alternative fuses the max with x − m and exp, which must then write exp(x − m) and read it back, at 20,480. Re-reading an input beats writing an intermediate.</p>
+<h3>Worked example 3: two GEMMs</h3>
+<p>o0 = mm(x0, x1), o1 = pw(o0), o2 = mm(o1, x2), o3 = pw(o2, o0) (a residual with o0). With a launch cost of 1,024, the best is 47,104 in two kernels. The first is the first GEMM with o1 as its epilogue, which writes o1 and also o0, because the residual reads it. The second is the second GEMM with the residual add as its epilogue. o1 can't join the second GEMM's kernel (no prologue fusion), so it rides on the first.</p>
+<h3>Worked example 4: greedy against exact</h3>
+<p>A greedy merger was run on 4,000 random graphs of 3 to 6 ops in this model: start from one kernel per op, and merge whichever legal, acyclic pair saves the most until no merge saves anything. It missed the optimum on 36 of them, by up to 44%. The typical failure is an early merge that looks best locally, such as pulling a shared producer into one consumer's kernel, which then blocks a larger merge. Greedy is rarely wrong, but when it is wrong it can be badly wrong, and small subgraphs are cheap to check exactly.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Checking legality pairwise.</strong> Each merge has to be checked against the plan as it stands, because two merges that are fine alone can form a cycle together.</li>
+<li><strong>Recomputation blow-up.</strong> Duplicating a producer into k consumer kernels multiplies its reads by k. Inline only cheap pointwise producers, and count bytes, not ops.</li>
+<li><strong>Epilogue pressure.</strong> A long chain fused into a GEMM epilogue adds live registers on top of the accumulators. Check for spills (<code>ptxas -v</code>) after fusing.</li>
+<li><strong>Fusing away parallelism.</strong> A big pointwise op fused into a reduction over a few long rows runs on a few programs. Two kernels can be faster.</li>
+<li><strong>Forgetting outputs.</strong> A tensor that leaves the graph, such as an activation saved for the backward pass, is written even when all its consumers are fused.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: plan the fusion</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>fusion-planner</em> below. Then: (1) model a transformer MLP block (GEMM, bias, GELU, GEMM, bias, residual add, the two layer-norm statistics as reductions with one label, then the normalisation) with sizes for a 4,096 × 4,096 activation, and compute the op-by-op traffic and the optimal plan; (2) implement the greedy merger described in worked example 4 and run both on 50 random graphs; (3) take the worst gap you find and explain which early merge caused it.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Your plan has three kernels: each GEMM with its pointwise epilogue, and one kernel for the two statistics and the normalisation. You can explain why the residual add costs the same with the second GEMM as with the normalisation.</li>
+<li>(2) Greedy never beats exact, and matches it on most graphs.</li>
+<li>(3) The explanation names the merge and the larger merge it blocked.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Memory-bound kernels cost bytes / bandwidth plus a launch. A fused kernel reads what enters it and writes what leaves it, so fusing a producer into its only consumer saves twice its size. Fusion comes in three kinds: vertical (chains, prologues into reductions, epilogues onto GEMMs and reductions), horizontal (shared inputs) and reduction-rooted (one or more reductions over one space). Legality means an acyclic kernel graph (checked against the whole plan), one iteration space per kernel, nothing before a GEMM's operands, and nothing fused into opaque calls. Profitability is limited by recomputation, registers, parallelism and code size. Greedy merging by bytes saved is the production method; exact search over chains of downward-closed sets is the yardstick.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Op-by-op and fused traffic computed for the hot subgraphs.</li>
+<li>Cycle check against the current plan for every merge.</li>
+<li>No expensive producer recomputed per consumer.</li>
+<li>Spills and occupancy checked after fusing epilogues.</li>
+<li>Graph outputs still written.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Ansel et al., "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation", ASPLOS 2024: the TorchInductor scheduler and its fusion rules.</li>
+<li><strong>Required:</strong> D. Snider, R. Liang, "Operator Fusion in XLA: Analysis and Evaluation", arXiv 2023.</li>
+<li><strong>Optional:</strong> W. Niu et al., "DNNFusion: Accelerating Deep Neural Networks Execution with Advanced Operator Fusion", PLDI 2021.</li>
+</ul>
+</section>

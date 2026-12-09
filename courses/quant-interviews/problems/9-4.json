@@ -1,0 +1,97 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Quotes for a short book",
+   "statement": "<p>s = 100, σ = 2, γ = 0.1, k = 1.5, T − t = 0.5, q = −4.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Reservation price?",
+     "answer": 100.8,
+     "unit": "",
+     "tolerance": "0.01%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Bid?",
+     "answer": 100.054615,
+     "unit": "",
+     "tolerance": "0.01%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Ask?",
+     "answer": 101.545385,
+     "unit": "",
+     "tolerance": "0.01%"
+    }
+   ],
+   "hints": [
+    "r = s − qγσ²(T − t)."
+   ],
+   "solution": "<p>r = 100 + 4·0.1·4·0.5 = 100.80; spread 1.4908; bid 100.0546, ask 101.5454.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Fill rates",
+   "statement": "<p>With the quotes from p1 and A = 140:</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bid fill intensity A·e^{−k(s − bid)}?",
+     "answer": 151.952,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Ask fill intensity A·e^{−k(ask − s)}?",
+     "answer": 13.7848,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Distances from the mid, not from r."
+   ],
+   "solution": "<p>The bid is -0.0546 below the mid, the ask 1.5454 above: intensities 152.0 and 13.8. Buys are now far more likely than sells.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "P&amp;L attribution",
+   "statement": "<p>Over an hour a market maker captured $1,200 of spread (fills relative to the mid at fill time). It averaged a long position of 300 shares while the mid fell $2.50, and paid $150 in fees.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Inventory P&L ($)?",
+     "answer": -750,
+     "unit": "$",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Net P&L ($)?",
+     "answer": 300,
+     "unit": "$",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Inventory P&L ≈ average position × price change."
+   ],
+   "solution": "<p>−$750 from inventory; net $300. Consistently long into falling prices suggests adverse selection.</p>"
+  }
+ ]
+}

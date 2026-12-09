@@ -7,8 +7,8 @@
    "prompt": "A sorting network is…",
    "options": [
     "a fixed sequence of compare-exchanges that sorts any input",
-    "a GPU interconnect",
-    "a neural network"
+    "a neural network",
+    "a GPU interconnect"
    ],
    "answer": 0,
    "explanation": "Data-independent schedule."
@@ -18,11 +18,11 @@
    "type": "single",
    "prompt": "Bitonic sort's work is…",
    "options": [
-    "O(n log n)",
     "O(n log² n)",
-    "O(n)"
+    "O(n)",
+    "O(n log n)"
    ],
-   "answer": 1,
+   "answer": 0,
    "explanation": "More than merge sort, but perfectly parallel."
   },
   {

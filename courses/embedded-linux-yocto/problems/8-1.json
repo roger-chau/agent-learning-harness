@@ -1,0 +1,112 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Which changes defeat reuse?",
+   "statement": "<p>A developer's build uses the CI shared state through a mirror and the shared hash server. Their local.conf differs from CI's in one line at a time.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "multi",
+     "prompt": "Which differences make target recipes rebuild instead of restoring from shared state?",
+     "options": [
+      "<code>MACHINE = \"qemux86-64\"</code>",
+      "<code>TMPDIR</code> in another directory",
+      "<code>DISTRO_FEATURES_OPTED_OUT += \"x11\"</code>",
+      "<code>PARALLEL_MAKE = \"-j 4\"</code>",
+      "<code>BB_NUMBER_THREADS = \"8\"</code>",
+      "<code>DL_DIR</code> on another disk"
+     ],
+     "answer": [
+      0,
+      2
+     ],
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Why doesn't a different TMPDIR matter?",
+     "options": [
+      "TMPDIR is only used by images",
+      "It does matter",
+      "Shared state stores absolute paths",
+      "TMPDIR is excluded from task signatures (BB_HASHEXCLUDE_COMMON), and paths are relocated when restoring"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "How do you find out why a particular task's hash differs between the two builds?",
+     "options": [
+      "Compare the console logs",
+      "bitbake-diffsigs on the two signature files",
+      "Run with -v",
+      "Delete the shared state"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Ask whether the change can alter what a task produces; BitBake's exclusion lists encode the same question."
+   ],
+   "solution": "<p>(a) Parallelism, download and work locations don't change outputs and are excluded from signatures; a distro feature changes configure options for many recipes, and another machine changes the tune and machine-specific recipes. (b) Shared-state objects are relocatable. (c) Part 2's tool: it names the variable or file that differs.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Set up the mirrors",
+   "statement": "<p>CI serves its DL_DIR at <code>http://ci/downloads</code> and its SSTATE_DIR at <code>http://ci/sstate</code>, and runs a hash server on <code>ci:8686</code>. A pull-request build must use all three and never write to CI's cache.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which SSTATE_MIRRORS line is right?",
+     "options": [
+      "<code>http://ci/sstate</code>",
+      "<code>file://.* http://ci/sstate/PATH;downloadfilename=PATH</code>",
+      "<code>SSTATE_DIR = \"http://ci/sstate\"</code>",
+      "<code>file://.* http://ci/sstate</code>"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Where does do_fetch look first, for a file not in the local DL_DIR, with the CI downloads as a premirror?",
+     "options": [
+      "Only the upstream URL",
+      "The upstream URL, then PREMIRRORS",
+      "MIRRORS first",
+      "PREMIRRORS (CI), then the upstream URL, then MIRRORS"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "How should the pull-request build reach the hash server?",
+     "options": [
+      "<code>BB_HASHSERVE = \"auto\"</code>",
+      "Copy CI's database",
+      "It doesn't need one",
+      "<code>BB_HASHSERVE = \"ci:8686\"</code>, with the server read-only for such clients, or as BB_HASHSERVE_UPSTREAM of a local server"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "PATH is replaced by the object's path in the cache."
+   ],
+   "solution": "<p>(a) The PATH placeholder and downloadfilename keep the cache's layout. (b) Pre-mirrors come before upstream, mirrors after. (c) A shared server gives the same unified hashes as CI; read-only keeps pull requests from polluting it.</p>"
+  }
+ ]
+}

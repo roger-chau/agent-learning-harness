@@ -1,0 +1,164 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Read</strong> a multi-level specification and turn it into a data model that survives the later levels without a rewrite.</li>
+<li><strong>Implement</strong> nested transactions with an undo log, and justify it against copy-on-write snapshots by cost.</li>
+<li><strong>Maintain</strong> derived state (value counts) consistently through writes, rollbacks and expiries.</li>
+<li><strong>Test</strong> against a spec under time pressure: golden examples, edge-case tables and a brute-force oracle.</li>
+</ul>
+<p><strong>Prerequisites:</strong> hash maps and sorting (1.1), heaps (5.1), stacks (2.1), and 11.1's habit of writing invariants before code.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A growing number of companies replace one or two algorithm rounds with a "practical" or "industry coding" round: a 60–90 minute task with a written spec delivered in levels, each adding requirements to the last (CodeSignal's industry coding format is the best-known example). Scoring is mostly the fraction of hidden tests passed per level. Algorithms are rarely the hard part; the hard parts are reading carefully, choosing a data model that level 3 won't break, and keeping derived data correct when operations interact. The same skills make you effective in your first month on a real codebase, which is exactly why companies test them.</p>
+<p>Your project for this Part is such a spec. It's judged only on inputs and expected outputs: how you build it is up to you.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>The specification: a record store.</strong> The function <code>run(commands)</code> receives a list of command strings and returns one output string per command. Tokens are separated by single spaces and contain only letters, digits and underscores. A database maps <em>keys</em> to <em>records</em>; a record maps <em>fields</em> to string <em>values</em>.</p>
+<table>
+<tr><th>Level</th><th>Command</th><th>Output</th></tr>
+<tr><td rowspan="3">1</td><td><code>SET k f v</code>: set field f of record k to v</td><td><code>OK</code></td></tr>
+<tr><td><code>GET k f</code></td><td>the value, or <code>NULL</code></td></tr>
+<tr><td><code>DELETE k f</code></td><td><code>1</code> if the field existed and was removed, else <code>0</code></td></tr>
+<tr><td rowspan="3">2</td><td><code>SCAN k</code></td><td><code>f1(v1),f2(v2),…</code> for every field of k in ascending byte order of field name; empty string if none</td></tr>
+<tr><td><code>SCAN_PREFIX k p</code></td><td>as SCAN, only fields whose name starts with p</td></tr>
+<tr><td><code>COUNT v</code></td><td>how many (key, field) pairs currently hold the value v, as a decimal string</td></tr>
+<tr><td rowspan="3">3</td><td><code>BEGIN</code>: open a transaction, possibly nested</td><td><code>OK</code></td></tr>
+<tr><td><code>ROLLBACK</code>: undo every SET and DELETE in the innermost open transaction and close it</td><td><code>OK</code>, or <code>NO TRANSACTION</code> if none is open</td></tr>
+<tr><td><code>COMMIT</code>: make every open transaction permanent and close them all</td><td><code>OK</code>, or <code>NO TRANSACTION</code></td></tr>
+<tr><td rowspan="2">4</td><td><code>SET_TTL k f v t</code>: like SET, but the field expires t time units from now</td><td><code>OK</code></td></tr>
+<tr><td><code>TICK n</code>: advance the clock by n ≥ 0 (the clock starts at 0)</td><td><code>OK</code></td></tr>
+</table>
+<p>Level 3 rules: reads (GET, SCAN, SCAN_PREFIX, COUNT) see uncommitted changes. Level 4 rules: a field set with TTL t at time $T$ is <em>live</em> while the clock is $&lt; T+t$, and an expired field behaves exactly as if absent (GET gives NULL, DELETE gives 0, SCAN and COUNT skip it). A plain SET removes any expiry. TICK is not transactional: rolling back never moves the clock, but it does restore a field's previous value <em>and</em> its previous expiry, which may already have passed.</p>
+<p><strong>Data model.</strong> <code>data[key][field] = state</code>, where a state is (value, expiry-or-none). Everything else is derived. Choosing "state" as one object from level 1 is what keeps levels 3 and 4 small: undo and expiry both talk about states.</p>
+<p><strong>Transactions: undo log versus snapshots.</strong> Two classic designs:</p>
+<ul>
+<li><strong>Copy-on-write snapshot:</strong> BEGIN copies the database; ROLLBACK restores the copy. Cost: $O(\text{size})$ per BEGIN. With 10⁴ fields and 10⁴ BEGINs that's 10⁸ copies.</li>
+<li><strong>Undo log:</strong> each open transaction keeps a list of (key, field, old state) entries, appended by every write. ROLLBACK replays its log backwards, restoring old states; COMMIT discards all logs. Cost: $O(1)$ per write and $O(\text{writes in the transaction})$ per rollback.</li>
+</ul>
+<p>The undo log is the right default; it's also how real databases implement rollback (with redo logs for durability, 6.2 of the systems course). Nesting is free: one log per open level, innermost on top.</p>
+<p><strong>Derived state.</strong> COUNT must be fast, so keep <code>cnt[value]</code> = number of live fields holding it. The invariant: <em>cnt always equals a full recount of live states.</em> Every transition that changes a field's liveness or value must update it: writes, deletes, rollback restores, and expiries.</p>
+<p><strong>Expiry with a heap.</strong> Push (expiry, write id, key, field) when a TTL state is written. On TICK, pop entries with expiry ≤ now; each one fires only if the field's current state is still the very state that was written (compare write ids), in which case its value leaves <code>cnt</code>. Stale entries (overwritten, deleted, rolled back) are skipped: <em>lazy deletion</em>, the same trick as Dijkstra with a heap (4.3).</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>The procedure for any spec round</h3>
+<ol>
+<li><strong>Read every level first</strong> (5 minutes), even if only the first is visible yet; design the data model for the last level you can see.</li>
+<li><strong>Write the edge-case table</strong> per command: missing key, missing field, empty prefix, nested ROLLBACK, COMMIT with nothing open, TTL 0.</li>
+<li><strong>Implement one level, run the examples, submit.</strong> Partial credit is per level; bank it.</li>
+<li><strong>Centralise mutation:</strong> one <code>_write(key, field, new_state)</code> through which SET, DELETE, SET_TTL and rollback all go, so logs and counts can't drift.</li>
+<li><strong>Keep a brute-force oracle</strong> if time allows: replay all commands into a naive model that recomputes everything; compare on random sequences.</li>
+</ol>
+<h3>Worked example 1: levels 1 and 2</h3>
+<pre><code>SET u1 name ada        → OK
+SET u1 lang python     → OK
+SET u2 lang python     → OK
+GET u1 name            → ada
+SCAN u1                → lang(python),name(ada)
+SCAN_PREFIX u1 na      → name(ada)
+COUNT python           → 2
+DELETE u1 lang         → 1
+DELETE u1 lang         → 0
+COUNT python           → 1</code></pre>
+<h3>Worked example 2: nested transactions</h3>
+<pre><code>SET a x 10      → OK
+BEGIN           → OK
+SET a x 20      → OK        undo log 1: (a, x, "10")
+BEGIN           → OK
+DELETE a x      → 1         undo log 2: (a, x, "20")
+GET a x         → NULL
+ROLLBACK        → OK        restores "20"
+GET a x         → 20
+COUNT 10        → 0         uncommitted reads count too
+COMMIT          → OK        closes log 1 for good
+ROLLBACK        → NO TRANSACTION
+GET a x         → 20</code></pre>
+<h3>Worked example 3: TTL meets rollback</h3>
+<pre><code>SET_TTL s tok abc 5   → OK        live while clock &lt; 5
+BEGIN                 → OK
+SET s tok xyz         → OK        log: (s, tok, (abc, expires 5))
+TICK 7                → OK        clock 7; xyz has no expiry
+GET s tok             → xyz
+ROLLBACK              → OK        restores (abc, expires 5), already past
+GET s tok             → NULL
+COUNT abc             → 0</code></pre>
+<p>The restored state is the old one exactly, expiry included. Since the clock didn't roll back, it's expired. A design that re-applied "SET_TTL abc 5" from the current time would wrongly revive it until time 12.</p>
+<h3>The core of a reference implementation</h3>
+<pre><code>def _write(self, k, f, new):                  # new: State(value, expiry, id) or None
+    rec = self.data.setdefault(k, {})
+    if self.logs: self.logs[-1].append((k, f, rec.get(f)))
+    self._set_state(k, f, new)
+    if new is not None and new.expiry is not None and self._live(new):
+        heappush(self.heap, (new.expiry, new.id, k, f))   # only new writes schedule expiry
+
+def _set_state(self, k, f, new):              # shared by writes and rollback; keeps cnt exact
+    rec = self.data.setdefault(k, {}); old = rec.get(f)
+    if self._live(old): self.cnt[old.value] -= 1
+    if new is None: rec.pop(f, None)
+    else: rec[f] = new
+    if self._live(new): self.cnt[new.value] += 1
+
+def tick(self, n):
+    self.now += n
+    while self.heap and self.heap[0][0] &lt;= self.now:
+        _, wid, k, f = heappop(self.heap)
+        st = self.data.get(k, {}).get(f)
+        if st is not None and st.id == wid:      # still the state that was scheduled
+            self.cnt[st.value] -= 1             # it was live until now</code></pre>
+<p>Why rollback never needs to reschedule: a restored state that is still live has expiry &gt; now, so its original heap entry hasn't fired yet; a restored state that has expired was already removed from <code>cnt</code> when it stopped being live, or was never live.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>COUNT drifting.</strong> Symptom: COUNT right after plain writes, wrong after a ROLLBACK or a TICK. Cause: some path changes a field without updating <code>cnt</code>. Fix: one <code>_set_state</code> for every change; test by recounting from scratch after each command in a debug mode.</li>
+<li><strong>Rollback of a DELETE of a missing field.</strong> DELETE of an absent field writes nothing and logs nothing. If you log it anyway, make sure undo restores "absent" rather than creating an empty value.</li>
+<li><strong>COMMIT closing only one level.</strong> The spec says COMMIT closes all open transactions. Re-read the spec's verbs; they are the tests.</li>
+<li><strong>Expiry boundaries.</strong> "Live while clock &lt; T + t": at exactly T + t it's gone. TTL 0 is expired immediately. Write both into your edge-case table.</li>
+<li><strong>Empty-record SCAN.</strong> After deleting a record's last field, SCAN returns an empty string, the same as a key that never existed. Don't print stale separators.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: Project C, the record store</h2>
+<p><strong>Brief.</strong> Implement <code>run(commands)</code> to the specification above. Each level is a separately judged problem; a level-4 solution passes all four. Treat it as a timed practical: 90 minutes for levels 1–4 on your first attempt, then refactor.</p>
+<p><strong>Constraints.</strong> Up to 2·10⁴ commands per test. COUNT and GET must not scan the database. ROLLBACK must cost time proportional to the changes it undoes.</p>
+<p><strong>Deliverables.</strong> The four coding problems below (Python or C++), plus a 150-word note in your own repository on the data model and how it survived each level.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<table>
+<tr><th>Criterion</th><th>Meets the bar</th></tr>
+<tr><td>Levels passed</td><td>All four, without changing the data model after level 1.</td></tr>
+<tr><td>Single mutation path</td><td>Every change (write, delete, rollback, expiry) goes through one function that keeps counts and logs consistent.</td></tr>
+<tr><td>Complexity</td><td>BEGIN and COMMIT O(1); writes O(log n) at most; ROLLBACK O(changes).</td></tr>
+<tr><td>Timed attempt</td><td>Levels 1–3 within 60 minutes on a fresh attempt a week later.</td></tr>
+</table>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Read all levels, design for the last, implement one at a time, and submit each. Model state as one object per field (value plus expiry) and derive everything else. Nested transactions: a stack of undo logs, each entry the field's old state; ROLLBACK replays the top log backwards; COMMIT drops them all. Derived counters must change on every path that changes a field: put all of them through one function. Expiry: a heap of (time, write id) with lazy deletion; restore old states exactly on rollback, even if they've expired.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every level read; edge-case table written.</li>
+<li>One mutation function; logs and counters updated there only.</li>
+<li>Boundary semantics: "&lt;" versus "≤" for expiry, COMMIT closes all.</li>
+<li>Submit after each level.</li>
+<li>Oracle comparison on random command sequences, if time allows.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> CodeSignal, "Industry Coding Framework" description (the levelled format).</li>
+<li><strong>Required:</strong> Kleppmann, <em>Designing Data-Intensive Applications</em>, Chapter 7 (Transactions), the sections on atomicity and isolation.</li>
+<li><strong>Optional:</strong> Redis documentation, "Transactions" (MULTI/EXEC/DISCARD) and "EXPIRE" (how a production store handles TTLs, including lazy and active expiry).</li>
+<li><strong>Practice:</strong> LeetCode 2408 (Design SQL), 1797 (Design Authentication Manager), 2296 (Design a Text Editor), 1146 (Snapshot Array, again, as a warm-up).</li>
+</ul>
+</section>

@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "With 64 × 64 block tiles, how many times is each A element loaded for N = 4,096?",
+   "answer": 64,
+   "tolerance": 0,
+   "explanation": "N / BN."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Approximate FLOPs per FP32 byte of global traffic for 128 × 128 tiles?",
+   "answer": 32,
+   "tolerance": "1%",
+   "explanation": "T/4."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "An 8B-parameter FP16 model on 3.35 TB/s at batch 1: tokens per second (approximate)?",
+   "answer": 209,
+   "tolerance": "3%",
+   "explanation": "Weight bytes per token."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why doesn't tiling speed up GEMV?",
+   "options": [
+    "Shared memory is too small",
+    "GEMV is compute-bound",
+    "Tensor cores can't do it",
+    "Each weight is used once: there's no reuse to exploit"
+   ],
+   "answer": 3,
+   "explanation": "Batching creates reuse."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "MMA operations (16³ each) for a 128 × 128 × 64 GEMM?",
+   "answer": 256,
+   "tolerance": 0,
+   "explanation": "M·N·K / 4,096."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "The next rung after shared-memory tiles and tensor cores is usually:",
+   "options": [
+    "Bigger blocks only",
+    "Fewer warps",
+    "FP64",
+    "Pipelining several k stages with async copies"
+   ],
+   "answer": 3,
+   "explanation": "Keep the tensor cores fed."
+  }
+ ]
+}

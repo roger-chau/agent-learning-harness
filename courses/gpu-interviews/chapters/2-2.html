@@ -1,0 +1,62 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> softmax and LayerNorm with one global read and one write per element, a warp per row.</li>
+<li><strong>Derive</strong> the online softmax update and its combine for partial results.</li>
+<li><strong>Diagnose</strong> numerical failures: overflow without max subtraction, cancellation in E[x²] − E[x]².</li>
+<li><strong>Evaluate</strong> register-resident, two-pass and split-row designs by row length.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 1.2 here; <em>GPU Compilers</em> 9.2 (generating fused kernels).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Softmax and normalisations sit between every pair of matrix multiplies in a transformer and are memory-bound, so their cost is passes over memory. They're asked constantly because they combine reductions, broadcasting back, and numerical care, and because the online softmax is the core of FlashAttention.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Passes</h3>
+<p>The minimum is one read and one write (8 bytes per FP32 element). Achieving it requires the row to stay on chip between the reduction and the output: in registers (a warp per row up to a few thousand values) or shared memory (a block per row). Otherwise, the stats pass and the output pass each read the row.</p>
+<h3>Stability</h3>
+<p>exp(1000) overflows FP32 (whose largest value is about 3.4 × 10³⁸ ≈ e^88.7). Subtracting the row max first keeps every exponent ≤ 0, so no overflow, and at least one term is 1, so no zero denominator.</p>
+<h3>Online softmax</h3>
+<p>Keep (m, s) = (running max, Σ e^(x − m)). Adding x: m′ = max(m, x), s′ = s·e^(m − m′) + e^(x − m′). Merging two partial states uses the same rule. This makes the stats a single streaming pass, and makes them combinable across lanes, warps and blocks.</p>
+<h3>Variance</h3>
+<p>E[x²] − E[x]² cancels catastrophically when the mean is large relative to the spread. Use Σ(x − μ)² over values already on chip, Welford's streaming update, or Chan's pairwise combine.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the traffic</h3>
+<p>Softmax over 32,768 rows of 1,024 FP32 logits: 128 MB in and 128 MB out, about 80 µs at 3.35 TB/s. A three-pass version (max, sum, write) reads three times: about 160 µs.</p>
+<h3>Worked example 2: an online update by hand</h3>
+<p>Values 1, 3, 2. After 1: (1, 1). After 3: m′ = 3, s′ = 1·e^(−2) + 1 = 1.135. After 2: (3, 1.135 + e^(−1)) = (3, 1.503). Check: e^(−2) + 1 + e^(−1) = 1.503.</p>
+<h3>Worked example 3: registers per lane</h3>
+<p>1,024 columns over 32 lanes is 32 values per lane: fine. 8,192 columns is 256 per lane: too many registers, so use a block per row with shared memory, or two passes with the online stats.</p>
+<h3>Worked example 4: cancellation in FP32</h3>
+<p>x ≈ 1,000 ± 0.01: E[x²] ≈ 10⁶, where FP32's spacing is 0.0625, so the 10⁻⁴ variance vanishes. Σ(x − μ)² has no large terms and keeps it.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>No max subtraction:</strong> NaN for large logits.</li>
+<li><strong>Using −∞ as an initial max:</strong> fine, but an all-masked row gives exp(−∞ + ∞) = NaN. Handle fully masked rows explicitly.</li>
+<li><strong>Too many values per lane:</strong> spills; switch to a block per row.</li>
+<li><strong>A second global pass</strong> where registers would do.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass both drills. Then, on a real GPU, run LayerNorm in FP32 with the E[x²] − E[x]² formula on rows with mean 1,000 and standard deviation 0.01, and record the error.</p>
+<p><strong>Self-grading rubric.</strong> Both pass; you can derive the online update; your real-GPU run shows the cancellation.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Aim for one read and one write by keeping the row on chip. Subtract the max. Online softmax: m′ = max(m, x), s′ = s·e^(m − m′) + e^(x − m′), with the same rule for merges. Variance from Σ(x − μ)², Welford or Chan, never E[x²] − E[x]². Register-resident rows up to a few thousand values per warp; beyond that, a block per row or two passes.</p>
+<p><strong>Checklist.</strong> Max subtracted · masked rows handled · passes counted · variance stable.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Milakov, N. Gimelshein, "Online normalizer calculation for softmax", arXiv 2018.</li>
+<li><strong>Optional:</strong> the Triton tutorials on fused softmax and layer normalisation.</li>
+</ul>
+</section>

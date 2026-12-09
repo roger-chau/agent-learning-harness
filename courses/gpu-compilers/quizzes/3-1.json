@@ -1,0 +1,85 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why are generic loads and stores worse than global ones?",
+   "options": [
+    "They bypass the caches",
+    "They can't be coalesced",
+    "The hardware resolves the space at run time, and the compiler must assume they may alias any space",
+    "They are limited to 4 bytes"
+   ],
+   "answer": 2,
+   "explanation": "Address-space inference rewrites them as specific accesses when it can."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "p is proved 16-byte aligned. What alignment can the compiler prove for p + 16·t + 8, with t the thread index?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "16t has four trailing zeros, 8 has three."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "p is 16-byte aligned. Provable alignment of p + 24?",
+   "answer": 8,
+   "tolerance": 0,
+   "explanation": "24 & −24 = 8."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Four 4-byte loads at p+0, p+4, p+8, p+12, with p known only to be 4-byte aligned, become:",
+   "options": [
+    "Two v2 loads",
+    "Four scalar loads",
+    "One v4 load if the loads are in order",
+    "One v4 load"
+   ],
+   "answer": 1,
+   "explanation": "No wider access can be proved aligned."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "A thread reads 16 contiguous floats starting at a 16-byte-aligned address. How many vector load instructions?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "Four .v4.f32 loads of 16 bytes."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "What does const __restrict__ on a pointer parameter let the compiler do?",
+   "options": [
+    "Vectorise stores through it",
+    "Skip bounds checks",
+    "Allocate it in shared memory",
+    "Reorder and combine its loads across stores, and use the read-only path"
+   ],
+   "answer": 3,
+   "explanation": "No other pointer writes that data during the kernel."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which prevent four float loads p[0..3] from becoming one 16-byte vector load? Select all that apply.",
+   "options": [
+    "A store through a possibly aliasing pointer sits between the loads",
+    "The loads appear in reverse order in the source",
+    "One of the loads is 8 bytes wide",
+    "p is only known to be 4-byte aligned"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Sorting by offset takes care of the order."
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Microprice and imbalance",
+   "statement": "<p>Bid 25.00 × 900, ask 25.01 × 300.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Imbalance I = Q_b/(Q_b + Q_a)?",
+     "answer": 0.75,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Microprice?",
+     "answer": 25.0075,
+     "unit": "",
+     "tolerance": "0.0001%"
+    }
+   ],
+   "hints": [
+    "p_micro = p_b + I(p_a − p_b)."
+   ],
+   "solution": "<p>I = 0.75; 25.00 + 0.0075 = 25.0075.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Three conventions",
+   "statement": "<p>You join a bid behind 1,000 shares with 200. Events: size (including you) grows to 1,600; drops to 1,200 with no trade; then a 900-share trade.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Shares ahead of you after the drop, pro rata?",
+     "answer": 714.2857,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Your filled shares after the trade, pro rata?",
+     "answer": 185.7143,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Your filled shares, pessimistic (cancels from behind first)?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Your filled shares, optimistic (cancels from ahead first)?",
+     "answer": 200,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "After the growth: ahead 1,000, behind 400.",
+    "Pro rata splits the 400 cancelled shares 1,000 : 400."
+   ],
+   "solution": "<p>Pro rata: ahead 1,000 − 400·1,000/1,400 = 714.3; the trade takes that much, then 185.7 of yours. Pessimistic: the 400 come from behind, ahead stays 1,000, the trade doesn't reach you. Optimistic: ahead 600, the trade fills all 200.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Time to the front",
+   "statement": "<p>1,500 shares ahead; trades at the level average 120 shares/s; cancellations ahead average 30 shares/s.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Expected seconds to the front?",
+     "answer": 10,
+     "unit": "s",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Ahead ÷ (trade rate + cancel rate)."
+   ],
+   "solution": "<p>1,500/150 = 10 s.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 2,
+   "title": "Markouts",
+   "statement": "<p>Your passive buys fill at 100.00. One second later the mid averages 99.995 for front-of-queue fills and 99.985 for back-of-queue fills. Your half-spread earned is 0.005.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Average markout of back-of-queue fills (mid move against you, in price units)?",
+     "answer": 0.015,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Net edge per share of back-of-queue fills (half-spread − markout)?",
+     "answer": -0.01,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Markout = fill price − later mid, for buys."
+   ],
+   "solution": "<p>Back fills lose 0.015 and earn 0.005: −0.01 per share. Front fills: −0.005 + 0.005 = 0.</p>"
+  }
+ ]
+}

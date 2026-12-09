@@ -1,7 +1,7 @@
 {
  "title": "GPUs from First Principles",
  "tagline": "For future GPU performance and GPU compiler engineers.",
- "description": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain.",
+ "description": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain, then on through all of PMPP, the SM's microarchitecture, Hopper and Blackwell, inference kernels, and the testing and statistics that make results trustworthy.",
  "chips": [
   "SIMT",
   "Coalescing",
@@ -10,7 +10,10 @@
   "Roofline",
   "GEMM",
   "Tensor cores",
-  "PTX/SASS"
+  "PTX/SASS",
+  "TMA & wgmma",
+  "FP8/FP4",
+  "Inference kernels"
  ],
  "companions": [
   {
@@ -52,6 +55,12 @@
    "title": "Fused attention",
    "runs": "Part 8",
    "summary": "FlashAttention-style kernel on your own GEMM tiles and reductions."
+  },
+  {
+   "id": "Capstone II",
+   "title": "Paged decode attention",
+   "runs": "Parts 13–16",
+   "summary": "A serving engine's decode attention, specification-exact on hidden inputs: paged caches, GQA, windows, soft caps and split-KV merges."
   }
  ],
  "parts": [
@@ -3718,6 +3727,1176 @@
        "after the midterm"
       ]
      ]
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "n": 11,
+   "title": "Beyond one kernel: the host, many GPUs and the numbers",
+   "summary": "Unified memory and host–device interaction, dynamic parallelism, programming a GPU cluster with MPI, collectives for distributed training, and floating point from the bits up: the rest of PMPP.",
+   "hp": "",
+   "pmpp": "Ch 20, 21, 22, App. A",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "11-1",
+     "title": "Unified memory and the host",
+     "summary": "Pinned, zero-copy and managed memory; page faults, prefetching and oversubscription; graphs for launch overhead.",
+     "coding": [
+      "um-paging"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the boundary decides"
+      ],
+      [
+       "First principles",
+       "pinned, zero-copy, managed, graphs"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "pageable async, ping-pong"
+      ],
+      [
+       "Lab",
+       "model the paging"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 22, CUDA guide"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-2",
+     "title": "Dynamic parallelism",
+     "summary": "Device-side launches, their semantics and costs, and when a two-pass or queue-based design is better.",
+     "coding": [
+      "quadtree-partition"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "work you can't predict"
+      ],
+      [
+       "First principles",
+       "semantics, CDP2, costs"
+      ],
+      [
+       "Execution",
+       "quadtree, budget, Bezier"
+      ],
+      [
+       "Pitfalls",
+       "shared memory, tiny grids"
+      ],
+      [
+       "Lab",
+       "trees and launch budgets"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 21"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-3",
+     "title": "Programming a GPU cluster",
+     "summary": "A rank per GPU, halo exchange, overlap, and the surface-to-volume limit on strong scaling.",
+     "coding": [
+      "halo-model"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bigger than one GPU"
+      ],
+      [
+       "First principles",
+       "MPI, halos, overlap, scaling"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "deadlock, no overlap"
+      ],
+      [
+       "Lab",
+       "a scaling study on paper"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP Ch. 20"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-4",
+     "title": "Collectives and distributed training",
+     "summary": "The α–β model, ring and tree all-reduce, and data, tensor, pipeline and expert parallelism.",
+     "coding": [
+      "ring-allreduce"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "training is communication"
+      ],
+      [
+       "First principles",
+       "α–β, ring, topology, parallelisms"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "busbw, TP across nodes"
+      ],
+      [
+       "Lab",
+       "collectives by hand"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Thakur et al., Megatron-LM"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-5",
+     "title": "Floating point from the bits up",
+     "summary": "IEEE formats down to FP8 and FP4, rounding, error bounds and block scaling.",
+     "coding": [
+      "fp-encode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "narrow formats are the speed"
+      ],
+      [
+       "First principles",
+       "formats, rounding, errors, scaling"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "overflow, narrow accumulators"
+      ],
+      [
+       "Lab",
+       "formats, bit by bit"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PMPP App. A, Goldberg"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "L11",
+     "title": "Lab 11: The host, the bus and FP8",
+     "summary": "Pageable against pinned copies, managed memory faulted against prefetched, launch overhead against CUDA graphs, and an FP8 E4M3 encoder checked on all 2³² floats.",
+     "dir": "labs/L11-host",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "beyond one kernel"
+      ],
+      [
+       "What to do",
+       "prefetch, capture, encode"
+      ],
+      [
+       "Predict, then measure",
+       "bus, launches, rounding cases"
+      ],
+      [
+       "Going further",
+       "E5M2, real graphs, oversubscription"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "pinned_speedup",
+       "op": ">=",
+       "value": 1.2,
+       "label": "Pinned / pageable copy"
+      },
+      {
+       "metric": "graph_speedup",
+       "op": ">=",
+       "value": 1.3,
+       "label": "Graph replay / one-by-one launches"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Copy bandwidths against your PCIe link's rating, and why pageable copies are slower.",
+       "Managed memory: first touch, resident and prefetched times explained from page size and bandwidth (or why your platform can't prefetch).",
+       "Launch overhead per kernel and per graph node, and what it means for a decode step made of many small kernels.",
+       "Your E4M3 encoder: the cases you listed, the ones that broke it before it passed, and the rule that fixed each."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p11-checkpoint",
+     "title": "Part 11 checkpoint",
+     "summary": "Beyond one kernel: memory, launches, many GPUs and numbers."
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "n": 12,
+   "title": "Inside the SM",
+   "summary": "The microarchitecture under the programming model: warp schedulers and scoreboards, the sectored L1 and the memory pipeline, and microbenchmarks that measure what the documentation doesn't say.",
+   "hp": "",
+   "pmpp": "Ch 4",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "12-1",
+     "title": "Warp schedulers and the scoreboard",
+     "summary": "Sub-partitions, issue slots, fixed and variable latencies, dependency barriers, and scheduling policies.",
+     "coding": [
+      "warp-sched"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every stall is a lost slot"
+      ],
+      [
+       "First principles",
+       "issue, latencies, policies, Little"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "blind occupancy, chains"
+      ],
+      [
+       "Lab",
+       "schedule it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Jia et al., Rogers et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "12-2",
+     "title": "The memory pipeline",
+     "summary": "Coalescer, sectored L1, shared-memory carve-out, MSHRs, and Little's law for bytes in flight.",
+     "coding": [
+      "l1-sectors"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the profiler speaks in sectors"
+      ],
+      [
+       "First principles",
+       "path of a load, carve-out, Little"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "coalesced ≠ efficient"
+      ],
+      [
+       "Lab",
+       "simulate the L1"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Best Practices, Nsight Compute"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "12-3",
+     "title": "Microbenchmarking the GPU",
+     "summary": "Pointer chases, latency and throughput tables, and how to trust a measurement you designed.",
+     "coding": [
+      "pchase-latency"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the numbers nobody publishes"
+      ],
+      [
+       "First principles",
+       "chases, sweeps, throughput, control"
+      ],
+      [
+       "Execution",
+       "three worked examples"
+      ],
+      [
+       "Pitfalls",
+       "dead code, clocks"
+      ],
+      [
+       "Lab",
+       "model, then measure"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Jia et al., Wong et al."
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "L12",
+     "title": "Lab 12: Inside the SM, measured",
+     "summary": "Microbenchmarks you design: a pointer-chase latency ladder through L1, L2 and DRAM, FFMA latency against instruction-level parallelism, and shared-memory bank conflicts with and without padding.",
+     "dir": "labs/L12-sm",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "numbers the documentation omits"
+      ],
+      [
+       "What to do",
+       "cycle, chains, padding"
+      ],
+      [
+       "Predict, then measure",
+       "plateaus, latency, conflicts"
+      ],
+      [
+       "Going further",
+       "H100, sector strides, throughput"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "dram_vs_l1",
+       "op": ">=",
+       "value": 3,
+       "label": "DRAM / L1 load latency"
+      },
+      {
+       "metric": "ilp_gain",
+       "op": ">=",
+       "value": 2,
+       "label": "Time per FFMA, ILP 1 / ILP 8"
+      },
+      {
+       "metric": "smem_padded_vs_row",
+       "op": "<=",
+       "value": 1.5,
+       "label": "Padded column read / row read"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your latency ladder: each plateau, the cache it belongs to, and where the transitions fall relative to the documented sizes.",
+       "FFMA latency and the ILP at which the time per FFMA stopped falling, with the reason.",
+       "Bank conflicts: cycles per read for rows, columns and padded columns, and the bank arithmetic that predicts them.",
+       "One way each of your three benchmarks could have misled you, and what in its design prevents it."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p12-checkpoint",
+     "title": "Part 12 checkpoint",
+     "summary": "Inside the SM: predict cycles, sectors and latencies."
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "n": 13,
+   "title": "Hopper and Blackwell",
+   "summary": "How current GPUs are fed: thread block clusters, the Tensor Memory Accelerator and swizzled layouts; warpgroup MMA and warp-specialised pipelines; and Blackwell's tcgen05, tensor memory and block-scaled FP8 and FP4.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "13-1",
+     "title": "Clusters, TMA and swizzled shared memory",
+     "summary": "Distributed shared memory, tensor maps and transaction barriers, multicast, and the XOR layouts that keep banks conflict-free.",
+     "coding": [
+      "smem-swizzle"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "feeding the tensor cores"
+      ],
+      [
+       "First principles",
+       "clusters, TMA, swizzles"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "alignment, lifetimes"
+      ],
+      [
+       "Lab",
+       "count the wavefronts"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Programming Guide, PTX ISA"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "13-2",
+     "title": "Warpgroup MMA and warp-specialised pipelines",
+     "summary": "wgmma, full and empty barriers, register rebalancing, persistent kernels, and cooperative versus ping-pong schedules.",
+     "coding": [
+      "tma-pipeline"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "three engines to overlap"
+      ],
+      [
+       "First principles",
+       "wgmma, barriers, schedules"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "early release, parity"
+      ],
+      [
+       "Lab",
+       "pipeline it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PTX ISA, CUTLASS, FlashAttention-3"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "13-3",
+     "title": "Blackwell: tensor memory and block-scaled formats",
+     "summary": "tcgen05 and TMEM, CTA-pair MMA, and MXFP8 and NVFP4 down to the bit, with the rounding rules that decide accuracy.",
+     "coding": [
+      "mx-quantize"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the format is the contract"
+      ],
+      [
+       "First principles",
+       "tcgen05, TMEM, MX, NVFP4"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "clipped scales, layouts"
+      ],
+      [
+       "Lab",
+       "quantise and measure"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "OCP MX, NVFP4, Mishra et al."
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "L13",
+     "title": "Lab 13: Hopper on a rented H100",
+     "summary": "A persistent TMA ring of S stages on transaction barriers, measured against one stage and plain loads; a cluster histogram in distributed shared memory; and cuBLAS's warpgroup-MMA GEMM read in Nsight Compute.",
+     "dir": "labs/L13-hopper",
+     "hours": 4,
+     "cloud": true,
+     "where": "Rented H100 · sm_90",
+     "blocks": [
+      [
+       "Why this lab",
+       "the skeleton of every Hopper kernel"
+      ],
+      [
+       "What to do",
+       "TMA ring, cluster histogram, read cuBLAS"
+      ],
+      [
+       "Predict, then measure",
+       "bytes in flight, occupancy, peak"
+      ],
+      [
+       "Going further",
+       "warp specialisation, multicast, CUTLASS"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "ring_speedup",
+       "op": ">=",
+       "value": 1.3,
+       "label": "Best ring / one stage"
+      },
+      {
+       "metric": "ring_vs_ldst",
+       "op": ">=",
+       "value": 0.75,
+       "label": "Best ring / LD/ST reference"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Bytes in flight per SM for one stage and for each ring depth, the bandwidth Little's law predicts at your measured latency, and what you measured against the LD/ST reference.",
+       "Your ring in your own words: which barrier phase each wait consumes, why thread 0 waits for the previous store before reusing a buffer, and what limits the deepest ring.",
+       "The two histograms: threads per SM for each, the cost of a remote shared-memory atomic against a local one, and which won.",
+       "The cuBLAS kernel: its name decoded (tile, cluster, warpgroups), the HGMMA and TMA instructions you found, its tensor-pipe utilisation and what limits it."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p13-checkpoint",
+     "title": "Part 13 checkpoint",
+     "summary": "Hopper and Blackwell: layouts, pipelines and formats."
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "n": 14,
+   "title": "Inference kernels",
+   "summary": "The kernels that serve large models: split-KV decode attention over paged caches, weight-only quantised GEMV and GEMM, mixture-of-experts routing and grouped GEMMs, and speculative decoding's exact verification.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "14-1",
+     "title": "Decode attention: split-KV, GQA and paged caches",
+     "summary": "KV-cache arithmetic, grouping query heads by KV head, Flash-Decoding's exact log-sum-exp merge, and block tables.",
+     "coding": [
+      "flash-decode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one query, a whole cache"
+      ],
+      [
+       "First principles",
+       "KV bytes, GQA, merge, paging"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "bad merges, overflow"
+      ],
+      [
+       "Lab",
+       "split and merge"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Flash-Decoding, GQA, PagedAttention"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "14-2",
+     "title": "Quantised GEMV and GEMM",
+     "summary": "Group-quantised INT4 weights, the ALU budget per weight, exponent-bias conversion, and where GEMV turns into GEMM.",
+     "coding": [
+      "int4-gemv"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bytes become tokens"
+      ],
+      [
+       "First principles",
+       "formats, ALU budget, bias trick"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "nibbles, signs, zeros"
+      ],
+      [
+       "Lab",
+       "dequantise in the loop"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Marlin, AWQ, GPTQ"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "14-3",
+     "title": "Mixture of experts and speculative decoding",
+     "summary": "Top-k routing with capacity, permute and grouped GEMM, and draft-and-verify decoding that keeps the target's distribution exactly.",
+     "coding": [
+      "moe-route",
+      "spec-decode"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "many small GEMMs, a few free rows"
+      ],
+      [
+       "First principles",
+       "routing, grouped GEMM, verification"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "drops, rollback, batch size"
+      ],
+      [
+       "Lab",
+       "route and verify"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Leviathan et al., GShard"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "L14",
+     "title": "Lab 14: Inference kernels at the bandwidth floor",
+     "summary": "A group-quantised INT4 GEMV that fits the ALU budget, against FP16 and a naive conversion; a deterministic, capacity-limited MoE dispatch in GShard order; and the weighted combine back to token order.",
+     "dir": "labs/L14-inference",
+     "hours": 6,
+     "where": "Your GPU · an A100 or H100 shows the ALU limit best",
+     "blocks": [
+      [
+       "Why this lab",
+       "bytes set the floor"
+      ],
+      [
+       "What to do",
+       "INT4 GEMV, dispatch, combine"
+      ],
+      [
+       "Predict, then measure",
+       "floors, the ALU budget, Little's law"
+      ],
+      [
+       "Going further",
+       "skinny GEMM, Marlin order, fused gather"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "int4_pct_peak",
+       "op": ">=",
+       "value": 70,
+       "label": "INT4 GEMV, % of peak bandwidth"
+      },
+      {
+       "metric": "combine_pct_peak",
+       "op": ">=",
+       "value": 60,
+       "label": "MoE combine, % of peak bandwidth"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "The floors: bytes per call for the FP16 and INT4 GEMVs and the combine, the time each implies at your GPU's peak, and how close each kernel came.",
+       "Your INT4 inner loop: the instructions per weight you counted in the SASS, against your GPU's budget, and what bound the naive kernel and how you know.",
+       "Dispatch: how ranks within a warp and counts across warps give each key its exact GShard position without a sort, and why the result is the same on every run.",
+       "The combine: the loads you kept in flight per thread, the bandwidth you reached, and how the dropped pairs changed the traffic."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p14-checkpoint",
+     "title": "Part 14 checkpoint",
+     "summary": "Inference kernels: caches, quantised weights, experts and drafts."
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "n": 15,
+   "title": "Correctness and measurement",
+   "summary": "How to know a kernel is right and how to know it is faster: races and the memory model with compute-sanitizer, numerical testing with oracles, ULPs and error bounds, and benchmarking with real statistics.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "15-1",
+     "title": "Races, the memory model and compute-sanitizer",
+     "summary": "Hazards and happens-before, barrier epochs, warp-synchronous code, message passing between blocks, and what each sanitizer tool can see.",
+     "coding": [
+      "race-detect"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bugs that pass a thousand tests"
+      ],
+      [
+       "First principles",
+       "happens-before, epochs, the tools, fences"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "lucky tests, divergent barriers"
+      ],
+      [
+       "Lab",
+       "find the races"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Compute Sanitizer, Lustig et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "15-2",
+     "title": "Testing numerical kernels",
+     "summary": "Oracles, ULPs and mixed tolerances, worst-case and probabilistic error bounds, exact and metamorphic tests, and an input suite.",
+     "coding": [
+      "ulp-diff"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "rounding versus bugs"
+      ],
+      [
+       "First principles",
+       "oracles, metrics, bounds, suites"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "fixed tolerances, shared rounding"
+      ],
+      [
+       "Lab",
+       "test a kernel properly"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Higham, Higham and Mary"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "15-3",
+     "title": "Benchmarking with statistics",
+     "summary": "Controlling warm-up, caches, clocks and drift; Mann–Whitney and Hodges–Lehmann; sample sizes; and multiple comparisons in autotuning.",
+     "coding": [
+      "bench-compare"
+     ],
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "it looked faster"
+      ],
+      [
+       "First principles",
+       "measuring, U test, power, many tests"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "peeking, blocked order"
+      ],
+      [
+       "Lab",
+       "is it really faster?"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Hoefler and Belli, Georges et al."
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "L15",
+     "title": "Lab 15: Prove it correct, prove it faster",
+     "summary": "Four planted bugs found with memcheck, racecheck, initcheck and synccheck and fixed until every tool is clean; then Mann–Whitney U and the Hodges–Lehmann shift with its interval, used on interleaved timings with A/A controls.",
+     "dir": "labs/L15-correctness",
+     "hours": 4,
+     "blocks": [
+      [
+       "Why this lab",
+       "lucky outputs prove nothing"
+      ],
+      [
+       "What to do",
+       "four bugs, then the statistics"
+      ],
+      [
+       "Predict, then measure",
+       "which tool, which p-value"
+      ],
+      [
+       "Going further",
+       "false positives, power, an unfenced flag"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "bug_outputs_correct",
+       "op": ">=",
+       "value": 4,
+       "label": "Kernels with the right output"
+      },
+      {
+       "metric": "stats_mismatches",
+       "op": "<=",
+       "value": 0,
+       "label": "Statistics: mismatches on the fixed cases"
+      }
+     ],
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Each bug: the tool that found it, what its report said (the kind of error, the kernel, the line), why the output could still look right, and your fix.",
+       "Which of the four your GPU's outputs alone revealed, and what that says about testing kernels by their results.",
+       "The three comparisons: each one's shift with its interval and its p-value, and what the two A/A controls say about your setup.",
+       "The benchmark protocol you will use for every speed-up you claim from now on, and why."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p15-checkpoint",
+     "title": "Part 15 checkpoint",
+     "summary": "Correctness and measurement: races, tolerances and statistics."
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "n": 16,
+   "title": "Capstone II: serving attention",
+   "summary": "The decode-attention kernel of an LLM server as an exact specification: paged caches, grouped-query heads, sliding windows, soft-capping and split-KV merges, verified on hidden inputs, with a design document for the CUDA kernel.",
+   "hp": "",
+   "pmpp": "",
+   "items": [
+    {
+     "type": "milestone",
+     "id": "capstone2",
+     "title": "Capstone II: Paged decode attention",
+     "summary": "Meet a serving engine's decode-attention specification exactly on hidden inputs, then write the design document for the CUDA kernel: mapping, traffic, traps, verification and measurement.",
+     "project": "Capstone II",
+     "coding": [
+      "paged-decode"
+     ],
+     "coding_pass": 1.0,
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Mapping: which CTA computes what, how query heads are grouped by KV head, and how you choose the split count from the batch, the sequence lengths and the SM count.",
+       "Traffic: bytes read per decoding step for one realistic shape, and the time that implies at your GPU's bandwidth.",
+       "The spec's traps: which details your first attempt got wrong, and which hidden test exposed each.",
+       "Verification and measurement: the oracle, tolerance and input suite you would use for the CUDA kernel, and the benchmark protocol against a library kernel."
+      ]
+     }
+    },
+    {
+     "type": "lab",
+     "id": "L16",
+     "title": "Lab 16: Capstone II in CUDA",
+     "summary": "Paged decode attention at the bandwidth floor: query heads sharing each K and V row, split-KV with the exact log-sum-exp merge, sliding windows and soft-capping, checked against the specification on seven configurations.",
+     "dir": "labs/L16-decode",
+     "hours": 10,
+     "where": "Your GPU · rerun on a rented H100 for the numbers you quote",
+     "blocks": [
+      [
+       "Why this lab",
+       "the kernel a serving engine runs most"
+      ],
+      [
+       "What to do",
+       "the kernel, the split plan, the merge"
+      ],
+      [
+       "Predict, then measure",
+       "floors, splits, the tail"
+      ],
+      [
+       "Going further",
+       "tensor cores, FP8 caches, verification"
+      ],
+      [
+       "Passing",
+       "targets and the report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "long_pct_peak",
+       "op": ">=",
+       "value": 40,
+       "label": "One 32,768-token sequence, % of peak bandwidth"
+      },
+      {
+       "metric": "batch_pct_peak",
+       "op": ">=",
+       "value": 50,
+       "label": "64 mixed sequences, % of peak bandwidth"
+      }
+     ],
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Your mapping and split plan: what each block computes, how you choose the number of splits from the lengths and the SM count, and how the merge combines them.",
+       "Both timed configurations against their floors: what limits each, from a profile (bytes in flight, occupancy, stall reasons), and what you changed because of it.",
+       "Which configuration caught which of your bugs, and what each configuration is there to catch.",
+       "How your kernel would change for an FP8 KV cache, for verifying four speculative tokens per sequence, and on Hopper with TMA loads of whole pages."
+      ]
+     }
     }
    ]
   }

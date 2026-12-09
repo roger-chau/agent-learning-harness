@@ -294,12 +294,12 @@
      "type": "single",
      "prompt": "Each thread's first output slot is…",
      "options": [
-      "the inclusive scan of the counts at that thread",
-      "the exclusive scan of the counts at that thread",
       "the total of all counts",
-      "the thread index times the maximum count"
+      "the thread index times the maximum count",
+      "the inclusive scan of the counts at that thread",
+      "the exclusive scan of the counts at that thread"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [

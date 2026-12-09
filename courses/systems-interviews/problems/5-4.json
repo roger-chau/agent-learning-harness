@@ -1,0 +1,22 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {"id": "p1", "level": 1, "title": "Name the anomaly", "statement": "<p>T1 reads account A (500), T2 transfers 100 from A to B and commits, T1 reads account B (after the transfer). T1 reports A + B.</p>",
+   "parts": [{"id": "a", "type": "single", "prompt": "Anomaly?", "options": ["Dirty read", "Write skew", "Read skew", "Lost update"], "answer": 2},
+             {"id": "b", "type": "numeric", "prompt": "If A was 500 and B was 300 before the transfer, what total does T1 report?", "answer": 900}],
+   "hints": ["T1 sees A before the transfer and B after it."], "solution": "<p>Read skew: T1 sees A = 500 (before) and B = 400 (after), total 900 instead of 800. Snapshot isolation prevents it.</p>"},
+  {"id": "p2", "level": 2, "title": "Precedence graph", "statement": "<p>Schedule: R1(a), W2(a), R2(b), W1(b), R3(a), W3(b).</p>",
+   "parts": [{"id": "a", "type": "single", "prompt": "Is it conflict-serialisable?", "options": ["Yes, order T2, T1, T3", "No: T1→T2 (R1(a) before W2(a)) and T2→T1 (R2(b) before W1(b)) form a cycle", "Yes, order T3, T2, T1", "Yes, order T1, T2, T3"], "answer": 1},
+             {"id": "b", "type": "numeric", "prompt": "How many distinct edges does the precedence graph have?", "answer": 4}],
+   "hints": ["List every pair of conflicting operations from different transactions and orient by time."],
+   "solution": "<p>Edges: T1→T2 (R1(a), W2(a)); T2→T1 (R2(b), W1(b)); T2→T3 (W2(a), R3(a); R2(b), W3(b)); T1→T3 (W1(b), W3(b)). Four distinct edges, with the cycle T1↔T2.</p>"},
+  {"id": "p3", "level": 2, "title": "Which level?", "statement": "<p>For each requirement, the weakest standard level that's enough (PostgreSQL semantics).</p>",
+   "parts": [{"id": "a", "type": "single", "prompt": "A report must see one consistent state across many queries.", "options": ["Serialisable", "Read committed", "Snapshot isolation (REPEATABLE READ)", "Read uncommitted"], "answer": 2},
+             {"id": "b", "type": "single", "prompt": "Enforce 'at least one doctor on call' with plain SELECT then UPDATE.", "options": ["Serialisable", "Read committed", "Any level", "Snapshot isolation"], "answer": 0}],
+   "hints": ["Write skew needs serialisable (or explicit locks)."], "solution": "<p>(a) A snapshot gives one consistent view. (b) Without explicit locks, only serialisable stops write skew.</p>"},
+  {"id": "p4", "level": 3, "title": "Retry budget", "statement": "<p>Under serialisable isolation, 3% of checkout transactions abort with serialisation failures and are retried immediately; retries fail independently with the same probability.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Expected attempts per successful checkout?", "answer": 1.0309, "tolerance": "0.5%"},
+             {"id": "b", "type": "single", "prompt": "Checkout also sends a confirmation email inside the transaction. What's the risk?", "options": ["Duplicate emails on retries: send after commit or deduplicate", "Deadlocks", "Lost emails", "None"], "answer": 0}],
+   "hints": ["Geometric distribution: 1 / (1 − p)."], "solution": "<p>(a) 1/0.97 ≈ 1.031. (b) Side effects inside a retried transaction repeat; move them after commit (or use an outbox table) and make them idempotent.</p>"}
+ ]
+}

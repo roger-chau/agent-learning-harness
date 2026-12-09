@@ -1,0 +1,77 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "p is 32-byte aligned. Provable alignment of p + 12·t?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "12t = 4·3t: only two trailing zeros are guaranteed."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Loads of 8-byte elements at q+0 and q+8, q known 8-aligned: what does the vectoriser emit?",
+   "options": [
+    "One 16-byte load",
+    "One 8-byte load",
+    "Four 4-byte loads",
+    "Two 8-byte loads"
+   ],
+   "answer": 3,
+   "explanation": "A 16-byte access needs 16-byte alignment."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which layout conversion needs shared memory?",
+   "options": [
+    "One that renames registers",
+    "One that permutes lanes within a warp",
+    "One that changes which warp holds an element",
+    "The identity"
+   ],
+   "answer": 2,
+   "explanation": "Warps can't exchange registers."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "CuTe layout (8, 4):(1, 8): offset of coordinate (5, 2)?",
+   "answer": 21,
+   "tolerance": 0,
+   "explanation": "5 + 16."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why does a misaligned vector load matter at run time?",
+   "options": [
+    "It is split automatically",
+    "It silently loads garbage",
+    "It faults with a misaligned-address error",
+    "It is slower but correct"
+   ],
+   "answer": 2,
+   "explanation": "So compilers vectorise only what they can prove."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which are linear over F₂? Select all that apply.",
+   "options": [
+    "A blocked distribution of a power-of-two tile",
+    "A layout with stride 3",
+    "A transpose of a power-of-two tile",
+    "The 128-byte swizzle"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explanation": "Stride 3 produces carries between bits."
+  }
+ ]
+}

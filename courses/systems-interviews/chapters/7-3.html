@@ -1,0 +1,73 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the cost of fan-out on write versus fan-out on read from follower distributions, and choose a hybrid.</li>
+<li><strong>Design</strong> a chat service with per-conversation ordering, delivery receipts and offline delivery.</li>
+<li><strong>Explain</strong> at-most-once, at-least-once and effectively-once delivery and how clients deduplicate.</li>
+<li><strong>Handle</strong> the celebrity problem and presence at scale.</li>
+</ul>
+<p><strong>Prerequisites:</strong> partitioning (5.3), caching (6.3), networking (6.4), message queues from building blocks (3.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>News feeds and chat are the two most common product design prompts, and both turn on one number: how many recipients a single write has. A user with 200 followers is easy either way; an account with 100 million followers breaks the push design, and a user following 5,000 accounts breaks the pull design. Interviewers want to see you compute both costs and choose from the distribution, then handle ordering and delivery guarantees precisely.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Fan-out on write (push).</strong> When a user posts, insert the post id into every follower's precomputed feed (a capped list in a cache). Reads are a single lookup. Write cost per post = number of followers. <strong>Fan-out on read (pull).</strong> On read, fetch recent posts from everyone the reader follows and merge them. Read cost = number of followees. With average fan-out $\bar f$, $P$ posts/s and $Q$ feed reads/s: push does $P\bar f$ feed inserts/s; pull does $Q\bar g$ fetches/s for average followee count $\bar g$ (the two averages are equal over the whole graph, but the work happens on different paths and at different times).</p>
+<p><strong>Heavy tails decide.</strong> Follower counts follow a power law. One celebrity post with $10^8$ followers is $10^8$ inserts: minutes of work and a huge write spike. The standard hybrid: push for ordinary accounts, pull for accounts above a threshold (e.g. 10⁵ followers), merging the celebrity posts at read time. Inactive users can be skipped at push time and rebuilt on next login.</p>
+<p><strong>Ordering.</strong> Global ordering is unnecessary and expensive. Chat needs a total order <em>per conversation</em>: route each conversation to one partition (or sequencer) that assigns increasing sequence numbers. Feeds usually sort by timestamp or a ranking score; small cross-author reorderings are invisible to users.</p>
+<p><strong>Delivery guarantees.</strong> At-most-once: send and forget (messages can be lost). At-least-once: retry until acknowledged (duplicates possible). "Exactly-once" end to end is really at-least-once delivery plus idempotent processing: every message carries a client-generated id, the server stores it once, and clients drop ids they've already displayed. Receipts (sent, delivered, read) are just more messages with their own ids.</p>
+<p><strong>Connections and presence.</strong> Online clients hold a persistent connection (WebSocket or a mobile push channel) to a connection server; a routing layer maps user → connection server. Presence ("online now") is a heartbeat with a TTL; broadcasting every change to every contact is a fan-out problem of its own, so send presence lazily (on conversation open) or batch it.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: the worked design</h2>
+<p><strong>Requirements (chat).</strong> 500 million daily users, 50 billion messages/day, 1:1 and groups up to 500 members, p99 delivery &lt; 500 ms to online recipients, history on all devices, offline delivery when a device reconnects, order preserved within a conversation.</p>
+<p><strong>Estimates.</strong> 50×10⁹ / 86,400 ≈ 580,000 messages/s average, ~1.5 million/s peak. With an average of 2.5 recipient devices per message: ~3.5 million deliveries/s at peak. Storage: 50×10⁹ × 200 bytes ≈ 10 TB/day, ~3.6 PB/year before replication: a wide-column store partitioned by conversation id, with time-ordered message ids within a partition.</p>
+<p><strong>Write path.</strong> Client sends (client_msg_id, conversation, body) to its connection server → message service routes by conversation id to the partition owner → owner assigns the next sequence number, persists (replicated), acknowledges the sender ("sent") → fan-out service looks up members and their connection servers and pushes; offline devices get a push notification and fetch on reconnect from their last-seen sequence number.</p>
+<p><strong>Read path.</strong> A device syncs by asking for messages in each conversation after its last sequence number: idempotent, resumable, works offline.</p>
+<p><strong>Groups.</strong> Fan-out per message equals group size (≤ 500), fine for push. Broadcast channels with millions of members switch to pull.</p>
+<p><strong>Failure modes.</strong> Connection server dies: clients reconnect elsewhere and resync from their sequence numbers. Partition owner fails: replicas elect a new owner (Raft per partition range); clients retry sends with the same client_msg_id, deduplicated by the owner.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Pure push with celebrities.</strong> One post triggers 10⁸ writes. Use the hybrid.</li>
+<li><strong>Timestamps from clients for ordering.</strong> Client clocks are wrong; messages appear out of order. Let the conversation's partition assign sequence numbers.</li>
+<li><strong>Claiming exactly-once delivery.</strong> Networks don't offer it. Say at-least-once with idempotent ids.</li>
+<li><strong>Presence broadcast to everyone.</strong> A user with 2,000 contacts going online and offline repeatedly generates large fan-out. Make presence pull-based or batched.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: your design doc</h2>
+<p><strong>Brief.</strong> Design the home feed for a photo-sharing app: 300 million daily users, 100 million posts/day, a median of 150 followers with a power-law tail up to 200 million, and a ranked (not chronological) feed. Compute push and pull costs, choose the threshold for the hybrid, describe ranking at read time, and cover cache sizing and failure modes.</p>
+<p><strong>Self-grading rubric.</strong> Both fan-out costs computed; the threshold justified by numbers; ranking placed on the read path with a latency budget; cache size estimated; celebrity and cold-start (new user) cases handled.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Push costs followers per post; pull costs followees per read; power-law follower counts force a hybrid (push for most, pull for celebrities). Order per conversation with a single sequencer per partition, not with client clocks. Delivery is at-least-once plus idempotent client-generated ids. Devices sync by sequence number, which makes offline delivery and multi-device history the same mechanism. Presence is a TTL'd heartbeat, shared lazily.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Fan-out distribution and both costs computed.</li>
+<li>Hybrid threshold.</li>
+<li>Per-conversation ordering source.</li>
+<li>Message ids for deduplication.</li>
+<li>Sync-from-sequence for offline and multi-device.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> A. Xu, <em>System Design Interview</em>, Vol. 1, Chapters 11 (news feed) and 12 (chat system).</li>
+<li><strong>Optional:</strong> A. Silberstein et al., "Feeding frenzy: selectively materializing users' event feeds", <em>SIGMOD</em> 2010 (the push/pull hybrid, analysed).</li>
+<li><strong>Optional:</strong> Discord Engineering, "How Discord stores trillions of messages".</li>
+</ul>
+</section>

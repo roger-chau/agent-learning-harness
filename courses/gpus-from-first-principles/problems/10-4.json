@@ -176,9 +176,9 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "Fewest comparisons",
+      "Stability",
       "The comparison sequence doesn't depend on the data",
-      "Stability"
+      "Fewest comparisons"
      ],
      "answer": 1
     }
@@ -227,10 +227,10 @@
      "type": "single",
      "prompt": "Is bitonic sort stable?",
      "options": [
-      "Yes",
-      "No: equal keys can be reordered by the network"
+      "No: equal keys can be reordered by the network",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
@@ -288,10 +288,10 @@
      "prompt": "10⁸ 32-bit integer keys",
      "options": [
       "Bitonic",
-      "Radix sort",
-      "Insertion sort"
+      "Insertion sort",
+      "Radix sort"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
@@ -299,21 +299,21 @@
      "prompt": "Many independent lists of 64 floats (top-k per query)",
      "options": [
       "Radix sort per list",
-      "A sorting network per warp",
-      "Merge sort on the host"
+      "Merge sort on the host",
+      "A sorting network per warp"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "10⁷ strings with a comparison function",
      "options": [
-      "Radix sort",
       "Merge sort (networks for initial runs)",
-      "Counting sort"
+      "Counting sort",
+      "Radix sort"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

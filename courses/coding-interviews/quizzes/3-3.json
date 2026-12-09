@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The BST property constrains a node by…",
+   "options": [
+    "its parent only",
+    "its children only",
+    "all its ancestors (a range)"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Level-by-level BFS processes…",
+   "options": [
+    "len(queue) nodes per round",
+    "one node per round",
+    "all nodes at once"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "LCA in a general binary tree, O(n):",
+   "options": [
+    "sort the nodes",
+    "BFS only",
+    "post-order: return what each subtree found"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "BST operations cost O(h), which for a degenerate tree is…",
+   "options": [
+    "O(n)",
+    "O(log n)",
+    "O(1)"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A good habit before coding a first idea:",
+   "options": [
+    "write tests later",
+    "optimise first",
+    "look for a small counterexample"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

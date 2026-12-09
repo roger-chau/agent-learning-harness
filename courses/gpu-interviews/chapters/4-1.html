@@ -1,0 +1,70 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Diagnose</strong> the four bug classes behind most GPU kernel failures: races, divergent barriers, edge and index errors, and access-pattern performance bugs.</li>
+<li><strong>Map</strong> symptoms to causes: errors that move with block size, hangs at some sizes, wrong tails, slow but correct.</li>
+<li><strong>Apply</strong> the tools: compute-sanitizer (memcheck, racecheck, synccheck, initcheck), cuda-gdb and Nsight Compute.</li>
+<li><strong>Fix</strong> the cause rather than the symptom, under a time box.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1 and 2 here; <em>GPUs from First Principles</em> 15.1 (races and how to find them).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Here is a kernel, what's wrong with it?" is a standard round, and it mirrors the job: much of a GPU engineer's time goes to kernels that are wrong in rare cases or slow for one reason. Interviewers watch whether you reason from the symptom to the mechanism, or start changing things at random.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Symptoms and causes</h3>
+<table>
+<tr><th>Symptom</th><th>Usual cause</th><th>Tool</th></tr>
+<tr><td>Wrong values at tile or warp edges, moving with block size or between runs</td><td>A missing barrier, or a missing halo</td><td>racecheck</td></tr>
+<tr><td>A hang (or garbage) only for some sizes</td><td>A barrier inside a condition that isn't uniform across the block</td><td>synccheck, cuda-gdb</td></tr>
+<tr><td>Wrong or missing last elements</td><td>Grid rounded down, a bound tested on the wrong index, a missing tail loop</td><td>memcheck, small odd sizes</td></tr>
+<tr><td>Garbage that changes between runs</td><td>Uninitialised shared or global memory, out-of-bounds reads</td><td>initcheck, memcheck</td></tr>
+<tr><td>Correct but several times slower than expected</td><td>Uncoalesced access, bank conflicts, atomic contention, low occupancy</td><td>Nsight Compute</td></tr>
+</table>
+<h3>The rules behind them</h3>
+<ul>
+<li>Every thread of a block reaches every barrier, in the same order.</li>
+<li>Data written to shared memory by one thread is visible to another only after a barrier (or a warp sync for warp-local data).</li>
+<li>The fastest-varying thread index indexes the contiguous dimension.</li>
+<li>Within a warp, distinct words in one bank serialise.</li>
+</ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a race that hides</h3>
+<p>The blur (drill a) reads a neighbour's shared slot before anyone guarantees it's written. With one warp per block and warp-synchronous execution it might pass; with eight warps scheduled in any order, warp boundaries break. That's why such bugs appear at "some positions" that "move".</p>
+<h3>Worked example 2: the hang</h3>
+<p>n = 300 with 256-thread blocks: block 1 has 44 live threads; the other 212 skip the barrier, and the 44 wait for them forever. Make the condition about the data, not the control flow: load an identity for dead threads, keep them in the loop, guard only the store.</p>
+<h3>Worked example 3: the transposed mapping</h3>
+<p>A warp walking down a column of a row-major matrix fetches 32 sectors for 128 useful bytes: 8× the traffic. Nsight Compute shows it as "sectors per request" near 32.</p>
+<h3>Worked example 4: symptom-first fixes</h3>
+<p>The column-sum report says "bank conflicts"; padding would remove them and keep a wrong result (it summed rows). Read what the code computes before tuning how.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Testing only round sizes:</strong> always test 1, a prime, and one past a multiple of the block.</li>
+<li><strong>"Fixing" races with <code>volatile</code></strong> or sleeps.</li>
+<li><strong>Assuming warp-synchronous execution:</strong> since Volta, lanes of a warp may diverge; use <code>__syncwarp</code> or the <code>_sync</code> intrinsics.</li>
+<li><strong>Reading the profiler before checking correctness.</strong></li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Fix all four reports inside their time boxes. Before touching code, write one sentence: the symptom, the suspected mechanism, and how you'd confirm it with a tool.</p>
+<p><strong>Self-grading rubric.</strong> All pass; each sentence names the mechanism correctly; no fix changes more than it needs to.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Moving edge errors: a missing barrier or halo (racecheck). Hangs at some sizes: a non-uniform barrier (synccheck). Wrong tails: grid and bounds. Run-to-run garbage: uninitialised or out-of-bounds memory (initcheck, memcheck). Slow but correct: coalescing, banks, contention, occupancy (Nsight Compute). Check correctness and intent before performance.</p>
+<p><strong>Checklist.</strong> Odd sizes tested · barriers uniform · shared writes fenced by barriers · fastest index on the contiguous dimension · bank pattern checked.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>Compute Sanitizer</em> documentation (memcheck, racecheck, synccheck, initcheck).</li>
+<li><strong>Optional:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, sections on independent thread scheduling and warp-synchronous programming.</li>
+</ul>
+</section>

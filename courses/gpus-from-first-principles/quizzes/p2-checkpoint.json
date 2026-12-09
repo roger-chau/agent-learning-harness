@@ -11,8 +11,8 @@
      "explanation": "Span 32 × 16 = 512 bytes: 16 sectors for 256 useful bytes (50%)."},
     {"id": "c3", "type": "single",
      "prompt": "Which change fixes uncoalesced reads of one field from an array of 16-byte structs?",
-     "options": ["Larger blocks", "Converting to structure-of-arrays", "Padding shared memory", "More registers"],
-     "answer": 1, "explanation": "SoA puts each field's values contiguously."},
+     "options": ["Converting to structure-of-arrays", "More registers", "Padding shared memory", "Larger blocks"],
+     "answer": 0, "explanation": "SoA puts each field's values contiguously."},
     {"id": "c4", "type": "numeric",
      "prompt": "Lane l accesses shared-memory word 4·l. Conflict degree?",
      "unit": "-way", "answer": 4, "tolerance": 0,
@@ -23,15 +23,15 @@
      "explanation": "Warps: 64/16 = 4. Registers: 40 × 32 = 1,280 per warp; 65,536/1,280 = 51 warps, so 3 blocks. Shared: 64/8 = 8. The minimum is 3 (registers)."},
     {"id": "c6", "type": "single",
      "prompt": "A transpose with a 32×32 shared tile is coalesced but slow, limited by instruction issue. Most likely cause?",
-     "options": ["Uncoalesced stores", "32-way bank conflicts on the column read; pad the tile to 32×33", "Too much occupancy", "L2 misses"],
-     "answer": 1, "explanation": "Each conflicted access costs 32 passes; padding removes them."},
+     "options": ["32-way bank conflicts on the column read; pad the tile to 32×33", "Too much occupancy", "Uncoalesced stores", "L2 misses"],
+     "answer": 0, "explanation": "Each conflicted access costs 32 passes; padding removes them."},
     {"id": "c7", "type": "multi",
      "prompt": "Which reduce DRAM traffic for a 5-tap blur?",
-     "options": ["Loading each row segment plus halo into shared memory once", "Relying on L2 to catch neighbour re-reads", "Using a narrower block (8 wide)", "Fusing the horizontal and vertical passes so the intermediate stays on chip"],
+     "options": ["Fusing the horizontal and vertical passes so the intermediate stays on chip", "Relying on L2 to catch neighbour re-reads", "Using a narrower block (8 wide)", "Loading each row segment plus halo into shared memory once"],
      "answer": [0, 1, 3], "explanation": "Narrower blocks hurt coalescing and increase the halo overhead."},
     {"id": "c8", "type": "single",
      "prompt": "A memory-bound kernel runs at 25% occupancy, limited by DRAM latency. What does Little's law suggest besides raising occupancy?",
-     "options": ["Lower the clock", "Give each thread more independent memory requests (ILP)", "Add __syncthreads()", "Use smaller data types only"],
-     "answer": 1, "explanation": "More requests in flight per warp substitute for more warps."}
+     "options": ["Use smaller data types only", "Add __syncthreads()", "Give each thread more independent memory requests (ILP)", "Lower the clock"],
+     "answer": 2, "explanation": "More requests in flight per warp substitute for more warps."}
   ]
 }

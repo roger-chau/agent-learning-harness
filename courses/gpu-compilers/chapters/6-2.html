@@ -1,0 +1,87 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the resource-constrained and recurrence-constrained lower bounds on a loop's initiation interval.</li>
+<li><strong>Build</strong> a modulo schedule with a modulo reservation table, and explain where backtracking would help.</li>
+<li><strong>Calculate</strong> the registers a pipelined loop needs (modulo variable expansion) and its prologue and epilogue cost.</li>
+<li><strong>Connect</strong> instruction-level software pipelining to the multi-stage async pipelines of tile compilers.</li>
+</ul>
+<p><strong>Prerequisites:</strong> list scheduling (6.1), liveness (5.1), and longest paths in graphs.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>List scheduling stops at the end of a basic block, and a loop body's schedule leaves its tail idle while the next iteration hasn't started. <strong>Software pipelining</strong> overlaps iterations: a new one starts every II cycles (the initiation interval), long before the previous one finishes. For a loop of N iterations whose body takes L cycles, time drops from about N·L to about (N − 1)·II + L. On GPUs the idea appears twice: ptxas pipelines inner loops at the instruction level, and tile compilers pipeline at the level of whole tiles, issuing the loads for stage k + 1 while computing on stage k. The same two bounds, resources and recurrences, limit both, and the same cost, registers or buffers per extra stage in flight, pays for both.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The initiation interval and its bounds</h3>
+<ul>
+<li><strong>ResMII.</strong> Each resource class with u units can start u operations per cycle, so a loop with c operations of that class needs at least ⌈c / u⌉ cycles per iteration. ResMII is the maximum over classes.</li>
+<li><strong>RecMII.</strong> A dependence from op s to op d with distance k (d in iteration j + k needs s from iteration j) requires t(d) ≥ t(s) + lat(s) − II · k. Around a cycle of dependences, this is possible only if Σ lat ≤ II · Σ k, so RecMII is the maximum over cycles of ⌈Σ lat / Σ k⌉. Testing a candidate II is a longest-path problem with weights lat − II · k: II is feasible exactly when there is no positive cycle.</li>
+</ul>
+<p>MII = max(ResMII, RecMII) is a lower bound; a scheduler starts there and increases II until it finds a schedule.</p>
+<h3>Modulo scheduling</h3>
+<p>With II fixed, an operation placed at cycle t occupies its resource at slot t mod II in every iteration, so resources are tracked in a <strong>modulo reservation table</strong> of II rows. Iterative modulo scheduling (Rau, 1994) places operations in priority order at their earliest start that has a free slot, and when one can't be placed, evicts conflicting operations and retries, within a budget, before giving up on II. The judged problem below drops the backtracking, which keeps it deterministic and sometimes costs a larger II.</p>
+<h3>Registers, prologue and epilogue</h3>
+<p>A value that lives longer than II cycles is still live when the next iteration defines its new version, so one register isn't enough: a lifetime of ℓ cycles needs ⌈ℓ / II⌉ registers, either through rotating registers (on machines that have them) or by unrolling the kernel and renaming, <strong>modulo variable expansion</strong> (Lam, 1988). The pipelined loop also needs a <strong>prologue</strong> that starts the first iterations and an <strong>epilogue</strong> that drains the last ones, which is code size and, for short trip counts, overhead.</p>
+<h3>Pipelines of tiles</h3>
+<p>A GEMM main loop with S shared-memory stages is a software pipeline whose "operations" are a tile's asynchronous copy and its MMAs: the copy latency L must satisfy L ≤ (S − 1)·C for MMA time C per stage (<em>GPUs from First Principles</em> 13.2), the tile-level version of the recurrence bound, and each stage costs a buffer, the tile-level version of modulo variable expansion. Part 8 makes the compiler write that pipeline.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a recurrence binds</h3>
+<p>Four ops in a chain (latencies 1, 1, 2, 1), three on a single ALU and one on a second unit, and a loop-carried edge from the last back to the first with distance 1. ResMII = 3 (three ALU ops on one unit); RecMII = ⌈5 / 1⌉ = 5. With II = 5 the ops land at 0, 1, 2 and 4, and the back edge holds: 0 ≥ 4 + 1 − 5. A new iteration starts every 5 cycles, against a body of 5: the recurrence makes overlap impossible here.</p>
+<h3>Worked example 2: resources bind</h3>
+<p>Four ops of latency 2 in a chain, one class with 2 units, no loop-carried dependences. ResMII = 2, RecMII = 1, so II = 2. Op 0 at 0, op 1 at 2, op 2 at 5 (cycle 4's slot 0 already holds two ops), op 3 at 7. Each iteration takes 9 cycles from start to finish, but one starts every 2: 100 iterations take about 99 × 2 + 9 = 207 cycles instead of 900.</p>
+<h3>Worked example 3: the register bill</h3>
+<p>In worked example 2 every value is consumed as soon as it is ready, so nothing outlives II by much. Suppose instead a load of latency 12 feeds an op that issues 12 cycles later, with II = 2. The loaded value stays live for 12 cycles while six more iterations start and load their own versions, so ⌈12 / 2⌉ = 6 versions are live at once: the kernel must be unrolled 6 times (or use rotating registers) so each version has its own register.</p>
+<h3>Worked example 4: when not to pipeline</h3>
+<p>A loop of 4 iterations with II = 2 and a schedule length of 20: pipelined, about 3 × 2 + 20 = 26 cycles plus prologue and epilogue code; unpipelined, 80. Worth it. With 2 iterations: 22 against 40, but the prologue and epilogue may be larger than the loop. Compilers require a minimum trip count, or a runtime check that falls back to the simple loop.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Ignoring recurrences.</strong> Unrolling or adding resources can't beat RecMII: a reduction with a single accumulator is bound by the add latency. Break the recurrence (several accumulators) first.</li>
+<li><strong>Pressure from long lifetimes.</strong> Each value living longer than II multiplies its registers. On a GPU that can cost an occupancy step (5.2).</li>
+<li><strong>Short loops.</strong> Prologue and epilogue overhead can exceed the gain. Check the trip count.</li>
+<li><strong>Greedy failure without backtracking.</strong> A scheduler that can't place one operation gives up on a feasible II. If the II found is well above MII, backtracking or a different priority order may recover it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: modulo-schedule a loop</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>modulo-sched</em> below. Then (1) for a dot-product loop (load, load, multiply, add into the accumulator, with the add carried to the next iteration) compute ResMII and RecMII by hand for one ALU and one load unit, with latencies of your choice; (2) rewrite it with two accumulators and recompute; (3) compute the registers needed by modulo variable expansion for your schedule.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1)'s RecMII equals the add latency, and your implementation agrees.</li>
+<li>(2) halves the recurrence bound (distance 2 around the add's cycle), and you state the new MII.</li>
+<li>(3) gives ⌈lifetime / II⌉ for each value that outlives II.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Software pipelining starts an iteration every II cycles: N iterations take about (N − 1)·II + L. ResMII = max over classes ⌈ops / units⌉; RecMII = max over dependence cycles ⌈Σ lat / Σ distance⌉, tested as "no positive cycle with weights lat − II·distance". Modulo scheduling places ops at their earliest start with a free slot (t mod II) in the reservation table, raising II on failure (Rau's IMS backtracks first). Values living ℓ > II cycles need ⌈ℓ / II⌉ registers (modulo variable expansion); prologue and epilogue cost code and short-trip-count time. Tile pipelines are the same idea with copies and MMAs as operations and buffers as registers.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>MII computed before scheduling.</li>
+<li>Recurrences broken (multiple accumulators) where they bind.</li>
+<li>Register cost of long lifetimes checked against the occupancy target.</li>
+<li>A trip-count threshold for pipelining.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> B. R. Rau, "Iterative Modulo Scheduling: An Algorithm for Software Pipelining Loops", MICRO 1994.</li>
+<li><strong>Required:</strong> M. Lam, "Software Pipelining: An Effective Scheduling Technique for VLIW Machines", PLDI 1988.</li>
+<li><strong>Optional:</strong> V. H. Allan, R. B. Jones, R. M. Lee, S. J. Allan, "Software Pipelining", <em>ACM Computing Surveys</em> 27(3), 1995.</li>
+</ul>
+</section>

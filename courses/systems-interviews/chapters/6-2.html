@@ -1,0 +1,87 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Explain</strong> what "durable" means at each layer: application buffer, OS page cache, device cache, media.</li>
+<li><strong>Calculate</strong> the throughput and latency of a write-ahead log with and without group commit.</li>
+<li><strong>Describe</strong> crash recovery from a WAL and checkpoints (redo and undo), and estimate recovery time.</li>
+<li><strong>Diagnose</strong> durability bugs: missing fsyncs, ignored fsync errors, torn writes and renames without directory syncs.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 6.1 (storage engines) and the transactions chapter (5.4).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"We acknowledged the write" and "the write survives a power cut" are different statements, and the gap between them has lost real data in real databases. In 2018 PostgreSQL developers discovered that after a failed <code>fsync()</code>, Linux could drop the dirty pages and report success on the next call, so retrying silently lost writes ("fsyncgate"); the fix was to crash and recover from the WAL instead. Interviews probe the same chain: what does your service promise when it says OK, what does that cost in latency, and how does it recover after a crash?</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>The layers.</strong> A <code>write()</code> copies bytes into the OS page cache and returns; a crash of the process doesn't lose them, but power loss does. <code>fsync(fd)</code> (or <code>fdatasync</code>) asks the kernel to write the file's dirty pages <em>and</em> flush the device's volatile write cache, returning only when the data is on stable media. Enterprise SSDs with power-loss protection make the device-cache flush cheap; consumer devices may take milliseconds. A new file's existence (or a rename) is metadata in its directory: durable only after <code>fsync</code> on the directory too.</p>
+<p><strong>Write-ahead logging.</strong> Before modifying data pages, append a log record describing the change and make the log durable. Pages can then be written back lazily in any order, because after a crash the log can redo them. The WAL rule: <em>a change's log record must be durable before the change's page is written, and before the commit is acknowledged.</em></p>
+<p><strong>Group commit.</strong> An fsync costs roughly the same whether it flushes one log record or a thousand. With a device fsync latency of $t_f$, committing one transaction per fsync caps throughput at $1/t_f$ (500/s at 2 ms). Batching all transactions that arrive while the previous fsync is in flight raises throughput to (batch size)/$t_f$, at the cost of each commit waiting up to one extra fsync interval. Little's law gives the batch size: with arrival rate $\lambda$ and fsync time $t_f$, about $\lambda t_f$ commits share each flush.</p>
+<p><strong>Checkpoints and recovery.</strong> Periodically, a checkpoint records that all pages dirty before log position $P$ have reached disk; the log before $P$ can be recycled. After a crash, recovery (in the ARIES style: Mohan et al., 1992) runs three passes: <em>analysis</em> (from the last checkpoint, find active transactions and dirty pages), <em>redo</em> (replay every logged change from the oldest dirty page's position, restoring the state at the crash), and <em>undo</em> (roll back transactions that never committed, logging compensation records). Recovery time is roughly (log since checkpoint) ÷ (redo throughput), so checkpoint frequency trades steady-state write overhead for recovery time.</p>
+<p><strong>Torn writes.</strong> A power cut can leave a page half old and half new if the page is larger than the device's atomic write unit. Defences: page checksums plus full-page images in the log after each checkpoint (PostgreSQL), or a doublewrite buffer (InnoDB).</p>
+<p><strong>Replication as durability.</strong> Many distributed systems acknowledge after the write is in memory on a majority of replicas (Raft, 5.2) rather than fsynced on one. That survives independent machine failures but not a correlated power loss across them; say which you're relying on.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for "what does OK mean?"</h3>
+<ol>
+<li>State the failure you must survive: process crash, OS crash, power loss, machine loss, datacentre loss.</li>
+<li>Pick the mechanism: page cache (process crash only), fsync (power loss on one machine), replicated quorum (machine loss), cross-region replication (datacentre loss).</li>
+<li>Compute the latency per commit and the throughput with group commit.</li>
+<li>Estimate recovery time from checkpoint interval and redo speed.</li>
+</ol>
+<h3>Worked example 1: group commit throughput</h3>
+<p>fsync takes 1 ms; transactions arrive at 40,000/s. Without batching: at most 1,000 commits/s, so the queue grows without bound. With group commit: each flush carries about $40{,}000\times0.001 = 40$ commits; throughput 40,000/s with 1–2 ms commit latency (waiting for the current flush to finish, then your own). The device sees 1,000 fsyncs/s, well within an NVMe drive's capability.</p>
+<h3>Worked example 2: recovery time</h3>
+<p>Checkpoints every 5 minutes; the WAL grows at 60 MB/s; redo replays at 400 MB/s. Worst case log to replay: 300 s × 60 MB/s = 18 GB, taking 45 s. Halving the checkpoint interval halves recovery time but doubles full-page-image overhead after each checkpoint.</p>
+<h3>Worked example 3: writing a config file atomically</h3>
+<pre><code>fd = open("config.tmp", O_WRONLY|O_CREAT|O_TRUNC); write(fd, data); fsync(fd); close(fd)
+rename("config.tmp", "config")          # atomic replacement in the directory
+dfd = open(".", O_RDONLY); fsync(dfd)   # make the rename itself durable</code></pre>
+<p>Skip the first fsync and a crash can leave an empty or partial "config" after the rename reaches disk; skip the directory fsync and the rename may be lost, leaving the old file.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Acknowledging before fsync.</strong> Symptom: writes "lost" after power loss with no errors logged. Fix: acknowledge only after the log record is durable (or replicated, if that's the promise).</li>
+<li><strong>Retrying a failed fsync.</strong> On Linux the dirty pages may already be discarded, so the retry "succeeds" without the data. Fix: treat fsync failure as fatal for that file; crash and recover from the log.</li>
+<li><strong>Forgetting the directory.</strong> New files and renames need a directory fsync. Symptom: a file that existed before the crash is missing after it.</li>
+<li><strong>One fsync per transaction under load.</strong> Throughput pinned at 1/fsync latency. Fix: group commit.</li>
+<li><strong>Edge case: <code>O_DIRECT</code> isn't durability.</strong> It bypasses the page cache but not the device's volatile cache; you still need fsync (or <code>O_DSYNC</code>/FUA writes).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a durable append-only log</h2>
+<p><strong>Brief.</strong> On your own machine, write a small program that appends 100-byte records to a file and measures records/s for three policies: no fsync, fsync per record, and group commit (fsync every 1 ms or 256 records). Then kill the process (and, if you have a spare device, cut power or use a VM snapshot without flush) and check which acknowledged records survive under each policy.</p>
+<p><strong>Constraints.</strong> Use a monotonic clock for timing; print the fsync latency distribution (p50, p99).</p>
+<p><strong>Self-grading rubric.</strong> Your numbers show the expected order (no fsync ≫ group commit ≫ per-record fsync); you can explain the per-record figure from the measured fsync latency; your crash test matches what each policy promises.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> write() reaches the page cache; fsync reaches stable media (including the device cache); new files and renames also need a directory fsync. WAL: log durable before the page and before the acknowledgement; pages written lazily. Group commit amortises one fsync over about λ·t_f commits, lifting throughput from 1/t_f to λ at the cost of about one flush of latency. Checkpoints bound recovery time to log-since-checkpoint ÷ redo speed; ARIES recovery is analysis, redo, undo. Torn pages need checksums with full-page images or a doublewrite buffer. A failed fsync is fatal: recover from the log.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Which failure must the OK survive?</li>
+<li>fsync (file and directory) or replication, matching that failure.</li>
+<li>Group commit sized from arrival rate and fsync latency.</li>
+<li>Recovery-time estimate from the checkpoint interval.</li>
+<li>fsync errors crash the process.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> C. Mohan et al., "ARIES: a transaction recovery method supporting fine-granularity locking and partial rollbacks using write-ahead logging", <em>ACM TODS</em> 17(1), 1992 (sections 1–2 and the recovery overview).</li>
+<li><strong>Required:</strong> T. Pillai et al., "All file systems are not created equal: on the complexity of crafting crash-consistent applications", <em>OSDI</em> 2014.</li>
+<li><strong>Optional:</strong> A. Rebello et al., "Can applications recover from fsync failures?", <em>USENIX ATC</em> 2020.</li>
+<li><strong>Optional:</strong> The PostgreSQL documentation, "Reliability and the Write-Ahead Log".</li>
+</ul>
+</section>

@@ -1,0 +1,69 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> training memory per GPU: model state under ZeRO 0–3, activations under no, selective and full recomputation, pipeline in-flight micro-batches.</li>
+<li><strong>Calculate</strong> step time and MFU, including the pipeline bubble and recomputation's extra FLOPs.</li>
+<li><strong>Build</strong> the training planner (the judged problem) and use it to choose dp, tp, pp and ZeRO.</li>
+<li><strong>Evaluate</strong> parallelism choices by memory, communication and bubble.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 3.2 here; for depth, the <em>Distributed GPU Systems</em> course.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>"Train a 70B model on 512 GPUs: how do you lay it out?" tests whether you can account for every byte on a GPU and every second of a step. The memory arithmetic decides what's possible; the communication and bubble arithmetic decides what's fast. Teams running large training jobs ask it because getting it wrong wastes weeks of cluster time.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Model state: 16 bytes per parameter</h3>
+<p>Mixed-precision Adam keeps BF16 weights (2), BF16 gradients (2) and FP32 master weights, momentum and variance (12). A 70B model carries 1.12 TB of state. Data parallelism replicates it; ZeRO shards it over the dp group: stage 1 shards the optimiser (12), stage 2 also the gradients, stage 3 also the weights (gathered layer by layer when needed).</p>
+<h3>Activations</h3>
+<p>Per layer per micro-batch, about s·b·h·(34 + 5·a·s/h) bytes in BF16, divided by tp with sequence parallelism. The 5·a·s/h term is the stored attention scores, so FlashAttention removes most of it. Full recomputation keeps only each layer's input (2·s·b·h) and recomputes the rest in the backward pass, for about a third more FLOPs (8·P instead of 6·P per token). Selective recomputation recomputes only the cheap, large part, the attention scores, leaving 34·s·b·h/tp for a few per cent more FLOPs; FlashAttention gets the same effect because it never stores the scores.</p>
+<h3>Parallelism</h3>
+<ul>
+<li><strong>Data:</strong> replicate the model, split the batch, all-reduce gradients (or reduce-scatter and all-gather under ZeRO).</li>
+<li><strong>Tensor:</strong> split each layer's matrices; two all-reduces per layer in the forward pass and two in the backward. Keep it inside a node, on NVLink.</li>
+<li><strong>Pipeline:</strong> split layers into stages; micro-batches flow through. The bubble (pp − 1)/(m + pp − 1) shrinks with more micro-batches m, and the first stage holds pp micro-batches of activations under 1F1B.</li>
+</ul>
+<h3>Time and MFU</h3>
+<p>Step time ≈ 6·P·tokens / (GPUs × peak × efficiency) / (1 − bubble). MFU = useful model FLOPs over the time × peak: 35 to 50% is good for large dense models.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: 70B on 512 H100s</h3>
+<p>dp 16, tp 8, pp 4, ZeRO-1, 32 micro-batches of one 4,096-token sequence: model state is 70B / 32 = 2.2B local parameters × (2 + 2 + 12/16) = 10.4 GB, activations about 65 GB (4 micro-batches in flight on the first stage): 75.5 GB, just under 80. The bubble is 8.6%, and a step of 2M tokens takes 4.8 s at 40% efficiency: MFU 37%.</p>
+<h3>Worked example 2: the same with recomputation</h3>
+<p>Activations drop to about 5 GB, total 15.8 GB. The step takes 6.3 s (8·P instead of 6·P), MFU 27%. Memory freed this way can buy a bigger micro-batch or fewer pipeline stages, which may win the time back.</p>
+<h3>Worked example 2b: selective recomputation</h3>
+<p>Mode 2 keeps 34·s·b·h/tp = 143 MB per layer: 11.4 GB of activations on the first stage, 21.8 GB in all, at the original 4.8 s step and 37% MFU. Most of the saving of full recomputation, at almost none of the cost: this is the default for large runs.</p>
+<h3>Worked example 3: when ZeRO-3 is the answer</h3>
+<p>An 8B model on 64 GPUs, no tp or pp: ZeRO-3 cuts state from 128 GB to 2 GB per GPU. The cost is communication: each GPU sends and receives about 3 × 16 GB per step (weights all-gathered for the forward and the backward pass, gradients reduce-scattered), 1.5× plain data parallelism's 2 × 16 GB, and it overlaps with compute if the network keeps up.</p>
+<h3>Worked example 4: bubble arithmetic</h3>
+<p>pp = 8 with 8 micro-batches: bubble 7/15 = 47%. With 64 micro-batches: 7/71 = 10%. Interleaved schedules (virtual stages) cut it further at the price of more communication.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Forgetting optimiser state:</strong> 12 of the 16 bytes per parameter.</li>
+<li><strong>Tensor parallelism across nodes:</strong> per-layer all-reduces over slower links dominate.</li>
+<li><strong>Too few micro-batches</strong> for the pipeline depth.</li>
+<li><strong>Reporting hardware FLOPs as MFU:</strong> recomputation isn't useful model work.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: plan a run</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>gi-train-plan</em>. Then, for a 70B model at 8K sequence length on 1,024 H100s with a 4M-token batch, search all (dp, tp, pp, ZeRO, micro-batch, recompute) combinations that fit, and report the five fastest.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your search respects dp·tp·pp = 1,024 and the batch; you explain why the winner wins in two sentences.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> 16 bytes per parameter of state; ZeRO 1/2/3 shard optimiser, then gradients, then weights. Activations ≈ s·b·h·(34 + 5as/h)/tp per layer; 34sbh/tp with selective recomputation (or FlashAttention); 2sbh with full recomputation (+33% FLOPs). 1F1B: the first stage holds pp micro-batches; bubble = (pp − 1)/(m + pp − 1). Step ≈ 6·P·tokens / (GPUs × peak × efficiency) / (1 − bubble). TP inside nodes, PP across, DP and ZeRO over everything.</p>
+<p><strong>Checklist.</strong> State, activations and in-flight micro-batches counted · bubble computed · MFU on model FLOPs · communication placed on the right links.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Rajbhandari et al., "ZeRO: Memory Optimizations Toward Training Trillion Parameter Models", SC 2020.</li>
+<li><strong>Required:</strong> D. Narayanan et al., "Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM", SC 2021.</li>
+<li><strong>Optional:</strong> V. Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models", MLSys 2023.</li>
+</ul>
+</section>

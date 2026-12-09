@@ -1,0 +1,60 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Capacity per expert for T = 2,048, k = 2, E = 32, factor 1.25?",
+   "answer": 160,
+   "tolerance": "0%",
+   "explanation": "1.25 × 4,096 / 32."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Dropped tokens in a token-choice MoE:",
+   "options": [
+    "Skip that expert and keep their residual path",
+    "Are sent to every expert",
+    "Crash training",
+    "Are deleted from the batch"
+   ],
+   "answer": 0,
+   "explanation": "Quality, not correctness, suffers."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Dropless MoE kernels avoid the capacity trade-off with:",
+   "options": [
+    "More all-to-alls",
+    "FP64",
+    "Block-sparse matmuls over variable-sized groups",
+    "Bigger capacity factors"
+   ],
+   "answer": 2,
+   "explanation": "MegaBlocks."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Bytes per GPU per direction for 4,096 tokens, k = 2, h = 8,192, BF16, all remote, MB?",
+   "answer": 134.217728,
+   "tolerance": "1%",
+   "explanation": "Tokens × k × h × bytes."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "DeepSeek-V3 balances experts without an auxiliary loss by:",
+   "options": [
+    "Capacity factor 10",
+    "Random routing",
+    "Dropping hot experts",
+    "A per-expert bias on routing scores, adjusted against recent load"
+   ],
+   "answer": 3,
+   "explanation": "Auxiliary-loss-free balancing."
+  }
+ ]
+}

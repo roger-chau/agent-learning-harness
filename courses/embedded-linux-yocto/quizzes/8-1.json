@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What does BB_GENERATE_MIRROR_TARBALLS = \"1\" add?",
+   "options": [
+    "Compressed shared state",
+    "Tarballs of git and other SCM checkouts in DL_DIR, so a web server of DL_DIR is a complete mirror",
+    "Source archives for licences",
+    "Nothing for git sources"
+   ],
+   "answer": 1,
+   "explanation": "Then BB_NO_NETWORK builds can work from it."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Hash equivalence lets a build reuse shared state when:",
+   "options": [
+    "The network is down",
+    "Two recipes have the same name",
+    "The machine differs",
+    "Different task hashes produced the same output, so they share a unified hash"
+   ],
+   "answer": 3,
+   "explanation": "A change that doesn't change output stops invalidating everything below it."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In a kas file, why pin commits as well as branches?",
+   "options": [
+    "A branch moves; the commit says exactly which revision this build is",
+    "kas requires both",
+    "Branches are ignored",
+    "To speed up cloning"
+   ],
+   "answer": 0,
+   "explanation": "kas dump --resolve-refs prints the pinned form."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Yocto 6.0's own tool for setting up layers and a build directory is:",
+   "options": [
+    "repo",
+    "devtool",
+    "kas",
+    "bitbake-setup"
+   ],
+   "answer": 3,
+   "explanation": "It replaced the poky repository; kas remains widely used."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The core/yocto/sstate-mirror-cdn fragment sets:",
+   "options": [
+    "A private mirror",
+    "The Yocto Project's public sstate mirror and BB_HASHSERVE_UPSTREAM",
+    "PRSERV_HOST",
+    "DL_DIR"
+   ],
+   "answer": 1,
+   "explanation": "Useful for standard configurations."
+  }
+ ]
+}

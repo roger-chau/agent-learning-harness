@@ -1,0 +1,100 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "ROOTFS_SIZE by hand",
+   "statement": "<p>An image's root filesystem measures 10,000 kB. IMAGE_OVERHEAD_FACTOR is 1.3 throughout.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "ROOTFS_SIZE in kB for core-image-minimal (IMAGE_ROOTFS_SIZE 8192, no extra space, alignment 1)?",
+     "answer": 13000,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The same with systemd, which makes core-image-minimal add 4,096 kB of extra space?",
+     "answer": 17096,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The same root filesystem in an image that never sets IMAGE_ROOTFS_SIZE?",
+     "answer": 65536,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "A 30,000 kB root filesystem with IMAGE_ROOTFS_SIZE 8192 and IMAGE_ROOTFS_ALIGNMENT 4096?",
+     "answer": 40960,
+     "tolerance": "0",
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "max(du × factor, IMAGE_ROOTFS_SIZE) + extra, rounded up, then up to the alignment."
+   ],
+   "solution": "<p>(a) 13,000 beats 8,192. (b) 13,000 + 4,096. (c) bitbake.conf's default IMAGE_ROOTFS_SIZE is 65,536 kB, which beats 13,000. (d) 39,000 rounded up to a multiple of 4,096 is 40,960.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "The package that wasn't installed",
+   "statement": "<p>A colleague adds <code>IMAGE_INSTALL += \"gwhello\"</code> to local.conf and builds core-image-minimal, whose recipe says <code>IMAGE_INSTALL = \"packagegroup-core-boot ${CORE_IMAGE_EXTRA_INSTALL}\"</code>.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Is gwhello in the image?",
+     "options": [
+      "Only if PACKAGE_CLASSES is rpm",
+      "No: the recipe's = replaces what local.conf set",
+      "Yes",
+      "The build fails with a parse error"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Built instead as core-image-base, whose class says <code>IMAGE_INSTALL ?= \"packagegroup-core-boot packagegroup-base-extended ${CORE_IMAGE_EXTRA_INSTALL}\"</code>, the image contains:",
+     "options": [
+      "Everything except gwhello",
+      "Only gwhello and what it depends on: the ?= doesn't apply because local.conf already set the variable",
+      "Everything plus gwhello",
+      "Nothing: the build fails"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Which line in local.conf adds gwhello to either image?",
+     "options": [
+      "<code>IMAGE_INSTALL ?= \"gwhello\"</code>",
+      "<code>CORE_IMAGE_EXTRA_INSTALL += \"gwhello\"</code>",
+      "<code>RDEPENDS += \"gwhello\"</code>",
+      "<code>IMAGE_INSTALL =+ \"gwhello\"</code>"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "local.conf is parsed before any recipe."
+   ],
+   "solution": "<p>(a) The recipe's assignment happens after local.conf's and replaces it. (b) local.conf's <code>+=</code> on an unset variable sets it to \" gwhello\", so the class's <code>?=</code> finds it set and does nothing: an image that boots nothing useful. (c) Both images include CORE_IMAGE_EXTRA_INSTALL; <code>IMAGE_INSTALL:append = \" gwhello\"</code> also works, because appends apply when the variable is read.</p>"
+  }
+ ]
+}

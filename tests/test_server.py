@@ -24,7 +24,8 @@ def quiz_answers(item_id):
 def test_catalog_and_course(client):
     cat = client.get("/api/catalog").json()
     gpu = next(c for c in cat if c["slug"] == SLUG)
-    assert gpu["status"] == "available" and gpu["stats"]["chapters"] == 50
+    n_chapters = sum(1 for i in content.course(SLUG)["order"] if i["type"] == "chapter")
+    assert gpu["status"] == "available" and gpu["stats"]["chapters"] == n_chapters >= 50
     c = client.get(f"/api/courses/{SLUG}").json()
     states = {i["id"]: i["state"] for p in c["parts"] for i in p["items"]}
     assert states["0-1"] == "open"
@@ -247,7 +248,7 @@ def test_exam_partial_credit_and_late(client, monkeypatch):
 
 def test_coding_flow(client, monkeypatch):
     monkeypatch.setenv("GROUNDWORK_UNLOCK", "1")
-    base = "/api/courses/interview-ready/items/1-1"
+    base = "/api/courses/coding-interviews/items/1-1"
     it = client.get(base).json()
     ids = [c["id"] for c in it["coding"]]
     assert "two-sum" in ids and all("tests" not in c or isinstance(c["tests"], int) for c in it["coding"])
@@ -281,14 +282,14 @@ def test_course_coding_ids_unique_and_present():
 def test_coding_exam_flow(client, monkeypatch):
     monkeypatch.setenv("GROUNDWORK_UNLOCK", "1")
     from learnharness import content
-    base = "/api/courses/interview-ready/items/oa-1"
+    base = "/api/courses/coding-interviews/items/oa-1"
     it = client.get(base).json()
     assert it["type"] == "exam" and it["exam"]["coding"] == 3
     r = client.post(base + "/exam/start").json()
     assert len(r["coding"]) == 3 and r["paper"] == []
     assert all("hints" not in p and "solution" not in p for p in r["coding"])
-    ex = content.exam("interview-ready", "oa-1")
-    sols = {pid: content.coding("interview-ready", pid)["solution"]["python"] for pid in ex["coding"]}
+    ex = content.exam("coding-interviews", "oa-1")
+    sols = {pid: content.coding("coding-interviews", pid)["solution"]["python"] for pid in ex["coding"]}
     first = ex["coding"][0]
     # sample runs work during the attempt; unknown problems don't
     run = client.post(base + "/exam/run", json={"pid": first, "lang": "python", "code": sols[first]}).json()
@@ -317,21 +318,21 @@ def test_mock_interview_uses_interviewer_prompt(client, monkeypatch):
         yield {"type": "done"}
     monkeypatch.setattr(agent_mod, "answer", fake_answer)
     monkeypatch.setattr(server_mod, "client", lambda: None)
-    it = client.get("/api/courses/interview-ready/items/mock-quant").json()
+    it = client.get("/api/courses/quant-interviews/items/mock-quant").json()
     assert it["mock"]["kind"] == "quant"
-    r = client.post("/api/courses/interview-ready/items/mock-quant/ask", json={"question": "start"})
+    r = client.post("/api/courses/quant-interviews/items/mock-quant/ask", json={"question": "start"})
     assert r.status_code == 200 and "ok" in r.text
     assert "MOCK INTERVIEW" in seen["system"] and "market" in seen["system"]
     assert "Question bank" in seen["ctx"]
     # ordinary chapters still use the default tutor prompt (system not overridden)
-    r = client.post("/api/courses/interview-ready/items/13-1/ask", json={"question": "hi"})
+    r = client.post("/api/courses/quant-interviews/items/1-1/ask", json={"question": "hi"})
     assert r.status_code == 200 and seen["system"] is None
 
 
 def test_spaced_repetition_review(client, monkeypatch):
     monkeypatch.setenv("GROUNDWORK_UNLOCK", "1")
     from learnharness import content
-    slug = "interview-ready"
+    slug = "coding-interviews"
     assert client.get(f"/api/courses/{slug}/review").json()["total"] == 0
     q = content.quiz(slug, "0-1")
     answers = {x["id"]: x["answer"] for x in q["questions"]}

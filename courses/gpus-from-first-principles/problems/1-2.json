@@ -212,10 +212,10 @@
      "type": "single",
      "prompt": "What happens in practice?",
      "options": [
-      "The launch fails",
+      "Nothing: the grid limit prevents it",
       "Indices past that point wrap to negative values and access the wrong memory",
-      "CUDA promotes the arithmetic to 64-bit automatically",
-      "Nothing: the grid limit prevents it"
+      "The launch fails",
+      "CUDA promotes the arithmetic to 64-bit automatically"
      ],
      "answer": 1
     }
@@ -273,24 +273,24 @@
      "type": "single",
      "prompt": "Can that launch run in CUDA?",
      "options": [
-      "Yes",
-      "No: gridDim.y is limited to 65,535"
+      "No: gridDim.y is limited to 65,535",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "c",
      "type": "multi",
      "prompt": "Which fixes work?",
      "options": [
-      "Swap the roles: map rows to blockIdx.x",
-      "Use a grid-stride loop over y with a smaller grid",
+      "Launch a 1-D grid over all pixels and recover (x, y) by division",
       "Use 1024 × 1 blocks with the same grid",
-      "Launch a 1-D grid over all pixels and recover (x, y) by division"
+      "Use a grid-stride loop over y with a smaller grid",
+      "Swap the roles: map rows to blockIdx.x"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }

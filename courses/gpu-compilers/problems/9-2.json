@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Strides of a transposed view",
+   "statement": "<p>A contiguous tensor of shape [B, H, S, D] = [4, 16, 1,024, 64] (element strides 1,048,576, 65,536, 64, 1) is viewed as [B, S, H, D] by swapping H and S.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The view's stride for S?",
+     "answer": 64,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The view's stride for H?",
+     "answer": 65536,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The offset of view element (b, s, h, d) = (1, 3, 2, 5)?",
+     "answer": 1179845,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "A view permutes strides; it doesn't move data."
+   ],
+   "solution": "<p>Strides (1,048,576, 64, 65,536, 1), so the offset is 1,048,576 + 192 + 131,072 + 5 = 1,179,845. The view's fast dimension is still D, so reads along d are contiguous; along h they jump 65,536 elements.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Passes over long rows",
+   "statement": "<p>4,096 rows of 32,768 FP32 values each. A naive softmax makes three passes over each row (max, sum, normalise) plus one write; the online version merges the first two. Assume 3 TB/s (3 × 10¹² bytes/s).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "GiB moved by the naive kernel?",
+     "answer": 2.0,
+     "unit": "GiB",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "GiB moved by the online kernel?",
+     "answer": 1.5,
+     "unit": "GiB",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The online kernel's time at 3 TB/s, in µs?",
+     "answer": 536.870912,
+     "unit": "µs",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Each pass over all rows moves 4,096 × 128 KiB = 512 MiB."
+   ],
+   "solution": "<p>2 GiB against 1.5 GiB; the online kernel takes 1.5 × 2³⁰ / 3 × 10¹² s ≈ 537 µs. A persistent kernel would move 1 GiB, but it would need 128 registers per thread for the row alone at 256 threads.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Index width",
+   "statement": "<p>A kernel indexes an FP16 tensor with 32-bit signed offsets.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The largest number of elements it can address (2³¹ − 1)?",
+     "answer": 2147483647,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "That many FP16 elements, in GiB (to 2 decimals)?",
+     "answer": 3.999999998137355,
+     "unit": "GiB",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "With BLOCK = 2,048, the first pid whose pid · BLOCK overflows?",
+     "answer": 1048576,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Signed 32-bit integers stop at 2³¹ − 1."
+   ],
+   "solution": "<p>About 2.1 billion elements, 4 GiB of FP16: small by today's standards. pid · 2,048 overflows from pid = 2²⁰ = 1,048,576.</p>"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {"id": "p1", "level": 1, "title": "Lamport timestamps", "statement": "<p>P0: local event a, then sends m to P1 (event b). P1: local event c, then receives m (event d), then local event e. Lamport clocks start at 0 and increment before each event; a receive sets L = max(L, L_msg) + 1.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "L(d)?", "answer": 3}, {"id": "b", "type": "numeric", "prompt": "L(e)?", "answer": 4}],
+   "hints": ["L(a) = 1, L(b) = 2, L(c) = 1."], "solution": "<p>L(d) = max(1, 2) + 1 = 3; L(e) = 4.</p>"},
+  {"id": "p2", "level": 2, "title": "Vector comparison", "statement": "<p>Events x = [3, 1, 2], y = [3, 2, 2], z = [1, 4, 0].</p>",
+   "parts": [{"id": "a", "type": "single", "prompt": "x and y?", "options": ["y happened before x", "x happened before y", "Concurrent"], "answer": 1},
+             {"id": "b", "type": "single", "prompt": "y and z?", "options": ["z happened before y", "Concurrent", "y happened before z"], "answer": 1}],
+   "hints": ["Ordered iff one vector is ≤ the other everywhere and they differ."], "solution": "<p>x ≤ y componentwise and differs: x → y. y and z: y is larger in components 0 and 2, z in 1: concurrent.</p>"},
+  {"id": "p3", "level": 2, "title": "Commit wait", "statement": "<p>A TrueTime-style clock has uncertainty ε = 3 ms. Cross-zone replication of a commit takes 6 ms and runs in parallel with the wait.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Commit wait (ms)?", "answer": 6, "tolerance": "5%"},
+             {"id": "b", "type": "numeric", "prompt": "Extra latency the wait adds beyond replication (ms)?", "answer": 0}],
+   "hints": ["Wait about 2ε."], "solution": "<p>(a) ≈ 2ε = 6 ms. (b) It overlaps the 6 ms replication, so it adds nothing here; with ε = 7 ms it would add about 8 ms.</p>"},
+  {"id": "p4", "level": 2, "title": "Lease margin", "statement": "<p>Lease length 5 s; relative drift bound 100 ppm; synchronisation error at grant time up to 20 ms; maximum process pause you're designing for: 200 ms.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Drift over one lease (ms)?", "answer": 0.5, "tolerance": "2%"},
+             {"id": "b", "type": "single", "prompt": "What protects against pauses longer than the margin?", "options": ["Wall-clock timestamps", "NTP", "Bigger margins only", "Fencing tokens checked by storage"], "answer": 3}],
+   "hints": ["100×10⁻⁶ × 5 s."], "solution": "<p>(a) 0.5 ms; with the 20 ms sync error and a 200 ms pause budget, stop at least ~221 ms early. (b) No margin covers an arbitrarily long pause; fencing tokens make a stale holder harmless.</p>"}
+ ]
+}

@@ -1,0 +1,90 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Apply</strong> the fundamental law of active management, IR ≈ TC · IC · √breadth, and explain why breadth is usually overstated.</li>
+<li><strong>Combine</strong> correlated signals optimally and compute the combined IC.</li>
+<li><strong>Estimate</strong> a strategy's capacity from its alpha, turnover and square-root impact, and the size that maximises dollar profit.</li>
+<li><strong>Evaluate</strong> the trade-offs between signal speed, turnover, costs and capacity.</li>
+</ul>
+<p><strong>Prerequisites:</strong> information coefficients (10.1), portfolio optimisation (8.3) and price impact (9.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most production portfolios blend dozens of signals, and how they are combined matters as much as which ones are found: adding a signal that's 80% correlated with existing ones adds little, while a weak but independent one can add a lot. Then size decides profit: a strategy with a beautiful Sharpe ratio at $10M may lose money at $1B because its own trading moves prices. Interviewers ask "how would you combine these two signals?", "what's the fundamental law?" and "how much money could this strategy manage?".</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The fundamental law</h3>
+<p>Grinold's (1989) fundamental law relates the information ratio (active return over active risk) to skill and the number of independent bets:</p>
+<p>$$IR \approx IC \cdot \sqrt{BR},$$</p>
+<p>with breadth $BR$ the number of independent forecasts per year. Clarke, de Silva and Thorley (2002) add the <strong>transfer coefficient</strong> $TC$, the correlation between the ideal and the actual (constrained) positions: $IR \approx TC \cdot IC \cdot \sqrt{BR}$. Breadth is easily overstated: 1,000 stocks rebalanced monthly are not 12,000 independent bets when they share sector and market exposures and the signal persists across months.</p>
+<h3>Combining signals</h3>
+<p>For standardised signals with ICs $ic$ and correlation matrix $C$, the combination $w^\top s$ has correlation with returns $w^\top ic/\sqrt{w^\top Cw}$, maximised (by Cauchy–Schwarz in the $C$ metric) at $w \propto C^{-1}ic$, with</p>
+<p>$$IC_{\text{combined}} = \sqrt{ic^\top C^{-1}ic}.$$</p>
+<p>For two signals with correlation $\rho$: $IC_c^2 = (IC_1^2 + IC_2^2 - 2\rho\,IC_1IC_2)/(1-\rho^2)$. Two consequences: correlated signals add far less than their sum, and a signal with zero IC can earn a negative weight when it's correlated with others, because it hedges their noise. Estimated ICs are noisy, so shrink the weights towards equal or IC-proportional ones in practice.</p>
+<h3>Capacity</h3>
+<p>Impact costs grow with size. If a strategy earns gross alpha $\alpha$ a year on assets $A$ and its square-root impact costs $c\sqrt A$ a year as a fraction of assets (the square-root law, 9.2, applied to its annual trading), net return is $\alpha - c\sqrt A$ and dollar profit $P(A) = A(\alpha - c\sqrt A)$. Then:</p>
+<ul>
+<li>Net return reaches zero at $A_0 = (\alpha/c)^2$.</li>
+<li>Dollar profit peaks where $dP/dA = \alpha - \tfrac32 c\sqrt A = 0$: $A^* = (2\alpha/(3c))^2 = \tfrac49 A_0$, where the net return is $\alpha/3$.</li>
+</ul>
+<p>Faster signals have higher turnover, hence larger $c$ and smaller capacity; that's why high-frequency strategies have high Sharpe ratios and small capacity, and slow factor strategies the reverse.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the fundamental law</h3>
+<p>IC 0.02 on 1,000 stocks rebalanced monthly: $IR = 0.02\sqrt{12{,}000} = 2.2$ if every bet were independent. If the effective number of independent bets is a tenth of that, $IR = 0.02\sqrt{1{,}200} = 0.69$, and with a transfer coefficient of 0.6 from long-only constraints, 0.42.</p>
+<h3>Worked example 2: combining two signals</h3>
+<ul>
+<li>ICs 0.05 and 0.05 with correlation 0.5: $IC_c = 0.05\sqrt{2/1.5} = 0.058$, not 0.10.</li>
+<li>ICs 0.03 and 0.02 with correlation 0.4: $IC_c = \sqrt{(0.0009 + 0.0004 - 0.00048)/0.84} = 0.031$.</li>
+<li>ICs 0.04 and 0 with correlation 0.6: weights $(1.25, -0.75)$ give $IC_c = 0.04/\sqrt{1 - 0.36} = 0.05$: the useless signal improves the useful one by hedging its noise.</li>
+</ul>
+<p>The judged problem <em>signal-combo</em> below computes the optimal weights for many signals.</p>
+<h3>Worked example 3: capacity</h3>
+<p>Gross alpha 8% a year; trading costs reduce net return by 2% at $100M, so $c\sqrt{10^8} = 0.02$ and $c = 2\times10^{-6}$. Net return hits zero at $A_0 = (0.08/c)^2 = \$1.6$B. Dollar profit peaks at $A^* = \tfrac49 \times 1.6\text{B} = \$711$M, earning a net 2.67% a year: about $19M, compared with $6M at $100M.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Counting correlated bets as independent.</strong> Breadth is effective breadth. Estimate it from the number of significant eigenvalues of your positions' covariance, or from the IR you actually achieve.</li>
+<li><strong>Optimising signal weights on in-sample ICs.</strong> The weights overfit just like portfolio weights (8.3). Shrink towards simple schemes and validate out of sample.</li>
+<li><strong>Adding signals without checking correlation.</strong> A new signal's marginal value is its IC after regressing it on existing signals, not its standalone IC.</li>
+<li><strong>Quoting capacity at zero net alpha.</strong> $A_0$ is the size at which you make nothing. Profit peaks well below it, and investors care about net return, so practical capacity is smaller still.</li>
+<li><strong>Ignoring crowding.</strong> Other funds trading the same signal share its impact; your capacity is lower than your own trading implies.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: combine and size</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>signal-combo</em> below. Then, for three signals with ICs 0.03, 0.025 and 0.01 and pairwise correlations 0.5 (signals 1–2), 0.2 (1–3) and 0.1 (2–3), compute the combined IC and weights, and the information ratio for an effective breadth of 2,000 bets a year. Finally, if the combined strategy's gross alpha is 6% with $c = 3\times10^{-6}$, find its profit-maximising size.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Your weights are about (0.69, 0.41, 0.13) and the combined IC about 0.032, well below the 0.065 sum; the IR is about $0.032\sqrt{2000} \approx 1.45$; $A_0 = (0.06/(3\times10^{-6}))^2 = \$400$M and $A^* = \$178$M with a 2% net return. You comment on how sensitive the weights are to the IC estimates.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> $IR \approx TC \cdot IC \cdot \sqrt{BR}$, with breadth counting independent bets only. Optimal signal weights $\propto C^{-1}ic$; combined IC $= \sqrt{ic^\top C^{-1}ic}$; for two, $(IC_1^2 + IC_2^2 - 2\rho IC_1IC_2)/(1-\rho^2)$ under the root. Correlated signals add little; zero-IC signals can hedge. Capacity with square-root costs: net return $\alpha - c\sqrt A$, zero at $(\alpha/c)^2$, dollar profit maximal at $\tfrac49$ of that, where net return is $\alpha/3$.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Effective breadth estimated, not assumed.</li>
+<li>New signals judged by their residual IC against existing ones.</li>
+<li>Combination weights shrunk and validated out of sample.</li>
+<li>Capacity curve computed from your own cost model.</li>
+<li>Crowding considered before sizing.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Grinold, "The Fundamental Law of Active Management", <em>Journal of Portfolio Management</em>, 1989.</li>
+<li><strong>Required:</strong> R. Clarke, H. de Silva, S. Thorley, "Portfolio Constraints and the Fundamental Law of Active Management", <em>Financial Analysts Journal</em>, 2002.</li>
+<li><strong>Optional:</strong> R. Grinold, R. Kahn, <em>Active Portfolio Management</em>, 2nd ed., Chapter 6 (the fundamental law).</li>
+<li><strong>Optional:</strong> R. Novy-Marx, M. Velikov, "A Taxonomy of Anomalies and Their Trading Costs", <em>Review of Financial Studies</em>, 2016.</li>
+</ul>
+</section>

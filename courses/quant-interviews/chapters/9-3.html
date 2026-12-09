@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Measure</strong> execution cost as implementation shortfall, and compare TWAP, VWAP and percentage-of-volume strategies against it.</li>
+<li><strong>Derive</strong> the Almgren–Chriss trade-off between impact cost and timing risk, and compute the optimal schedule.</li>
+<li><strong>Calculate</strong> a schedule's expected cost and variance, and the trading half-life implied by risk aversion.</li>
+<li><strong>Choose</strong> an execution horizon and style from an order's size, the asset's liquidity and the alpha's decay.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Brownian motion (6.1), price impact (9.2), and minimising a quadratic.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A portfolio manager's decision to buy is worth something only if it can be executed for less than its expected profit. Trade too fast and impact eats the alpha; trade too slowly and the price drifts away while the position is half built, with the risk of an adverse move growing with every hour. Execution desks, brokers' algorithms and every systematic fund solve this trade-off, and interviews ask candidates to set it up, explain why a risk-neutral trader would trade evenly, and say what the half-life of a schedule means.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Implementation shortfall</h3>
+<p>Perold's (1988) <strong>implementation shortfall</strong> compares the paper portfolio, traded instantly at the decision price $P_0$, with the real one: for a sell of $X$ shares, cost $= X P_0 - \sum_j n_j \tilde P_j$, where $n_j$ shares were sold at average price $\tilde P_j$ (plus the opportunity cost of any shares not traded). It counts spread, impact and the drift during execution in one number.</p>
+<h3>Benchmarks and simple strategies</h3>
+<ul>
+<li><strong>TWAP</strong> sells equal amounts in equal time slices.</li>
+<li><strong>VWAP</strong> follows the expected intraday volume profile (heavy at the open and close), so the average price tracks the market's volume-weighted price.</li>
+<li><strong>Percentage of volume</strong> (POV) trades a fixed fraction of realised volume, adapting to liquidity but with an uncertain finish time.</li>
+</ul>
+<h3>The Almgren–Chriss model</h3>
+<p>Sell $X$ shares over $[0, T]$ in $N$ intervals of length $\tau$, holding $x_j$ after interval $j$ ($x_0 = X$, $x_N = 0$) and selling $n_j = x_{j-1} - x_j$. The price follows arithmetic Brownian motion with volatility $\sigma$ (dollars per share per $\sqrt{\text{day}}$), selling permanently depresses it by $\gamma$ per share, and selling at rate $v = n/\tau$ costs a temporary $\varepsilon + \eta v$ per share. Then the shortfall has</p>
+<p>$$E = \tfrac12\gamma X^2 + \varepsilon\sum_j |n_j| + \frac{\tilde\eta}{\tau}\sum_j n_j^2, \qquad V = \sigma^2\tau\sum_{j=1}^{N} x_j^2,$$</p>
+<p>with $\tilde\eta = \eta - \gamma\tau/2$. Fast selling raises $E$ (impact is convex in rate); slow selling raises $V$ (the unsold position is exposed for longer). Minimising $E + \lambda V$ for risk aversion $\lambda$ gives first-order conditions $x_{j-1} - 2\cosh(\kappa\tau)\,x_j + x_{j+1} = 0$, whose solution is</p>
+<p>$$x_j = X\,\frac{\sinh(\kappa(T - t_j))}{\sinh(\kappa T)}, \qquad \cosh(\kappa\tau) = 1 + \frac{\lambda\sigma^2\tau^2}{2\tilde\eta},$$</p>
+<p>so $\kappa \approx \sqrt{\lambda\sigma^2/\eta}$ for small $\tau$. $1/\kappa$ is the schedule's characteristic time: with $\kappa T \ll 1$ the schedule is nearly linear (TWAP, the risk-neutral optimum, $\lambda = 0$); with $\kappa T \gg 1$ most of the order is done in the first $1/\kappa$ days. Varying $\lambda$ traces an efficient frontier of $(V, E)$ pairs; permanent impact $\gamma$ only adds a constant and doesn't change the schedule.</p>
+<h3>Alpha and horizon</h3>
+<p>If the reason for trading is a forecast that decays (the price is expected to move your way, then the edge fades), waiting costs expected profit as well as variance, which shortens the optimal horizon further. A rough guide: trade over a horizon comparable to the alpha's half-life, and size so that square-root impact stays well below the expected alpha.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: an Almgren–Chriss schedule</h3>
+<p>Sell $X = 10^6$ shares over $T = 5$ days in $N = 5$ daily slices; $\sigma = 0.95$ dollars per share per √day, $\eta = 2.5\times10^{-6}$, $\gamma = 2.5\times10^{-7}$, $\varepsilon = 0.0625$, $\lambda = 10^{-6}$.</p>
+<ul>
+<li>$\tilde\eta = 2.5\times10^{-6} - 1.25\times10^{-7} = 2.375\times10^{-6}$; $\cosh(\kappa) = 1 + 10^{-6}\cdot0.9025/(2\cdot2.375\times10^{-6}) = 1.19$, so $\kappa = 0.607$ per day: a half-life of $\ln 2/\kappa = 1.14$ days.</li>
+<li>Holdings: 1,000,000, 541,956, 289,854, 147,897, 62,142, 0: more than half sold on day 1.</li>
+<li>$E = \$911{,}000$ with standard deviation $\sqrt V = \$603{,}000$. The TWAP schedule (λ = 0) has $E = \$662{,}500$ but a standard deviation of $\$1.04$M.</li>
+</ul>
+<p>The trader pays about $250,000 of expected cost to cut the risk by $440,000 of standard deviation. Whether that's worth it is what λ expresses. The judged problem <em>almgren-chriss</em> below computes schedules like this one.</p>
+<h3>Worked example 2: implementation shortfall</h3>
+<p>Decision to sell 100,000 shares at $50.00. Fills: 60,000 at $49.90 average, 30,000 at $49.80; 10,000 left unsold when the price closed at $49.50. Shortfall: $60{,}000\cdot0.10 + 30{,}000\cdot0.20 = \$12{,}000$ in execution cost, plus $10{,}000\cdot0.50 = \$5{,}000$ opportunity cost: $17,000, or 34 bp of the $5M order.</p>
+<h3>Worked example 3: picking a horizon</h3>
+<p>A buy signal with expected alpha 60 bp, decaying with a half-life of 2 days, in a stock with 2% daily volatility. The order is 10% of daily volume: about $0.02\sqrt{0.1} = 63$ bp of square-root impact, more than the alpha. The law says the impact of the whole metaorder depends only weakly on how long it takes, so stretching it over three days mainly adds timing risk while the alpha decays. The real fix is size: at 2.5% of daily volume, impact is about 32 bp, leaving a margin over the alpha that is still being earned during a short execution.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Judging execution against VWAP alone.</strong> A strategy can beat VWAP while losing badly to the decision price, especially if its own trading moved the day's VWAP. Report implementation shortfall.</li>
+<li><strong>Ignoring alpha decay.</strong> A schedule optimal for a no-information trade is too slow for an alpha-driven one.</li>
+<li><strong>Linear impact in the model, square-root in reality.</strong> Almgren–Chriss's linear temporary impact makes the maths tractable. Calibrate η around the participation rate you'll actually trade at, and check costs with the square-root law.</li>
+<li><strong>Units.</strong> σ is dollars per share per √day here; mixing it with annualised percentage volatility gives schedules off by orders of magnitude.</li>
+<li><strong>Information leakage.</strong> Predictable schedules (exact TWAP slices on the minute) can be detected and traded against. Randomise sizes and timing within the schedule.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: an execution schedule</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>almgren-chriss</em> below. Then, for worked example 1, find the λ for which half the order is sold on the first day, and report its $E$ and $\sqrt V$.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes. Half on day one means $x_1 = 0.5X$, that is $\sinh(4\kappa)/\sinh(5\kappa) = 0.5$; solving numerically gives $\kappa \approx 0.690$, and $\cosh(\kappa\tau) = 1 + \lambda\sigma^2\tau^2/(2\tilde\eta)$ gives $\lambda \approx 1.30\times10^{-6}$. The schedule is 1,000,000, 500,000, 247,754, 118,272, 47,394, 0, with $E \approx \$989{,}000$ and $\sqrt V \approx \$544{,}000$: more risk-averse than λ = 10⁻⁶, so higher expected cost and lower risk, further along the same frontier.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Implementation shortfall = paper portfolio at the decision price minus the real one, including unexecuted shares. TWAP is risk-neutral optimal under linear impact; VWAP follows the volume curve; POV adapts but finishes at an unknown time. Almgren–Chriss: $E = \tfrac12\gamma X^2 + \varepsilon\sum|n| + (\tilde\eta/\tau)\sum n^2$, $V = \sigma^2\tau\sum x^2$; minimising $E + \lambda V$ gives $x_j = X\sinh(\kappa(T - t_j))/\sinh(\kappa T)$ with $\cosh(\kappa\tau) = 1 + \lambda\sigma^2\tau^2/(2\tilde\eta)$, $\kappa \approx \sqrt{\lambda\sigma^2/\eta}$; $1/\kappa$ is the trading half-life scale. Permanent impact doesn't change the schedule. Alpha decay shortens the horizon; square-root impact caps the size.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Decision price recorded; shortfall measured, including the unfilled part.</li>
+<li>Impact calibrated at the participation rate actually used.</li>
+<li>Horizon set against alpha decay and risk aversion.</li>
+<li>Units checked: σ per share per √day, η per share per share-per-day.</li>
+<li>Schedules randomised against detection.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> R. Almgren, N. Chriss, "Optimal Execution of Portfolio Transactions", <em>Journal of Risk</em>, 2000.</li>
+<li><strong>Required:</strong> A. Perold, "The Implementation Shortfall: Paper versus Reality", <em>Journal of Portfolio Management</em>, 1988.</li>
+<li><strong>Optional:</strong> R. Almgren, C. Thum, E. Hauptmann, H. Li, "Direct Estimation of Equity Market Impact", <em>Risk</em>, 2005.</li>
+<li><strong>Optional:</strong> Á. Cartea, S. Jaimungal, J. Penalva, <em>Algorithmic and High-Frequency Trading</em>, Chapters 6–7.</li>
+</ul>
+</section>

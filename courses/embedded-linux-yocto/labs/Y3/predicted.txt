@@ -1,0 +1,4 @@
+# Lab Y3: your prediction for the root partition, written before you build the .wic.
+# start is its first sector and sectors its length in 512-byte sectors, as fdisk -l would show them.
+# Show your working underneath, as comments.
+start=0 sectors=0

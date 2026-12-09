@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A kernel is slow and its SASS shows STL instructions in the loop. Which layer do you investigate?",
+   "options": [
+    "The driver",
+    "The fat binary",
+    "The front end",
+    "ptxas's register allocation"
+   ],
+   "answer": 3,
+   "explanation": "STL is a local-memory store: a spill."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Images sm_80 and compute_80; device 9.0. What runs?",
+   "options": [
+    "compute_80, JIT-compiled for 9.0",
+    "Nothing",
+    "sm_80",
+    "sm_80 after binary translation"
+   ],
+   "answer": 0,
+   "explanation": "SASS doesn't cross major versions; PTX does."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "The swap loop entered 6 times: what is b at the exit?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "(1,2), (2,1), (1,2), (2,1), (1,2), (2,1): b = 1."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "What is GIR's interpreter for, in this course?",
+   "options": [
+    "Running kernels fast",
+    "Measuring cycles",
+    "The oracle: a transformation is correct if memory matches on every input",
+    "Generating PTX"
+   ],
+   "answer": 2,
+   "explanation": "Differential testing against the interpreter."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which is true of PTX?",
+   "options": [
+    "It is the machine code GPUs execute",
+    "It is a virtual ISA with unlimited virtual registers",
+    "It is specific to one architecture",
+    "Its encoding is undocumented"
+   ],
+   "answer": 1,
+   "explanation": "SASS is the real, per-architecture ISA."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which are real decisions of ptxas? Select all that apply.",
+   "options": [
+    "Instruction scheduling and control codes",
+    "The tile layouts of a Triton kernel",
+    "Register allocation",
+    "Which image the driver loads"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "Loading is the driver's; layouts are Triton's."
+  }
+ ]
+}

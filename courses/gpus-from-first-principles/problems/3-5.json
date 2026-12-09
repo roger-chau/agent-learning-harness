@@ -196,24 +196,24 @@
      "type": "single",
      "prompt": "The standard transform is…",
      "options": [
-      "flip the sign bit of every float",
       "flip the sign bit of positives, all bits of negatives",
-      "take the absolute value",
-      "add 2³¹ to the bit pattern"
+      "flip the sign bit of every float",
+      "add 2³¹ to the bit pattern",
+      "take the absolute value"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "Why flip all bits of negatives?",
      "options": [
-      "To make −0 equal +0",
       "Larger negative magnitudes have larger bit patterns, so their order must be reversed",
-      "To handle NaN",
-      "For speed"
+      "For speed",
+      "To make −0 equal +0",
+      "To handle NaN"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "32 lanes read tile[lane·32 + 5] from an unpadded 32 × 32 float tile. Conflict degree?",
+   "answer": 32,
+   "tolerance": 0,
+   "explanation": "All in bank 5."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "With padding (row stride 33), bank of element (r = 7, c = 5)?",
+   "answer": 12,
+   "tolerance": 0,
+   "explanation": "(r·33 + c) mod 32."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "With the swizzle r·32 + (c XOR r), bank of element (r = 7, c = 5)?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "c XOR r."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why do TMA and wgmma use swizzles rather than padding?",
+   "options": [
+    "No wasted memory, rows stay aligned, and the pattern is computable in hardware",
+    "They don't",
+    "Swizzles reduce DRAM traffic",
+    "Padding is slower to compute"
+   ],
+   "answer": 0,
+   "explanation": "Padding breaks 16-byte alignment."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Embedding gather: 8,192 tokens × 4,096 FP16 values, read and written. MB moved (10⁶ bytes, to 1 decimal)?",
+   "answer": 134.2,
+   "tolerance": "1%",
+   "explanation": "Read once, write once."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A naive transpose's slow side is:",
+   "options": [
+    "The reads",
+    "Shared memory",
+    "The index math",
+    "The strided writes: each touches its own sector for 4 useful bytes"
+   ],
+   "answer": 3,
+   "explanation": "Fixed by staging in shared memory."
+  }
+ ]
+}

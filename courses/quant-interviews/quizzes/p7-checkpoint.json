@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Rare slow events cause…",
+   "options": [
+    "tail latency",
+    "median latency",
+    "throughput"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Hot-path containers should be…",
+   "options": [
+    "growable maps",
+    "pre-sized / array-based",
+    "linked lists"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Stable rolling variance needs…",
+   "options": [
+    "floats",
+    "E[x²] − E[x]²",
+    "centring or Welford"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Top of book after deleting the best level:",
+   "options": [
+    "the old price",
+    "−1 always",
+    "the next best price"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Uniform shuffle:",
+   "options": [
+    "Fisher–Yates",
+    "naive swap",
+    "sort"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Reservoir inclusion probability:",
+   "options": [
+    "1/k",
+    "k/n",
+    "k/i"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Take-home first priority:",
+   "options": [
+    "speed",
+    "UI",
+    "correctness with tests"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Budget per message at 5M msg/s:",
+   "options": [
+    "200 ns",
+    "20 ns",
+    "2 µs"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

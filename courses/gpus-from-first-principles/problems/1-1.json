@@ -165,10 +165,10 @@
      "type": "single",
      "prompt": "H&amp;P's \"multithreaded SIMD processor\" is CUDA's…",
      "options": [
-      "warp",
+      "lane",
       "SM (streaming multiprocessor)",
       "thread block",
-      "lane"
+      "warp"
      ],
      "answer": 1
     },
@@ -177,24 +177,24 @@
      "type": "single",
      "prompt": "AMD's \"wavefront\" is CUDA's…",
      "options": [
-      "thread",
       "warp",
       "block",
+      "thread",
       "grid"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "AMD's \"LDS\" (local data share) is CUDA's…",
      "options": [
-      "local memory",
-      "shared memory",
       "L2 cache",
-      "register file"
+      "local memory",
+      "register file",
+      "shared memory"
      ],
-     "answer": 1
+     "answer": 3
     }
    ],
    "hints": [
@@ -354,17 +354,17 @@
      "prompt": "Select all that apply.",
      "options": [
       "Tails: elements past the end of a vector",
-      "Per-lane addresses (gathers and scatters)",
-      "Masking lanes for an if",
-      "Restoring all lanes after an if/else",
       "Making scattered addresses as cheap as contiguous ones",
-      "Making a divergent if/else cost only one path"
+      "Restoring all lanes after an if/else",
+      "Per-lane addresses (gathers and scatters)",
+      "Making a divergent if/else cost only one path",
+      "Masking lanes for an if"
      ],
      "answer": [
       0,
-      1,
       2,
-      3
+      3,
+      5
      ]
     }
    ],

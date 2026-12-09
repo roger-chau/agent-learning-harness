@@ -1,0 +1,88 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Build</strong> a test-case reducer with delta debugging (the judged problem), with an interestingness test that tracks one bug.</li>
+<li><strong>Evaluate</strong> compiler-testing strategies: differential testing, EMI, fuzzing and translation validation, and what each can and can't find.</li>
+<li><strong>Diagnose</strong> whether a difference between two compilations is a compiler bug, undefined behaviour, a race, or a permitted numerical difference.</li>
+<li><strong>Calculate</strong> how many tests a reduction costs and how the result depends on the order of its steps.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the rewrite driver (10.2), numerics and tolerances (<em>GPUs from First Principles</em> 15.2), and races (15.1 there).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A compiler that crashes is an annoyance; a compiler that silently produces wrong code is a disaster, because nobody knows to look. Miscompiles in GPU compilers surface as a training run that diverges after three days, an inference result that is wrong only at one batch size, or a kernel that fails on one GPU generation. Finding them takes automated testing, and fixing them takes a reproducer small enough to read: a 40,000-line generated kernel becomes a 12-line one. Knowing which differences are bugs also matters, because a program with undefined behaviour, a race, or fast-math enabled may legitimately produce different results under different compilations.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Finding bugs</h3>
+<ul>
+<li><strong>Differential testing:</strong> compile one program with two compilers, or two optimisation levels, run both, and compare. It needs no specification, only programs whose meaning is defined. Csmith generates random C programs free of undefined behaviour for exactly this reason, and found hundreds of bugs in GCC and LLVM.</li>
+<li><strong>EMI (equivalence modulo inputs):</strong> run a program on one input, then delete or mutate code that this input never executes. Every variant must give the same output on that input, so a difference is a bug, with no second compiler needed.</li>
+<li><strong>Fuzzing:</strong> generate or mutate inputs (programs, IR, kernels) aiming for coverage. Crashes and verifier failures are free oracles; wrong code still needs a differential or semantic oracle.</li>
+<li><strong>Translation validation:</strong> instead of proving the compiler correct, check each compilation. Alive2 checks that an LLVM IR transformation refines the original for all inputs, using an SMT solver. It has found many bugs in LLVM's optimisations, and LLVM developers routinely attach Alive2 proofs to patches that add peephole rewrites.</li>
+</ul>
+<h3>Oracles that don't lie</h3>
+<p>A difference is a bug only if the program's meaning is defined. Undefined behaviour (signed overflow, out-of-bounds access, uninitialised reads) lets the compiler do anything, so it must be excluded by construction or with sanitizers. On GPUs, a data race means there is no single correct output (compute-sanitizer's racecheck finds them). Fast-math and its relatives (reassociation, flush-to-zero, approximate division and square root) permit numerical differences, so comparisons need tolerances justified by the computation's conditioning, not bitwise equality.</p>
+<h3>Reducing</h3>
+<p>A reducer needs an <strong>interestingness test</strong>: a script that says whether a candidate still shows <em>the</em> bug. That means the same crash signature, or the same wrong-output pattern, and a valid program. A test that accepts any failure lets the reduction slide to a different, easier bug. <strong>ddmin</strong> (Zeller and Hildebrandt) reduces a list of items by testing chunks and their complements at increasing granularity, and returns a <strong>1-minimal</strong> result: removing any single item makes the bug go away. Candidates that are invalid, such as a use without its declaration, are <em>unresolved</em> and waste a test, which is why compiler reducers such as C-Reduce and llvm-reduce use syntax-aware transformations on top of the same idea.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a ddmin trace</h3>
+<p>Eight items, and the bug needs items 2 and 5. Halves fail to reproduce (2 tests). Quarters fail too (4 more), but the complement of [0, 1] reproduces, so c = [2 … 7] with n = 3. Its thirds are cached, the complement [2, 3, 6, 7] doesn't reproduce, and [2, 3, 4, 5] does. Halving that is cached; the singletons fail (4 tests) and so does [3, 4, 5], then [2, 4, 5] and finally [2, 5] reproduce. The result is [2, 5] after 16 distinct tests. For a single culprit among 1,024 items it takes 16 tests, about logarithmic; for two culprits far apart, 68.</p>
+<h3>Worked example 2: unresolved candidates</h3>
+<p>The same input, but item 5 uses item 1 (a variable it declares), so any set with 5 and without 1 is unresolved. ddmin now returns [1, 2, 5] after 27 tests. Seven of them went on sets that couldn't be compiled, the cost a syntax-aware reducer avoids by deleting a declaration together with its uses.</p>
+<h3>Worked example 3: is it the compiler?</h3>
+<p>A C function returns <code>x + 1 &gt; x</code> for <code>int x</code>. At −O0 with x = INT_MAX it returns 0 (the addition wraps on the hardware), and at −O2 it returns 1 (the compiler folds the comparison to true). Both are correct, because signed overflow is undefined, so the compiler may assume it never happens. Before reporting, run the program under UBSan; on a GPU, run compute-sanitizer's racecheck and initcheck on the kernel. A difference that survives the sanitizers is worth reducing.</p>
+<h3>Worked example 4: fast-math</h3>
+<p>In FP32, with a = 10⁸ and b = 1: (a + b) − a is 0, because 10⁸ + 1 rounds to 10⁸ (FP32 spacing there is 8). Fast-math may reassociate it to (a − a) + b = 1. A differential test that compares bitwise reports a bug that isn't one. The oracle must compare against a higher-precision reference with a tolerance that reflects the cancellation, or the test must disable the flags whose effects it can't bound. Flush-to-zero is similar: 10⁻⁴⁰ × 1 is 0 under FTZ and a subnormal without it.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>A drifting interestingness test.</strong> A test that accepts any failure reduces to a different bug. Match the crash signature or the exact wrong output, and check that the candidate is valid.</li>
+<li><strong>Flaky oracles.</strong> Races, uninitialised memory and nondeterministic atomics make the bug appear and disappear, and ddmin's result depends on luck. Run each candidate several times, or make the execution deterministic first.</li>
+<li><strong>Undefined behaviour in the test case.</strong> Reduction can introduce it: a reducer that deletes an initialisation creates an uninitialised read that "reproduces" anything. Keep sanitizers in the interestingness test.</li>
+<li><strong>Bitwise oracles for floating point.</strong> These report legitimate differences. Use tolerances or high-precision references.</li>
+<li><strong>Reporting unreduced bugs.</strong> A 10,000-line reproducer is rarely fixed. Reduce, then name the pass, typically by bisecting the pass pipeline (<code>-opt-bisect-limit</code> in LLVM).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: reduce the failure</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>ddmin</em> below. Then use it on a real bug: (1) copy your rewrite driver from 10.2 and plant a bug in it (for example, reassociate x − c1 − c2 as x − (c1 − c2)); (2) generate random 300-line programs until the buggy driver's output differs, on random inputs, from the correct driver's; (3) reduce the failing program's lines with ddmin, using an interestingness test that requires a valid program (every name defined before use) and a difference between the two drivers; (4) report the reduced program and the number of tests.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(3) The interestingness test rejects invalid programs, and compares the two drivers by evaluating their outputs, not by comparing text.</li>
+<li>(4) The reduced program has a handful of lines that exercise exactly the planted rule, and is 1-minimal: deleting any line either breaks validity or hides the bug.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Miscompiles are silent, so find them by machine: differential testing (two compilers or optimisation levels, UB-free programs), EMI (mutate code the input doesn't execute), fuzzing (crash and verifier oracles for free) and translation validation (check each compilation, as Alive2 does with SMT). A difference is a bug only for defined programs: exclude undefined behaviour and races with sanitizers, and compare floating point with tolerances when fast-math, FTZ or approximate functions are allowed. Reduce with an interestingness test that tracks one bug and rejects invalid candidates. ddmin tests chunks, then complements, at doubling granularity, and returns a 1-minimal result; syntax-aware reducers avoid unresolved candidates.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Sanitizers clean before a difference is called a bug.</li>
+<li>An oracle with justified tolerances for floating point.</li>
+<li>An interestingness test that matches the bug and checks validity.</li>
+<li>A reproducer reduced and bisected to a pass before it's reported.</li>
+<li>A regression test added with the fix.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> X. Yang, Y. Chen, E. Eide, J. Regehr, "Finding and Understanding Bugs in C Compilers", PLDI 2011.</li>
+<li><strong>Required:</strong> A. Zeller, R. Hildebrandt, "Simplifying and Isolating Failure-Inducing Input", <em>IEEE TSE</em> 28(2), 2002.</li>
+<li><strong>Required:</strong> N. P. Lopes, J. Lee, C.-K. Hur, Z. Liu, J. Regehr, "Alive2: Bounded Translation Validation for LLVM", PLDI 2021.</li>
+<li><strong>Optional:</strong> V. Le, M. Afshari, Z. Su, "Compiler Validation via Equivalence Modulo Inputs", PLDI 2014; J. Regehr et al., "Test-Case Reduction for C Compiler Bugs", PLDI 2012.</li>
+</ul>
+</section>

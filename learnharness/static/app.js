@@ -67,20 +67,30 @@
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === key));
   }
 
-  const TRACK_TONE = { "GPU & compilers": "t-indigo", Companion: "t-mint", "Side track": "t-saffron", "Work track": "t-teal", Bridge: "t-rose" };
+  const TRACK_TONE = { "GPU & compilers": "t-indigo", Interviews: "t-saffron", Companion: "t-mint", "Side track": "t-saffron", "Work track": "t-teal", Bridge: "t-rose" };
+
+  // The course you were last in, for the home page's Continue button.
+  const LAST_KEY = "gw-last-course";
+  function rememberCourse(c) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ slug: c.slug, title: c.title })); } catch (e) {}
+  }
+  function lastCourse() {
+    try { const v = JSON.parse(localStorage.getItem(LAST_KEY) || "null"); return v && v.slug ? v : null; } catch (e) { return null; }
+  }
 
   // ---------- Catalogue ----------
   async function renderHome() {
     setNav("courses");
+    const last = lastCourse();
     main.innerHTML = `
       <section class="hero">
         <div class="container hero-grid">
           <div>
             <p class="eyebrow">Deep, hands-on courses</p>
             <h1 class="display"><span class="nowrap">Learn it from</span><br><span class="serif">first principles</span><span class="dot">.</span></h1>
-            <p class="lede">Each course starts from the smallest true idea and builds the whole machine, one block at a time. Every idea has a picture, every chapter has a simulation you can drive, and you only move on once you've written code that works and passed the quiz.</p>
+            <p class="lede">Each course starts from the smallest true idea and builds the whole machine, one block at a time. Every idea has a picture, most chapters have something you can run or drive, and you only move on once you've written code that works and passed the quiz.</p>
             <div class="btn-row">
-              <a class="btn btn-primary" href="#/c/gpus-from-first-principles">Start the GPU course ${ARROW}</a>
+              ${last ? `<a class="btn btn-primary" href="#/c/${esc(last.slug)}">Continue: ${esc(last.title)} ${ARROW}</a>` : `<button class="btn btn-primary" type="button" id="to-catalog">Browse the courses ${ARROW}</button>`}
               <a class="btn btn-ghost" href="#/about">How it works</a>
             </div>
           </div>
@@ -102,20 +112,34 @@
             <h2 class="h2">Courses</h2>
             <p>Each course is a complete path, not a collection of articles. Its long-running projects grow across Parts and end in a capstone.</p>
           </div>
-          <div class="card-grid" id="catalog"><div class="empty-card">Loading…</div></div>
+          <div id="catalog"><div class="empty-card">Loading…</div></div>
         </div>
       </section>`;
+    const tc = $("#to-catalog");
+    if (tc) tc.addEventListener("click", () => $("#courses").scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
       const cat = await api("/api/catalog");
-      $("#catalog").innerHTML = cat.map(courseCard).join("");
+      // Group by track, in catalogue order; within a track, available courses first.
+      const tracks = [];
+      for (const c of cat) if (!tracks.includes(c.track)) tracks.push(c.track);
+      $("#catalog").innerHTML = tracks.map((t) => {
+        const cs = cat.filter((c) => c.track === t).sort((a, b) => (a.status === "available" ? 0 : 1) - (b.status === "available" ? 0 : 1));
+        return `<div class="track-group"><h3 class="track-head"><span class="track-dot ${TRACK_TONE[t] || "t-indigo"}"></span>${esc(t)}</h3>
+          <div class="card-grid">${cs.map(courseCard).join("")}</div></div>`;
+      }).join("");
     } catch (err) {
       $("#catalog").innerHTML = `<div class="error-note">Couldn't load the catalogue: ${esc(err.message)}</div>`;
     }
   }
 
+  // The strip at the top of a course card: five [name, tag] blocks from catalog.json ("card").
+  function cardStack(c) {
+    const rows = (c.card && c.card.length ? c.card : [["Start here", "Part 0"]]).slice(0, 5);
+    return rows.map(([name, tag], i) => block(i + 1, name, tag, i === 0 ? "" : i === rows.length - 1 && rows.length > 2 ? "t-saffron" : "t-indigo")).join("");
+  }
+
   function courseCard(c) {
     const available = c.status === "available";
-    const tone = TRACK_TONE[c.track] || "t-indigo";
     if (!available) {
       return `<div class="course-card planned">
         <span class="pill indigo">${esc(c.track)}</span>
@@ -127,14 +151,8 @@
     const s = c.stats, p = c.progress;
     const pct = p.ready ? Math.round((100 * p.complete) / p.ready) : 0;
     return `<a class="course-card" href="#/c/${esc(c.slug)}">
-      <div class="stack">
-        ${block(1, "Why throughput machines", "Part 0")}
-        ${block(2, "SIMT and warps", "Part 1", "t-indigo")}
-        ${block(3, "Memory is the whole game", "Part 2", "t-indigo")}
-        ${block(4, "GEMM to tensor cores", "Parts 4–6", "t-indigo")}
-        ${block(5, "Fused attention", "capstone", "t-saffron")}
-      </div>
-      <span class="pill">${p.complete ? `${pct}% complete` : "Available now"}</span>
+      <div class="stack">${cardStack(c)}</div>
+      <span class="pill">${p.complete ? `${pct}% complete` : s.written < s.chapters ? `${s.written} of ${s.chapters} chapters written` : "Available now"}</span>
       <h3>${esc(c.title)}</h3>
       <p class="goal">${esc(c.summary)}</p>
       <div class="stats">
@@ -153,7 +171,7 @@
     const steps = [
       ["Read", "Each chapter walks five blocks: the real problem, the smallest idea, one added block, the whole machine, and where it breaks in reality."],
       ["Play", "Diagrams for every idea, animations you can step through, and simulations you drive with sliders."],
-      ["Practise", "Exercises run in an in-page terminal against a GPU simulator that measures coalescing, divergence and memory traffic. Passing them is required."],
+      ["Practise", "Exercises run in an in-page terminal (the GPU courses use a simulator that measures coalescing, divergence and memory traffic), and coding problems and project milestones run on a local Python/C++ judge against hidden tests. Passing them is required."],
       ["Quiz", "A short graded quiz closes every chapter, and a checkpoint quiz closes every Part. Answers are checked on the server."],
       ["Build", "Long-running projects grow across Parts in milestones, and the capstone reuses your own code."],
       ["Ask", "The Ask panel knows the chapter you're on. It answers questions and gives hints, never solutions."],
@@ -163,7 +181,7 @@
         <div class="container" style="position:relative;z-index:1">
           <p class="eyebrow">How it works</p>
           <h1 class="display" style="font-size:var(--text-3xl)">Read it, see it, <span class="serif">then prove it</span><span class="dot">.</span></h1>
-          <p class="lede">Groundwork runs on your machine. Content is static and written chapter by chapter; your progress lives in <code>data/progress.json</code>.</p>
+          <p class="lede">Groundwork runs on your machine. Content is static and written chapter by chapter; your progress lives in <code>~/.groundwork/progress.json</code>.</p>
         </div>
       </section>
       <section class="section" style="padding-top:8px">
@@ -182,6 +200,8 @@
     let c;
     try { c = await api(`/api/courses/${slug}`); } catch (err) { return showError(err); }
     const s = c.stats, p = c.progress;
+    rememberCourse(c);
+    const fourth = s.papers ? ["Papers", s.papers] : ["Problems", (s.coding || 0) + (s.problems || 0)];
     let chapterNo = 0;
     main.innerHTML = `
       <section class="hero course-hero">
@@ -206,7 +226,7 @@
               <div class="stat"><div class="k">Parts</div><div class="v">${s.parts}</div></div>
               <div class="stat"><div class="k">Chapters</div><div class="v">${s.chapters}</div></div>
               <div class="stat"><div class="k">Projects</div><div class="v">${s.projects}</div></div>
-              <div class="stat"><div class="k">Papers</div><div class="v">${s.papers}</div></div>
+              <div class="stat"><div class="k">${fourth[0]}</div><div class="v">${fourth[1]}</div></div>
             </div>
             <div class="progress-bar" aria-label="Progress"><i style="width:${p.ready ? (100 * p.complete) / p.ready : 0}%"></i></div>
             <p class="muted small">${p.complete} of ${p.ready} written items complete${c.hours ? ` · about ${c.hours} hours of study in all (reading, assigned readings, problems, exercises, labs and exams)` : ""}</p>
@@ -239,7 +259,7 @@
                     const n = it.type === "chapter" ? ++chapterNo : null;
                     const icon = it.state === "complete" ? CHECK : it.state === "open" ? "" : LOCK;
                     const tone = it.state === "complete" ? "t-mint" : it.state === "open" ? "t-indigo" : it.type === "milestone" ? "t-saffron" : it.type === "paper" ? "t-rose" : it.type === "scenario" ? "t-mint" : it.type === "lab" ? "t-saffron" : "t-empty";
-                    const tag = it.state === "planned" ? "coming soon" : it.state === "locked" ? "locked" : TYPE_LABEL[it.type];
+                    const tag = it.state === "planned" ? "coming soon" : it.state === "locked" ? "locked" : it.type === "lab" && c.lab_label ? c.lab_label : TYPE_LABEL[it.type];
                     const label = it.type === "chapter" ? `${it.id.replace("-", ".")}  ${it.title}` : it.title;
                     const inner = `<span class="n">${it.type === "chapter" ? pad(n) : it.type === "milestone" ? "◆" : it.type === "paper" ? "¶" : it.type === "scenario" ? "★" : it.type === "lab" ? "▣" : "✓"}</span><span class="name">${esc(label)}</span><span class="tag">${icon} ${esc(tag)}</span>`;
                     return it.state === "open" || it.state === "complete"
@@ -277,8 +297,9 @@
     if (navId !== navSeq) return;  // the user already clicked elsewhere
     window.scrollTo(0, 0);
     Object.assign(reader, { slug, item: it, course: c });
+    rememberCourse(c);
     const chNum = it.type === "chapter" ? it.id.replace("-", ".") : null;
-    const kicker = it.type === "chapter" ? `Part ${it.part.n} · Chapter ${chNum}` : it.type === "milestone" ? `Part ${it.part.n} · Project milestone` : it.type === "paper" ? `Part ${it.part.n} · Paper` : it.type === "scenario" ? `Part ${it.part.n} · Real-world scenario` : it.type === "lab" ? `Part ${it.part.n} · Real-GPU lab` : it.type === "exam" ? `Part ${it.part.n} · Timed exam` : `Part ${it.part.n} · Checkpoint`;
+    const kicker = it.type === "chapter" ? `Part ${it.part.n} · Chapter ${chNum}` : it.type === "milestone" ? `Part ${it.part.n} · Project milestone` : it.type === "paper" ? `Part ${it.part.n} · Paper` : it.type === "scenario" ? `Part ${it.part.n} · Real-world scenario` : it.type === "lab" ? `Part ${it.part.n} · ${c.lab_kicker || "Real-GPU lab"}` : it.type === "exam" ? `Part ${it.part.n} · Timed exam` : `Part ${it.part.n} · Checkpoint`;
 
     main.innerHTML = `
       <div class="reader container">
@@ -303,7 +324,7 @@
             <h1 class="ch-title">${esc(it.title)}</h1>
             ${it.summary ? `<p class="ch-sub">${esc(it.summary)}</p>` : ""}
             ${it.estimate ? `<p class="ch-meta"><span title="Reading time">${CLOCK} ${it.estimate.reading} min read</span>${it.estimate.assigned ? `<span title="Required textbook sections and papers listed under Readings">${CLOCK} about ${fmtMins(it.estimate.assigned)} of assigned reading</span>` : ""}${it.estimate.practice ? `<span title="Exercises, problems and quiz">${PENCIL} about ${fmtMins(it.estimate.practice)} of practice</span>` : ""}${it.problems ? `<span>${it.problems.problems.length} problems</span>` : ""}${it.exercises.length ? `<span>${it.exercises.length} coding ${it.exercises.length > 1 ? "exercises" : "exercise"}</span>` : ""}</p>` : ""}
-            ${it.type === "chapter" && /data-n="07">\s*<h2>Readings/.test(it.html || "") ? `<p class="hp"><button type="button" class="linkish" id="to-readings">This chapter's readings ↓</button></p>` : ""}
+            ${it.type === "chapter" && /<h2>Readings/.test(it.html || "") ? `<p class="hp"><button type="button" class="linkish" id="to-readings">This chapter's readings ↓</button></p>` : ""}
             ${it.type === "chapter" && (it.part.hp || it.part.pmpp) ? `<p class="hp muted small" title="Book chapters that cover the same ground as the whole Part, for wider reading. Not this chapter's assignment.">Part companion (whole Part, optional background): ${it.part.hp ? `<span>H&amp;P 7e</span> ${esc(it.part.hp)}` : ""}${it.part.pmpp ? ` &nbsp;<span>PMPP 4e</span> ${esc(it.part.pmpp)}` : ""}</p>` : ""}
             ${it.blocks.length ? `<div class="stack ch-chain">${it.blocks.map(([name, tag], i) =>
               `<a class="block ${i === 0 ? "" : i === 4 ? "t-saffron" : "t-indigo"} link" href="#b${i + 1}" data-jump="b${i + 1}">
@@ -313,9 +334,9 @@
           ${it.exercises.length ? `<section class="practice" id="practice"><p class="eyebrow">Practice</p><h2>${it.type === "scenario" ? "Your solution" : "Exercises"}</h2>
             <p class="muted">Pass every exercise${it.problems ? ", the problem set" : ""}${it.quiz ? " and the quiz" : ""} to complete the chapter. Your code is saved in this browser as you type.</p>
             <div id="exercises"></div></section>` : ""}
-          ${it.lab ? `<section class="practice lab" id="lab-sec"><p class="eyebrow">${it.lab.cloud ? "Real GPU · rented Ampere/Hopper" : "Real GPU · your RTX 2060 Super"}</p><h2>Run it</h2>
-            <p class="muted">In a terminal on the machine with the GPU, from your clone of this repository:</p>
-            <pre class="lab-cmd"><code>cd courses/gpus-from-first-principles/${esc(it.lab.dir)}
+          ${it.lab ? `<section class="practice lab" id="lab-sec"><p class="eyebrow">${esc(it.lab.where || (it.lab.cloud ? "Real GPU · rented Ampere/Hopper" : "Real GPU · your RTX 2060 Super"))}</p><h2>Run it</h2>
+            <p class="muted">${it.lab.where ? "In a terminal on that machine" : "In a terminal on the machine with the GPU"}, from your clone of this repository:</p>
+            <pre class="lab-cmd"><code>cd courses/${esc(slug)}/${esc(it.lab.dir)}
 make run        # build, test correctness, measure; writes results.json
 make submit     # record the results here (Groundwork must be running)</code></pre>
             <p class="muted small">Other targets: <code>make regs</code> (registers and spills), <code>make ptx</code>, <code>make sass</code>, <code>make ncu</code> (Nsight Compute), <code>make nsys</code> (Nsight Systems). Not on a 20-series card? Add <code>ARCH=sm_86</code> (30-series), <code>sm_89</code> (40-series) or <code>sm_80</code>/<code>sm_90</code> (A100/H100).</p>
@@ -353,7 +374,7 @@ make submit     # record the results here (Groundwork must be running)</code></p
 
     const body = $("#ch-body");
     const toR = $("#to-readings");
-    if (toR) toR.addEventListener("click", () => { const s = body.querySelector('section.blk[data-n="07"]'); if (!s) return; const go = () => window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 72); go(); setTimeout(go, 250); setTimeout(go, 700); });
+    if (toR) toR.addEventListener("click", () => { const s = [...body.querySelectorAll("section.blk")].find((x) => /^Readings/.test((x.querySelector("h2") || {}).textContent || "")); if (!s) return; const go = () => window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 72); go(); setTimeout(go, 250); setTimeout(go, 700); });
     setupReadBar();
     window.GWComponents.mount(body);
     typeset(body);
@@ -444,8 +465,10 @@ make submit     # record the results here (Groundwork must be running)</code></p
       wrap.className = "exercise";
       wrap.innerHTML = `
         <div class="ex-head"><span class="ex-n">Exercise ${i + 1}</span><h3>${esc(ex.title)}</h3>
+          ${ex.timebox ? `<span class="muted small">time box ${ex.timebox} min</span>` : ""}
           <span class="ex-status ${passed ? "ok" : ""}" data-ex-status="${esc(exId)}">${passed ? `${CHECK} passed` : "not passed yet"}</span></div>
-        <div class="prose ex-prompt">${ex.prompt}</div>`;
+        <div class="prose ex-prompt">${ex.prompt}</div>
+        ${ex.debrief ? `<details class="ex-debrief prose" ${passed ? "" : "hidden"}><summary>Debrief: the model answer and what interviewers probe</summary>${ex.debrief}</details>` : ""}`;
       const term = window.GWTerminal.create({
         title: ex.file || `${exId}.js`,
         starter: ex.starter,
@@ -458,7 +481,10 @@ make submit     # record the results here (Groundwork must be running)</code></p
               method: "POST", body: JSON.stringify({ passed: ok, results }),
             });
             const st = wrap.querySelector("[data-ex-status]");
-            if (r.state.exercises[exId]) { st.innerHTML = `${CHECK} passed`; st.classList.add("ok"); }
+            if (r.state.exercises[exId]) {
+              st.innerHTML = `${CHECK} passed`; st.classList.add("ok");
+              const d = wrap.querySelector(".ex-debrief"); if (d) d.hidden = false;
+            }
             renderGate(r.state, it);
           } catch (e) { /* recorded next time */ }
         },
@@ -1090,13 +1116,50 @@ make submit     # record the results here (Groundwork must be running)</code></p
     if (window.GWTerminal && window.GWTerminal.stopAll) window.GWTerminal.stopAll();
     const h = location.hash.replace(/^#/, "") || "/";
     const parts = h.split("/").filter(Boolean);
+    // Old links into a course that was split: send them to where the item lives now.
+    if (parts[0] === "c" && MIGRATED[parts[1]]) {
+      const t = parts[2] && (MIGRATED[parts[1]].items || {})[parts[2]];
+      location.replace(t ? `#/c/${t[0]}/${t[1]}` : "#/");
+      return;
+    }
     if (parts[0] === "c" && parts[1] && parts[2] === "review") return renderReview(parts[1]);
     if (parts[0] === "c" && parts[1] && parts[2] && !parts[2].startsWith("b")) return renderItem(parts[1], parts[2]);
     if (parts[0] === "c" && parts[1]) { navSeq++; window.scrollTo(0, 0); return renderCourse(parts[1]); }
     if (parts[0] === "about") { navSeq++; window.scrollTo(0, 0); return renderAbout(); }
     if (parts.length === 0) { navSeq++; window.scrollTo(0, 0); return renderHome(); }
   }
+  // Courses that were split or renamed: move this browser's drafts (code, write-ups) to the new
+  // course slugs. Idempotent; the server's /api/migrations says where everything went.
+  let MIGRATED = {};
+  async function migrateDrafts() {
+    let table = {};
+    try { table = await api("/api/migrations"); } catch (e) { return; }
+    MIGRATED = table || {};
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      for (const [old, m] of Object.entries(table || {})) {
+        const items = m.items || {}, coding = m.coding || {};
+        const pre = (k, p) => k.startsWith(p) ? k.slice(p.length) : null;
+        for (const k of keys) {
+          let rest, nk = null;
+          if ((rest = pre(k, `gw-code-lang-${old}-`)) !== null) { const o = coding[rest]; if (o) nk = `gw-code-lang-${o[0]}-${rest}`; }
+          else if ((rest = pre(k, `gw-code-${old}-`)) !== null) {
+            const mm = rest.match(/^(.+)-(python|cpp)$/); const o = mm && coding[mm[1]];
+            if (o) nk = `gw-code-${o[0]}-${mm[1]}-${mm[2]}`;
+          } else if ((rest = pre(k, `gw-wu-${old}-`)) !== null) { const t = items[rest]; if (t) nk = `gw-wu-${t[0]}-${t[1]}`; }
+          if (nk) {
+            if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+            localStorage.removeItem(k);
+          }
+        }
+        const last = lastCourse();
+        if (last && last.slug === old) localStorage.removeItem(LAST_KEY);
+      }
+    } catch (e) {}
+  }
+
   window.addEventListener("hashchange", route);
-  route();
+  migrateDrafts().finally(route);
   api("/api/config").then((c) => { $("#model-tag").textContent = `Ask panel: ${c.model} · effort ${c.effort}`; }).catch(() => {});
 })();

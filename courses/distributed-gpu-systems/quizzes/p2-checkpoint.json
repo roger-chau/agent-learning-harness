@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "ZeRO-3 state per GPU for a 13B model on 64 GPUs (16 bytes per parameter), GB?",
+   "answer": 3.25,
+   "tolerance": "1%",
+   "explanation": "16Ψ/W."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Default 25 MB DDP buckets on 512 GPUs with ring all-reduces mostly pay:",
+   "options": [
+    "Memory",
+    "Bandwidth",
+    "Latency: 2(p − 1)α per bucket",
+    "Compute"
+   ],
+   "answer": 2,
+   "explanation": "p·α·β is far above 25 MB."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Peak memory in an FSDP backward pass includes:",
+   "options": [
+    "The optimizer state unsharded",
+    "Shards, the gathered unit(s), the current unit's unsharded gradients and activations",
+    "Only the shards",
+    "Every unit gathered at once"
+   ],
+   "answer": 1,
+   "explanation": "Worked example 4."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "ZeRO-1 and ZeRO-2 communicate the same as DDP because:",
+   "options": [
+    "They don't shard gradients",
+    "They use FP8",
+    "An all-reduce is a reduce-scatter plus an all-gather",
+    "They skip the gather"
+   ],
+   "answer": 2,
+   "explanation": "Same 2Ψ."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Prefetch depth 0 in the FSDP simulator exposes:",
+   "options": [
+    "Nothing",
+    "Only the reduce-scatters",
+    "Every forward all-gather",
+    "Only the first gather"
+   ],
+   "answer": 2,
+   "explanation": "No overlap in the forward pass."
+  }
+ ]
+}

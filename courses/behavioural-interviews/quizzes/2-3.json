@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "When should you set the weights in a decision matrix?",
+   "options": [
+    "Never; weights bias the result",
+    "Only if the offers are close",
+    "Before scoring the offers",
+    "After seeing which offer you prefer"
+   ],
+   "answer": 2,
+   "explanation": "Weights chosen after the scores rationalise a decision already made."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Weights: compensation 0.4, work 0.3, manager 0.3. Offer A scores 3, 5, 4; offer B scores 5, 3, 3. Weighted score of A?",
+   "answer": 3.9,
+   "tolerance": "0.5%",
+   "explanation": "1.2 + 1.5 + 1.2 = 3.9 (B: 2.0 + 0.9 + 0.9 = 3.8)."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Offer B pays $60k more over four years, but offer A's work is likely to raise your next offer by $25k a year for at least four years. Which is ahead over eight years, ignoring everything else?",
+   "options": [
+    "B, by about $60k",
+    "A, by about $40k",
+    "B, by about $35k",
+    "They're equal"
+   ],
+   "answer": 1,
+   "explanation": "4 × $25k = $100k against $60k: A by about $40k. Make such assumptions explicit and test them."
+  },
+  {
+   "id": "q4",
+   "type": "multi",
+   "prompt": "Which questions reveal the most about a team before you accept? Select all that apply.",
+   "options": [
+    "How do you give feedback?",
+    "How big is the company's office?",
+    "Who was promoted recently, and why?",
+    "How much time goes to maintenance and on-call?",
+    "What would I own after six months?"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Office size says little about whether you'll grow or have impact."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "You accepted an offer two weeks ago and a better one arrives. What's the professional course?",
+   "options": [
+    "Withdraw and accept the new one without notice",
+    "Honour the acceptance unless something material has changed, and decide before signing in future",
+    "Accept both and decide later",
+    "Ask the first company to match without telling them why"
+   ],
+   "answer": 1,
+   "explanation": "Reneging damages your reputation, especially in small industries such as trading."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "What belongs in your first 30 days in a new role?",
+   "options": [
+    "Avoiding commitments until you're fully up to speed",
+    "Only reading documentation",
+    "A large redesign of the team's architecture",
+    "Learning the system and people, shipping something small, and agreeing expectations with your manager"
+   ],
+   "answer": 3,
+   "explanation": "Early, small deliverables build credibility and teach you how impact is judged."
+  }
+ ]
+}

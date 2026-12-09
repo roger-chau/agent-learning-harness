@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Repeated squaring computes aⁿ in…",
+   "options": [
+    "O(log n) multiplications",
+    "O(n)",
+    "O(√n)"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A linear recurrence of order k for huge n:",
+   "options": [
+    "a closed form only",
+    "DP to n",
+    "k × k matrix power"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "lcm(a, b) =",
+   "options": [
+    "a / gcd(a, b) · b",
+    "a · b",
+    "gcd(a, b)²"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Sieve complexity:",
+   "options": [
+    "O(n √n)",
+    "O(n log log n)",
+    "O(n²)"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "\"k-th number with property P\" often becomes…",
+   "options": [
+    "a heap",
+    "count ≤ x + binary search",
+    "DP"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

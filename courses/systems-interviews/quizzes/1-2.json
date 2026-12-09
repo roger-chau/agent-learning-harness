@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "std::move is…",
+   "options": [
+    "a function that moves data",
+    "a destructor",
+    "a cast to an rvalue reference"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A moved-from std::string is…",
+   "options": [
+    "empty, guaranteed",
+    "valid but unspecified",
+    "destroyed"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "vector moves elements on growth only if…",
+   "options": [
+    "the move constructor is noexcept",
+    "T is trivial",
+    "always"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Perfect forwarding uses…",
+   "options": [
+    "T&& with deduced T + std::forward<T>",
+    "const T&",
+    "std::move always"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "return std::move(local); can…",
+   "options": [
+    "be required",
+    "inhibit NRVO",
+    "speed things up always"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

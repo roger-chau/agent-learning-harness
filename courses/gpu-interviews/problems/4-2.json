@@ -1,0 +1,123 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Read the SOL",
+   "statement": "<p>An elementwise kernel moves 1.2 GB in 520 µs on a 3.35 TB/s GPU; Nsight Compute reports SM throughput 11%.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Achieved bandwidth in TB/s?",
+     "answer": 2.307692307692308,
+     "unit": "TB/s",
+     "tolerance": "2%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "DRAM throughput as a share of peak, per cent?",
+     "answer": 68.88633754305398,
+     "unit": "%",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Best possible time at 90% of peak, µs?",
+     "answer": 398.0099502487562,
+     "unit": "µs",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Bandwidth = bytes / time."
+   ],
+   "solution": "<p>2.31 TB/s, 69% of peak; at 90% it would take 398 µs. The gap (23%) is worth chasing: check sectors per request and occupancy.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Latency-bound",
+   "statement": "<p>A kernel runs 32 warps per SM at most but achieves 8 (registers limit it to 16 theoretically; the rest is a small grid). It issues one 4-byte load per thread per iteration, and DRAM throughput is 25%.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "The bound:",
+     "options": [
+      "Compute",
+      "DRAM bandwidth",
+      "Latency: too few bytes in flight",
+      "Shared memory"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The first change to try:",
+     "options": [
+      "Add barriers",
+      "Use tensor cores",
+      "More blocks, and vector or multiple independent loads per thread",
+      "Add shared memory"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "If bytes in flight scale linearly with warps × loads per warp, by what factor do they grow going from 8 warps with 1 scalar load to 16 warps with one 16-byte load each?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Little's law."
+   ],
+   "solution": "<p>Both throughputs low with long-scoreboard stalls means latency. Doubling warps and quadrupling bytes per load gives 8× the bytes in flight, enough to approach the roof from 25%.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "The timeline",
+   "statement": "<p>A decode step: 400 kernels averaging 5 µs, with 8 µs gaps between consecutive kernels.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Step time in ms?",
+     "answer": 5.192,
+     "unit": "ms",
+     "tolerance": "2%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Share of the step the GPU is idle, per cent?",
+     "answer": 61.47919876733437,
+     "unit": "%",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Step time if CUDA graphs cut gaps to 1 µs, ms?",
+     "answer": 2.399,
+     "unit": "ms",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Gaps add up."
+   ],
+   "solution": "<p>5.19 ms, 62% idle; with graphs, 2.40 ms, a 2.2× speed-up without touching a kernel.</p>"
+  }
+ ]
+}

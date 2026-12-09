@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "0/1 knapsack's capacity loop runs…",
+   "options": [
+    "upward",
+    "downward"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Counting combinations of coins: the outer loop is over…",
+   "options": [
+    "amounts",
+    "coins"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Target sum reduces to…",
+   "options": [
+    "edit distance",
+    "LIS",
+    "counting subsets with sum (S + target)/2"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Knapsack DP is…",
+   "options": [
+    "polynomial in the bit length",
+    "pseudo-polynomial",
+    "exponential always"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A bitset speeds up subset-sum feasibility by…",
+   "options": [
+    "processing 64 sums per machine word",
+    "sorting",
+    "hashing"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

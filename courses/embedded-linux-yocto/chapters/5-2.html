@@ -1,0 +1,95 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Read and write</strong> a machine configuration: tune, kernel and bootloader providers, consoles, features, image types, disk layout.</li>
+<li><strong>Read and write</strong> a distro configuration: DISTRO_FEATURES with 6.0's defaults and opt-outs, init manager, C library, package format.</li>
+<li><strong>Explain</strong> package architectures and why machine-specific recipes cost shared state.</li>
+<li><strong>Predict</strong> a wic disk image exactly, partition by partition, from its .wks file and the image settings (judged: <em>yp-wic</em>), and flash one.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 5.1; Part 1 (overrides).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Three axes define a build: the machine (what hardware), the distro (what policy) and the image (what contents). Keeping each decision on its own axis is what lets one distro serve ten boards and one board run three products. The disk layout is where software meets the boot ROM: a bootloader one sector off, a partition misaligned to the flash's erase blocks or a root filesystem that outgrew its slot is a device that doesn't boot, often found on the production line.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The machine</h3>
+<p><code>conf/machine/&lt;name&gt;.conf</code> in a BSP layer describes the hardware. qemuarm64's is typical: it requires a tune file (<code>tune-cortexa57.inc</code>, which sets DEFAULTTUNE and hence the compiler flags and TUNE_PKGARCH), sets KERNEL_IMAGETYPE, PREFERRED_PROVIDER_virtual/bootloader and UBOOT_MACHINE, SERIAL_CONSOLES, MACHINE_FEATURES (what the hardware has: <code>alsa bluetooth usbgadget screen vfat</code>), and, through qemu.inc, MACHINEOVERRIDES (<code>qemuall</code>) and IMAGE_FSTYPES. Real boards add KERNEL_DEVICETREE, WKS_FILE and IMAGE_BOOT_FILES (what goes into the boot partition), and MACHINE_ESSENTIAL_EXTRA_RDEPENDS for firmware the board can't boot without. A family of boards shares an include and a SoC override, so a recipe can say <code>:mx8mp</code> once for all of them.</p>
+<h3>Package architectures</h3>
+<p>Every package has one of three kinds of PACKAGE_ARCH: <code>all</code> (data, scripts: built once), the tune (<code>cortexa57</code>: shared by every machine with that CPU), or the machine (<code>qemuarm64</code>, for recipes that set <code>PACKAGE_ARCH = "${MACHINE_ARCH}"</code>: kernels, bootloaders, machine configuration). PACKAGE_ARCHS lists them from least to most specific: <code>all any noarch</code>, the tune's chain (<code>aarch64 armv8a … cortexa57</code>), then the machine. A recipe that reads a machine variable but stays tune-specific is a bug: switch MACHINE and its shared state is wrongly reused, or rebuilt for no reason. Make it machine-specific only if it must be.</p>
+<h3>The distro</h3>
+<p><code>conf/distro/&lt;name&gt;.conf</code> holds policy: DISTRO_FEATURES, INIT_MANAGER (<code>sysvinit</code>, <code>systemd</code>, <code>mdev-busybox</code>), TCLIBC (<code>glibc</code>, <code>musl</code>), PACKAGE_CLASSES, preferred versions and providers, security flags. In 6.0, DISTRO_FEATURES is what the distro sets <em>plus</em> DISTRO_FEATURES_DEFAULTS (<code>acl alsa bluetooth … x11 wayland vulkan …</code>) minus DISTRO_FEATURES_OPTED_OUT: to drop a default, opt out (<code>DISTRO_FEATURES_OPTED_OUT += "x11"</code>) rather than <code>:remove</code>. Poky sets no features of its own, so it gets the defaults, plus <code>sysvinit</code> from its init manager. Recipes test features with <code>bb.utils.contains('DISTRO_FEATURES', 'systemd', …)</code>; COMBINED_FEATURES is what both the machine and the distro have.</p>
+<h3>Choosing them</h3>
+<p>MACHINE and DISTRO are set by configuration fragments in 6.0: <code>bitbake-setup init … machine/qemuarm64 distro/poky</code>, or later <code>bitbake-config-build enable-fragment machine/&lt;name&gt;</code>. Both become overrides (MACHINEOVERRIDES, DISTROOVERRIDES), which is how <code>:qemuarm64</code> and <code>:poky</code> work in Part 1's rules.</p>
+<h3>Disk images with wic</h3>
+<p>IMAGE_FSTYPES = "wic" runs wic with the machine's WKS_FILE, a kickstart file of <code>part</code> lines:</p>
+<pre>part /boot --source bootimg_partition --fstype=vfat --label boot --active --align 4 --size 16
+part /     --source rootfs --fstype=ext4 --label root --align 4</pre>
+<p>Each partition's content comes from a source plugin (<code>rootfs</code>, <code>bootimg_partition</code> from IMAGE_BOOT_FILES, <code>rawcopy</code> for a raw file such as a bootloader, <code>empty</code>) or is an empty filesystem. Sizing, which the judged problem implements exactly:</p>
+<ul>
+<li>Filesystems made from content: ⌊(content + extra) × overhead⌋, where extra is at least the 10 MiB default extra space and enough to reach the requested size; overhead defaults to 1.3. For the root filesystem the requested size defaults to ROOTFS_SIZE, which already includes IMAGE_OVERHEAD_FACTOR: the factor applies twice.</li>
+<li><code>--fixed-size</code> is exact, and a too-large content is an error; it can't be combined with <code>--overhead-factor</code> or <code>--extra-space</code>. <code>--extra-space 0</code> means the default, 10 MiB.</li>
+<li>Sizes are MiB by default; suffixes K, k, M, G (not m or g).</li>
+<li>Layout: after the MBR (1 sector) or GPT header (34 sectors), each partition is aligned to <code>--align</code> KiB or placed at <code>--offset</code>; GPT adds a 34-sector backup at the end. On MBR, more than four partitions makes the fourth and later ones logical (numbered from 5).</li>
+</ul>
+<p>wic left OE-Core for its own repository in 2026 (wic 0.3, built as <code>wic-native</code>); the commands and .wks format are unchanged. <code>wic ls image.wic</code> lists partitions, <code>wic cp</code> copies files in or out, and with <code>wic.bmap</code> in IMAGE_FSTYPES, <code>bmaptool copy</code> writes only the used blocks to an SD card or eMMC.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a board's machine file</h3>
+<pre>require conf/machine/include/arm/armv8a/tune-cortexa53.inc
+MACHINEOVERRIDES =. "gwsoc:"
+KERNEL_IMAGETYPE = "Image"
+KERNEL_DEVICETREE = "vendor/gw-board.dtb"
+PREFERRED_PROVIDER_virtual/kernel ?= "linux-gw"
+PREFERRED_PROVIDER_virtual/bootloader ?= "u-boot-gw"
+UBOOT_MACHINE = "gw_board_defconfig"
+SERIAL_CONSOLES = "115200;ttyS0"
+MACHINE_FEATURES = "ext2 usbhost vfat"
+IMAGE_FSTYPES = "wic.zst wic.bmap"
+WKS_FILE = "gw-board.wks"
+IMAGE_BOOT_FILES = "Image gw-board.dtb"</pre>
+<p>Providers use <code>?=</code> so a product can override them; the <code>gwsoc</code> override lets recipes say <code>:gwsoc</code> for every board on this SoC.</p>
+<h3>Worked example 2: the default sdimage layout, predicted</h3>
+<p>sdimage-bootpart.wks (above), a 6,200 kB boot directory and a 10,240 kB root filesystem, in an image without IMAGE_ROOTFS_SIZE. ROOTFS_SIZE = max(13,312, 65,536) = 65,536 kB. Boot: requested 16,384, extra = max(16,384 − 6,200, 10,240) = 10,240, size ⌊16,440 × 1.3⌋ = 21,372 kB. Root: extra = 65,536 − 10,240 = 55,296, size ⌊65,536 × 1.3⌋ = 85,196 kB. With 4 KiB alignment the boot partition starts at sector 8 and the root at 42,752; the disk is 109,129,728 bytes. A 10 MB root filesystem ships as 104 MiB.</p>
+<h3>Worked example 3: getting the size you meant</h3>
+<pre>part / --source rootfs --fstype=ext4 --label root --align 4096 --fixed-size 64M</pre>
+<p>Exactly 64 MiB, and the build fails the day the root filesystem doesn't fit, which is the budget enforced where it matters. Alternatively set IMAGE_ROOTFS_SIZE and IMAGE_OVERHEAD_FACTOR deliberately and give the .wks line <code>--overhead-factor 1</code>.</p>
+<h3>Worked example 4: an SoC layout</h3>
+<pre>part u-boot --source rawcopy --sourceparams="file=u-boot.bin" --no-table --offset 8K
+part /boot --source bootimg_partition --fstype=vfat --label boot --active --align 4096 --size 32
+part /     --source rootfs --fstype=ext4 --label rootA --align 4096
+part       --source rootfs --fstype=ext4 --label rootB --align 4096
+part /data --fstype=ext4 --label data --size 256 --align 4096</pre>
+<p>The bootloader goes raw to byte 8192, outside the partition table, where this SoC's boot ROM reads it; partitions start on 4 MiB boundaries; rootA and rootB are the two slots of an A/B update scheme; /data is an empty filesystem for state that survives updates. On an MBR disk that's five partitions in the table, so the last two become logical.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Policy in the machine, or hardware in the distro:</strong> a machine file that sets DISTRO_FEATURES, or a distro that picks a kernel, breaks the next board or product.</li>
+<li><strong><code>DISTRO_FEATURES:remove</code> for a default:</strong> works, but 6.0's DISTRO_FEATURES_OPTED_OUT says what you mean and survives new defaults.</li>
+<li><strong>Machine-specific by accident:</strong> a recipe reading MACHINE without <code>PACKAGE_ARCH = "${MACHINE_ARCH}"</code>; check with <code>bitbake-diffsigs</code> after switching MACHINE.</li>
+<li><strong>Double overhead:</strong> ROOTFS_SIZE × 1.3 again in wic. Size the root partition in one place.</li>
+<li><strong><code>--size 100m</code></strong> is an error, <code>--extra-space 0</code> is 10 MiB, and an <code>--offset</code> inside the GPT header (under 17 KiB) overlaps.</li>
+<li><strong>Erase-block alignment:</strong> unaligned partitions on eMMC or SD cost write performance and wear; align to 4 MiB unless the part's data sheet says otherwise.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: an image on a budget</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-wic</em>, then do lab Y3: predict your .wks layout exactly, build it, fit the image into 24 MiB, and boot the .wic under testimage.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; your predicted start and size of the root partition match the built image to the sector.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Machine = hardware (tune, kernel, bootloader, consoles, MACHINE_FEATURES, WKS_FILE); distro = policy (DISTRO_FEATURES = own + DEFAULTS − OPTED_OUT, INIT_MANAGER, TCLIBC, PACKAGE_CLASSES); image = contents. PACKAGE_ARCH: all, tune, machine; machine-specific costs sstate. wic: filesystem = ⌊(content + extra) × 1.3⌋, extra ≥ 10 MiB and ≥ requested − content, requested root = ROOTFS_SIZE (double overhead); --fixed-size exact; MBR 1 sector, GPT 34 + 34; --align KiB, --offset bytes; logical from the fourth MBR partition when more than four.</p>
+<p><strong>Checklist.</strong> Machine and distro decisions on their own axes · providers with ?= · opt-outs instead of :remove · root partition sized once · partitions aligned to erase blocks · wic.bmap for flashing.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Board Support Package Developer's Guide (6.0), "BSP Layers" and "Machine Configuration".</li>
+<li><strong>Required:</strong> Yocto Project Reference Manual, "OpenEmbedded Kickstart (.wks) Reference" and the variables DISTRO_FEATURES_DEFAULTS, DISTRO_FEATURES_OPTED_OUT, PACKAGE_ARCH.</li>
+<li><strong>Optional:</strong> wic source: <code>ksparser.py</code>, <code>partition.py</code> and <code>plugins/imager/direct.py</code>.</li>
+</ul>
+</section>

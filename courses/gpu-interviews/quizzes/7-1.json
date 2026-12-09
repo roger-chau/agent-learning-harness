@@ -1,0 +1,82 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Block y is in DF(x) when:",
+   "options": [
+    "x dominates a predecessor of y but doesn't strictly dominate y",
+    "x dominates y",
+    "y dominates x",
+    "x and y share a predecessor"
+   ],
+   "answer": 0,
+   "explanation": "Where x's dominance ends."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why is φ placement the iterated dominance frontier rather than the frontier?",
+   "options": [
+    "Frontiers aren't transitive",
+    "A φ is itself a new definition, with its own frontier",
+    "To handle unreachable blocks",
+    "For pruned SSA"
+   ],
+   "answer": 1,
+   "explanation": "Worked example 1: 2 → 4 → 1."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "In SCCP, at most how many times can one value's lattice value change?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "never → constant → varies."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "SCCP finds more constants than constant propagation followed by dead-branch elimination because:",
+   "options": [
+    "It uses a taller lattice",
+    "It never lets code on unexecutable edges lower a value",
+    "It handles overflow",
+    "It runs to a fixed point and they don't"
+   ],
+   "answer": 1,
+   "explanation": "Optimism plus executability, together."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "if (tid < 16) x = 1; else x = 2. The φ for x is:",
+   "options": [
+    "Undefined",
+    "Varying: the branch diverges",
+    "Uniform: both inputs are constants",
+    "Constant 1"
+   ],
+   "answer": 1,
+   "explanation": "Sync dependence."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which can make constant folding wrong if ignored?",
+   "options": [
+    "The order of the worklist",
+    "Overflow semantics (wrapping versus poison)",
+    "Signed versus unsigned comparison",
+    "Floating-point non-associativity"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "The fixed point doesn't depend on worklist order."
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "T = 2,048 tokens, 32 experts, top-2, capacity factor 1.25. Capacity per expert?",
+   "answer": 160,
+   "tolerance": 0,
+   "explanation": "⌈1.25 × 2,048 × 2 / 32⌉ = 160."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "The target gives p = (0.6, 0.4) and the draft q = (0.3, 0.7). Acceptance rate α?",
+   "answer": 0.7,
+   "tolerance": "0.5%",
+   "explanation": "Σ min(p, q) = 0.3 + 0.4."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Expected tokens per target pass with α = 0.7 and k = 3 drafts?",
+   "answer": 2.5329999999999995,
+   "tolerance": "0.5%",
+   "explanation": "(1 − 0.7⁴) / 0.3."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why does a rejection resample from max(0, p − q), normalised?",
+   "options": [
+    "It's an approximation that's exact only when p = q",
+    "Acceptance already emits each token with probability min(p, q); the residual supplies exactly the rest of p",
+    "It's the draft's distribution with the rejected token removed",
+    "It minimises the number of rejections"
+   ],
+   "answer": 1,
+   "explanation": "min(p, q) + max(0, p − q) = p."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Batch 32 at decode, 64 experts, top-2. Probability that a given expert receives no token?",
+   "answer": 0.3620552892563166,
+   "tolerance": "1%",
+   "explanation": "(1 − 2/64)³²."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A sampled (temperature 0.8) deployment accepts a draft whenever it equals the target's most likely token. What's wrong?",
+   "options": [
+    "It accepts too few tokens to help",
+    "Nothing",
+    "It needs the draft's argmax too",
+    "That rule is right only for greedy decoding; with sampling it changes the output distribution"
+   ],
+   "answer": 3,
+   "explanation": "Use the rejection rule with p and q both computed at the same temperature and top-p."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which steps belong in an efficient MoE layer? Select all that apply.",
+   "options": [
+    "One GEMM launch per expert",
+    "A scatter of tokens into expert-contiguous order",
+    "A prefix sum for each expert's offset",
+    "A histogram of assignments per expert"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explanation": "A grouped GEMM over a problem list replaces the per-expert launches."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Speedup with α = 0.8, k = 4 and a draft step costing c = 0.1 of a target step?",
+   "answer": 2.4011428571428572,
+   "tolerance": "0.5%",
+   "explanation": "3.36 / 1.4."
+  }
+ ]
+}

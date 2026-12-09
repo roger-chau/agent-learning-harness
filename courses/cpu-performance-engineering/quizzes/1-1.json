@@ -1,0 +1,96 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In RV32I, the sign bit of every immediate is:",
+   "options": [
+    "The top bit of each immediate field",
+    "Bit 31 of the instruction",
+    "Stored in funct7",
+    "Bit 20"
+   ],
+   "answer": 1,
+   "explanation": "So sign extension can start before decode finishes."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "0x00500093 decodes to:",
+   "options": [
+    "add x1, x0, x5",
+    "lui x1, 5",
+    "addi x5, x0, 1",
+    "addi x1, x0, 5"
+   ],
+   "answer": 3,
+   "explanation": "opcode 0x13, rd 1, rs1 0, imm 5."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "To load 0x12345FFF with lui and addi, the lui immediate is:",
+   "options": [
+    "0x12345",
+    "0x12344",
+    "0xFFF",
+    "0x12346"
+   ],
+   "answer": 3,
+   "explanation": "addi sign-extends 0xFFF to −1."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "jalr's target is:",
+   "options": [
+    "(rs1 + imm) × 2",
+    "rs1 alone",
+    "PC + imm",
+    "(rs1 + imm) with bit 0 cleared"
+   ],
+   "answer": 3,
+   "explanation": "So low-bit tags don't misalign the PC."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "sltiu rd, rs1, 1 computes:",
+   "options": [
+    "rs1 != 0",
+    "rs1 == 0",
+    "rs1 & 1",
+    "rs1 < 1 as signed"
+   ],
+   "answer": 1,
+   "explanation": "Only 0 is unsigned-less-than 1."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "An R-type word with opcode 0x33, funct3 1 (sll) and funct7 0x20 is:",
+   "options": [
+    "sra",
+    "sll",
+    "Not an RV32I instruction",
+    "sub"
+   ],
+   "answer": 2,
+   "explanation": "Only add/sub and srl/sra use funct7 0x20."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Load-store ISAs need more instructions than register-memory ones. Their advantage is:",
+   "options": [
+    "Denser code",
+    "Simple, regular instructions that pipeline well",
+    "Fewer registers",
+    "No need for a compiler"
+   ],
+   "answer": 1,
+   "explanation": "x86 cores convert to load-store micro-ops internally."
+  }
+ ]
+}

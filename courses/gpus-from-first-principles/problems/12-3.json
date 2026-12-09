@@ -1,0 +1,62 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "A modelled sweep",
+   "statement": "<p>The chapter's model: L1 16 KB of 128-byte lines, L2 128 KB of 32-byte lines, latencies 30, 200, 500 cycles. Stride 64 bytes.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Average cycles per load at a footprint of 8 KB?",
+     "answer": 30.0,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "At 64 KB?",
+     "answer": 115.0,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "8 KB fits in L1.",
+    "At 64 KB, every other load misses L1 and hits L2."
+   ],
+   "solution": "<p>30.0 and 115.0 cycles.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "From cycles to time",
+   "statement": "<p>DRAM latency of 650 cycles at a locked 1.4 GHz clock.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Latency in ns?",
+     "answer": 464.2857,
+     "unit": "ns",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Bytes in flight for 1.6 TB/s, in KB (1 KB = 1000 B)?",
+     "answer": 742.8571,
+     "unit": "KB",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "ns = cycles / GHz."
+   ],
+   "solution": "<p>464.3 ns; 1.6×10¹² × 464.3×10⁻⁹ ≈ 743 KB.</p>"
+  }
+ ]
+}

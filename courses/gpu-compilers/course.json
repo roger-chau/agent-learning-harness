@@ -1,0 +1,1468 @@
+{
+ "title": "GPU Compilers from First Principles",
+ "tagline": "How CUDA, Triton and tile languages become SASS",
+ "description": "How kernels become machine code for SIMT hardware, for someone who has taken an undergraduate compilers course: divergence analysis and reconvergence, memory and layouts, instruction selection, register allocation against occupancy, scheduling and software pipelining, tile languages and tensor-core lowering, fusion, MLIR, ML graph compilers and autotuning, ending in a capstone that schedules and allocates under a budget.",
+ "chips": [
+  "SIMT",
+  "Divergence",
+  "SSA",
+  "Layouts",
+  "Register allocation",
+  "Scheduling",
+  "Tensor cores",
+  "MLIR",
+  "Fusion"
+ ],
+ "companions": [
+  {
+   "title": "Engineering a Compiler, 3rd ed.",
+   "by": "Cooper & Torczon"
+  },
+  {
+   "title": "SSA-based Compiler Design",
+   "by": "Rastello & Bouchez Tichadou (eds.)"
+  },
+  {
+   "title": "PTX ISA",
+   "by": "NVIDIA"
+  },
+  {
+   "title": "Programming Massively Parallel Processors, 4th ed.",
+   "by": "Hwu, Kirk & El Hajj"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "A SIMT middle end",
+   "runs": "Parts 0–2",
+   "summary": "An interpreter for GIR, a divergence analysis, and a reconvergence-stack simulator, each judged on hidden programs."
+  },
+  {
+   "id": "B",
+   "title": "A back end for occupancy",
+   "runs": "Parts 5–6",
+   "summary": "Liveness, occupancy cliffs, linear-scan allocation, list scheduling with control codes, and modulo scheduling."
+  },
+  {
+   "id": "C",
+   "title": "Layouts and lowering",
+   "runs": "Parts 3, 7–8",
+   "summary": "Vectorisation analysis, linear layouts and their conversions, blocked layouts, MMA fragments, and a pipeline hazard checker."
+  },
+  {
+   "id": "Capstone",
+   "title": "Schedule and allocate",
+   "runs": "Part 13",
+   "summary": "A scheduled, register-allocated basic block within a budget, verified by execution on hidden inputs."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "The GPU compilation stack",
+   "summary": "What happens between CUDA, Triton or a tile language and the SASS that runs: the layers, what each decides, how binaries find the right GPU, and a SIMT IR you can execute.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "From source to SASS",
+     "summary": "NVCC, NVVM, PTX and ptxas; Triton's pipeline; fatbins, JIT and compatibility; what each layer decides.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "knowing whose fault it is"
+      ],
+      [
+       "First principles",
+       "the layers and their contracts"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "stale caches, wrong targets"
+      ],
+      [
+       "Lab",
+       "trace a kernel"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "NVCC docs, PTX ISA, Triton"
+      ]
+     ],
+     "coding": [
+      "fatbin-select"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "0-2",
+     "title": "GIR: a SIMT IR you can run",
+     "summary": "SSA with phis for kernels: thread semantics, the parallel-copy rule, and an interpreter that becomes the course's oracle.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "an oracle for every pass"
+      ],
+      [
+       "First principles",
+       "SPMD semantics, SSA, phis"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the swap problem"
+      ],
+      [
+       "Lab",
+       "build the interpreter"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Cytron et al., SSA book"
+      ]
+     ],
+     "coding": [
+      "gir-run"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "The compilation stack and GIR."
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "Divergence analysis",
+   "summary": "Which values are the same in every thread and which branches split a warp: data and sync dependence, temporal divergence at loop exits, and what uniformity buys a back end.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Uniform and divergent values",
+     "summary": "Sources of divergence, data dependence, join points of divergent branches, and loop exits, to a fixed point.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the analysis everything else asks"
+      ],
+      [
+       "First principles",
+       "sources, data and sync dependence"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "missed joins, loads, atomics"
+      ],
+      [
+       "Lab",
+       "analyse it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Karrenberg and Hack, Rosemann et al., LLVM"
+      ]
+     ],
+     "coding": [
+      "divergence"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Using uniformity",
+     "summary": "Uniform registers and the scalar path, branch and barrier legality, and divergence-aware optimisation.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "free speed from facts you have"
+      ],
+      [
+       "First principles",
+       "uniform datapaths, convergent operations"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "illegal barriers, wrong hoists"
+      ],
+      [
+       "Lab",
+       "count what it saves"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "LLVM convergence, Coutinho et al."
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "Divergence: sources, joins, loop exits and uses."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Control flow on SIMT hardware",
+   "summary": "How hardware runs a warp through branches: post-dominators, the reconvergence stack, independent thread scheduling, and the structurisation and predication compilers choose between.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "Reconvergence and the SIMT stack",
+     "summary": "Immediate post-dominators, the reconvergence stack, loops and early exits, and Volta's convergence barriers.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "divergence costs what the stack says"
+      ],
+      [
+       "First principles",
+       "post-dominators, the stack"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "unstructured flow, early exits"
+      ],
+      [
+       "Lab",
+       "simulate the stack"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Fung et al., Collange, Volta whitepaper"
+      ]
+     ],
+     "coding": [
+      "simt-stack"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Structurisation and predication",
+     "summary": "If-conversion and select, predication costs under divergence, structurisers, and when to keep the branch.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "both sides or one"
+      ],
+      [
+       "First principles",
+       "predication, structurisation"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "side effects, long arms"
+      ],
+      [
+       "Lab",
+       "price the choice"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Allen et al., LLVM StructurizeCFG"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Reconvergence, structure and predication."
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Memory and layouts",
+   "summary": "Address spaces and aliasing, coalescing and vectorisation analysis, and layouts as functions: CuTe's shapes and strides and linear layouts over F₂.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Address spaces, aliasing and vectorisation",
+     "summary": "Generic and specific address spaces, alias analysis, alignment and stride analysis, and 128-bit accesses.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the loads the compiler can't widen"
+      ],
+      [
+       "First principles",
+       "address spaces, alias, alignment"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "generic pointers, unknown alignment"
+      ],
+      [
+       "Lab",
+       "vectorise it"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PTX ISA, LLVM LoadStoreVectorizer"
+      ]
+     ],
+     "coding": [
+      "vectorize-access"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Layouts as functions",
+     "summary": "Shape and stride, composition and swizzles, and linear layouts over F₂ with conversions between them.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one abstraction for every tile"
+      ],
+      [
+       "First principles",
+       "CuTe layouts, F₂ linear maps"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "non-invertible maps, broadcasts"
+      ],
+      [
+       "Lab",
+       "convert layouts"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "CuTe docs, Linear Layouts paper"
+      ]
+     ],
+     "coding": [
+      "linear-layout"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Memory, vectorisation and layouts."
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Instruction selection",
+   "summary": "From IR to machine operations: tree-pattern matching with costs, GPU-specific selections (IMAD, FMA contraction, LOP3, PRMT), and what ptxas does after PTX.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "Tree-pattern instruction selection",
+     "summary": "Maximal munch versus optimal tiling by dynamic programming, with GPU patterns and their legality.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the cheapest cover"
+      ],
+      [
+       "First principles",
+       "patterns, costs, DP tiling"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "illegal contraction, greedy traps"
+      ],
+      [
+       "Lab",
+       "tile the tree"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Aho et al., Cooper and Torczon"
+      ]
+     ],
+     "coding": [
+      "isel-dp"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "PTX, SASS and LOP3",
+     "summary": "PTX as a virtual ISA, ptxas as the real back end, reading SASS, and three-input logic as truth tables.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the back end you don't see"
+      ],
+      [
+       "First principles",
+       "PTX vs SASS, LOP3 truth tables"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "trusting PTX counts"
+      ],
+      [
+       "Lab",
+       "cover with LOP3"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PTX ISA, CUDA binary utilities"
+      ]
+     ],
+     "coding": [
+      "lop3-cover"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Instruction selection, PTX and SASS."
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Register allocation against occupancy",
+   "summary": "Liveness and pressure, the occupancy function and its cliffs, allocation by linear scan and colouring, spilling and rematerialisation.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Liveness and register pressure",
+     "summary": "Dataflow liveness in SSA, phi uses on edges, MaxLive, and why SSA interference graphs are chordal.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "pressure decides occupancy"
+      ],
+      [
+       "First principles",
+       "dataflow, SSA liveness, MaxLive"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "phi semantics, dead values"
+      ],
+      [
+       "Lab",
+       "compute liveness"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Appel, Hack et al., SSA book"
+      ]
+     ],
+     "coding": [
+      "liveness"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "Occupancy cliffs and allocation",
+     "summary": "Allocation granularity and the occupancy cliffs, linear scan with spilling, colouring, rematerialisation and launch bounds.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one register too many"
+      ],
+      [
+       "First principles",
+       "occupancy, linear scan, spills"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "spilling in loops, granularity"
+      ],
+      [
+       "Lab",
+       "allocate under a budget"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Poletto and Sarkar, CUDA occupancy"
+      ]
+     ],
+     "coding": [
+      "occupancy-cliffs",
+      "linear-scan"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Liveness, occupancy and allocation."
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Scheduling for latency",
+   "summary": "List scheduling on in-order SIMT pipelines, SASS control codes (stalls, dependency barriers, yields), and software pipelining by modulo scheduling.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "List scheduling and control codes",
+     "summary": "Dependence DAGs, critical-path priority, and the stall counts and scoreboards ptxas encodes in every instruction.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "latency the warp can't hide"
+      ],
+      [
+       "First principles",
+       "DAGs, priorities, control codes"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "barrier exhaustion, false deps"
+      ],
+      [
+       "Lab",
+       "schedule and encode"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Gibbons and Muchnick, Jia et al."
+      ]
+     ],
+     "coding": [
+      "list-sched",
+      "control-codes"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "Software pipelining",
+     "summary": "ResMII and RecMII, modulo scheduling, modulo variable expansion, and multi-stage pipelines in tile compilers.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "overlap iterations, not instructions"
+      ],
+      [
+       "First principles",
+       "MII, modulo schedules"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "recurrences, register cost"
+      ],
+      [
+       "Lab",
+       "modulo-schedule a loop"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Rau, Lam"
+      ]
+     ],
+     "coding": [
+      "modulo-sched"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Scheduling: lists, control codes and modulo schedules."
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Tile languages",
+   "summary": "Programming with blocks instead of threads: Triton's model and pipeline, and the distributed layouts a tile compiler assigns, propagates and converts.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "The tile programming model",
+     "summary": "Programs, blocks, masks and dot; what the compiler owns; Triton's TTIR to TTGIR to LLVM pipeline.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the compiler maps the threads"
+      ],
+      [
+       "First principles",
+       "tiles, masks, the pipeline"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "masks, implicit layouts"
+      ],
+      [
+       "Lab",
+       "read the IR"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Tillet et al., Triton docs"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "Distributed layouts",
+     "summary": "Blocked layouts, their element-to-thread maps, broadcast and repetition, and conversions through shared memory.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "who holds which element"
+      ],
+      [
+       "First principles",
+       "blocked layouts as linear maps"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "replication, order"
+      ],
+      [
+       "Lab",
+       "map the layout"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Triton docs, Linear Layouts paper"
+      ]
+     ],
+     "coding": [
+      "blocked-layout"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Tile languages and distributed layouts."
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Tensor-core lowering",
+   "summary": "Lowering tile dots to tensor cores: MMA fragments and ldmatrix, swizzled shared layouts, and async pipelines with warp specialisation.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "MMA fragments and ldmatrix",
+     "summary": "The m16n8k16 fragment layouts, ldmatrix's address and data mapping, and the shared layouts that feed them.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the layout the hardware dictates"
+      ],
+      [
+       "First principles",
+       "fragments, ldmatrix"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "transposes, conflicts"
+      ],
+      [
+       "Lab",
+       "map the fragments"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "PTX ISA, CUTLASS"
+      ]
+     ],
+     "coding": [
+      "mma-fragments"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "Async pipelines and warp specialisation",
+     "summary": "Multi-buffering, commit groups and waits, barrier insertion, and splitting producers from consumers.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the pipeline the compiler writes"
+      ],
+      [
+       "First principles",
+       "stages, groups, barriers"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "off-by-one waits"
+      ],
+      [
+       "Lab",
+       "check the pipeline"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Triton pipeliner, CUTLASS"
+      ]
+     ],
+     "coding": [
+      "pipeline-check"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Tensor-core lowering and pipelines."
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Fusion",
+   "summary": "The optimisation that matters most for ML: legality and profitability of fusing producers and consumers, reductions and GEMM epilogues, and generating the fused kernel.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "9-1",
+     "title": "Fusion legality and profitability",
+     "summary": "Producer–consumer and horizontal fusion, reductions as roots, epilogues, recomputation and traffic.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "bytes not moved"
+      ],
+      [
+       "First principles",
+       "legality, profitability"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "cycles, recompute blow-up"
+      ],
+      [
+       "Lab",
+       "plan the fusion"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "XLA, TorchInductor, Ansor"
+      ]
+     ],
+     "coding": [
+      "fusion-planner"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "9-2",
+     "title": "Generating fused kernels",
+     "summary": "Index arithmetic, broadcasting, masks, in-register versus shared reductions, and code size.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one kernel from many ops"
+      ],
+      [
+       "First principles",
+       "loop nests, indexing, reductions"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "broadcast strides, overflow"
+      ],
+      [
+       "Lab",
+       "write the kernel"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "TorchInductor, Halide"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p9-checkpoint",
+     "title": "Part 9 checkpoint",
+     "summary": "Fusion: plans and code."
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "n": 10,
+   "title": "MLIR",
+   "summary": "Compilers built from dialects: operations, regions and types, progressive lowering from linalg to nvvm, and rewriting with patterns to a fixed point.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "10-1",
+     "title": "Dialects and progressive lowering",
+     "summary": "Operations, regions, attributes; linalg, tensor, memref, scf, vector, gpu, nvgpu, nvvm; bufferization.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one infrastructure, many levels"
+      ],
+      [
+       "First principles",
+       "ops, regions, dialects"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "lowering too early"
+      ],
+      [
+       "Lab",
+       "lower a matmul"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Lattner et al., MLIR docs"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "10-2",
+     "title": "Pattern rewriting",
+     "summary": "Greedy drivers, canonicalisation, folding, worklists, termination and confluence.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "most passes are patterns"
+      ],
+      [
+       "First principles",
+       "rewrites, drivers, fixed points"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "loops, order dependence"
+      ],
+      [
+       "Lab",
+       "drive the rewrites"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "MLIR docs, term rewriting"
+      ]
+     ],
+     "coding": [
+      "rewrite-driver"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p10-checkpoint",
+     "title": "Part 10 checkpoint",
+     "summary": "MLIR: dialects and rewriting."
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "n": 11,
+   "title": "ML graph compilers",
+   "summary": "From a framework program to kernels: capture and guards, graph IRs, dynamic shapes, memory planning and the operator schedule.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "11-1",
+     "title": "Capturing graphs",
+     "summary": "Tracing, bytecode capture and guards, FX and HLO, specialisation, dynamic shapes and recompilation.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the graph is the input"
+      ],
+      [
+       "First principles",
+       "capture, guards, shapes"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "recompile storms"
+      ],
+      [
+       "Lab",
+       "audit a capture"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "TorchDynamo, XLA, Ansel et al."
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "11-2",
+     "title": "Memory planning",
+     "summary": "Tensor lifetimes, in-place reuse, arena planning by size and by time, rematerialisation.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the peak decides the batch"
+      ],
+      [
+       "First principles",
+       "lifetimes, arenas, remat"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "aliasing, fragmentation"
+      ],
+      [
+       "Lab",
+       "plan the arena"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Pisarchyk and Lee, TFLite, Chen et al."
+      ]
+     ],
+     "coding": [
+      "arena-planner"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p11-checkpoint",
+     "title": "Part 11 checkpoint",
+     "summary": "Graph capture and memory planning."
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "n": 12,
+   "title": "Autotuning and cost models",
+   "summary": "Choosing among valid programs: search spaces, analytical models with waves and occupancy, search strategies and learned cost models.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "12-1",
+     "title": "Analytical cost models",
+     "summary": "Roofline per tile, wave quantisation, occupancy and reuse: a model that ranks GEMM configurations.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "predict before you measure"
+      ],
+      [
+       "First principles",
+       "tiles, waves, rooflines"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "models that rank wrongly"
+      ],
+      [
+       "Lab",
+       "rank the configs"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Williams et al., CUTLASS profiler"
+      ]
+     ],
+     "coding": [
+      "gemm-cost-model"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "12-2",
+     "title": "Search and learned models",
+     "summary": "Grid, random, evolutionary and Bayesian search; sketches and annotations; learned models and transfer; measurement noise.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the space is too big to try"
+      ],
+      [
+       "First principles",
+       "search, learned models"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "overfitting the benchmark"
+      ],
+      [
+       "Lab",
+       "design a tuner"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Chen et al. (TVM), Zheng et al. (Ansor)"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p12-checkpoint",
+     "title": "Part 12 checkpoint",
+     "summary": "Cost models and search."
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "n": 13,
+   "title": "Capstone: schedule and allocate",
+   "summary": "Phase ordering made concrete: schedule and register-allocate a SIMT basic block under a register budget, checked by execution on hidden inputs.",
+   "items": [
+    {
+     "type": "milestone",
+     "id": "capstone",
+     "title": "Capstone: Schedule and allocate",
+     "summary": "Turn a GIR basic block into a scheduled, register-allocated program within a register budget and a cycle target, verified by running it on hidden inputs.",
+     "project": "Capstone",
+     "coding": [
+      "sched-alloc"
+     ],
+     "coding_pass": 1.0,
+     "writeup": {
+      "min_words": 350,
+      "prompts": [
+       "Your algorithm: how you combine scheduling and allocation, and why in that order (or together).",
+       "Where your result loses cycles against the target, and which heuristic you would change first.",
+       "How your approach would change for a real SM: dual issue, register banks, operand reuse, variable latencies.",
+       "What you'd test next, and how you'd know your compiler is correct beyond the hidden tests."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p14",
+   "n": 14,
+   "title": "Reality",
+   "summary": "Keeping a compiler correct and a career moving: compiler testing, reduction and translation validation, numerics flags, and the job.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "14-1",
+     "title": "Testing and debugging compilers",
+     "summary": "Differential testing and fuzzing, EMI, translation validation, test-case reduction, and fast-math semantics.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "miscompiles are silent"
+      ],
+      [
+       "First principles",
+       "differential testing, validation, ddmin"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "flaky oracles, UB"
+      ],
+      [
+       "Lab",
+       "reduce the failure"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yang et al. (Csmith), Zeller, Lopes et al. (Alive2)"
+      ]
+     ],
+     "coding": [
+      "ddmin"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "14-2",
+     "title": "The job",
+     "summary": "What GPU compiler engineers do, the code bases to read, contributing upstream, and a 90-day plan.",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "from course to team"
+      ],
+      [
+       "First principles",
+       "roles, code bases, practice"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "reading without building"
+      ],
+      [
+       "Lab",
+       "your 90-day plan"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "LLVM, Triton, MLIR"
+      ]
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p14-checkpoint",
+     "title": "Part 14 checkpoint",
+     "summary": "Final checkpoint across the course."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "First-step analysis conditions on…",
+   "options": [
+    "nothing",
+    "the final outcome",
+    "the next step's outcome"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Expected flips until HH:",
+   "options": [
+    "4",
+    "6",
+    "8"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "SD of a sum of n i.i.d. bets grows like…",
+   "options": [
+    "log n",
+    "n",
+    "√n"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Poisson(λ) has variance…",
+   "options": [
+    "λ",
+    "√λ",
+    "λ²"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Self-overlapping patterns take…",
+   "options": [
+    "longer on average",
+    "the same",
+    "shorter"
+   ],
+   "answer": 0,
+   "explanation": ""
+  }
+ ]
+}

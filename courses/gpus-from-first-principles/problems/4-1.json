@@ -156,10 +156,10 @@
      "type": "single",
      "prompt": "On the GW-1 (ridge 3), K = 8 is…",
      "options": [
-      "compute-bound",
-      "memory-bound"
+      "memory-bound",
+      "compute-bound"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -186,8 +186,8 @@
      "type": "single",
      "prompt": "Which matters for it?",
      "options": [
-      "Tensor cores",
       "Register tiling",
+      "Tensor cores",
       "Bandwidth: every element of A is used once"
      ],
      "answer": 2
@@ -274,11 +274,11 @@
      "type": "single",
      "prompt": "The warp's read of A is…",
      "options": [
-      "coalesced",
       "a broadcast (all lanes, same i)",
+      "coalesced",
       "32 sectors"
      ],
-     "answer": 1
+     "answer": 0
     },
     {
      "id": "b",
@@ -286,8 +286,8 @@
      "prompt": "The warp's read of B is…",
      "options": [
       "coalesced",
-      "a broadcast",
-      "32 sectors"
+      "32 sectors",
+      "a broadcast"
      ],
      "answer": 0
     }
@@ -308,9 +308,9 @@
      "type": "single",
      "prompt": "How many roundings?",
      "options": [
-      "none",
+      "two: after the multiply and after the add",
       "one, at the end",
-      "two: after the multiply and after the add"
+      "none"
      ],
      "answer": 1
     },
@@ -319,11 +319,11 @@
      "type": "single",
      "prompt": "So fma(a, b, c) versus a * b + c with separate instructions…",
      "options": [
+      "is always less accurate",
       "always gives the same bits",
-      "can differ in the last bit, and FMA is usually more accurate",
-      "is always less accurate"
+      "can differ in the last bit, and FMA is usually more accurate"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [

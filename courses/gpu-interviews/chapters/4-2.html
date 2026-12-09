@@ -1,0 +1,67 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Read</strong> Nsight Compute's speed-of-light, memory and warp-state sections and name a kernel's bound.</li>
+<li><strong>Diagnose</strong> causes from stall reasons: long scoreboard, MIO throttle, barrier, not selected, math pipe throttle.</li>
+<li><strong>Read</strong> Nsight Systems timelines for launch gaps, serialisation, missing overlap and CPU bottlenecks.</li>
+<li><strong>Calculate</strong> what an optimisation would buy from the profile's numbers before trying it.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> Part 5; 3.1 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Interviewers hand over a profile, or describe one, and ask what's wrong and what you'd do. The job is the same: profiles answer "why" only for people who know which metric means what. Mistaking a latency problem for a bandwidth problem sends a week of work in the wrong direction.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Speed of light</h3>
+<p>Nsight Compute's "SOL" percentages compare achieved throughput to peak for compute (SM) and memory (DRAM, L1, L2). One near 80 to 90%: that unit is the bound, so cut its work. Both low: the kernel is latency-bound or starved (too few warps, too little in flight, too few blocks, or serialised work).</p>
+<h3>Warp states</h3>
+<table>
+<tr><th>Dominant stall</th><th>Meaning</th><th>Typical fix</th></tr>
+<tr><td>Long scoreboard</td><td>Waiting on global or local memory</td><td>More bytes in flight: occupancy, ILP, vector loads, prefetch</td></tr>
+<tr><td>MIO throttle / short scoreboard</td><td>Shared-memory or special-function pipeline backed up</td><td>Fewer bank conflicts, fewer shared accesses, wider accesses</td></tr>
+<tr><td>Barrier</td><td>Warps waiting at <code>__syncthreads</code></td><td>Balance work, fewer barriers, warp-level primitives</td></tr>
+<tr><td>Math pipe throttle</td><td>A functional unit is saturated</td><td>Use tensor cores, cheaper math, fewer instructions</td></tr>
+<tr><td>Not selected</td><td>Ready warps outnumber issue slots</td><td>Nothing: the scheduler is busy (good)</td></tr>
+</table>
+<h3>Timelines</h3>
+<p>Nsight Systems shows kernels, copies and CPU activity over time. Gaps between short kernels mean launch- or CPU-bound (fix with fusion, CUDA graphs or bigger kernels). Copies serialised with kernels mean missing streams or pageable host memory. NCCL kernels that don't overlap compute mean a missed communication overlap.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: memory-bound and done</h3>
+<p>DRAM throughput 88%, SM 12%. The kernel is at its roof: the only remaining wins are fewer bytes (fusion, lower precision), not tuning.</p>
+<h3>Worked example 2: latency-bound</h3>
+<p>DRAM 30%, SM 20%, achieved occupancy 12% (theoretical 25%, limited by registers), stall reason long scoreboard. Too few bytes in flight: raise occupancy (fewer registers, smaller blocks) or ILP (each thread issues several independent loads), use vector loads.</p>
+<h3>Worked example 3: shared-memory bound</h3>
+<p>SM 55%, L1/shared throughput 92%, MIO throttle dominant, bank conflicts 15 per request. Fix the layout (swizzle or pad) first; expected gain up to the conflict factor on the shared-memory part.</p>
+<h3>Worked example 4: the timeline</h3>
+<p>A decode step shows 400 kernels of 5 µs each with 8 µs gaps: 5.2 ms of which 3.2 ms is gaps. The GPU is idle 62% of the time. CUDA graphs (capture once, replay) remove most launch overhead; fusion removes kernels.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Optimising "not selected"</strong>: it means the scheduler has more ready work than it can issue.</li>
+<li><strong>Profiling with replay</strong> on kernels with side effects or tiny durations: results can mislead; check against plain timing.</li>
+<li><strong>Occupancy as a goal:</strong> it's a means to latency hiding; high-ILP kernels run well at low occupancy.</li>
+<li><strong>Ignoring the timeline</strong> when kernels are short: the gaps may be the whole problem.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: case drills</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then on a rented GPU, profile two of your Part 1–2 kernels in CUDA (or the GPU course's labs) with <code>ncu --set full</code>, and write the diagnosis for each in three sentences.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; each diagnosis names the bound, the evidence (two metrics) and the next change with its expected gain.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> One SOL near 80–90%: that unit binds; cut its work. Both low: latency-bound or starved; raise bytes in flight. Long scoreboard: memory latency. MIO throttle: shared memory or SFU pressure. Barrier: imbalance. Not selected: fine. Timelines: gaps mean launch- or CPU-bound (fuse, CUDA graphs); serialised copies mean missing streams or pinned memory.</p>
+<p><strong>Checklist.</strong> Bound named from SOL · stall reason read · occupancy compared with theoretical · timeline checked for gaps · gain estimated before changing code.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>Nsight Compute Kernel Profiling Guide</em> (metrics, warp stall reasons).</li>
+<li><strong>Required:</strong> NVIDIA, <em>Nsight Systems User Guide</em>, on CUDA trace and CUDA graphs.</li>
+</ul>
+</section>

@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Brute force searches for a complement:",
+   "options": [
+    "heap",
+    "DP",
+    "hash map"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Brute force recomputes range sums:",
+   "options": [
+    "two pointers",
+    "union-find",
+    "prefix sums"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Pairs in a sorted array with a target relation:",
+   "options": [
+    "prefix sums",
+    "backtracking",
+    "two pointers"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Longest contiguous substring with a monotone condition:",
+   "options": [
+    "heap",
+    "sliding window",
+    "binary search"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Window maximum:",
+   "options": [
+    "prefix sums",
+    "hash set",
+    "monotonic deque"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Counting subarrays with sum k, negatives allowed:",
+   "options": [
+    "sliding window",
+    "prefix sums + hash map",
+    "sorting"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Proof that two pointers are correct:",
+   "options": [
+    "it's O(n)",
+    "exchange argument for each discarded candidate",
+    "it passes the examples"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Proof that a window is O(n):",
+   "options": [
+    "hashing",
+    "each pointer moves forward at most n times",
+    "the while loop is short"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

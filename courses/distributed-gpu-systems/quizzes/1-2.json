@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why does a hierarchical all-reduce beat a flat ring across nodes?",
+   "options": [
+    "It has fewer steps inside the node",
+    "It avoids NVLink",
+    "It reduces in FP8",
+    "Each GPU sends only about 2n/g over the network, on every rail at once"
+   ],
+   "answer": 3,
+   "explanation": "g-fold less network traffic per GPU."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "NVLink SHARP speeds up all-reduce by:",
+   "options": [
+    "Raising the link clock",
+    "Reducing in the switch, so each GPU sends and receives n instead of 2(p − 1)/p · n",
+    "Compressing data",
+    "Skipping the all-gather"
+   ],
+   "answer": 1,
+   "explanation": "About 1.75× on 8 GPUs."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "NCCL's LL protocol:",
+   "options": [
+    "Uses large messages only",
+    "Writes 4 bytes of data with a 4-byte flag per store: low latency, half the bandwidth",
+    "Is for the network only",
+    "Disables flags"
+   ],
+   "answer": 1,
+   "explanation": "LL128 keeps most of the bandwidth."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A collective is 12× slower than the model predicts. First command:",
+   "options": [
+    "Use FP8",
+    "Rerun with NCCL_DEBUG=INFO to see topology, channels, algorithm and transport",
+    "Reboot",
+    "Raise the batch size"
+   ],
+   "answer": 1,
+   "explanation": "Then check rails, PCIe placement, contention."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why can a collective slow down the compute it overlaps with?",
+   "options": [
+    "Its kernels occupy SMs and memory bandwidth",
+    "It can't",
+    "It lowers the clock",
+    "It flushes the L2 every time"
+   ],
+   "answer": 0,
+   "explanation": "Channels run as thread blocks."
+  }
+ ]
+}

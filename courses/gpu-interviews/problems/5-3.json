@@ -1,0 +1,129 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Code completion for 50,000 developers",
+   "statement": "<p>Each developer triggers 200 completions an hour during an 8-hour workday; plan for twice the workday average. Prompts are 1,500 tokens, completions 60. An 8B model costs about 1.6 × 10¹⁰ FLOPs per prompt token, and you plan prefill at 50% of an H100's 989 TFLOP/s.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Peak requests per second?",
+     "answer": 5555.555555555556,
+     "unit": "req/s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Peak prefill FLOP/s?",
+     "answer": 1.3333333333333333e+17,
+     "unit": "FLOP/s",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "H100s for prefill at peak?",
+     "answer": 269.63262554769125,
+     "unit": "GPUs",
+     "tolerance": "2%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "H100s for prefill if 80% of prompt tokens hit a prefix cache?",
+     "answer": 53.926525109538254,
+     "unit": "GPUs",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Requests per second, then tokens per second, then FLOP/s."
+   ],
+   "solution": "<p>5,556 requests a second at peak; 8.3M prompt tokens a second is 1.33 × 10¹⁷ FLOP/s, 270 GPUs. Completion prompts are mostly the same file as a moment ago, so prefix caching (and routing each developer to the same replica) cuts it to 54. Decode is tiny (60 tokens); TTFT dominates the experience, so this service is sized by prefill and by latency.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Checkpoint interval",
+   "statement": "<p>A 4,096-GPU job sees failures at 2 × 10⁻⁵ per GPU-hour. A checkpoint takes 90 s to write, and a restart takes 10 minutes. Use Young's approximation for the interval, and charge each failure half an interval of lost work plus the restart.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Job mean time between failures, hours?",
+     "answer": 12.207031249999998,
+     "unit": "h",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Checkpoint interval √(2CM), minutes?",
+     "answer": 46.87499999999999,
+     "unit": "min",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Time lost per failure, minutes?",
+     "answer": 33.4375,
+     "unit": "min",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Share of time lost to checkpoints and failures, per cent?",
+     "answer": 7.765333333333334,
+     "unit": "%",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "M = 1/(GPUs × rate per GPU-hour)."
+   ],
+   "solution": "<p>M = 12.2 h; the interval is 46.9 min; each failure costs 33.4 min; checkpoints take C/T = 3.2% and failures 4.6%, about 7.8% in all. Asynchronous checkpointing shrinks C, which shortens the best interval and both losses.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "Embedding 10B passages",
+   "statement": "<p>A 335M-parameter encoder embeds 10 billion passages of 256 tokens (2 FLOPs per parameter per token). Plan at 40% of 989 TFLOP/s and an assumed $3 per GPU-hour.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Total FLOPs?",
+     "answer": 1.7152e+21,
+     "unit": "FLOPs",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "GPU-hours?",
+     "answer": 1204.3590607796875,
+     "unit": "GPU-hours",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Cost in dollars?",
+     "answer": 3613.0771823390623,
+     "unit": "$",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Tokens × 2 × parameters."
+   ],
+   "solution": "<p>1.72e+21 FLOPs, 1,204 GPU-hours, about $3,613. Encoders have no decode phase, so batch large, sort by length to avoid padding, and use preemptible capacity with per-shard checkpoints.</p>"
+  }
+ ]
+}

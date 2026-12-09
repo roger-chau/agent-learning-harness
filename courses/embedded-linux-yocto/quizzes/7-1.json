@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "LIC_FILES_CHKSUM fails after an upgrade. First:",
+   "options": [
+    "Set LICENSE = \"CLOSED\"",
+    "Read the change to the licence text",
+    "Update the md5",
+    "Remove LIC_FILES_CHKSUM"
+   ],
+   "answer": 1,
+   "explanation": "The error exists so licence changes get reviewed."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which INCOMPATIBLE_LICENSE value is valid in 6.0?",
+   "options": [
+    "<code>GPL*</code>",
+    "<code>GPL-3.0* LGPL-3.0*</code>",
+    "<code>GPLv3</code>",
+    "<code>GPL-3.0</code>"
+   ],
+   "answer": 1,
+   "explanation": "Only GPL-3.0*, LGPL-3.0* and AGPL-3.0* are wildcards; old names stop the build."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>INCOMPATIBLE_LICENSE_EXCEPTIONS = \"bash:GPL-3.0*\"</code>:",
+   "options": [
+    "Allows every bash package",
+    "Allows bash and bash-dev",
+    "Is an error",
+    "Has no effect: exceptions use exact SPDX names"
+   ],
+   "answer": 3,
+   "explanation": "bash:GPL-3.0-or-later would."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Where is an image's SBOM?",
+   "options": [
+    "Only in tmp/work",
+    "In buildhistory",
+    "In the image under /etc",
+    "<code>&lt;image&gt;-&lt;machine&gt;.rootfs.spdx.json</code> in DEPLOY_DIR_IMAGE"
+   ],
+   "answer": 3,
+   "explanation": "create-spdx is inherited by default."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A recipe has <code>LICENSE_FLAGS = \"commercial\"</code>. To build it, and only it:",
+   "options": [
+    "<code>LICENSE = \"MIT\"</code>",
+    "<code>LICENSE_FLAGS_ACCEPTED = \"commercial\"</code>",
+    "<code>LICENSE_FLAGS_ACCEPTED = \"commercial_&lt;pn&gt;\"</code>",
+    "<code>INCOMPATIBLE_LICENSE = \"\"</code>"
+   ],
+   "answer": 2,
+   "explanation": "A bare flag accepts every recipe that has it."
+  }
+ ]
+}

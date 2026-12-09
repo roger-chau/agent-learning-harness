@@ -1,0 +1,89 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "A daily strategy has an annual Sharpe ratio of 0.8 over 4 years. Approximate standard error of the annual Sharpe ratio?",
+   "answer": 0.5003,
+   "tolerance": "2%",
+   "explanation": "Per day SE ≈ √((1 + SR²/2)/T) with T = 1,008, times √252: about 0.50, i.e. roughly 1/√years."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Two strategies have the same Sharpe ratio; one has strongly negative skew and fat tails. Which has the more reliable estimate?",
+   "options": [
+    "The skewed one",
+    "The one closer to normal: negative skew and high kurtosis widen the Sharpe ratio's standard error",
+    "They're equally reliable",
+    "It depends only on the mean"
+   ],
+   "answer": 1,
+   "explanation": "Var(SR̂) ≈ (1 − γ₃SR + (γ₄ − 1)/4·SR²)/T grows with negative γ₃ and large γ₄."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Expected maximum Sharpe ratio factor for 100 unskilled trials, (1 − γ)Φ⁻¹(1 − 1/N) + γΦ⁻¹(1 − 1/(Ne))?",
+   "answer": 2.5306,
+   "tolerance": "1%",
+   "explanation": "About 2.53: the best of 100 random strategies sits 2.5 standard deviations above zero."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "1,000 trials whose annual Sharpe ratios have cross-trial standard deviation 0.6. Expected best annual Sharpe ratio from luck alone?",
+   "answer": 1.9531,
+   "tolerance": "2%",
+   "explanation": "0.6 × 3.26 ≈ 1.95."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "You'll fund only one strategy and any false positive is costly. Which correction fits?",
+   "options": [
+    "Choose the highest t-statistic",
+    "No correction",
+    "Benjamini–Hochberg at q = 0.2",
+    "A family-wise error control such as Holm or Bonferroni"
+   ],
+   "answer": 3,
+   "explanation": "FDR control tolerates some false discoveries among many; for a single high-stakes bet, control the chance of any."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Benjamini–Hochberg rejects the hypotheses with the k smallest p-values. How is k chosen?",
+   "options": [
+    "The largest k with p₍ₖ₎ ≤ k·q/m",
+    "k = q·m",
+    "The first k that fails its threshold, minus one",
+    "All p-values below q"
+   ],
+   "answer": 0,
+   "explanation": "BH is a step-up procedure: even ranks that fail their own threshold are rejected if a later rank passes."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "m = 8, q = 0.05, sorted p-values 0.002, 0.009, 0.020, 0.030, 0.06, 0.2, 0.4, 0.9. How many does BH reject?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "Thresholds are k × 0.00625: 0.00625, 0.0125, 0.01875, 0.025, … 0.002 and 0.009 pass; 0.020 > 0.01875 and 0.030 > 0.025 fail, as do all later ones. The largest passing rank is 2, so BH rejects 2."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Harvey, Liu and Zhu argue new factors should clear a t-statistic of about 3. Why?",
+   "options": [
+    "Because returns are fat-tailed",
+    "Hundreds of factors have been tested, so the threshold must rise to keep false discoveries rare",
+    "To reward complex models",
+    "Because t = 2 is a typo in older papers"
+   ],
+   "answer": 1,
+   "explanation": "With hundreds of tests, t > 2 lets through many false positives; their multiple-testing adjustments suggest about 3."
+  }
+ ]
+}

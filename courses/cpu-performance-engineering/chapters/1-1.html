@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Evaluate</strong> ISA design choices: register-memory against load-store, addressing modes, fixed against variable encodings.</li>
+<li><strong>Encode and decode</strong> RV32I instructions by hand in all six formats, including the scrambled branch and jump immediates.</li>
+<li><strong>Build</strong> an interpreter that runs RV32I machine code exactly (the judged problem).</li>
+<li><strong>Calculate</strong> how an instruction mix and an ISA's encoding affect instruction count, code size and decode cost.</li>
+</ul>
+<p><strong>Prerequisites:</strong> binary and two's complement; the performance equation (0.1). Companion: H&amp;P appendices A and K, and the RISC-V unprivileged specification.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The ISA is the contract between software and hardware: everything above it (compilers, operating systems, binaries) depends on its exact semantics, and everything below it (pipelines, decoders, out-of-order cores) exists to run it fast. Its choices are visible in every later chapter. Fixed-length encodings make decode cheap and wide; register-rich load-store designs give compilers room and pipelines regularity; condition codes or their absence decide how branches resolve. RISC-V is this course's running ISA because it is small enough to implement completely in an afternoon and real enough to run compiled C. Your interpreter becomes the front end of Project A: it generates the traces the pipeline and core models in Part 2 consume.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>ISA design space</h3>
+<p>Classic ISAs differ in where operands live: a stack, an accumulator, registers and memory (register-memory, like x86), or registers only, with loads and stores as the sole memory operations (<strong>load-store</strong>, like RISC-V and Arm). Load-store ISAs need more instructions for the same work but make every instruction simple and regular, which is what pipelines want. Modern x86 cores bridge the gap by decoding complex instructions into micro-ops that look load-store inside. Encodings are fixed-length (decode many per cycle cheaply) or variable-length (denser code, harder decode).</p>
+<h3>RV32I</h3>
+<p>32 registers of 32 bits, x0 hardwired to zero, byte-addressed little-endian memory. Six formats share field positions so that decode can read registers before it knows the instruction:</p>
+<table>
+<tr><th>Format</th><th>Fields (bit 31 → 0)</th><th>Used by</th></tr>
+<tr><td>R</td><td>funct7 | rs2 | rs1 | funct3 | rd | opcode</td><td>add, sub, shifts, compares</td></tr>
+<tr><td>I</td><td>imm[11:0] | rs1 | funct3 | rd | opcode</td><td>immediates, loads, jalr</td></tr>
+<tr><td>S</td><td>imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode</td><td>stores</td></tr>
+<tr><td>B</td><td>imm[12|10:5] | rs2 | rs1 | funct3 | imm[4:1|11] | opcode</td><td>branches</td></tr>
+<tr><td>U</td><td>imm[31:12] | rd | opcode</td><td>lui, auipc</td></tr>
+<tr><td>J</td><td>imm[20|10:1|11|19:12] | rd | opcode</td><td>jal</td></tr>
+</table>
+<p>Every immediate is sign-extended from bit 31, so the sign is known before the format is decoded. Branch and jump offsets are multiples of 2, and their bits are scrambled so that most immediate bits sit in the same positions as in the I and S formats. Shift immediates use 5 bits, with bit 30 selecting arithmetic right shifts. <code>jalr</code> clears bit 0 of its target. The base ISA has no multiply (that is the M extension), no flags and no conditional moves: comparisons write 0 or 1 to a register.</p>
+<h3>Idioms the compiler relies on</h3>
+<p>A 32-bit constant is <code>lui</code> for the top 20 bits plus <code>addi</code> for the low 12, and since <code>addi</code> sign-extends, the upper part must be rounded up when bit 11 is set. <code>sltiu rd, rs, 1</code> computes rs == 0. <code>jal x0, offset</code> is an unconditional jump, <code>jalr x0, 0(ra)</code> a return, and <code>auipc</code> plus <code>jalr</code> a far call.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: encoding an I-type</h3>
+<p><code>addi x1, x0, 5</code>: imm = 5, rs1 = 0, funct3 = 0, rd = 1, opcode 0x13. Assembled: (5 &lt;&lt; 20) | (0 &lt;&lt; 15) | (0 &lt;&lt; 12) | (1 &lt;&lt; 7) | 0x13 = 0x00500093.</p>
+<h3>Worked example 2: decoding a branch</h3>
+<p>0x00208863: opcode 0x63 (branch), funct3 0 (beq), rs1 = 1, rs2 = 2. The immediate is bit 31 → imm[12], bit 7 → imm[11], bits 30:25 → imm[10:5] and bits 11:8 → imm[4:1]. Here bits 11:8 are 0b1000, so imm[4:1] = 8 and the offset is 16: <code>beq x1, x2, 16</code>, a branch four instructions ahead.</p>
+<h3>Worked example 3: building a constant</h3>
+<p>To load 0x12345FFF: the low 12 bits 0xFFF sign-extend to −1, so the upper part must be 0x12345 + 1 = 0x12346. <code>lui a0, 0x12346</code> (0x12346537) gives 0x12346000, and <code>addi a0, a0, -1</code> (0xFFF50513) gives 0x12345FFF. Forgetting the rounding gives 0x12344FFF.</p>
+<h3>Worked example 4: an instruction count comparison</h3>
+<p>Summing an array of n words: RV32I needs a load, an add, a pointer increment and a compare-and-branch per element, 4n instructions, or about 2.5n when unrolled by 4 (one increment and one branch per four elements). An x86 loop can add from memory directly and index with a counter that runs up to zero (<code>add eax, [rsi+rcx*4]</code>, <code>inc rcx</code>, <code>jnz</code>), so 3n instructions, but the add with a memory operand becomes a load and an add inside the core. Counting instructions across ISAs misleads; micro-ops and cycles are what to compare.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Sign extension.</strong> Every immediate is sign-extended, including those of <code>andi</code>, <code>ori</code> and <code>xori</code>, and <code>sltiu</code> compares against the sign-extended value treated as unsigned.</li>
+<li><strong>The lui and addi carry.</strong> Round the upper part up when bit 11 of the constant is set.</li>
+<li><strong>Writes to x0.</strong> They must be discarded, not stored and later read back.</li>
+<li><strong>Branch offsets.</strong> They are relative to the branch's own address, not to the next instruction.</li>
+<li><strong>Illegal encodings.</strong> Shifts with a non-zero funct7 (other than srai's 0x20) and unused funct3 values are not instructions. A decoder that accepts them hides bugs in whatever produced them.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: run real binaries</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>rv32i-emu</em> below. Then: (1) write a C function (a checksum, a sort, a string search) with no library calls, compile it with <code>clang --target=riscv32 -march=rv32i -O2 -c</code>, extract the words with <code>llvm-objdump -d</code>, add a short driver that sets up arguments and ends with <code>ecall</code>, and run it in your interpreter; (2) extend the interpreter to print the dynamic trace in the format of <em>pipeline-timing</em> (1.2); (3) report the instruction mix (ALU, loads, stores, branches taken and not taken, jumps) of your program.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Your interpreter's result matches the same function compiled for your own machine.</li>
+<li>(2) The trace has one line per executed instruction, with branch outcomes.</li>
+<li>(3) The mix adds up to the instruction count, and you note which class dominates.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Load-store ISAs trade instruction count for regularity; x86 cores decode to load-store micro-ops internally. RV32I has 32 registers (x0 = 0), little-endian bytes, and formats R, I, S, B, U and J that share field positions. Immediates are always sign-extended from bit 31; B and J offsets are even and scrambled; shifts use 5 bits; jalr clears bit 0. Constants are lui plus addi with the carry corrected. Compare ISAs by micro-ops and cycles, not instruction counts.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every immediate format decoded and sign-extended.</li>
+<li>x0 writes discarded.</li>
+<li>Illegal encodings rejected.</li>
+<li>The interpreter checked against compiled C.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> H&amp;P 7th ed., appendix A (instruction set principles).</li>
+<li><strong>Required:</strong> <em>The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA</em>, the RV32I base integer instruction set chapter.</li>
+<li><strong>Optional:</strong> H&amp;P 7th ed., appendix K (a survey of instruction set architectures); A. Waterman, "Design of the RISC-V Instruction Set Architecture", PhD thesis, UC Berkeley, 2016.</li>
+</ul>
+</section>

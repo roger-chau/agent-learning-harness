@@ -1,0 +1,63 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Choose</strong> tensor or pipeline parallelism for serving by whether the goal is lower latency per token or more throughput.</li>
+<li><strong>Calculate</strong> the KV-cache transfer that disaggregating prefill from decode costs, and when it pays.</li>
+<li><strong>Simulate</strong> routing policies over replicas with prefix caches, for hit rate, balance and prefill saved (judged).</li>
+<li><strong>Explain</strong> expert-parallel decoding and KV offloading tiers by what bounds each.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 1, 3 and 5 here; <em>GPU Interviews</em> 5.1 (serving arithmetic).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Serving fleets are now larger than many training clusters, and their cost is per token forever rather than once. A serving system is a distributed system: model replicas split across GPUs, a router deciding where each request goes, caches whose hit rates decide how much prefill is recomputed, and sometimes separate pools for prefill and decode with KV caches moving between them. The design decisions are quantitative, and the same few calculations come up in every inference-infrastructure interview.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Tensor or pipeline parallelism for a replica</h3>
+<p>Tensor parallelism splits each step across GPUs, so every GPU reads 1/t of the weights per token: per-token latency falls, at two small all-reduces per layer, which are latency-bound at small batch. Pipeline parallelism splits layers: each token still passes through every stage in sequence, so latency doesn't fall (it rises by the transfers); throughput rises only when enough requests are in flight to fill the stages. Latency-sensitive serving uses tensor parallelism inside the node; pipeline parallelism is for models that won't fit otherwise, or for throughput-oriented batch work.</p>
+<h3>Disaggregation</h3>
+<p>Prefill is compute-bound and decode bandwidth-bound; on the same GPUs, a long prefill stalls every decoding request. Separate pools (DistServe, Splitwise, Mooncake) let each be sized and parallelised for its phase, at the cost of moving each request's KV cache from the prefill pool to the decode pool: KV bytes per token × prompt tokens, over the network or NVLink. It pays when that transfer is short against the time to first token and when interference was costing more.</p>
+<h3>Routing and prefix caches</h3>
+<p>Replicas keep KV caches for prefixes they've seen (SGLang's radix cache, vLLM's automatic prefix caching). A request whose prompt starts with a cached prefix skips that part of prefill. Whether it hits depends on routing: round-robin and least-loaded scatter conversations; sticky sessions keep a conversation on one replica but can't share common prefixes across sessions and can overload; cache-aware routing sends each request where its longest prefix lives, with a balance threshold so one replica doesn't take everything.</p>
+<h3>Expert-parallel decode and offloading</h3>
+<p>For MoE models, decode with experts spread across many GPUs gives each GPU few experts and a large effective batch per expert, but every layer pays two all-to-alls, latency-bound at small batch: the per-token time includes 2 × (MoE layers) × the all-to-all latency. KV caches too large for HBM spill to host memory (tens of GB/s over PCIe) or SSDs (a few GB/s); a cache tier is worth it when reloading is faster than recomputing the prefill.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: latency per token</h3>
+<p>70B in FP16 (141 GB of weights), batch 1, on 8 H100s. Tensor parallel: each GPU reads 17.6 GB per token, 5.3 ms at 3.35 TB/s, plus 160 small all-reduces at about 10 µs each: about 7 ms per token. Pipeline parallel over 8 stages: each stage reads its 17.6 GB in turn, 42 ms per token plus 7 transfers. Pipelining wins only with 8 or more requests in flight, and then on throughput, not latency.</p>
+<h3>Worked example 2: moving the KV cache</h3>
+<p>Llama-3-70B with an FP8 KV cache holds 160 KB per token; a 2,000-token prompt's cache is 328 MB. At 50 GB/s that's 6.6 ms to move to a decode node, small against a prefill that takes tens of milliseconds and a TTFT budget of hundreds. At 100,000 tokens it's 16 GB and 330 ms: long-context disaggregation needs fast links or layer-by-layer streaming that overlaps the prefill.</p>
+<h3>Worked example 3: routing a chat trace</h3>
+<p>A trace of multi-turn sessions sharing a few system prompts, on 4 replicas with 60-block caches: round-robin hits 45% of blocks, least-loaded 42%, cache-aware with a 2,000-token balance threshold 51% (imbalance 1.4), sticky sessions 64%. On this trace, keeping a conversation's turns together matters more than sharing system prompts; on a trace with long shared prompts and short conversations, cache-aware routing wins. Measure on your own traffic.</p>
+<h3>Worked example 4: expert-parallel decode latency</h3>
+<p>58 MoE layers, two all-to-alls each, 40 µs per all-to-all at small batch: 4.6 ms per token in communication latency alone, before any compute. Batching more tokens per step amortises it, which is why expert-parallel decode runs at large batch and overlaps one micro-batch's all-to-all with another's compute.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Pipeline parallelism for latency:</strong> it doesn't reduce it.</li>
+<li><strong>Random routing with prefix caches:</strong> the cache is there, but the requests aren't.</li>
+<li><strong>Cache-aware routing without a balance limit:</strong> one replica takes all traffic sharing a popular prefix.</li>
+<li><strong>Disaggregating without pricing the KV transfer</strong> at the longest prompts you serve.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: simulate a router</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>dg-prefix-router</em>. Then generate two traces, chat-like (long conversations) and agent-like (short sessions sharing long tool prompts), and find the best policy and threshold for each.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; your two traces produce different winners, and you explain why from their prefix structure.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Tensor parallelism cuts per-token latency; pipeline parallelism adds throughput only with requests in flight. Disaggregation trades interference for a KV transfer of (KV bytes per token × prompt tokens). Prefix-cache hits depend on routing: scatter loses, sticky keeps sessions, cache-aware shares prefixes but needs a balance threshold. Expert-parallel decode pays 2 all-to-alls per MoE layer per step; batch to amortise. Offload KV when reloading beats recomputing.</p>
+<p><strong>Checklist.</strong> Latency or throughput goal · KV transfer at the longest prompts · routing policy against your trace · balance threshold · all-to-all latency per token.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Y. Zhong et al., "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving", OSDI 2024.</li>
+<li><strong>Required:</strong> L. Zheng et al., "SGLang: Efficient Execution of Structured Language Model Programs", NeurIPS 2024 (RadixAttention).</li>
+<li><strong>Optional:</strong> R. Qin et al., "Mooncake: Trading More Storage for Less Computation", FAST 2025; P. Patel et al., "Splitwise", ISCA 2024.</li>
+</ul>
+</section>

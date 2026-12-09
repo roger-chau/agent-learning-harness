@@ -1,0 +1,62 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong> how distributed data parallelism (DDP) overlaps the gradient all-reduce with the backward pass through buckets and hooks.</li>
+<li><strong>Calculate</strong> a step's communication time, the share the backward pass can hide, and the exposed tail.</li>
+<li><strong>Choose</strong> a bucket size from α, β and the GPU count, and an accumulation factor from the communication budget.</li>
+<li><strong>Diagnose</strong> data-parallel slowdowns: exposed all-reduce, stragglers, accidental synchronisation.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 1 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Data parallelism is the first dimension anyone adds and the last one that stops scaling: every large training run uses it, over hundreds or thousands of replicas. It's simple when the gradients' all-reduce hides behind the backward pass and expensive when it doesn't. Knowing exactly when it hides is the difference between linear scaling and paying for idle GPUs.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The mechanism</h3>
+<p>Every rank holds a full replica, processes its own micro-batch, and computes gradients. Before the optimizer step, gradients are averaged with an all-reduce. DDP registers a hook on each parameter; as the backward pass produces gradients (last layer first), they are copied into <strong>buckets</strong> (25 MB by default in PyTorch), and each full bucket's all-reduce is launched asynchronously while the backward pass continues. The step waits for the last bucket, then every replica applies the same update.</p>
+<h3>The cost</h3>
+<p>Communication per step is one all-reduce of the gradient bytes G, split into ⌈G/b⌉ buckets of b bytes. With a ring, each bucket costs 2(p − 1)α + 2(p − 1)/p · b/β, so the total is ⌈G/b⌉ · 2(p − 1)α + 2(p − 1)/p · G/β. The latency share is small only when b is well above p·α·β: at p = 64, α = 10 µs and β = 50 GB/s that's 32 MB, so default 25 MB buckets spend more time in latency than in bandwidth. Libraries soften this with trees and hierarchy, but the arithmetic shows why bucket size is a tuning knob.</p>
+<h3>What hides and what doesn't</h3>
+<p>The backward pass hides communication up to its own length, minus the part before the first bucket fills. The last bucket's all-reduce starts after the backward ends, so it is always exposed: bigger buckets mean fewer latency terms but a longer tail and a later start. Gradient accumulation (k micro-batches per step, with synchronisation turned off for the first k − 1) divides communication per sample by k, but only the last micro-batch's backward overlaps it.</p>
+<h3>Scaling</h3>
+<p>Per-GPU communication per step is about 2G/β whatever p is, while per-GPU compute shrinks as the global batch is spread thinner. Data parallelism therefore scales well while each GPU keeps a large enough micro-batch, and the global batch is bounded by optimisation: beyond the critical batch size, more samples per step stop buying faster convergence.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: does it hide?</h3>
+<p>A 1.3B model with FP32 gradients (5.2 GB) on 64 GPUs, α = 10 µs, β = 50 GB/s. Bandwidth term: 2 × 63/64 × 5.2 GB / 50 GB/s = 205 ms. Each GPU processes 16,384 tokens: 6 × 1.3 × 10⁹ × 16,384 = 1.28 × 10¹⁴ FLOPs, 320 ms at 400 TFLOP/s, of which the backward pass is about two-thirds, 213 ms. The bandwidth alone barely fits.</p>
+<h3>Worked example 2: the bucket count</h3>
+<p>With 25 MB buckets: 208 all-reduces, each with 2 × 63 × 10 µs = 1.26 ms of ring latency, 262 ms in all, more than the backward pass. With 400 MB buckets: 13 all-reduces, 16 ms of latency, but the last bucket (15.8 ms of bandwidth plus 1.26 ms) is exposed. A tree or hierarchical algorithm, with far less latency per call, makes small buckets viable again.</p>
+<h3>Worked example 3: accumulation</h3>
+<p>Accumulating 4 micro-batches of 4,096 tokens per step instead of 1 of 16,384 keeps the global batch and per-GPU memory per micro-batch small, and still communicates once per step. But the overlap window shrinks to the last micro-batch's backward, 53 ms, so most of the 205 ms is now exposed: accumulation saves communication only when it reduces the number of steps.</p>
+<h3>Worked example 4: a straggler</h3>
+<p>Each all-reduce completes only when the slowest rank contributes. One GPU running 8% slower (a hot card, a noisy neighbour, a slower data loader) slows every step by 8%: data parallelism runs at the speed of its slowest replica. Per-rank step-time histograms find it; the fix is the node, not the code.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Synchronising by accident:</strong> a <code>.item()</code> or a print of a loss on the GPU stalls the host every step and blocks overlap.</li>
+<li><strong>Unused parameters:</strong> hooks that never fire leave buckets waiting; DDP's unused-parameter detection costs a traversal every step.</li>
+<li><strong>Measuring the all-reduce alone:</strong> what matters is exposed time, from a timeline.</li>
+<li><strong>Raising the global batch to fix communication</strong> without checking convergence.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below. Lab DL2 measures DDP against FSDP on a rented machine.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; you can state the p·α·β rule for bucket size and the reason the last bucket is always exposed.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> DDP all-reduces gradient buckets during the backward pass. Ring cost per step: ⌈G/b⌉ · 2(p − 1)α + 2(p − 1)/p · G/β. Keep b ≫ p·α·β for rings. The backward pass hides up to its length; the last bucket is always exposed. Accumulation divides communication per sample but shrinks the overlap window. Per-GPU communication is constant in p; per-GPU compute shrinks; the slowest replica sets the pace.</p>
+<p><strong>Checklist.</strong> Gradient bytes and dtype · bucket count and latency share · backward time against communication · exposed tail · stragglers checked.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> S. Li et al., "PyTorch Distributed: Experiences on Accelerating Data Parallel Training", VLDB 2020.</li>
+<li><strong>Optional:</strong> S. McCandlish et al., "An Empirical Model of Large-Batch Training", 2018 (the critical batch size).</li>
+</ul>
+</section>

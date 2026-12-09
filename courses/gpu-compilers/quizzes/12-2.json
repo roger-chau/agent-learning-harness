@@ -1,0 +1,92 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Random search with q = 1% good points: draws for a 95% chance of at least one (with replacement)?",
+   "answer": 299,
+   "tolerance": 0,
+   "explanation": "⌈ln 0.05 / ln 0.99⌉."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "The winner's curse in tuning is:",
+   "options": [
+    "The best configuration is unstable",
+    "Caches go stale",
+    "The fastest single measurement among many is biased towards luck",
+    "Tuning costs more than it saves"
+   ],
+   "answer": 2,
+   "explanation": "Re-measure finalists."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A learned cost model for tuning should be trained mainly to:",
+   "options": [
+    "Predict absolute times to the nanosecond",
+    "Classify feasibility",
+    "Rank configurations correctly",
+    "Minimise its own size"
+   ],
+   "answer": 2,
+   "explanation": "Pairwise ranking losses fit the use."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Ansor's search space is built from:",
+   "options": [
+    "Sketches (program structures) and annotations (sizes, unrolling) sampled within them",
+    "A fixed list of templates",
+    "Hand-written configs",
+    "Random programs"
+   ],
+   "answer": 0,
+   "explanation": "Structure first, parameters second."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Keying a serving system's autotune cache on the exact batch size:",
+   "options": [
+    "Never re-tunes",
+    "Re-tunes for every new batch size: bucket it instead",
+    "Is ideal",
+    "Breaks correctness"
+   ],
+   "answer": 1,
+   "explanation": "Round up to a bucket."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Measurement noise of 2% (standard deviation): runs needed for a 0.5% standard error of the mean?",
+   "answer": 16.0,
+   "tolerance": 0,
+   "explanation": "σ/√n = 0.5% gives n = 16."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which belong in a tuning cache key?",
+   "options": [
+    "Driver and compiler versions",
+    "The time of day",
+    "Shape (or its bucket)",
+    "Dtype",
+    "GPU model"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Anything that changes the best configuration."
+  }
+ ]
+}

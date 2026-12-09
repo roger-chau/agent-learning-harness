@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Ballot word 0b1011: how many true lanes precede lane 3?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "popc(0b1011 & 0b0111)."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Compaction with one atomicAdd per warp to reserve space is:",
+   "options": [
+    "Correct but unstable: warps reserve in run order",
+    "Slower than scan always",
+    "Stable",
+    "Wrong"
+   ],
+   "answer": 0,
+   "explanation": "Fine for sets, wrong for ordered streams."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Barriers in a 256-thread block scan built from warp scans?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "After the warp totals, after their scan."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Decoupled look-back needs:",
+   "options": [
+    "Atomics on every element",
+    "A fence between publishing a block's prefix and setting its flag",
+    "Two kernels",
+    "A sorted input"
+   ],
+   "answer": 1,
+   "explanation": "Otherwise a reader sees the flag before the value."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "An all-one-value input to a shared-memory histogram:",
+   "options": [
+    "Is the fastest case",
+    "Overflows shared memory",
+    "Needs global atomics",
+    "Serialises the atomics within each warp"
+   ],
+   "answer": 3,
+   "explanation": "Fix with per-warp copies or warp aggregation."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Lanes beyond n in a ballot-based compaction should:",
+   "options": [
+    "Write a sentinel",
+    "Use a different mask",
+    "Return early",
+    "Take part with a false predicate"
+   ],
+   "answer": 3,
+   "explanation": "A full mask needs every lane."
+  }
+ ]
+}

@@ -76,15 +76,15 @@
      "type": "multi",
      "prompt": "Which conditions make at least one warp diverge?",
      "options": [
-      "threadIdx.x % 2 == 0",
+      "threadIdx.x < 32",
       "threadIdx.x < 16",
       "(threadIdx.x / 32) % 2 == 0",
-      "threadIdx.x < 32",
-      "threadIdx.x % 64 < 48"
+      "threadIdx.x % 64 < 48",
+      "threadIdx.x % 2 == 0"
      ],
      "answer": [
-      0,
       1,
+      3,
       4
      ]
     }
@@ -215,22 +215,22 @@
      "type": "single",
      "prompt": "For <code>if (c) { X; } else { Y; } Z;</code>, the immediate post-dominator of the branch is…",
      "options": [
-      "X",
       "Y",
       "Z",
+      "X",
       "the end of the kernel"
      ],
-     "answer": 2
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "For <code>for (k = 0; k &lt; m[i]; k++) { X; } Y;</code> with m[i] varying per lane, lanes rejoin…",
      "options": [
-      "after each iteration",
+      "at X",
       "at Y, after the warp's longest-running lane finishes",
-      "never",
-      "at X"
+      "after each iteration",
+      "never"
      ],
      "answer": 1
     }
@@ -324,15 +324,15 @@
      "type": "multi",
      "prompt": "Which statements are true?",
      "options": [
+      "A spin-lock taken by one lane of a warp no longer has to deadlock",
+      "Warp-synchronous code without __syncwarp is safe",
       "Divergent paths still cost the sum of both paths",
       "The two paths of a divergent branch may now interleave",
-      "Reconvergence is guaranteed at the immediate post-dominator",
-      "A spin-lock taken by one lane of a warp no longer has to deadlock",
-      "Warp-synchronous code without __syncwarp is safe"
+      "Reconvergence is guaranteed at the immediate post-dominator"
      ],
      "answer": [
       0,
-      1,
+      2,
       3
      ]
     }

@@ -1,0 +1,75 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> when a model stops fitting on one GPU and how long its training would take there: the memory, compute and time walls.</li>
+<li><strong>Model</strong> any transfer as T(n) = α + n/β, fit α and β from two measurements, and find the message size below which latency dominates.</li>
+<li><strong>Describe</strong> the links (NVLink, NVSwitch, PCIe, InfiniBand, RoCE) and topologies (NVLink domains, rail-optimised fat trees) with their bandwidths, in the right units.</li>
+<li><strong>Predict</strong> how a collective's time changes with the number of GPUs, and which term takes over at scale.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> Parts 0–5 (bandwidth, rooflines); the FLOP and memory counts of <em>GPU Interviews</em> 3.2 and 5.2 help.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Llama 3 405B took about 3.8 × 10²⁵ FLOPs to train. One H100 sustaining 400 TFLOP/s would need three thousand years; its training state alone is 6.5 TB against the GPU's 80 GB. Every model at the frontier, and most models people fine-tune or serve, run on many GPUs. The engineering question is no longer whether to distribute but how, and the answer is set by one thing: how fast GPUs can talk compared with how fast they compute.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Three walls</h3>
+<ul>
+<li><strong>Memory.</strong> Mixed-precision Adam keeps 16 bytes per parameter, before activations. An 80 GB GPU holds the training state of a model of at most 5B parameters.</li>
+<li><strong>Compute.</strong> Training costs about 6 FLOPs per parameter per token. At 40% of an H100's 989 TFLOP/s, a 70B model on 15T tokens takes 500 GPU-years.</li>
+<li><strong>Time.</strong> Even when the state fits, a deadline divides the work. Weak scaling grows the problem with the GPUs (more data per step); strong scaling splits a fixed problem, and communication grows as a share of it.</li>
+</ul>
+<h3>The α–β model</h3>
+<p>Sending n bytes between two endpoints takes T(n) = α + n/β. <strong>α</strong> is the fixed cost per message (software, synchronisation, wire latency), microseconds; <strong>β</strong> the bandwidth. Achieved bandwidth is n/T(n) = β · n/(n + αβ), so the <strong>half-performance size</strong> n<sub>½</sub> = αβ is where a message gets half the link: smaller messages are latency-bound. With α = 10 µs and β = 50 GB/s, n<sub>½</sub> is 500 KB. Two measurements fix both parameters: β = (n₂ − n₁)/(T₂ − T₁), then α = T₁ − n₁/β.</p>
+<h3>The links</h3>
+<table>
+<tr><th>Link</th><th>Bandwidth per GPU</th><th>Scope</th></tr>
+<tr><td>NVLink 4 (H100)</td><td>900 GB/s total, 450 GB/s each way</td><td>GPUs in one NVLink domain (8 per HGX node, through NVSwitch)</td></tr>
+<tr><td>NVLink 5 (Blackwell)</td><td>1.8 TB/s total</td><td>Up to 72 GPUs in a GB200 NVL72 rack</td></tr>
+<tr><td>PCIe Gen5 ×16</td><td>about 64 GB/s each way (Gen4: 32)</td><td>GPU to CPU and NIC</td></tr>
+<tr><td>InfiniBand NDR</td><td>400 Gb/s = 50 GB/s per port</td><td>Between nodes; HGX H100 systems pair each GPU with its own NIC</td></tr>
+<tr><td>RoCE (Ethernet with RDMA)</td><td>similar per-port rates</td><td>Between nodes, on Ethernet fabrics</td></tr>
+</table>
+<p>Inside an H100 node a GPU has about nine times the bandwidth it has to the rest of the cluster. That ratio drives every placement decision in this course. Link specifications quote totals over both directions; collectives use each direction, so compare like with like, and watch bits (Gb/s) against bytes (GB/s).</p>
+<h3>Topologies</h3>
+<p>A node (or rack) is an <strong>NVLink domain</strong>: every GPU one switch hop from every other. Across nodes, large clusters use <strong>rail-optimised fat trees</strong>: GPU i of every node connects to leaf switch i (rail i), so the GPUs that talk most in data parallelism, the ones with the same local rank, are one switch apart, and traffic between rails goes up the tree. <strong>GPUDirect RDMA</strong> lets the NIC read and write GPU memory without staging through the host.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the walls for a 70B model</h3>
+<p>State: 70 × 10⁹ × 16 bytes = 1.12 TB, 14 H100s just to hold it. Compute: 6 × 70 × 10⁹ × 15 × 10¹² = 6.3 × 10²⁴ FLOPs; at 400 TFLOP/s per GPU, 1.6 × 10¹⁰ GPU-seconds: 500 GPU-years, or 60 days on 3,072 GPUs.</p>
+<h3>Worked example 2: fitting α and β</h3>
+<p>A point-to-point test measures 9.31 µs for 64 KiB and 1,350.2 µs for 64 MiB. β = (67,108,864 − 65,536) / (1,350.2 − 9.31) µs ≈ 50 GB/s; α = 9.31 µs − 65,536/β ≈ 8 µs. So n<sub>½</sub> = 400 KB: a 64 KiB message achieves 14% of the link.</p>
+<h3>Worked example 3: inside versus across</h3>
+<p>Moving 1 GB takes 2.2 ms at NVLink's 450 GB/s and 20 ms at a NIC's 50 GB/s. Parallelism that communicates on every layer (tensor parallelism) belongs inside the node; parallelism that communicates once per step (data parallelism) tolerates the network.</p>
+<h3>Worked example 4: what grows with the GPU count</h3>
+<p>A ring all-reduce (Part 1) of n bytes over p GPUs costs 2(p − 1)α + 2(p − 1)/p · n/β. For 1 GB at α = 10 µs and β = 50 GB/s: at p = 8, 0.14 ms of latency plus 35 ms of bandwidth; at p = 1,024, 20 ms of latency plus 40 ms of bandwidth. The bandwidth term barely moves; the latency term grows linearly and takes over. That is why large clusters use trees and hierarchies.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Bidirectional totals used as one-way bandwidth</strong>, and Gb/s read as GB/s: an 8× or 2× error before any modelling.</li>
+<li><strong>Ignoring α at scale:</strong> per-step latency multiplied by thousands of steps.</li>
+<li><strong>Assuming all GPUs are equidistant:</strong> within a node, within a rail, across rails and across the spine are different links.</li>
+<li><strong>Nominal versus achieved:</strong> measure α and β on the machine you use (Lab DL1).</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the problem set</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then find the published topology of one large cluster (a cloud provider's H100 or GB200 offering, or the Llama 3 report's description of Meta's) and write down its per-GPU intra- and inter-node bandwidth and its bisection.</p>
+<p><strong>Self-grading rubric.</strong> The problem set passes; your topology notes give bandwidths per GPU, one way, in bytes per second, with sources.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> 16 bytes per parameter to train; 6 FLOPs per parameter per token. T(n) = α + n/β; n<sub>½</sub> = αβ; fit from two sizes. H100 node: NVLink 450 GB/s each way per GPU against 50 GB/s per NIC, a ratio of about nine. Rails connect same-rank GPUs across nodes through one switch. At scale, latency terms grow with p while bandwidth terms don't.</p>
+<p><strong>Checklist.</strong> Units: bytes, one way · α and β measured, not assumed · intra- versus inter-node placement · latency term checked at full scale.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Austin et al., <em>How to Scale Your Model</em>, Google DeepMind, 2025, the sections on rooflines and on the network.</li>
+<li><strong>Required:</strong> NVIDIA, NCCL documentation and the nccl-tests performance notes (algorithm and bus bandwidth).</li>
+<li><strong>Optional:</strong> R. Hockney, "The communication challenge for MPP: Intel Paragon and Meiko CS-2", Parallel Computing, 1994 (the α–β model); Llama Team, AI @ Meta, "The Llama 3 Herd of Models", 2024, section 3.3.</li>
+</ul>
+</section>

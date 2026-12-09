@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Quant-dev loops usually include…",
+   "options": [
+    "OA, coding, C++/systems, design, light probability, behavioural",
+    "only brainteasers",
+    "only coding"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Take-home order:",
+   "options": [
+    "correct + tested → fast + measured → documented",
+    "docs first",
+    "fast first"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A strong CV bullet has…",
+   "options": [
+    "numbers, method, verification",
+    "buzzwords",
+    "adjectives"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Your differentiator:",
+   "options": [
+    "certifications",
+    "measured performance-engineering stories",
+    "breadth only"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "During coding rounds…",
+   "options": [
+    "stay silent",
+    "type fast",
+    "narrate your reasoning"
+   ],
+   "answer": 2,
+   "explanation": ""
+  }
+ ]
+}

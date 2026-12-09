@@ -1,0 +1,97 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Classify</strong> a shared-memory hazard (RAW, WAR, WAW) from a trace, and decide whether a barrier orders two accesses.</li>
+<li><strong>Build</strong> a race detector for barrier-synchronised shared memory, and explain what it can and cannot see.</li>
+<li><strong>Diagnose</strong> the classic GPU races (missing tile barriers, loop-carried reuse, warp-synchronous code, unfenced flags) with compute-sanitizer and with the memory model.</li>
+<li><strong>Design</strong> tests that expose schedule-dependent bugs instead of passing by luck.</li>
+</ul>
+<p><strong>Prerequisites:</strong> shared memory (2.5), synchronisation and the memory model (3.4), divergence (1.4), and warp schedulers (12.1).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A race is a bug that a test suite can pass a thousand times. Whether a fast warp overwrites a tile before a slow warp has read it depends on scheduling, clocks, occupancy and the other kernels on the GPU, so a kernel that is correct on one card, one block size or one driver can fail on the next. When it fails, it fails as wrong numbers rather than crashes, and in production that means a model's accuracy quietly degrading or a simulation diverging days later. Every kernel in this course that uses shared memory, pipelines or inter-block flags has a race waiting in it if one barrier, fence or <code>__syncwarp</code> is missing. The cost of finding it systematically is small; the cost of finding it in production is not.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Races and happens-before</h3>
+<p>Two memory accesses <strong>conflict</strong> if they touch the same location, at least one is a write, and they aren't both atomics. A program has a <strong>data race</strong> if two conflicting accesses by different threads aren't ordered by <strong>happens-before</strong>, the order built from each thread's program order plus synchronisation: barriers, and atomics with release and acquire semantics. A race's outcome is undefined, so "it usually works" means nothing. A hazard is named by the order in which the pair was observed: read after write (RAW), write after read (WAR) or write after write (WAW). In another execution the same race may show up under another name.</p>
+<h3>Barrier epochs</h3>
+<p><code>__syncthreads()</code> divides each thread's execution into <strong>epochs</strong>: every thread must arrive at a barrier before any passes it, so everything a block does in epoch $e$ happens before everything in epoch $e + 1$. Within an epoch, accesses by different threads are unordered, including threads of the same warp: since Volta's independent thread scheduling, lanes of a warp can interleave arbitrarily, and code that relied on warps running in lockstep needs <code>__syncwarp()</code>. A detector for shared memory can therefore key its bookkeeping by (epoch, address) and report a hazard whenever another thread has already accessed the same address in a conflicting way in the same epoch. That is the judged problem below, and the core of what <code>compute-sanitizer --tool racecheck</code> does at run time.</p>
+<h3>What the tools check</h3>
+<ul>
+<li><strong>memcheck</strong> (the default tool): out-of-bounds and misaligned accesses to global, local and shared memory, and, with <code>--leak-check full</code>, device memory leaks.</li>
+<li><strong>racecheck</strong>: shared-memory hazards between threads of a block.</li>
+<li><strong>initcheck</strong>: reads of global memory that was never written.</li>
+<li><strong>synccheck</strong>: invalid use of synchronisation, such as a barrier that not all threads of the block reach.</li>
+</ul>
+<p>All of them slow a kernel down a great deal, so run them on small shapes, compiled with <code>-lineinfo</code> so reports name source lines. None of them checks ordering through global memory between blocks; for that you need the memory model.</p>
+<h3>Ordering through global memory</h3>
+<p>The CUDA memory model gives each atomic and fence a scope (block, device or system). The standard pattern for one block to hand data to another is message passing: the producer writes the data, then performs a <strong>release</strong> (a <code>__threadfence()</code> followed by an atomic store or exchange to the flag, or a <code>cuda::atomic_ref</code> store with <code>memory_order_release</code>); the consumer reads the flag with <strong>acquire</strong> semantics, then reads the data. Without the release, the consumer can see the flag set and the data stale. Marking variables <code>volatile</code> stops the compiler caching them in registers but provides no ordering, so it is not a substitute.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a transpose without its barrier</h3>
+<p>Sixteen threads transpose a 4 × 4 tile through shared memory: thread $t = 4y + x$ writes word $t$, then reads word $4x + y$. Without a barrier between the two phases, every off-diagonal word is written by one thread and read by another in the same epoch: 12 hazards. If the trace shows the writes first they are RAW; if a reader got ahead of the writer they are WAR. The 4 diagonal words are written and read by the same thread and are safe. With <code>__syncthreads()</code> between the phases the writes are in epoch 0 and the reads in epoch 1, and the detector reports nothing.</p>
+<h3>Worked example 2: the loop-carried hazard</h3>
+<p>A tiled loop writes its tile, synchronises, reads it, and loops back to write the next tile, with one barrier per iteration. Iteration $i$'s reads and iteration $i + 1$'s writes are then in the same epoch, and a fast thread can overwrite a word a slow thread hasn't read yet: a WAR hazard. Every single-buffered tile loop needs a second barrier at the end of the body; double buffering (4.4) replaces it with alternating buffers, where the barrier at the top of the next iteration is enough.</p>
+<h3>Worked example 3: the warp-synchronous tail</h3>
+<p>Older reduction code finished with <code>if (tid &lt; 32) { s[tid] += s[tid + 16]; s[tid] += s[tid + 8]; … }</code> and no synchronisation, relying on lockstep. Lane 0 reading <code>s[16]</code> while lane 16 updates it is a RAW or WAR hazard, and on Volta and later the lanes really can interleave. Fix it with <code>__syncwarp()</code> between steps, or better, with warp shuffles, which need no shared memory at all.</p>
+<h3>Worked example 4: an unfenced flag</h3>
+<p>Block A writes a partial sum to global memory and sets <code>done[A] = 1</code>; block B spins until the flag is set and reads the sum. Without a release on A's side and an acquire on B's, B may read the old sum. racecheck reports nothing, because the race is in global memory. The fix is <code>__threadfence()</code> before the flag store (or a release store) and an acquire load in the spin loop, the same protocol single-pass scan's decoupled look-back relies on (the Merrill and Garland paper in Part 3).</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Trusting a passing test.</strong> Races depend on timing. Run racecheck on small shapes, vary block sizes and occupancy, and perturb schedules (for example with <code>__nanosleep</code> in one warp) to make latent races visible.</li>
+<li><strong>Testing with data that hides races.</strong> If every thread writes the same value, a race can't change the result. Use inputs where each element is distinct, and compare exactly against a sequential reference using integer-valued data.</li>
+<li><strong>Barriers in divergent code.</strong> A <code>__syncthreads()</code> that not every thread of the block reaches is undefined: it may hang or silently misbehave. Hoist it out of the condition; synccheck catches many cases.</li>
+<li><strong>Relying on lockstep.</strong> Warp-synchronous code without <code>__syncwarp()</code> is racy on Volta and later.</li>
+<li><strong>Expecting the tools to see everything.</strong> racecheck covers shared memory only, and only the schedules it observes. Inter-block protocols need reasoning with the memory model.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: find the races</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>race-detect</em> below. Then write traces for, and run your detector on:</p>
+<ol>
+<li>Worked example 1's transpose: writes then reads with no barrier; reads then writes with no barrier; and with a barrier between the phases.</li>
+<li>Worked example 2's loop with 2 threads, a 2-word tile and 2 iterations (thread $t$ writes word $t$, barrier, reads word $1 - t$), with one barrier per iteration and then with a second barrier at the end of the body.</li>
+<li>One race from your own earlier labs (for example a tiled GEMM or a reduction), written as a trace.</li>
+</ol>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) reports RAW on the 12 off-diagonal words, then WAR on the same 12, then nothing.</li>
+<li>(2) reports WAR on both words with one barrier per iteration (in an order where each thread's second write follows the other's read) and nothing with two.</li>
+<li>For (3) you name the missing synchronisation and show the trace that exposes it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Conflicting accesses (same location, a write involved, not both atomic) by different threads must be ordered by happens-before, or the program has a race; the hazard's name (RAW, WAR, WAW) is just the observed order. <code>__syncthreads()</code> splits execution into epochs; within an epoch, even lanes of one warp are unordered, so warp-synchronous code needs <code>__syncwarp()</code>. Tile loops need a barrier after the reads, not just after the writes. compute-sanitizer's memcheck, racecheck, initcheck and synccheck find bounds errors, shared-memory hazards, uninitialised reads and bad barriers on the schedules they see; ordering through global memory needs release–acquire (fence, then flag; acquire, then data). Test with distinct, integer-valued data and perturbed schedules.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>A barrier between every write phase and read phase of shared memory, and after the reads in loops.</li>
+<li><code>__syncwarp()</code> or shuffles wherever lanes share data.</li>
+<li>Release before setting a flag, acquire after reading it.</li>
+<li>racecheck, memcheck and synccheck clean on small shapes, with <code>-lineinfo</code>.</li>
+<li>Exact tests with distinct values and varied block sizes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>Compute Sanitizer User Manual</em>, the memcheck, racecheck, initcheck and synccheck chapters.</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, the sections on the memory fence functions, independent thread scheduling and <code>__syncwarp()</code>.</li>
+<li><strong>Optional:</strong> D. Lustig, S. Sahasrabuddhe, O. Giroux, "A Formal Analysis of the NVIDIA PTX Memory Consistency Model", ASPLOS 2019.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>PTX ISA</em>, the memory consistency model chapter.</li>
+</ul>
+</section>

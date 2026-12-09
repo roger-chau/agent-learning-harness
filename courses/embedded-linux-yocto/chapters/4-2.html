@@ -1,0 +1,92 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Predict</strong> the runtime dependencies BitBake generates from shared-library use, including private libraries, assumed libraries and the multiple-provider error (judged: <em>yp-shlibs</em>).</li>
+<li><strong>Name</strong> every source of a package's runtime dependencies and write RDEPENDS, RRECOMMENDS, RPROVIDES, RCONFLICTS and RREPLACES correctly.</li>
+<li><strong>Diagnose</strong> file-rdeps, build-deps and "error while loading shared libraries" problems from pkgdata.</li>
+<li><strong>Explain</strong> package names and versions (debian renaming, PKGV, PKGR, the PR service) and <strong>update</strong> a running target from a package feed.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 4.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An image is assembled by a package manager resolving runtime dependencies, so a missing one is a device that boots and then fails when a program can't find its library, and an extra one is megabytes of things nobody asked for. Most dependencies are generated, not written, so you need to know where they come from to fix them. Versions matter as soon as devices update from a feed: if a rebuilt package keeps its old version, the package manager never installs it.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Where runtime dependencies come from</h3>
+<ol>
+<li><strong>Written:</strong> RDEPENDS:&lt;package&gt; in the recipe, for anything the code can't reveal (a program it executes, a data package, a kernel module).</li>
+<li><strong>Shared libraries:</strong> for each package's ELF files, <code>process_shlibs</code> records what they provide (SONAME) and what they need (NEEDED), and turns each need into <code>provider (&gt;= version)</code>. This is the judged problem, in detail below.</li>
+<li><strong>pkg-config:</strong> a <code>.pc</code> file's <code>Requires</code> become dependencies between -dev packages.</li>
+<li><strong>Per-file dependencies:</strong> rpm's dependency generator reads scripts' interpreters (<code>#!/bin/bash</code>) and similar; the <em>file-rdeps</em> QA check fails the build if nothing in RDEPENDS provides them.</li>
+<li><strong>Dependency chains:</strong> each -dev package RRECOMMENDS the -dev packages of the recipe's DEPENDS, and -dbg packages the -dbg packages of their libraries (DEPCHAIN_POST = "-dev -dbg").</li>
+</ol>
+<p>RRECOMMENDS is a soft dependency: installed if available, skipped otherwise; an image can refuse some with BAD_RECOMMENDATIONS or all with NO_RECOMMENDATIONS = "1". RPROVIDES adds names a package answers to; RCONFLICTS and RREPLACES manage renamed or replaced packages. The <em>build-deps</em> QA error, "rdepends on X, but it isn't a build dependency", means a package's generated dependency points at a recipe missing from DEPENDS: it built only because the library happened to be in the sysroot through another dependency.</p>
+<h3>Shared-library dependencies</h3>
+<p>Every recipe's pkgdata includes, per package, the sonames it provides and where (<code>shlibs2/&lt;package&gt;.list</code>, lines <code>soname:directory:version</code>). For the recipe being packaged, <code>process_shlibs</code>:</p>
+<ul>
+<li>reads every file of each package that is executable or has <code>.so</code> in its path (symlinks are skipped) with <code>objdump -p</code>;</li>
+<li>registers each SONAME at its directory and the package's version, unless it matches PRIVATE_LIBS, replacing any earlier registration (with a warning if another package had it); a library in a directory ending in <code>/lib</code> also gets an ldconfig postinst;</li>
+<li>registers ASSUME_SHLIBS entries (<code>soname:package_version</code>) for libraries that come from outside the build;</li>
+<li>resolves each NEEDED entry: exactly one registered directory gives the provider, and a dependency <code>provider (&gt;= version)</code> unless that is the package itself; several directories are an error ("Multiple shlib providers"), whatever the RPATH; none is only a note, and no dependency.</li>
+</ul>
+<p>EXCLUDE_PACKAGES_FROM_SHLIBS leaves packages out (ptest packages that link test-only libraries, for instance); EXCLUDE_FROM_SHLIBS switches the whole step off for a recipe, and any non-empty value does that, "0" included.</p>
+<h3>Names and versions</h3>
+<p>Dependencies are recorded with recipe package names (zlib). When packages are written, <code>debian.bbclass</code> renames a package that holds libraries and no programs after its library's soname (<code>libz.so.1</code> gives libz1, its -dev becomes libz-dev), adds an RPROVIDES of the old name, and dependencies are mapped through pkgdata to the new names. PKG:&lt;package&gt; sets a name by hand.</p>
+<p>A package's version is PE:PKGV-PKGR. PKGV is PV; when PV contains <code>+</code> (<code>1.4+git</code>), the fetcher's revision string is appended, <code>AUTOINC+&lt;hash&gt;</code>, where AUTOINC becomes a counter. PKGR is PR plus, with a PR service, <code>.N</code>, where N grows every time the package's output signature changes. Without a PR service (<code>PRSERV_HOST = "localhost:0"</code> starts a local one; teams share one), a rebuilt package with new content keeps its version and devices updating from a feed never see it. The <em>version-going-backwards</em> QA check, with buildhistory, catches the opposite.</p>
+<h3>Formats and feeds</h3>
+<p>PACKAGE_CLASSES chooses the formats (OE-Core's default is <code>package_ipk</code>, Poky's <code>package_rpm</code>); the first one builds images. On the target, rpm packages are managed by dnf, ipk by opkg, deb by apt, if the image has the <code>package-management</code> feature. <code>bitbake package-index</code> writes the indexes for <code>tmp/deploy/&lt;format&gt;/</code>, one directory per package architecture (architecture-independent packages, called <code>noarch</code> by rpm and <code>all</code> by ipk; the tune, such as <code>cortexa57</code>; the machine, such as <code>qemuarm64</code>); served over HTTP, that tree is a package feed. PACKAGE_FEED_URIS, PACKAGE_FEED_BASE_PATHS and PACKAGE_FEED_ARCHS write the feed configuration into the image. Production feeds are signed (<code>sign_rpm</code>, <code>sign_ipk</code>, <code>sign_package_feed</code>).</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: following one dependency</h3>
+<pre>$ oe-pkgdata-util read-value RDEPENDS gwhello
+glibc (&gt;= 2.42) libgw (&gt;= 1.2.0) zlib (&gt;= 1.3.1)
+$ oe-pkgdata-util find-path /usr/lib/libz.so.1.3.1
+zlib: /usr/lib/libz.so.1.3.1</pre>
+<p>gwhello's program NEEDs <code>libz.so.1</code>; zlib's pkgdata registers that soname in <code>/usr/lib</code> at 1.3.1; so the dependency is <code>zlib (&gt;= 1.3.1)</code>. pkgdata keeps recipe package names: in the written package the same dependencies read <code>libc6</code>, <code>libgw1</code> and <code>libz1</code>, after debian renaming.</p>
+<h3>Worked example 2: a bundled library</h3>
+<p>gwhello ships its own sqlite in <code>${libdir}/gwhello</code>. Registered, it puts <code>libsqlite3.so.0</code> in two directories, and every package in the build that needs sqlite then fails with "Multiple shlib providers". <code>PRIVATE_LIBS:${PN} = "libsqlite3.so.*"</code> keeps the bundled copy out of the registry and out of gwhello's own dependencies; the program finds it through its RPATH or <code>LD_LIBRARY_PATH</code>.</p>
+<h3>Worked example 3: the dependency that wasn't there</h3>
+<p>On the device: <em>worker: error while loading shared libraries: libz.so.1</em>. The image built cleanly. <code>oe-pkgdata-util read-value RDEPENDS gwhello</code> has no zlib. The worker was installed with <code>install -m 0644</code> and has no <code>.so</code> in its name, so process_shlibs never read it. Fix do_install's mode; the dependency appears on the next build.</p>
+<h3>Worked example 4: updating a target from a feed</h3>
+<pre># build machine
+$ bitbake gwhello package-index
+$ python3 -m http.server --directory tmp/deploy/rpm 8000
+# local.conf, for images built from now on
+EXTRA_IMAGE_FEATURES += "package-management"
+PACKAGE_FEED_URIS = "http://10.0.2.2:8000"
+# target (QEMU with slirp reaches the host as 10.0.2.2)
+# dnf makecache &amp;&amp; dnf upgrade gwhello</pre>
+<p>For rpm, one index covers the whole tree, so PACKAGE_FEED_ARCHS can stay unset; for ipk, list the architecture directories in it. If <code>dnf upgrade</code> finds nothing after a rebuild, compare <code>rpm -q gwhello</code> on the target with the new package's file name: without a PR service the version didn't change.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Writing library dependencies by hand:</strong> they're generated, and a hand-written unversioned one only hides version requirements.</li>
+<li><strong>Libraries without an executable bit or <code>.so</code> in the name</strong> are never read: their needs vanish.</li>
+<li><strong>Two copies of a soname</strong> (a compat directory, a bundled copy): multiple providers. Make one private or stop shipping it.</li>
+<li><strong>build-deps errors</strong> are real: add the recipe to DEPENDS, or the dependency will disappear from the sysroot one day.</li>
+<li><strong>Feeds without a PR service:</strong> rebuilt packages don't upgrade. Share one PR database across the team and CI, and back it up.</li>
+<li><strong>RRECOMMENDS growing images:</strong> look for them in buildhistory's image <code>installed-package-names.txt</code>; trim with BAD_RECOMMENDATIONS.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: resolve like do_package</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-shlibs</em>. Then, in your Y2 build, read gwhello's generated RDEPENDS with <code>oe-pkgdata-util read-value</code> and explain each one.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; you can trace every generated dependency to a NEEDED entry and a registration.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Runtime dependencies come from RDEPENDS, shlibs (NEEDED → registered SONAME → <code>provider (&gt;= version)</code>), pkg-config, per-file dependencies and depchains. Files read: executable or <code>.so</code> in the path, not symlinks. PRIVATE_LIBS hides a soname both ways; ASSUME_SHLIBS registers outside libraries in libdir; a soname in two directories is an error. Library packages are renamed after their soname. Version = PE:PKGV-PKGR; PR service makes rebuilds upgrade. Feeds: <code>bitbake package-index</code>, serve <code>tmp/deploy/&lt;format&gt;</code>, configure PACKAGE_FEED_URIS, sign for production.</p>
+<p><strong>Checklist.</strong> No hand-written library dependencies · file modes right in do_install · no duplicate sonames · DEPENDS covers every generated dependency · PR service on for anything with feeds · BAD_RECOMMENDATIONS reviewed.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Reference Manual (6.0), "Automatically Added Runtime Dependencies", and the variables RDEPENDS, RRECOMMENDS, PRIVATE_LIBS, ASSUME_SHLIBS, PRSERV_HOST, PACKAGE_FEED_URIS.</li>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual, "Working with a PR Service" and "Using Runtime Package Management".</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/lib/oe/package.py</code>: <code>process_shlibs</code>; <code>meta/classes-global/debian.bbclass</code>.</li>
+</ul>
+</section>

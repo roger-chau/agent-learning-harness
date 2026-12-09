@@ -68,14 +68,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
+      "Changing the grid size between runs",
       "A fixed reduction tree with the same launch shape",
       "Float atomicAdd from many blocks",
-      "Per-block partials summed in index order",
-      "Changing the grid size between runs"
+      "Per-block partials summed in index order"
      ],
      "answer": [
-      0,
-      2
+      1,
+      3
      ]
     }
    ],
@@ -132,10 +132,10 @@
      "prompt": "Best test?",
      "options": [
       "Exact equality",
-      "abs(diff) < 1e-6",
-      "Relative error bound scaled by √K or K times FP32 epsilon, or exact inputs (Lab 4)"
+      "Relative error bound scaled by √K or K times FP32 epsilon, or exact inputs (Lab 4)",
+      "abs(diff) < 1e-6"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [
@@ -184,14 +184,14 @@
      "type": "multi",
      "prompt": "What does it typically do?",
      "options": [
-      "Selects kernels without float atomics where possible",
-      "Raises an error for operations with no deterministic implementation",
       "Makes results identical across different GPU models",
-      "Can be slower"
+      "Can be slower",
+      "Selects kernels without float atomics where possible",
+      "Raises an error for operations with no deterministic implementation"
      ],
      "answer": [
-      0,
       1,
+      2,
       3
      ]
     }
@@ -232,11 +232,11 @@
      "type": "single",
      "prompt": "Why might they differ in the last bit?",
      "options": [
-      "GPU bug",
       "The GPU compiler contracted to an FMA (one rounding) where the CPU used two roundings",
-      "Endianness"
+      "Endianness",
+      "GPU bug"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -255,15 +255,15 @@
      "type": "multi",
      "prompt": "Likely culprits?",
      "options": [
-      "Atomics in a reduction or embedding backward",
       "cuDNN/cuBLAS choosing different algorithms (autotuning)",
-      "Random seeds",
-      "The GPU's clock speed"
+      "Atomics in a reduction or embedding backward",
+      "The GPU's clock speed",
+      "Random seeds"
      ],
      "answer": [
       0,
       1,
-      2
+      3
      ]
     }
    ],

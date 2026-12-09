@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Adding experts at fixed k grows:",
+   "options": [
+    "Compute per token",
+    "Parameters, not compute per token",
+    "Only activations",
+    "Neither"
+   ],
+   "answer": 1,
+   "explanation": "Compute scales with k."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "GShard's capacity rule processes:",
+   "options": [
+    "Second choices first",
+    "The largest tokens first",
+    "Tokens in random order",
+    "Every token's first choice before any second choice"
+   ],
+   "answer": 3,
+   "explanation": "A token loses its second expert before another loses its first."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A higher capacity factor:",
+   "options": [
+    "Removes imbalance",
+    "Drops fewer tokens but pads every expert, costing compute and memory",
+    "Reduces traffic",
+    "Is free"
+   ],
+   "answer": 1,
+   "explanation": "Fixed-shape buffers."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "An MoE layer under expert parallelism waits for:",
+   "options": [
+    "The average GPU",
+    "Only the network",
+    "The busiest GPU's expert compute, between two all-to-alls",
+    "The fastest GPU"
+   ],
+   "answer": 2,
+   "explanation": "Imbalance becomes a straggler."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Node-limited routing reduces:",
+   "options": [
+    "Parameters",
+    "Drops",
+    "Network traffic, by bounding how many nodes a token's experts can span",
+    "Compute"
+   ],
+   "answer": 2,
+   "explanation": "More traffic stays on NVLink."
+  }
+ ]
+}

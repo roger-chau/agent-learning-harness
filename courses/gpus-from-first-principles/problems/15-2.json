@@ -1,0 +1,115 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "ULPs at the edges",
+   "statement": "<p>Pairs (reference, output): 2.0 (0x40000000) and 0x3FFFFFFF; the smallest positive subnormal (0x00000001) and its negative (0x80000001); +∞ (0x7F800000) and the largest finite float (0x7F7FFFFF). Tolerance 1 ULP.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "The largest distance?",
+     "answer": 2,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Its index?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "How many pairs exceed the tolerance?",
+     "answer": 1,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "0x3FFFFFFF is the float just below 2.0.",
+    "Keys of ±(smallest subnormal) are ±1."
+   ],
+   "solution": "<p>Distances 1, 2 and 1: the largest is 2, at index 1, and it is the only pair over 1 ULP. Note that ±∞ sit one step beyond the largest finite values.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "A tolerance",
+   "statement": "<p>An FP32 dot product of length K = 1,024 with Σ|aᵢbᵢ| = 640.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Worst-case bound for sequential summation, (K − 1)·u·Σ|aᵢbᵢ|?",
+     "answer": 0.03902435302734375,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Worst-case bound for pairwise summation, ⌈log₂ K⌉·u·Σ|aᵢbᵢ|?",
+     "answer": 0.0003814697265625,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The probabilistic estimate √K·u·Σ|aᵢbᵢ|?",
+     "answer": 0.001220703125,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "u = 2⁻²⁴ ≈ 5.96 × 10⁻⁸."
+   ],
+   "solution": "<p>0.039, 0.000381 and 0.00122. Pairwise summation's worst case is about 100 times tighter than sequential summation's, and real errors on random data are usually well below even the probabilistic estimate.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Exact data",
+   "statement": "<p>Integer-valued test data with FP32 accumulation is exact as long as every partial sum's magnitude stays at most 2²⁴.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Largest K for which inputs in {−2, …, 2} are guaranteed exact?",
+     "answer": 4194304,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Largest K for inputs in {−7, …, 7}?",
+     "answer": 342392,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Largest integer magnitude n such that every integer in [−n, n] is exactly representable in BF16?",
+     "answer": 256,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "The worst partial sum is K times the largest product.",
+    "BF16 has 8 significant bits."
+   ],
+   "solution": "<p>4K ≤ 2²⁴ gives K ≤ 4,194,304; 49K ≤ 2²⁴ gives K ≤ 342,392; BF16 represents every integer up to 2⁸ = 256 exactly (257 is the first that rounds).</p>"
+  }
+ ]
+}

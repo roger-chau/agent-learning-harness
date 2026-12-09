@@ -1,0 +1,79 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Explain</strong>, down to the cycle, how an SM turns a warp's 32 addresses into cache lines and sectors, and how a sectored L1 fills, evicts and handles stores.</li>
+<li><strong>Explain</strong> why register files are banked, what an operand collector does, and how bank swizzling and the compiler cut conflicts.</li>
+<li><strong>Compare</strong> warp-scheduling policies (loose round-robin, greedy-then-oldest, two-level) and the scoreboard that makes them safe.</li>
+<li><strong>Build</strong> two judged models: the coalescer with a sectored L1, and banked operand collection.</li>
+<li><strong>Answer</strong> "how would you design X" with a mechanism, a cost and a measurement.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> Parts 4 and 12 (the memory system; inside the SM).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Architecture interviews, for GPU design teams and for performance-modelling roles, rarely ask for definitions. They ask "walk me through what happens when a warp executes this load", then "now the addresses are strided", then "how would you make that faster, and what would it cost?" Candidates who can only recite "coalesced is good" stall at the second question. Candidates who have built the mechanism in a simulator can keep going.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The load path</h3>
+<p>A warp's load instruction carries 32 addresses (one per active lane). The <strong>coalescer</strong> reduces them to the set of distinct 32-byte <strong>sectors</strong>, grouped by 128-byte <strong>line</strong>. Each line costs a tag lookup; each sector not already valid is a miss. NVIDIA's L1 is <strong>sectored</strong>: it keeps one tag per line but a valid bit per sector, and a miss fetches only the missing sectors. A unit-stride 4-byte load needs 1 lookup and 4 sectors; a load with a 128-byte stride needs 32 lookups and 32 sectors for the same 128 useful bytes.</p>
+<p>Misses wait in <strong>miss-status holding registers</strong> (MSHRs), one per outstanding line, which merge later misses to the same line. Global stores are written through toward the L2, the GPU's point of coherence, and don't allocate in the L1.</p>
+<h3>The register file</h3>
+<p>An SM has 64K 32-bit registers (256 KB on recent NVIDIA parts), split among four sub-partitions. Each sub-partition's file is built from a few single-ported <strong>banks</strong>, because ports cost area and power faster than capacity does. An FFMA reads three registers; if two share a bank, collecting them takes two cycles. <strong>Operand collectors</strong> are buffers that gather each instruction's operands over as many cycles as needed while the arbiter serves other instructions' reads from other banks, then dispatch the instruction to its functional unit. Conflicts are reduced three ways: a per-warp <strong>swizzle</strong> of the register-to-bank map, a compiler that assigns registers across banks, and <strong>operand reuse caches</strong> enabled by reuse flags in the SASS control bits.</p>
+<h3>Scheduling and the scoreboard</h3>
+<p>Each sub-partition's scheduler issues at most one warp-instruction per cycle from its warps. A <strong>scoreboard</strong> records registers with pending writes; an instruction whose sources (or destination) are pending can't issue. Policies differ in which ready warp goes first:</p>
+<ul>
+<li><strong>Loose round-robin:</strong> rotate fairly. Warps reach long-latency loads at the same time, so latency hiding can collapse.</li>
+<li><strong>Greedy-then-oldest (GTO):</strong> keep issuing from one warp until it stalls, then switch to the oldest ready warp. Better cache locality per warp, and warps' loads spread out in time.</li>
+<li><strong>Two-level:</strong> a small active set is scheduled; warps that hit long-latency stalls drop to a pending set. Fewer candidates per cycle means a cheaper scheduler.</li>
+</ul>
+<h3>Divergence</h3>
+<p>Before Volta, a <strong>SIMT stack</strong> per warp held (reconvergence PC, next PC, active mask) entries; divergent paths ran one after the other and reconverged at the immediate post-dominator. Since Volta, each thread has its own program counter and the warp reconverges at explicit convergence points, which permits starvation-free locks between lanes but means code must not assume lockstep execution.</p>
+<h3>Shared memory and tensor cores</h3>
+<p>Shared memory has 32 banks of 4 bytes. Distinct words in one bank within a warp serialise; the same word broadcasts. Wide accesses are split into phases (8-byte accesses by half-warps, 16-byte by quarter-warps), and conflicts count within a phase. Tensor cores need operands faster than registers can supply in some designs: Hopper's wgmma reads B (and optionally A) straight from shared memory, and Blackwell's tcgen05 keeps accumulators in a dedicated tensor memory instead of registers.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the coalescer, three patterns</h3>
+<table>
+<tr><th>Pattern (4-byte loads)</th><th>Lookups</th><th>Sectors</th><th>Distinct bytes / bytes moved</th></tr>
+<tr><td>Unit stride, line-aligned</td><td>1</td><td>4</td><td>100%</td></tr>
+<tr><td>Unit stride, offset by 4 bytes</td><td>2</td><td>5</td><td>80%</td></tr>
+<tr><td>Stride 128 bytes</td><td>32</td><td>32</td><td>12.5%</td></tr>
+<tr><td>All lanes the same address</td><td>1</td><td>1</td><td>12.5%, but one transaction serves all 32 lanes</td></tr>
+</table>
+<p>A broadcast wastes most of its sector, but it's one sector for the whole warp, so it's cheap.</p>
+<h3>Worked example 2: a sectored fill and an eviction</h3>
+<p>A 1 KB, 2-way L1 with 128-byte lines has 4 sets. Loads to lines 0, 4, 8 and 12 all map to set 0: misses for 0 and 4, then 8 evicts 0 and 12 evicts 4, and a reload of line 0 misses again. Four lines that fit easily in a 1 KB cache still thrash, because they map to one set: conflict misses. Padding the stride (here by 128 bytes) spreads them over sets.</p>
+<h3>Worked example 3: register bank conflicts</h3>
+<p>FFMA R1, R0, R4, R8 with 4 banks and bank = r mod 4: all three sources are in bank 0, so collection takes three cycles. Eight warps running this instruction with one bank map serialise completely: 48 instructions take 144 cycles. With a per-warp swizzle (bank = (r + w) mod 4) and four collector units, warps use different banks and overlap: 50 cycles. Renaming R4 to R5 and R8 to R10 would fix it at the source; that's the compiler's job.</p>
+<h3>Worked example 4: why GTO hides latency better</h3>
+<p>Four warps each run 10 independent ALU instructions, a 200-cycle load, then 10 instructions that need the load; one instruction issues per cycle. Under round-robin, all four reach their loads at cycles 41–44, the SM idles for nearly 200 cycles, and the run ends at cycle 280. Under GTO, warp 0 issues its load at cycle 11, warp 1 at 22, warp 2 at 33 and warp 3 at 44: each warp's second half runs while the next warp's load is still in flight, and the run ends at cycle 253.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Lines versus sectors:</strong> say which you mean. Traffic is counted in sectors; tag lookups and conflict misses in lines.</li>
+<li><strong>Assuming the L1 caches stores</strong> or keeps dirty data: on NVIDIA GPUs global stores write through.</li>
+<li><strong>Treating register banks as invisible:</strong> they don't show in CUDA C, but they show in SASS and in "stall MIO" or dispatch stalls.</li>
+<li><strong>Quoting one generation's numbers as universal:</strong> say which GPU, and how you'd measure it (microbenchmarks, as in the GPU course's Part 12).</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: build the mechanisms</h2>
+<p><strong>Brief.</strong> Implement the judged problems <em>gi-coalescer</em> and <em>gi-operand-banks</em>. Then use your coalescer to answer, with numbers: for a 32 × 32 float transpose read column-wise from a row-major 1,024-float-wide matrix, how many lookups and sectors per instruction, and how much does a 32 KB, 4-way L1 help on a second pass? On a rented GPU, optionally confirm with Nsight Compute's sectors-per-request metric.</p>
+<p><strong>Self-grading rubric.</strong> Both problems pass; the transpose answer has numbers for one and two passes and explains the result in terms of sets and ways; you can state the swizzle's effect from worked example 3 without notes.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Coalescer: 32 addresses → distinct 32-byte sectors → 128-byte lines; lines cost lookups, missing sectors cost traffic; sectored fills fetch only what's needed; MSHRs merge misses; stores write through. Register file: single-ported banks, operand collectors gather over several cycles, swizzle per warp, compiler spreads sources, reuse caches skip reads. Scheduler: one instruction per sub-partition per cycle, scoreboard for hazards, GTO staggers long-latency loads. Divergence: SIMT stack before Volta, per-thread PCs since. Shared memory: 32 × 4-byte banks, phases for wide accesses.</p>
+<p><strong>Checklist.</strong> Sectors and lines counted · set mapping checked for conflicts · register-bank pattern considered · scheduling policy's effect on latency hiding explained · generation named for every number.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Aamodt, W. Fung, T. Rogers, <em>General-Purpose Graphics Processor Architectures</em>, Morgan &amp; Claypool, 2018, chapters 3 and 4.</li>
+<li><strong>Required:</strong> T. Rogers, M. O'Connor, T. Aamodt, "Cache-Conscious Wavefront Scheduling", MICRO 2012 (GTO and its locality effects).</li>
+<li><strong>Optional:</strong> V. Narasiman et al., "Improving GPU Performance via Large Warps and Two-Level Warp Scheduling", MICRO 2011; Z. Jia et al., "Dissecting the NVIDIA Volta GPU Architecture via Microbenchmarking", 2018.</li>
+</ul>
+</section>

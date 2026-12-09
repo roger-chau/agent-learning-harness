@@ -68,16 +68,16 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "Contract a·b + c into an FMA",
       "Split a sum into 4 partial sums",
-      "Replace x/3 by x·(1/3)",
+      "Hoist a loop-invariant multiply",
       "Unroll a loop with a constant trip count",
-      "Hoist a loop-invariant multiply"
+      "Contract a·b + c into an FMA",
+      "Replace x/3 by x·(1/3)"
      ],
      "answer": [
-      0,
-      3,
-      4
+      1,
+      2,
+      3
      ]
     }
    ],
@@ -181,10 +181,10 @@
      "type": "single",
      "prompt": "Can a fused kernel compute z with each thread producing only its own y[i]?",
      "options": [
-      "Yes",
-      "No: z needs neighbours' y, so blocks must also compute (or exchange) a halo of y"
+      "No: z needs neighbours' y, so blocks must also compute (or exchange) a halo of y",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -203,10 +203,10 @@
      "type": "single",
      "prompt": "Is interchanging the loops (j outer, i inner) legal?",
      "options": [
-      "Yes",
-      "No: the distance becomes (−1, 1), lexicographically negative, so a value would be read before it's written"
+      "No: the distance becomes (−1, 1), lexicographically negative, so a value would be read before it's written",
+      "Yes"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

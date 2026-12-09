@@ -1,0 +1,86 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> occupancy from registers, threads and shared memory, with allocation granularity, and find the cliffs.</li>
+<li><strong>Allocate</strong> registers with linear scan under a budget, spilling by a stated heuristic.</li>
+<li><strong>Decide</strong> between spilling, rematerialising and accepting lower occupancy, with numbers.</li>
+<li><strong>Use</strong> <code>__launch_bounds__</code> and <code>-maxrregcount</code> to set the allocator's target, and predict what they cost.</li>
+</ul>
+<p><strong>Prerequisites:</strong> liveness and MaxLive (5.1), occupancy and latency hiding (<em>GPUs from First Principles</em>, Parts 2 and 5).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A GPU register allocator has a target a CPU allocator never has: the register count is a choice, and it decides how many warps fit on an SM. Thirty-two registers per thread may allow 64 warps; thirty-three may allow 48, because registers are handed out in chunks. So the allocator, or the programmer steering it, is choosing a point on a staircase: fewer registers means more warps but perhaps spills to slow local memory; more registers means no spills but fewer warps to hide latency. ptxas makes this choice for every kernel; when it chooses wrongly, the fix is a launch bound or a register cap, and knowing where the steps are is what makes the fix a calculation instead of a guess.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The occupancy staircase</h3>
+<p>Registers are allocated per warp in units (256 registers on recent NVIDIA GPUs), so a warp using r registers per thread takes ⌈32r / 256⌉ · 256. A block of w warps fits if the SM has registers for all of them, and the number of resident blocks is the minimum of the limits from registers, warps, blocks and shared memory (with its own allocation unit and a per-block reservation). Because every limit is a floor of a ratio, occupancy is a staircase in r: flat over a range of register counts, then a drop. The right edge of each step, the largest r for that occupancy, is the useful target: every register below it is free, one more costs a whole step. The judged problem <em>occupancy-cliffs</em> computes the steps.</p>
+<h3>Linear scan</h3>
+<p>Linear scan (Poletto and Sarkar, 1999) treats each value as an interval of program points and sweeps them in order of start. It expires intervals that have ended, takes a free register if there is one, and otherwise spills either the new interval or the active one that ends last, whichever ends later. It is fast, linear in the number of intervals up to sorting, which matters in JIT compilers and autotuners that compile thousands of variants, and good in practice. Refinements split intervals around holes and use second-chance binpacking (Traub et al., 1998).</p>
+<h3>Colouring</h3>
+<p>Graph-colouring allocators (Chaitin, 1982; Briggs et al., 1994) build an interference graph and colour it with R colours, spilling nodes that can't be coloured and retrying. They handle irregular code well and coalesce copies; SSA-based allocators (Hack et al.) exploit chordality to colour optimally once MaxLive ≤ R, spilling first to get there.</p>
+<h3>Spilling on a GPU</h3>
+<p>A spilled value goes to <strong>local memory</strong>: per-thread, but laid out so that a warp's accesses to the same spill slot are coalesced, and cached in L1 and L2. A spill outside a loop is cheap; a spill in the hot loop adds a store and a load per iteration with hundreds of cycles of latency if it misses. Alternatives come first: <strong>rematerialise</strong> values that are cheap to recompute (constants, address offsets, values derived from tid), and <strong>split</strong> long live ranges so only the parts that conflict are spilled.</p>
+<h3>Steering the allocator</h3>
+<p><code>__launch_bounds__(maxThreadsPerBlock, minBlocksPerMultiprocessor)</code> tells ptxas the block size and the occupancy wanted, which caps registers at the corresponding step; <code>-maxrregcount=N</code> caps every kernel in a file. Both trade spills for occupancy, so check the spill counts ptxas reports afterwards.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: H100 with 256-thread blocks</h3>
+<p>65,536 registers, 64 warps, 32 blocks, allocation unit 256. Up to 32 registers per thread: 1,024 registers per warp, 8 warps per block, 8 blocks: 64 warps. At 33 registers each warp rounds up to 1,280, and 65,536 / (1,280 × 8) = 6.4 blocks: 48 warps. The steps: 32 → 64 warps, 40 → 48, 48 → 40, 64 → 32, 80 → 24, 128 → 16, 255 → 8.</p>
+<h3>Worked example 2: shared memory sets the ceiling</h3>
+<p>128-thread blocks with 48 KB of shared memory each (plus 1 KB reserved) fit 233,472 / 50,176 = 4 blocks whatever the registers: 16 warps. Registers only start to matter above 128 per thread. Reducing registers below 128 buys nothing; reducing shared memory would.</p>
+<h3>Worked example 3: linear scan by hand</h3>
+<p>Intervals [0,5], [1,3], [2,8], [4,6], [7,9] with 2 registers. [0,5] takes r0 and [1,3] takes r1. At [2,8] both are busy; the active interval ending last is [0,5], which ends before 8, so [2,8] itself is spilled. At [4,6], [1,3] has expired, so it takes r1. At [7,9], both have expired and it takes r0. Result: 0, 1, spilled, 1, 0.</p>
+<h3>Worked example 4: spill or step down?</h3>
+<p>A kernel needs 36 registers without spills (48 warps on H100 at 256 threads per block). Capped at 32 (64 warps), ptxas spills two values used once per iteration of the hot loop. The extra occupancy helps only if the kernel is latency-bound at 48 warps; the spills add two local-memory accesses per iteration per thread. If the loop does 20 loads already, two more L1-hitting accesses are cheap and the extra warps likely win; if it does 2, the spills double the memory instructions. Measure both (<code>__launch_bounds__(256, 8)</code> forces the 32-register cap: 65,536 / (256 × 8) = 32).</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Chasing occupancy blindly.</strong> More warps help only latency-bound kernels; a kernel with enough instruction-level parallelism can run fastest at low occupancy (<em>GPUs from First Principles</em> 6.3).</li>
+<li><strong>Spills in hot loops.</strong> Check ptxas's spill report after every cap; a single spill in the innermost loop can cost more than the occupancy gained.</li>
+<li><strong>The wrong limiter.</strong> If shared memory or the block limit binds, register savings don't change occupancy at all.</li>
+<li><strong>Forgetting granularity and reservations.</strong> Dividing 65,536 by registers per thread overstates occupancy; round per warp, and add the per-block shared-memory reservation.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: allocate under a budget</h2>
+<p><strong>Brief.</strong> Implement the judged problems <em>occupancy-cliffs</em> and <em>linear-scan</em> below. Then (1) for your GPU (or H100's numbers), list the plateaus for 128-, 256- and 512-thread blocks; (2) build live intervals for the summation loop of 5.1 and allocate them with 4 and with 5 registers; (3) for a kernel of yours, pick a register target at a plateau edge and justify it against the spill cost.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>Both problems pass.</li>
+<li>(1) shows the plateaus shifting with block size, and you explain why.</li>
+<li>(2) spills with 4 registers (MaxLive is 5) and not with 5.</li>
+<li>(3) states the occupancy gained, the spills incurred (or avoided), and how you would measure the trade.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Registers per warp = ⌈32r / unit⌉ · unit; resident blocks = min(block limit, warp limit, register limit, shared-memory limit with its unit and reservation); occupancy is a staircase in r, and the useful targets are the right edges of its steps. Linear scan sweeps intervals by start, expires finished ones, takes the lowest free register, or spills whichever of the new and the latest-ending active interval ends later. Colouring handles irregular code and coalescing; SSA allocators colour optimally once MaxLive ≤ R. GPU spills go to coalesced, cached local memory; rematerialise and split first. Steer with <code>__launch_bounds__</code> or <code>-maxrregcount</code>, then read the spill report.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>The binding occupancy limiter identified before cutting registers.</li>
+<li>Register target at a plateau's right edge.</li>
+<li>No spills in the innermost loop, or a measured reason to accept them.</li>
+<li>Cheap values rematerialised.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Poletto, V. Sarkar, "Linear Scan Register Allocation", <em>ACM TOPLAS</em> 21(5), 1999.</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Best Practices Guide</em>, the sections on occupancy and register pressure, and the occupancy calculator in Nsight Compute.</li>
+<li><strong>Optional:</strong> P. Briggs, K. D. Cooper, L. Torczon, "Improvements to Graph Coloring Register Allocation", <em>ACM TOPLAS</em> 16(3), 1994.</li>
+<li><strong>Optional:</strong> O. Traub, G. Holloway, M. D. Smith, "Quality and Speed in Linear-scan Register Allocation", PLDI 1998.</li>
+</ul>
+</section>

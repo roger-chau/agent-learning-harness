@@ -1,0 +1,877 @@
+{
+ "interview-ready": {
+  "items": {
+   "0-1": [
+    "coding-interviews",
+    "0-1"
+   ],
+   "0-2": [
+    "coding-interviews",
+    "0-2"
+   ],
+   "0-3": [
+    "coding-interviews",
+    "0-3"
+   ],
+   "1-1": [
+    "coding-interviews",
+    "1-1"
+   ],
+   "1-2": [
+    "coding-interviews",
+    "1-2"
+   ],
+   "1-3": [
+    "coding-interviews",
+    "1-3"
+   ],
+   "1-4": [
+    "coding-interviews",
+    "1-4"
+   ],
+   "p1-checkpoint": [
+    "coding-interviews",
+    "p1-checkpoint"
+   ],
+   "2-1": [
+    "coding-interviews",
+    "2-1"
+   ],
+   "2-2": [
+    "coding-interviews",
+    "2-2"
+   ],
+   "2-3": [
+    "coding-interviews",
+    "2-3"
+   ],
+   "2-4": [
+    "coding-interviews",
+    "2-4"
+   ],
+   "p2-checkpoint": [
+    "coding-interviews",
+    "p2-checkpoint"
+   ],
+   "3-1": [
+    "coding-interviews",
+    "3-1"
+   ],
+   "3-2": [
+    "coding-interviews",
+    "3-2"
+   ],
+   "3-3": [
+    "coding-interviews",
+    "3-3"
+   ],
+   "3-4": [
+    "coding-interviews",
+    "3-4"
+   ],
+   "p3-checkpoint": [
+    "coding-interviews",
+    "p3-checkpoint"
+   ],
+   "4-1": [
+    "coding-interviews",
+    "4-1"
+   ],
+   "4-2": [
+    "coding-interviews",
+    "4-2"
+   ],
+   "4-3": [
+    "coding-interviews",
+    "4-3"
+   ],
+   "4-4": [
+    "coding-interviews",
+    "4-4"
+   ],
+   "p4-checkpoint": [
+    "coding-interviews",
+    "p4-checkpoint"
+   ],
+   "oa-1": [
+    "coding-interviews",
+    "oa-1"
+   ],
+   "5-1": [
+    "coding-interviews",
+    "5-1"
+   ],
+   "5-2": [
+    "coding-interviews",
+    "5-2"
+   ],
+   "5-3": [
+    "coding-interviews",
+    "5-3"
+   ],
+   "5-4": [
+    "coding-interviews",
+    "5-4"
+   ],
+   "p5-checkpoint": [
+    "coding-interviews",
+    "p5-checkpoint"
+   ],
+   "6-1": [
+    "coding-interviews",
+    "6-1"
+   ],
+   "6-2": [
+    "coding-interviews",
+    "6-2"
+   ],
+   "6-3": [
+    "coding-interviews",
+    "6-3"
+   ],
+   "6-4": [
+    "coding-interviews",
+    "6-4"
+   ],
+   "p6-checkpoint": [
+    "coding-interviews",
+    "p6-checkpoint"
+   ],
+   "7-1": [
+    "coding-interviews",
+    "7-1"
+   ],
+   "7-2": [
+    "coding-interviews",
+    "7-2"
+   ],
+   "7-3": [
+    "coding-interviews",
+    "7-3"
+   ],
+   "7-4": [
+    "coding-interviews",
+    "7-4"
+   ],
+   "p7-checkpoint": [
+    "coding-interviews",
+    "p7-checkpoint"
+   ],
+   "8-1": [
+    "coding-interviews",
+    "8-1"
+   ],
+   "8-2": [
+    "coding-interviews",
+    "8-2"
+   ],
+   "8-3": [
+    "coding-interviews",
+    "8-3"
+   ],
+   "8-4": [
+    "coding-interviews",
+    "8-4"
+   ],
+   "8-5": [
+    "coding-interviews",
+    "8-5"
+   ],
+   "p8-checkpoint": [
+    "coding-interviews",
+    "p8-checkpoint"
+   ],
+   "oa-2": [
+    "coding-interviews",
+    "oa-2"
+   ],
+   "9-1": [
+    "systems-interviews",
+    "1-1"
+   ],
+   "9-2": [
+    "systems-interviews",
+    "1-2"
+   ],
+   "9-3": [
+    "systems-interviews",
+    "1-3"
+   ],
+   "9-4": [
+    "systems-interviews",
+    "1-4"
+   ],
+   "p9-checkpoint": [
+    "systems-interviews",
+    "p1-checkpoint"
+   ],
+   "10-1": [
+    "systems-interviews",
+    "2-1"
+   ],
+   "10-2": [
+    "systems-interviews",
+    "2-2"
+   ],
+   "10-3": [
+    "systems-interviews",
+    "2-3"
+   ],
+   "10-4": [
+    "systems-interviews",
+    "2-4"
+   ],
+   "p10-checkpoint": [
+    "systems-interviews",
+    "p2-checkpoint"
+   ],
+   "11-1": [
+    "systems-interviews",
+    "3-1"
+   ],
+   "11-2": [
+    "systems-interviews",
+    "3-2"
+   ],
+   "11-3": [
+    "systems-interviews",
+    "3-3"
+   ],
+   "11-4": [
+    "systems-interviews",
+    "3-4"
+   ],
+   "p11-checkpoint": [
+    "systems-interviews",
+    "p3-checkpoint"
+   ],
+   "12-1": [
+    "systems-interviews",
+    "4-1"
+   ],
+   "12-2": [
+    "systems-interviews",
+    "4-2"
+   ],
+   "12-3": [
+    "systems-interviews",
+    "4-3"
+   ],
+   "12-4": [
+    "systems-interviews",
+    "4-4"
+   ],
+   "p12-checkpoint": [
+    "systems-interviews",
+    "p4-checkpoint"
+   ],
+   "13-1": [
+    "quant-interviews",
+    "1-1"
+   ],
+   "13-2": [
+    "quant-interviews",
+    "1-2"
+   ],
+   "13-3": [
+    "quant-interviews",
+    "1-3"
+   ],
+   "13-4": [
+    "quant-interviews",
+    "1-4"
+   ],
+   "p13-checkpoint": [
+    "quant-interviews",
+    "p1-checkpoint"
+   ],
+   "14-1": [
+    "quant-interviews",
+    "2-1"
+   ],
+   "14-2": [
+    "quant-interviews",
+    "2-2"
+   ],
+   "14-3": [
+    "quant-interviews",
+    "2-3"
+   ],
+   "14-4": [
+    "quant-interviews",
+    "2-4"
+   ],
+   "p14-checkpoint": [
+    "quant-interviews",
+    "p2-checkpoint"
+   ],
+   "15-1": [
+    "quant-interviews",
+    "3-1"
+   ],
+   "15-2": [
+    "quant-interviews",
+    "3-2"
+   ],
+   "15-3": [
+    "quant-interviews",
+    "3-3"
+   ],
+   "15-4": [
+    "quant-interviews",
+    "3-4"
+   ],
+   "p15-checkpoint": [
+    "quant-interviews",
+    "p3-checkpoint"
+   ],
+   "16-1": [
+    "quant-interviews",
+    "4-1"
+   ],
+   "16-2": [
+    "quant-interviews",
+    "4-2"
+   ],
+   "16-3": [
+    "quant-interviews",
+    "4-3"
+   ],
+   "16-4": [
+    "quant-interviews",
+    "4-4"
+   ],
+   "p16-checkpoint": [
+    "quant-interviews",
+    "p4-checkpoint"
+   ],
+   "17-1": [
+    "quant-interviews",
+    "5-1"
+   ],
+   "17-2": [
+    "quant-interviews",
+    "5-2"
+   ],
+   "17-3": [
+    "quant-interviews",
+    "5-3"
+   ],
+   "17-4": [
+    "quant-interviews",
+    "5-4"
+   ],
+   "p17-checkpoint": [
+    "quant-interviews",
+    "p5-checkpoint"
+   ],
+   "18-1": [
+    "quant-interviews",
+    "6-1"
+   ],
+   "18-2": [
+    "quant-interviews",
+    "6-2"
+   ],
+   "18-3": [
+    "quant-interviews",
+    "6-3"
+   ],
+   "18-4": [
+    "quant-interviews",
+    "6-4"
+   ],
+   "p18-checkpoint": [
+    "quant-interviews",
+    "p6-checkpoint"
+   ],
+   "19-1": [
+    "quant-interviews",
+    "7-1"
+   ],
+   "19-2": [
+    "quant-interviews",
+    "7-2"
+   ],
+   "19-3": [
+    "quant-interviews",
+    "7-3"
+   ],
+   "19-4": [
+    "quant-interviews",
+    "7-4"
+   ],
+   "p19-checkpoint": [
+    "quant-interviews",
+    "p7-checkpoint"
+   ],
+   "20-1": [
+    "behavioural-interviews",
+    "1-1"
+   ],
+   "20-2": [
+    "behavioural-interviews",
+    "1-2"
+   ],
+   "20-3": [
+    "behavioural-interviews",
+    "1-3"
+   ],
+   "20-4": [
+    "behavioural-interviews",
+    "2-1"
+   ],
+   "mock-coding": [
+    "coding-interviews",
+    "mock-coding"
+   ],
+   "mock-design": [
+    "systems-interviews",
+    "mock-design"
+   ],
+   "mock-quant": [
+    "quant-interviews",
+    "mock-quant"
+   ],
+   "mock-behavioural": [
+    "behavioural-interviews",
+    "mock-behavioural"
+   ],
+   "p20-checkpoint": [
+    "behavioural-interviews",
+    "p2-checkpoint"
+   ]
+  },
+  "coding": {
+   "absorbing-markov": [
+    "quant-interviews"
+   ],
+   "add-two-numbers": [
+    "coding-interviews"
+   ],
+   "alien-dictionary": [
+    "coding-interviews"
+   ],
+   "american-put-binomial": [
+    "quant-interviews"
+   ],
+   "black-scholes": [
+    "quant-interviews"
+   ],
+   "burst-balloons": [
+    "coding-interviews"
+   ],
+   "candy": [
+    "coding-interviews"
+   ],
+   "car-pooling": [
+    "coding-interviews"
+   ],
+   "cheapest-flights-k-stops": [
+    "coding-interviews"
+   ],
+   "coin-change": [
+    "coding-interviews"
+   ],
+   "coin-change-ii": [
+    "coding-interviews"
+   ],
+   "combination-sum-ii": [
+    "coding-interviews"
+   ],
+   "container-most-water": [
+    "coding-interviews"
+   ],
+   "contains-duplicate": [
+    "coding-interviews"
+   ],
+   "count-primes": [
+    "coding-interviews"
+   ],
+   "count-smaller-after-self": [
+    "coding-interviews"
+   ],
+   "counting-bits": [
+    "coding-interviews"
+   ],
+   "course-order": [
+    "coding-interviews"
+   ],
+   "course-schedule": [
+    "coding-interviews"
+   ],
+   "daily-temperatures": [
+    "coding-interviews"
+   ],
+   "decode-string": [
+    "coding-interviews"
+   ],
+   "dice-sum-probability": [
+    "quant-interviews"
+   ],
+   "distinct-digit-numbers": [
+    "coding-interviews"
+   ],
+   "distinct-subsequences": [
+    "coding-interviews"
+   ],
+   "dungeon-game": [
+    "coding-interviews"
+   ],
+   "edit-distance": [
+    "coding-interviews"
+   ],
+   "equality-equations": [
+    "coding-interviews"
+   ],
+   "evaluate-rpn": [
+    "coding-interviews"
+   ],
+   "expected-tosses-pattern": [
+    "quant-interviews"
+   ],
+   "fibonacci-huge": [
+    "coding-interviews"
+   ],
+   "find-min-rotated": [
+    "coding-interviews"
+   ],
+   "gas-station": [
+    "coding-interviews"
+   ],
+   "grid-paths-blocked": [
+    "coding-interviews"
+   ],
+   "group-anagrams": [
+    "coding-interviews"
+   ],
+   "house-robber": [
+    "coding-interviews"
+   ],
+   "implement-trie": [
+    "coding-interviews"
+   ],
+   "insert-interval": [
+    "coding-interviews"
+   ],
+   "interval-intersections": [
+    "coding-interviews"
+   ],
+   "invert-tree": [
+    "coding-interviews"
+   ],
+   "ipo": [
+    "coding-interviews"
+   ],
+   "jump-game-ii": [
+    "coding-interviews"
+   ],
+   "k-closest-points": [
+    "coding-interviews"
+   ],
+   "kmp-find": [
+    "coding-interviews"
+   ],
+   "koko-bananas": [
+    "coding-interviews"
+   ],
+   "kth-largest": [
+    "coding-interviews"
+   ],
+   "kth-smallest-bst": [
+    "coding-interviews"
+   ],
+   "kth-smallest-matrix": [
+    "coding-interviews"
+   ],
+   "largest-rectangle-histogram": [
+    "coding-interviews"
+   ],
+   "level-order": [
+    "coding-interviews"
+   ],
+   "longest-common-subsequence": [
+    "coding-interviews"
+   ],
+   "longest-consecutive": [
+    "coding-interviews"
+   ],
+   "longest-duplicate-substring": [
+    "coding-interviews"
+   ],
+   "longest-increasing-subsequence": [
+    "coding-interviews"
+   ],
+   "longest-palindromic-subsequence": [
+    "coding-interviews"
+   ],
+   "longest-repeating-replacement": [
+    "coding-interviews"
+   ],
+   "longest-substring-no-repeat": [
+    "coding-interviews"
+   ],
+   "lowest-common-ancestor": [
+    "coding-interviews"
+   ],
+   "max-depth": [
+    "coding-interviews"
+   ],
+   "max-drawdown": [
+    "quant-interviews"
+   ],
+   "max-path-sum": [
+    "coding-interviews"
+   ],
+   "maximal-square": [
+    "coding-interviews"
+   ],
+   "median-finder": [
+    "coding-interviews"
+   ],
+   "median-two-sorted": [
+    "coding-interviews"
+   ],
+   "meeting-rooms-ii": [
+    "coding-interviews"
+   ],
+   "merge-intervals": [
+    "coding-interviews"
+   ],
+   "merge-two-sorted-lists": [
+    "coding-interviews"
+   ],
+   "min-cost-connect-points": [
+    "coding-interviews"
+   ],
+   "min-cost-cut-stick": [
+    "coding-interviews"
+   ],
+   "min-obstacles": [
+    "coding-interviews"
+   ],
+   "min-path-sum": [
+    "coding-interviews"
+   ],
+   "min-stack": [
+    "coding-interviews"
+   ],
+   "minimum-window-substring": [
+    "coding-interviews"
+   ],
+   "n-queens-ii": [
+    "coding-interviews"
+   ],
+   "ncr-mod": [
+    "coding-interviews"
+   ],
+   "network-delay-time": [
+    "coding-interviews"
+   ],
+   "next-greater-circular": [
+    "coding-interviews"
+   ],
+   "non-overlapping-intervals": [
+    "coding-interviews"
+   ],
+   "nth-magical-number": [
+    "coding-interviews"
+   ],
+   "number-of-digit-one": [
+    "coding-interviews"
+   ],
+   "number-of-islands": [
+    "coding-interviews"
+   ],
+   "number-of-provinces": [
+    "coding-interviews"
+   ],
+   "oa-group-ones-circular": [
+    "coding-interviews"
+   ],
+   "oa-job-scheduling": [
+    "coding-interviews"
+   ],
+   "oa-kth-pair-distance": [
+    "coding-interviews"
+   ],
+   "oa-largest-island": [
+    "coding-interviews"
+   ],
+   "oa-longest-increasing-path": [
+    "coding-interviews"
+   ],
+   "oa-max-events": [
+    "coding-interviews"
+   ],
+   "ohlc-bars": [
+    "quant-interviews"
+   ],
+   "ols-fit": [
+    "quant-interviews"
+   ],
+   "ones-and-zeroes": [
+    "coding-interviews"
+   ],
+   "order-book-matching": [
+    "systems-interviews"
+   ],
+   "palindrome-min-cuts": [
+    "coding-interviews"
+   ],
+   "parallel-courses": [
+    "coding-interviews"
+   ],
+   "partition-equal-subset": [
+    "coding-interviews"
+   ],
+   "partition-k-subsets": [
+    "coding-interviews"
+   ],
+   "partition-labels": [
+    "coding-interviews"
+   ],
+   "path-minimum-effort": [
+    "coding-interviews"
+   ],
+   "permutations-ii": [
+    "coding-interviews"
+   ],
+   "product-except-self": [
+    "coding-interviews"
+   ],
+   "range-add-range-min": [
+    "coding-interviews"
+   ],
+   "range-sum-query": [
+    "coding-interviews"
+   ],
+   "range-sum-updates": [
+    "coding-interviews"
+   ],
+   "redundant-connection": [
+    "coding-interviews"
+   ],
+   "remove-nth-from-end": [
+    "coding-interviews"
+   ],
+   "reorder-list": [
+    "coding-interviews"
+   ],
+   "reverse-list": [
+    "coding-interviews"
+   ],
+   "right-side-view": [
+    "coding-interviews"
+   ],
+   "rolling-zscore": [
+    "quant-interviews"
+   ],
+   "rotting-oranges": [
+    "coding-interviews"
+   ],
+   "search-2d-matrix": [
+    "coding-interviews"
+   ],
+   "search-insert": [
+    "coding-interviews"
+   ],
+   "search-rotated": [
+    "coding-interviews"
+   ],
+   "ship-capacity": [
+    "coding-interviews"
+   ],
+   "shortest-palindrome": [
+    "coding-interviews"
+   ],
+   "shortest-path-all-nodes": [
+    "coding-interviews"
+   ],
+   "shortest-path-binary-matrix": [
+    "coding-interviews"
+   ],
+   "single-number-ii": [
+    "coding-interviews"
+   ],
+   "sliding-window-maximum": [
+    "coding-interviews"
+   ],
+   "split-array-largest-sum": [
+    "coding-interviews"
+   ],
+   "subarray-sum-k": [
+    "coding-interviews"
+   ],
+   "subarray-xor-k": [
+    "coding-interviews"
+   ],
+   "sum-of-distances-in-tree": [
+    "coding-interviews"
+   ],
+   "sum-subarray-minimums": [
+    "coding-interviews"
+   ],
+   "target-sum": [
+    "coding-interviews"
+   ],
+   "task-scheduler": [
+    "coding-interviews"
+   ],
+   "three-sum": [
+    "coding-interviews"
+   ],
+   "token-bucket-limiter": [
+    "systems-interviews"
+   ],
+   "top-k-frequent": [
+    "coding-interviews"
+   ],
+   "top-k-frequent-words": [
+    "coding-interviews"
+   ],
+   "top-of-book": [
+    "quant-interviews"
+   ],
+   "trapping-rain-water": [
+    "coding-interviews"
+   ],
+   "travelling-salesman": [
+    "coding-interviews"
+   ],
+   "tree-diameter": [
+    "coding-interviews"
+   ],
+   "two-sum": [
+    "coding-interviews"
+   ],
+   "unique-bsts": [
+    "coding-interviews"
+   ],
+   "unique-paths-obstacles": [
+    "coding-interviews"
+   ],
+   "valid-palindrome": [
+    "coding-interviews"
+   ],
+   "valid-parentheses": [
+    "coding-interviews"
+   ],
+   "validate-bst": [
+    "coding-interviews"
+   ],
+   "word-break": [
+    "coding-interviews"
+   ],
+   "word-ladder": [
+    "coding-interviews"
+   ],
+   "word-search": [
+    "coding-interviews"
+   ],
+   "word-search-ii": [
+    "coding-interviews"
+   ]
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "n = 40 items with values up to 10⁹: does any subset sum to exactly T? Which approach fits, and roughly how much work is it?",
+   "options": ["Meet in the middle: 2 × 2²⁰ ≈ 2×10⁶ half-sums, then sort plus binary search or a hash set", "Greedy by value", "Brute force over 2⁴⁰ subsets", "Knapsack DP over sums up to T"],
+   "answer": 0,
+   "explanation": "Knapsack DP is indexed by sum, and sums reach 4×10¹⁰: far too many states. 2⁴⁰ ≈ 10¹² subsets is hours. Splitting into two halves of 20 gives about a million sums each, and an exact match is a lookup of T − x for each x."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In the closest-sum two-pointer sweep (L ascending from the left, R descending from the right), L[i] + R[j] < goal. Why is it safe to advance i?",
+   "options": ["Every remaining partner R[j'] with j' < j is ≤ R[j], so L[i] can only get further below the goal", "Because the goal is positive", "It isn't safe; you must try all j", "Because L is sorted"],
+   "answer": 0,
+   "explanation": "The unexplored partners for L[i] are R[0..j−1], all no larger than R[j]. Since L[i] + R[j] is already below the goal, those sums are below it by at least as much. Partners R[j+1..] were already discarded for a smaller L, by the symmetric argument. So nothing better involving L[i] remains."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Meet in the middle with n = 50: what's the main obstacle?",
+   "options": ["Memory: 2²⁵ ≈ 3.4×10⁷ sums per half is ~256 MB as 64-bit integers, and far more as Python ints", "Sorting 2²⁵ numbers is impossible", "The two-pointer step becomes quadratic", "Time: 2²⁵ is too slow to enumerate"],
+   "answer": 0,
+   "explanation": "Enumerating 3.4×10⁷ sums takes well under a second in C++, but storing two such lists needs ~512 MB, and Python integers cost ~28 bytes each. Schroeppel–Shamir reduces memory to O(2^(n/4)) with heaps; otherwise split three ways or prune."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "With a bitset of reachable sums r (bit s set means sum s is reachable) starting at r = 1, after adding items 1, 2 and 4 with r |= r << a each time, how many bits are set?",
+   "answer": 8,
+   "explanation": "Items 1, 2, 4 have distinct subset sums 0 through 7 (binary representation), so all 8 bits are set: r = 0b11111111."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Split 2n numbers into two groups of exactly n each, minimising the difference of sums (n = 15). Why group each half's subset sums by subset size?",
+   "options": ["Because sums of different sizes can't be compared", "To save memory", "To make the two-pointer sweep linear", "A c-subset of one half must pair with an (n − c)-subset of the other to make exactly n items"],
+   "answer": 3,
+   "explanation": "Without grouping, combining arbitrary half-subsets would produce groups of the wrong size. Each half-sum belongs to exactly one size class, so grouping costs nothing extra; you then match class c on the left with class n − c on the right, searching for the value nearest total/2 − x."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Counting distinct subset sums of 2,000 numbers each ≤ 2,000, a teammate uses a Python set and adds x to every element for each item. It's far too slow. Best fix?",
+   "options": ["Represent reachable sums as one big integer and do r |= r << x per item", "Memoise with lru_cache", "Sort the numbers first", "Use meet in the middle"],
+   "answer": 0,
+   "explanation": "The set can hold up to 4×10⁶ sums, and each item touches every element: up to 8×10⁹ Python operations. A big-int shift-OR does the same update on 4×10⁶ bits in C, word by word: about 62,500 64-bit operations per item. Meet in the middle is for few items with huge values, the opposite regime."
+  }
+ ]
+}

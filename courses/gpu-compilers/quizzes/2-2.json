@@ -1,0 +1,81 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What does if-conversion do?",
+   "options": [
+    "Makes branches uniform",
+    "Converts loops to branches",
+    "Turns control dependence into data dependence: both arms run and a select picks the result",
+    "Removes dead arms"
+   ],
+   "answer": 2,
+   "explanation": "Predication covers side effects."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Arms of 12 and 4 cycles, branch overhead 3, 32 independent lanes with p = 0.5. Expected branch cost per warp?",
+   "answer": 18.99999999627471,
+   "tolerance": "0.5%",
+   "explanation": "Almost always divergent: 3 + 12 + 4."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "The same diamond predicated, with 1 cycle of selects?",
+   "answer": 17,
+   "tolerance": 0,
+   "explanation": "12 + 4 + 1."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "With p = 0.02 per lane and 32 independent lanes, probability that no lane takes the first arm?",
+   "answer": 0.5238831403348924,
+   "tolerance": "0.5%",
+   "explanation": "0.98³²."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Can if (i < n) x = a[i]; become x = select(i < n, a[i], x0) with the load always executed?",
+   "options": [
+    "Never",
+    "Only on AMD",
+    "Always",
+    "Only if a[i] is safe to read for every thread, including those with i ≥ n"
+   ],
+   "answer": 3,
+   "explanation": "Otherwise predicate the load or clamp the address."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Why does LLVM's AMDGPU back end structurise CFGs?",
+   "options": [
+    "Because PTX requires it",
+    "Its divergence is implemented with an execution mask over structured regions",
+    "For faster compilation",
+    "To save registers"
+   ],
+   "answer": 1,
+   "explanation": "NVIDIA's hardware handles unstructured flow with convergence barriers."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "The condition depends only on ctaid; arms of 10 and 6, overhead 4, selects 2. Which is cheaper?",
+   "options": [
+    "It depends on p",
+    "The branch: 12 cycles against 18",
+    "Predication: 18 against 20",
+    "They're equal"
+   ],
+   "answer": 1,
+   "explanation": "A uniform branch runs only one arm."
+  }
+ ]
+}

@@ -4,15 +4,16 @@ Deep, hands-on courses that rebuild a subject from first principles. They run on
 
 Every chapter follows the same five steps: the real problem, the smallest idea, add one block, the whole machine, then reality. Chapters include diagrams, animations you can step through, and simulations you drive. An in-page terminal runs your code, and you only move on once you've passed the exercises and the quiz. Long-running projects grow across a course in milestones and end in a capstone. An **Ask** panel answers questions about the chapter you're reading. It gives hints, never solutions.
 
-Two courses are available:
+Available courses:
 
 - **GPUs from First Principles** (`courses/gpus-from-first-principles/`), aimed at future GPU performance and compiler engineers, with simulator exercises, real-GPU labs and timed exams.
-- **Interview Ready** (`courses/interview-ready/`): coding, systems, quant and behavioural interview preparation in 21 Parts (Tracks A–D). Every pattern chapter teaches one way of thinking (signal → core idea → invariant/template → thinking trace → traps). It includes:
-  - judged coding problems in Python and C++ with hidden tests (`learnharness/runner.py`) and per-chapter LeetCode practice lists;
-  - two timed mock online assessments, with sample runs during the attempt and partial credit per hidden test;
-  - a timed mental-maths drill and a market-making game (`static/quant.js`);
-  - AI mock interviews (coding, system design, quant, behavioural) that run through the Ask panel and score you against a rubric;
-  - a spaced-repetition review of everything you've completed, at `#/c/interview-ready/review`.
+- Four interview courses, each a complete path with judged problems, checkpoints and a scored mock interview at the end (an AI interviewer that runs through the Ask panel). Each has a spaced-repetition review of everything you've completed, at `#/c/<course>/review`.
+  - **Coding Interviews** (`courses/coding-interviews/`): the six-move method, every major pattern, advanced graphs, hard-OA techniques and practical build-to-spec rounds. Every pattern chapter teaches one way of thinking (signal → core idea → invariant/template → thinking trace → traps). Coding problems run in Python or C++ against hidden tests (`learnharness/runner.py`), with per-chapter LeetCode lists and three timed mock online assessments with partial credit per hidden test.
+  - **Systems & Design Interviews** (`courses/systems-interviews/`): C++, OS and concurrency, low latency, distributed systems, storage and networking internals, system and ML-systems design, and embedded and firmware rounds.
+  - **Quant Interviews** (`courses/quant-interviews/`): probability, mental maths (a timed drill), trading games (a market-making game, `static/quant.js`), statistics, stochastic calculus and pricing, the quant developer's toolkit, linear algebra, microstructure and research rounds.
+  - **Behavioural Interviews & Offers** (`courses/behavioural-interviews/`): the search, a story bank and project deep dives reviewed by the Ask panel, competencies, offers, compensation maths and negotiation.
+
+Planned courses (in `courses/catalog.json`) show on the home page as "coming soon"; unwritten chapters of available courses do too. The old *Interview Ready* course was split into the four interview courses; progress, review cards and Ask history carry over automatically (`courses/migrations.json`).
 
 The course format is described in [`docs/course-format.md`](docs/course-format.md).
 

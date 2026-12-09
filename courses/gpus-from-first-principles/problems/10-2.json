@@ -236,14 +236,14 @@
      "type": "multi",
      "prompt": "Select",
      "options": [
-      "When the naive grid has more threads than the GPU holds",
-      "When it removes redundant loads or work",
       "When the grid is already too small to fill the GPU",
+      "When it removes redundant loads or work",
+      "When the naive grid has more threads than the GPU holds",
       "When it increases registers past the occupancy cliff"
      ],
      "answer": [
-      0,
-      1
+      1,
+      2
      ]
     }
    ],

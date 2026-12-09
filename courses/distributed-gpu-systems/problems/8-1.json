@@ -1,0 +1,105 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "A 4,096-GPU run",
+   "statement": "<p>A failure rate of 2 × 10⁻⁵ per GPU-hour; a 405B model's training state (16 bytes per parameter) written synchronously at 400 GB/s aggregate; restarts take 15 minutes.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Job MTBF, hours?",
+     "answer": 12.207031249999998,
+     "unit": "h",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Checkpoint time C, s?",
+     "answer": 16.2,
+     "unit": "s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Young's interval, minutes?",
+     "answer": 19.887378220871646,
+     "unit": "min",
+     "tolerance": "1%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Overhead C/T + (T/2 + R)/M, per cent?",
+     "answer": 4.763290039756344,
+     "unit": "%",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "M = 1/(Nλ)."
+   ],
+   "solution": "<p>M = 12.2 h; C = 16.2 s; T* = 19.9 min; overhead 4.8%, the largest part of it restarts: automate them first.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Storage bandwidth for a target",
+   "statement": "<p>You want synchronous checkpoints of a 70B model's state (1.12 TB) to take at most 10 s.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Aggregate write bandwidth needed, GB/s?",
+     "answer": 112,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Per GPU on 1,024 GPUs, GB/s?",
+     "answer": 0.109375,
+     "unit": "GB/s",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Size over time."
+   ],
+   "solution": "<p>112 GB/s in aggregate, about 0.11 GB/s per GPU: easy per GPU, hard for a shared filesystem, which is why writes are sharded and asynchronous.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Asynchronous checkpoints",
+   "statement": "<p>The same 4,096-GPU run, but checkpoints snapshot to host memory with a 0.5 s stall and write in the background; restarts are automated to 4 minutes.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Young's interval with C = 0.5 s, minutes?",
+     "answer": 3.493856214843421,
+     "unit": "min",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Overhead, per cent?",
+     "answer": 1.0231611685332886,
+     "unit": "%",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Same formula, smaller C and R."
+   ],
+   "solution": "<p>An interval of about 3.5 minutes and an overhead near 1%, from almost 5%: goodput rises about four points without changing the training code.</p>"
+  }
+ ]
+}

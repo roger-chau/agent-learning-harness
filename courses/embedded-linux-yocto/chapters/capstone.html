@@ -1,0 +1,36 @@
+<div class="paper-ref">
+<div class="k">Capstone · Mini-BitBake</div>
+BitBake's core in one function, judged on hidden layer setups: parse configuration, classes, recipes and appends; choose providers; expand the task graph; sign every task; and decide, against a shared-state mirror, what is restored and what runs. It is Parts 1, 2, 3 and 8 working together, the way they do every time you type <code>bitbake gw-image</code>.
+</div>
+
+<h2>Build</h2>
+<p>Implement <code>mini_bitbake(files, target, cache)</code>, specified in full in the judged problem below. <code>files</code> is a small but realistic layer setup: a <code>local.conf</code> (and often a distro configuration file), the classes <code>base</code>, <code>package</code>, <code>package_rpm</code> or <code>package_ipk</code>, <code>kernel</code>, <code>image</code> and a few others, recipes with several versions, a kernel or two that provide <code>virtual/kernel</code>, images, and bbappends. <code>target</code> is what you would pass to <code>bitbake</code>: <code>gw-image</code>, <code>zlib:do_populate_sysroot</code>, <code>virtual/kernel:do_deploy</code>. <code>cache</code> is the contents of a shared-state mirror that earlier builds, with slightly different configurations, filled.</p>
+<p>You return what BitBake would do in a fresh build directory: the tasks restored from the mirror, then the tasks run, in order, each with the first 16 hex digits of its SHA-256 signature. Or, when a name has no provider, the <code>Nothing PROVIDES</code> error instead.</p>
+
+<h2>What to bring from the course</h2>
+<ul>
+<li><strong>The datastore</strong> (1.1, 1.2): operators, overrides, appends and removes exactly as in yp-bb-vars. Every value here goes through it: OVERRIDES contains <code>pn-${PN}</code>, so the same configuration line means different things in different recipes.</li>
+<li><strong>Classes, recipes and appends</strong> (3.1, 3.2): <code>inherit</code> once per recipe, <code>addtask</code> with <code>after</code> and <code>before</code>, an image's <code>deltask</code>, flags, and bbappends matched by file name, <code>%</code> as a prefix wildcard.</li>
+<li><strong>Providers</strong> (3.2): preferred versions, <code>PREFERRED_PROVIDER</code>, the default preference for the name's own PN, BitBake's vercmp, and runtime names that only packages satisfy.</li>
+<li><strong>The task graph</strong> (2.1): deptask, rdeptask, recrdeptask and depends flags, expanded the way the run queue does in yp-taskdeps.</li>
+<li><strong>Signatures and shared state</strong> (2.2, 8.1): what goes into a task's hash, why a change ripples to everything downstream, and why a restored task needs nothing beneath it.</li>
+</ul>
+
+<h2>How it's checked</h2>
+<ul>
+<li><strong>Hidden inputs:</strong> 40 tests, 4 of them the samples you can run: layer setups of 80 to 240 lines with 6 to 24 recipe files, up to two bbappends, and mirrors of up to 92 objects. 17 restore part of the work and run the rest, 9 restore everything they need, 7 find nothing usable in the mirror, and 7 stop with a missing provider, three of them on a name only an alternative provider that is not chosen needs.</li>
+<li><strong>Exact:</strong> every line must match, order and hashes included, so a wrong variable value anywhere in a task's inputs, or a dependency missing anywhere beneath it, shows up as a different hash.</li>
+<li><strong>Built to catch the usual mistakes:</strong> the tests were picked from a larger generated pool so that two dozen plausible mistakes (an append matched exactly instead of by prefix, versions compared as text, a runtime name resolved like a build-time one, a class inherited twice, dependencies hashed in the wrong order, a restored task's dependencies still planned, and more) each fail at least one of them, nearly all of them three or more.</li>
+<li><strong>Complete:</strong> every test must pass, in Python or C++.</li>
+</ul>
+
+<h2>The report (the write-up)</h2>
+<p>Write it as the design note you would give a colleague who has to maintain your build tooling. Cover:</p>
+<ol>
+<li><strong>Your design:</strong> how you represent the datastore, the task graph and signatures, and why. Where you copy, and where you replay.</li>
+<li><strong>The specification's traps:</strong> which details your first attempt got wrong, and which test exposed each. For each one, the real-world symptom: the rebuild nobody could explain, the append that changed the wrong recipe.</li>
+<li><strong>Where real BitBake does more:</strong> hash equivalence and stamps (yp-sstate), the PR server, packages and RPROVIDES, multiconfig and BBCLASSEXTEND variants, parallel execution and BB_PRESSURE_MAX, and what you would need to add for each.</li>
+</ol>
+
+<h2>Going further</h2>
+<p>Add hash equivalence: report, for each task that ran, whether its output matched a previous build, and re-plan as yp-sstate does. Then run the same target on your build machine with <code>bitbake -g</code> and compare <code>task-depends.dot</code> with your graph for the same metadata, and use <code>bitbake -S printdiff</code> to see real signature differences after the changes the tests make: CFLAGS, an append, a preferred version.</p>

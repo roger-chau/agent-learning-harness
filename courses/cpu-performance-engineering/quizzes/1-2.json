@@ -1,0 +1,66 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "n instructions with no hazards on the five-stage pipeline: cycles for n = 100?",
+   "answer": 104,
+   "tolerance": 0,
+   "explanation": "n + 4."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Cycles for <code>lw x1 0(x2); sub x4 x1 x5; and x6 x1 x7; or x8 x1 x9</code> with forwarding?",
+   "answer": 9,
+   "tolerance": 0,
+   "explanation": "One load-use stall."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "…without forwarding?",
+   "answer": 10,
+   "tolerance": 0,
+   "explanation": "sub reads x1 in lw's WB cycle."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Data stalls for <code>lw x1 0(x2); sw x1 4(x2)</code> with forwarding?",
+   "answer": 0,
+   "tolerance": 0,
+   "explanation": "Store data is needed only in MEM."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Data stalls for <code>add x1 x2 x3; beq x1 x0 T</code> with forwarding and branches resolved in ID?",
+   "answer": 1,
+   "tolerance": 0,
+   "explanation": "The branch needs x1 in ID."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "15% branches, 60% taken, predict not taken, resolution in EX: CPI added by branches?",
+   "answer": 0.18,
+   "tolerance": "1%",
+   "explanation": "b · t · penalty."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "WAR hazards in the classic in-order five-stage pipeline:",
+   "options": [
+    "Can't happen: reads in ID precede later writes in WB",
+    "Need forwarding",
+    "Cost one stall",
+    "Need renaming"
+   ],
+   "answer": 0,
+   "explanation": "They appear with out-of-order execution."
+  }
+ ]
+}

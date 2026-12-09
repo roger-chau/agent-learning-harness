@@ -1,0 +1,78 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "The swizzled address of tile element (r, c) used in drill 2.1a:",
+   "options": [
+    "r·33 + c",
+    "(r + c) mod 32",
+    "c·32 + r",
+    "r·32 + (c XOR r)"
+   ],
+   "answer": 3,
+   "explanation": "Conflict-free for rows and columns."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A softmax with one read and one write needs:",
+   "options": [
+    "The row held on chip between the reduction and the output",
+    "Atomics",
+    "Two kernels",
+    "Shared memory always"
+   ],
+   "answer": 0,
+   "explanation": "Registers for short rows."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Tokens per second at batch 1 for a 70B FP16 model on 3.35 TB/s (approximate)?",
+   "answer": 24,
+   "tolerance": "5%",
+   "explanation": "140 GB per token."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Each A element in a BM × BN tiled GEMM is loaded:",
+   "options": [
+    "N / BN times",
+    "Once",
+    "K times",
+    "M / BM times"
+   ],
+   "answer": 0,
+   "explanation": "Once per block column."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The online softmax combine is what lets FlashAttention:",
+   "options": [
+    "Avoid tensor cores",
+    "Process K and V in tiles without storing scores",
+    "Use FP64",
+    "Skip the max"
+   ],
+   "answer": 1,
+   "explanation": "Exact rescaling per tile."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Top-k ties are broken by smaller index because:",
+   "options": [
+    "It makes the combine associative and the answer independent of the tree",
+    "Hardware requires it",
+    "Indices are sorted",
+    "It's faster"
+   ],
+   "answer": 0,
+   "explanation": "Any consistent rule works; it must be consistent."
+  }
+ ]
+}

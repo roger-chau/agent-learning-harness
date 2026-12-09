@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In 6.0, CVE checking runs on:",
+   "options": [
+    "The image SBOM, with sbom-cve-check and VEX from each recipe",
+    "The kernel configuration",
+    "buildhistory",
+    "Each recipe's source tree"
+   ],
+   "answer": 0,
+   "explanation": "Enable the core/yocto/sbom-cve-check fragment."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A patch file named <code>CVE-2026-12345.patch</code> in SRC_URI:",
+   "options": [
+    "Must also be listed in CVE_STATUS",
+    "Stops the build",
+    "Marks that CVE Patched for the recipe",
+    "Is ignored by CVE tooling"
+   ],
+   "answer": 2,
+   "explanation": "So does a CVE: line in a patch header."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "SOURCE_DATE_EPOCH for a git source comes from:",
+   "options": [
+    "SOURCE_DATE_EPOCH_FALLBACK always",
+    "The build time",
+    "The last commit's time",
+    "The machine's clock at do_fetch"
+   ],
+   "answer": 2,
+   "explanation": "Then known files, the newest file, the fallback."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Why rescan a shipped release's SBOM regularly?",
+   "options": [
+    "The build changes",
+    "SBOMs expire",
+    "New CVEs are published every day against old versions",
+    "Licences change"
+   ],
+   "answer": 2,
+   "explanation": "The report belongs to a date as much as to a build."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which is not handled by OE for reproducibility?",
+   "options": [
+    "A program that prints __DATE__ into its output",
+    "Build paths in debug information",
+    "The time zone",
+    "Archive timestamps"
+   ],
+   "answer": 0,
+   "explanation": "That's the software's own non-determinism; fix it in the source."
+  }
+ ]
+}

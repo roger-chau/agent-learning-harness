@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Bytes in flight",
+   "statement": "<p>A GPU has 8 TB/s of DRAM bandwidth, 148 SMs and about 1,000 ns of loaded latency.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes in flight per SM to sustain full bandwidth, KB (1 KB = 1,000 bytes)?",
+     "answer": 54.054054054054056,
+     "unit": "KB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Warp-level loads of 16 bytes per lane (512 bytes each) in flight per SM?",
+     "answer": 105.57432432432432,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "With 48 resident warps per SM, independent such loads each warp must keep in flight?",
+     "answer": 2.19946509009009,
+     "unit": "",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Little's law: bytes in flight = bandwidth × latency."
+   ],
+   "solution": "<p>54 KB per SM, about 106 wide warp loads, so each of 48 warps needs two or more independent loads outstanding (unrolling, or asynchronous bulk copies into shared memory, which need no registers per byte).</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Energy and reuse",
+   "statement": "<p>Use Horowitz's 45 nm figures: 32-bit DRAM access 640 pJ, FP32 multiply 3.7 pJ, FP32 add 0.9 pJ.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Energy of one multiply-add whose weight comes from DRAM, pJ?",
+     "answer": 644.6,
+     "unit": "pJ",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "DRAM energy over arithmetic energy for that operation?",
+     "answer": 139.13043478260872,
+     "unit": "",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Multiply-adds per DRAM word (reuse) at which DRAM energy per multiply-add equals arithmetic energy?",
+     "answer": 139.13043478260872,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "A GEMV uses each weight once; a GEMM tile reuses it."
+   ],
+   "solution": "<p>644.6 pJ, 139× more for the DRAM read than the arithmetic; only with about 139 multiply-adds per word fetched does arithmetic energy catch up. That is the energy face of arithmetic intensity.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Decide per dollar",
+   "statement": "<p>A fleet spends 50% of its time in bandwidth-bound decode, 30% in compute-bound GEMMs and 20% in other bandwidth-bound kernels. Option A adds 30% compute; option B adds 30% bandwidth and costs 20% more than A.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Speed-up with A?",
+     "answer": 1.0743801652892562,
+     "unit": "×",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Speed-up with B?",
+     "answer": 1.1926605504587158,
+     "unit": "×",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "B's performance per dollar relative to A's?",
+     "answer": 0.9250764525993885,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "Scale each kernel's time by the resource that bounds it."
+   ],
+   "solution": "<p>A: 1.074×; B: 1.193×; per dollar, B reaches 0.925 of A. B is faster, A is the better buy at that price.</p>"
+  }
+ ]
+}

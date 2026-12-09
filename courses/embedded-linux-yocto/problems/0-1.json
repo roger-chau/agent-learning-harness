@@ -1,0 +1,118 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Will it run?",
+   "statement": "<p>An aarch64 system with glibc. Answer for each case.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "sizeof(struct { long id; int flags; }) compiled against x86-64 headers, bytes?",
+     "answer": 16,
+     "unit": "bytes",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The same struct on 32-bit Arm, bytes?",
+     "answer": 8,
+     "unit": "bytes",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "A dynamically linked aarch64 binary sits in an initramfs that has no <code>/lib/ld-linux-aarch64.so.1</code>. Running it fails with:",
+     "options": [
+      "Segmentation fault",
+      "Illegal instruction",
+      "No such file or directory (\"not found\")",
+      "Exec format error"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "long is 8 bytes on x86-64 and 4 on 32-bit Arm; the struct is padded to its largest member's alignment."
+   ],
+   "solution": "<p>16 against 8 bytes: a program built against leaked x86-64 headers reads the wrong offsets on the target. The missing loader shows up as \"not found\" because the kernel can't open the interpreter named in the binary, even though the binary exists.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Size an initramfs",
+   "statement": "<p>A static BusyBox is 2,048,000 bytes and gzip compresses it to 47% of that. A dynamic BusyBox is 1,150,000 bytes and needs the loader and C library (2,300,000 bytes together); that archive compresses to 42%. 1 KiB = 1024 bytes.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Compressed size of the static initramfs, KiB?",
+     "answer": 940.0,
+     "unit": "KiB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Compressed size of the dynamic one, KiB?",
+     "answer": 1415.0390625,
+     "unit": "KiB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Time to decompress the static archive's 2,048,000 bytes at 80 MB/s (10⁶ bytes), ms?",
+     "answer": 25.6,
+     "unit": "ms",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Ignore the few hundred bytes of headers, the script and the device node."
+   ],
+   "solution": "<p>940 KiB against 1,415 KiB: static linking saves about a third here, because only the code BusyBox uses is linked in. Decompression costs about 26 ms, small against the rest of the boot.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Where the boot time goes",
+   "statement": "<p>The kernel log shows <code>[    1.437702] Run /init as init process</code>. Your <code>/init</code> prints the first field of <code>/proc/uptime</code>, 2.05, right after the marker, and the checker measured 3.10 s from starting QEMU to the marker.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Kernel time before init ran, ms?",
+     "answer": 1437.702,
+     "unit": "ms",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time inside /init before the marker, ms?",
+     "answer": 612.2979999999998,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Time before the guest's clock started (QEMU start-up, loading the files, the earliest boot), s?",
+     "answer": 1.0500000000000003,
+     "unit": "s",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Kernel timestamps and /proc/uptime count from the same point, early in the kernel's boot."
+   ],
+   "solution": "<p>1,438 ms in the kernel, 612 ms in <code>/init</code> (the mounts and the first commands, under emulation), and about 1.05 s before the guest's clock exists. To shorten a boot, measure each stretch before changing anything.</p>"
+  }
+ ]
+}

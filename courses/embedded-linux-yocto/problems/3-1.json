@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Review a git recipe",
+   "statement": "<p>A recipe written for Scarthgap is being moved to Yocto 6.0:</p><pre>SRC_URI = \"git://github.com/example/tool.git;protocol=https;branch=main\"\nSRCREV = \"${AUTOREV}\"\nS = \"${WORKDIR}/git\"\ninherit cmake\ndo_install:append() {\n    install -d ${D}/usr/bin\n    install -m 0755 extra ${D}/usr/bin/\n}</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "What stops the 6.0 build first?",
+     "options": [
+      "cmake can't build git sources",
+      "AUTOREV is forbidden",
+      "install -d is not allowed",
+      "S relative to WORKDIR: a fatal QA error in 6.0"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "What makes this recipe unfit for a release even once it builds?",
+     "options": [
+      "SRCREV follows the branch, so builds aren't reproducible and parsing needs the network",
+      "It fetches over https",
+      "It uses cmake",
+      "It has a do_install:append"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "The right fix for do_install:",
+     "options": [
+      "Install into ${S}",
+      "Use ${bindir} instead of /usr/bin",
+      "Remove ${D}",
+      "Use ${WORKDIR}/usr/bin"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Which lines depend on how the source unpacks, which on where it comes from, which on where it goes?"
+   ],
+   "solution": "<p>Delete the S line (6.0 unpacks git sources under UNPACKDIR/BP, which is the default); pin SRCREV to a commit; and use the path variables in do_install, so a distro that moves bindir still works.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Read the failures",
+   "statement": "<p>Match each message to its cause.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "<em>Package 'libfoo' … not found</em>, from do_configure.",
+     "options": [
+      "The fetch failed",
+      "libfoo is missing from DEPENDS",
+      "The licence is wrong",
+      "libfoo is missing from RDEPENDS"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "<em>QA Issue: No GNU_HASH in the ELF binary</em>.",
+     "options": [
+      "The binary is for the wrong architecture",
+      "The binary is stripped",
+      "The build ignores LDFLAGS",
+      "A patch failed"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "<em>Fetcher failure … checksum mismatch</em> on an https archive.",
+     "options": [
+      "SRCREV is wrong",
+      "The network is disabled in do_compile",
+      "The archive differs from the one the recipe's SRC_URI[sha256sum] describes",
+      "DL_DIR is full"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Which task reports each message?"
+   ],
+   "solution": "<p>(a) do_configure looks in the recipe sysroot, which holds only DEPENDS. (b) OE-Core's linker flags never reached the link. (c) Investigate before updating the checksum: a re-rolled upstream archive is worth knowing about.</p>"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Classify</strong> target, native, cross, nativesdk and cross-canadian recipes by where their output runs and what it targets.</li>
+<li><strong>Predict</strong> what a recipe's two sysroots contain from its DEPENDS, including which dependencies are followed transitively.</li>
+<li><strong>Diagnose</strong> build failures caused by the host leaking in or by a dependency in the wrong sysroot.</li>
+<li><strong>Configure</strong> multilib and multiconfig builds, and say when each is the right tool.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Parts 2 to 5; Part 0's cross compilation by hand.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Everything Yocto builds for the device is cross-compiled, and everything it builds to do that runs on the build machine. Most of the hard build failures you'll debug are one of two things: something from the build machine leaked into the target build, or a dependency is in the wrong sysroot or not in one at all. Both pass on one machine and fail on another, or fail only from a clean shared state. Knowing exactly what is visible to a recipe while it builds turns them into a five-minute fix.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Three systems</h3>
+<p>BUILD_SYS is the machine running BitBake (<code>x86_64-linux</code>); HOST_SYS is where a recipe's output runs; TARGET_SYS is what a compiler produces code for. For a target recipe, host and target are the device (<code>aarch64-poky-linux</code>). The kinds of recipe follow from that:</p>
+<table>
+<tr><th>Kind</th><th>Example</th><th>Runs on</th><th>Produces code for</th></tr>
+<tr><td>target</td><td>zlib</td><td>device</td><td>device</td></tr>
+<tr><td>native</td><td>zlib-native, cmake-native</td><td>build machine</td><td>build machine</td></tr>
+<tr><td>cross</td><td>gcc-cross-aarch64</td><td>build machine</td><td>device</td></tr>
+<tr><td>nativesdk</td><td>nativesdk-cmake</td><td>SDK host (SDKMACHINE)</td><td>SDK host</td></tr>
+<tr><td>cross-canadian</td><td>gcc-cross-canadian-aarch64</td><td>SDK host</td><td>device</td></tr>
+</table>
+<p><code>BBCLASSEXTEND = "native nativesdk"</code> makes the extra variants of a recipe; each adds its class to OVERRIDES (<code>class-target</code>, <code>class-native</code>, <code>class-nativesdk</code>), so <code>DEPENDS:append:class-target = " libcap"</code> applies to one variant only.</p>
+<h3>The cross toolchain in a recipe</h3>
+<p>For a target recipe, CC is <code>aarch64-poky-linux-gcc</code> plus TUNE_CCARGS (<code>-mcpu=cortex-a57 …</code>) plus <code>--sysroot=${RECIPE_SYSROOT}</code>; CFLAGS and LDFLAGS carry optimisation, hardening, debug-prefix mapping and the GNU hash. The cross gcc is configured with <code>--enable-poison-system-directories=error</code>, so an <code>-I/usr/include</code> or <code>-L/usr/lib</code> that sneaks in from a Makefile is a compile error rather than a binary linked against the build machine's libraries. Only the tools listed in HOSTTOOLS are linked into <code>tmp/hosttools</code>, which is the whole of the host part of PATH; anything else must come from a <code>-native</code> recipe in DEPENDS. And only do_fetch has network access.</p>
+<h3>Recipe-specific sysroots</h3>
+<p>Each recipe builds against two private directories in its work directory: <code>recipe-sysroot</code>, target files (headers, libraries, pkg-config files), and <code>recipe-sysroot-native</code>, build-machine tools. do_prepare_recipe_sysroot fills them from the shared-state output of do_populate_sysroot of each dependency. What a recipe offers there is a subset of what it installs: SYSROOT_DIRS (<code>${includedir} ${libdir} ${base_libdir} ${datadir}</code>), plus binaries and configuration (<code>${bindir} ${sbindir} ${libexecdir} ${sysconfdir}</code>…) for native and cross recipes only, minus SYSROOT_DIRS_IGNORE (manuals, documentation, locales). A target program a recipe installs in <code>${bindir}</code> is therefore never in anyone's sysroot: it's for the device.</p>
+<p>Which dependencies arrive is decided per edge (OE-Core's <code>setscene_depvalid</code>):</p>
+<ul>
+<li>A dependency's own <strong>target</strong> dependencies are followed transitively: if you link libB and libB links libC, libC is staged too.</li>
+<li>A native tool's own <strong>native</strong> dependencies are followed: the tool needs them to run.</li>
+<li>A target dependency's <strong>native</strong> dependencies are <em>not</em>: the code generator libB used at its build time isn't in your sysroot. If you need it, put it in your DEPENDS.</li>
+<li>SSTATE_EXCLUDEDEPS_SYSROOT prunes further edges that are known not to matter.</li>
+</ul>
+<p>The sysroot is assembled before do_configure, which is why a missing DEPENDS shows up as "not found" there, and why it can pass by luck: another dependency may happen to stage what you forgot, until it stops depending on it.</p>
+<h3>Multilib</h3>
+<p>Multilib builds a second ABI into the same image: <code>MULTILIBS = "multilib:lib32"</code> with <code>DEFAULTTUNE:virtclass-multilib-lib32 = "x86"</code> on qemux86-64 makes a <code>lib32-</code> variant of every recipe, installed side by side with its own libdir; <code>IMAGE_INSTALL:append = " lib32-gwhello"</code> puts a 32-bit build in a 64-bit image. OE-Core's autobuilder uses exactly that setup (the fragment <code>core/yocto-autobuilder/multilib-x86-lib32</code>). The machine's tune must allow the second ABI; qemuarm64's armv8a tunes don't include 32-bit Arm.</p>
+<h3>Multiconfig</h3>
+<p>Multiconfig runs several configurations in one BitBake invocation: <code>BBMULTICONFIG = "mcu"</code> and <code>conf/multiconfig/mcu.conf</code> setting another MACHINE, DISTRO and TMPDIR. Targets are named <code>mc:mcu:&lt;recipe&gt;</code>, and a task in one configuration can depend on a task in another with <code>do_install[mcdepends] = "mc::mcu:firmware:do_deploy"</code> (from the default configuration, empty name, to <code>mcu</code>). That's how a Linux image embeds firmware for a companion microcontroller built with a bare-metal distro, or how a kernel bundles an initramfs built for another configuration (INITRAMFS_MULTICONFIG). Use multilib for two ABIs on one CPU; use multiconfig for different machines, distros or toolchains.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: what a recipe really compiles with</h3>
+<pre>$ bitbake-getvar -r gwhello --value CC
+aarch64-poky-linux-gcc  -mcpu=cortex-a57 -march=armv8-a+crc -fstack-protector-strong … --sysroot=…/gwhello/1.0/recipe-sysroot
+$ ls tmp/work/cortexa57-poky-linux/gwhello/1.0/recipe-sysroot/usr/lib | head</pre>
+<p>The flags come from the tune and the distro's security flags; the sysroot is per recipe. (Exact flags vary with your configuration.)</p>
+<h3>Worked example 2: the tool that disappeared</h3>
+<p>libsensor generates its protocol code with <code>protoc</code>, so it has <code>DEPENDS = "protobuf-native protobuf"</code>. The sensord application, which DEPENDS only on libsensor, also runs <code>protoc</code> on its own <code>.proto</code> files, and its build fails: <em>protoc: command not found</em>. libsensor's native dependency is not followed into sensord's sysroot. If it ever worked, it was because another of sensord's dependencies happened to bring protobuf-native. The fix is <code>DEPENDS += "protobuf-native"</code> in sensord: say what you use.</p>
+<h3>Worked example 3: a tool the host can't lend</h3>
+<p>A kernel module's Makefile runs <code>bc</code>. On a developer's machine it works when run by hand; in BitBake, do_compile fails with <em>bc: command not found</em>, because bc isn't in HOSTTOOLS. <code>DEPENDS += "bc-native"</code> (bc's recipe has <code>BBCLASSEXTEND = "native nativesdk"</code>) puts it in recipe-sysroot-native, whose <code>usr/bin</code> is on PATH.</p>
+<h3>Worked example 4: firmware for a second core</h3>
+<pre># conf/local.conf
+BBMULTICONFIG = "mcu"
+# conf/multiconfig/mcu.conf
+MACHINE = "gw-board-m4"
+DISTRO = "gw-baremetal"
+TMPDIR = "${TOPDIR}/tmp-mcu"
+# gw-image.bb
+do_rootfs[mcdepends] = "mc::mcu:gw-m4-firmware:do_deploy"</pre>
+<p><code>bitbake gw-image</code> now builds the firmware in the <code>mcu</code> configuration first; a ROOTFS_POSTPROCESS_COMMAND copies it from that configuration's deploy directory into <code>/lib/firmware</code>.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Relying on transitive staging:</strong> list every library you include and every tool you run in DEPENDS. Check by building the recipe from a clean sysroot: <code>bitbake -c cleansstate</code> on it, then build it alone.</li>
+<li><strong>Adding to HOSTTOOLS:</strong> it makes the build depend on the build machine; prefer a -native recipe.</li>
+<li><strong>Runtime tools in DEPENDS, or build tools in RDEPENDS:</strong> DEPENDS is for building, RDEPENDS for the device.</li>
+<li><strong>Native recipes with target logic:</strong> use class overrides (<code>:class-target</code>) rather than conditions on PN.</li>
+<li><strong>Multiconfig without separate TMPDIR:</strong> configurations then overwrite each other's work.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: see the sysroots</h2>
+<p><strong>Brief.</strong> Work the problem set, then for your gwhello recipe list <code>recipe-sysroot</code> and <code>recipe-sysroot-native</code> and account for every recipe that appears in them (<code>sysroot-providers/</code> names them). Lab Y4, at the end of this Part, builds the same program with and without BitBake.</p>
+<p><strong>Self-grading rubric.</strong> You can explain why each staged recipe is there, and predict what changes if you add one DEPENDS.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> target (device→device), native (build→build), cross (build→device), nativesdk (SDK host→SDK host), cross-canadian (SDK host→device). CC = cross gcc + tune + <code>--sysroot=recipe-sysroot</code>; system directories poisoned; PATH = tmp/hosttools (HOSTTOOLS) + recipe-sysroot-native. Sysroots: SYSROOT_DIRS of each dependency (binaries only from native/cross); target deps transitive, native deps of native transitive, native deps of target deps not. Multilib = second ABI (lib32-*); multiconfig = other machines/distros, mc: targets and mcdepends.</p>
+<p><strong>Checklist.</strong> Every tool and library in DEPENDS · nothing added to HOSTTOOLS · class overrides for variant-specific settings · separate TMPDIR per multiconfig · clean-sysroot build of new recipes.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Overview and Concepts Manual (6.0), "Cross-Development Toolchain Generation" and "Shared State Cache".</li>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual, "Combining Multiple Versions of Library Files into One Image" (multilib) and "Building Images for Multiple Targets Using Multiple Configurations".</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/classes-global/staging.bbclass</code> and <code>setscene_depvalid</code> in <code>sstate.bbclass</code>.</li>
+</ul>
+</section>

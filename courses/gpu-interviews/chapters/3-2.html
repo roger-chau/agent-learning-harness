@@ -1,0 +1,63 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Calculate</strong> a transformer's parameters, FLOPs and bytes per token from its configuration.</li>
+<li><strong>Calculate</strong> prefill, decode and training-step times, and say which roof binds each.</li>
+<li><strong>Build</strong> the napkin-math model as code (the judged problem).</li>
+<li><strong>Evaluate</strong> the effect of batch size, context length, grouped-query attention and quantisation.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 3.1 here; the transformer architecture.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>ML-systems interviews open with these numbers: how many GPUs, how many tokens per second, how long will training take, why is decode slow. Getting the parameter count, the 2-and-6 FLOP rules and the KV-cache size right in your head is what earns the right to discuss design.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Parameters</h3>
+<p>Per layer: attention d·H·dh + 2·d·KVH·dh + H·dh·d, and a gated MLP 3·d·ff. Llama-3-8B (L = 32, d = 4,096, H = 32, KVH = 8, dh = 128, ff = 14,336, V = 128,256) comes to about 8.0 billion with untied embeddings.</p>
+<h3>FLOPs</h3>
+<p>Forward: 2 FLOPs per matmul parameter per token, plus 4·L·H·dh per (query, key) pair for attention. Training: about 3× forward (the backward pass computes gradients for both inputs and weights). Hence the famous 6·P·tokens for training.</p>
+<h3>Bytes</h3>
+<p>Every step reads all weights once. The KV cache holds 2·L·KVH·dh values per token per sequence: 128 KB per token for Llama-3-8B in FP16. Decode reads the whole cache per step, so at long contexts and large batches, cache bytes exceed weight bytes.</p>
+<h3>Regimes</h3>
+<p>Prefill and training process many tokens per weight read: compute-bound. Decode at small batch reads every weight for one token per sequence: bandwidth-bound. Batching moves decode towards compute until KV-cache traffic takes over.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: Llama-3-8B prefill, 2,048 tokens on an H100</h3>
+<p>About 3.2 × 10¹³ FLOPs; at 50% of 989 TFLOP/s, about 64 ms. The weights' 16 GB take about 6 ms at 80% bandwidth, so it's compute-bound.</p>
+<h3>Worked example 2: its decode</h3>
+<p>Batch 1 at 2,048 context: 1.6 × 10¹⁰ FLOPs (16 µs of compute) but 16.3 GB of bytes, about 6.1 ms. Batch 64: about 33 GB per step (the KV cache now adds 17 GB) and 12 ms per step for 64 tokens: about 5,200 tokens per second against 160.</p>
+<h3>Worked example 3: 70B on one GPU, quantised</h3>
+<p>Llama-3-70B decode at 8,192 context, batch 1: 144 GB per step in FP16, 54 ms. With 4-bit weights and an 8-bit cache: 37 GB, 14 ms. The weights must still fit: 35 GB in 4-bit is fine on an 80 GB GPU, 140 GB in FP16 is not.</p>
+<h3>Worked example 4: training time</h3>
+<p>8B parameters, 15 × 10¹² tokens: 6 × 8 × 10⁹ × 15 × 10¹² = 7.2 × 10²³ FLOPs. At 40% of 989 TFLOP/s per GPU on 4,096 GPUs, about 1.6 × 10¹⁸ FLOP/s, so about 5 days. Ignoring attention FLOPs underestimates at long contexts.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Forgetting the KV cache</strong> in decode bytes and in memory.</li>
+<li><strong>Counting embeddings as matmuls:</strong> the lookup is free; the unembedding isn't.</li>
+<li><strong>MHA formulas for GQA models:</strong> KV size scales with KVH, not H.</li>
+<li><strong>Peak instead of achievable:</strong> state the fraction you assume.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: build the model</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>gi-model-cost</em>. Then use it to answer, for Llama-3-70B on H100s: the batch at which decode stops being weight-bound at 4,096 context, and how many GPUs a 128K-context deployment at batch 16 needs just to hold the cache in FP16.</p>
+<p><strong>Self-grading rubric.</strong> The problem passes; both answers come with the arithmetic; you can recite the Llama-3-8B numbers without notes.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Forward: 2 FLOPs per matmul parameter per token plus 4·L·H·dh per attention pair; training ≈ 6·P per token. KV cache: 2·L·KVH·dh values per token. Every step reads all weights. Prefill and training are compute-bound; small-batch decode is bandwidth-bound; batching helps until the cache dominates. GQA divides the cache by H/KVH; quantisation divides bytes.</p>
+<p><strong>Checklist.</strong> P computed · FLOPs and bytes per phase · binding roof named · KV cache included.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Kaplan et al., "Scaling Laws for Neural Language Models", arXiv 2020 (the 6N rule and its derivation).</li>
+<li><strong>Required:</strong> R. Pope et al., "Efficiently Scaling Transformer Inference", MLSys 2023.</li>
+<li><strong>Optional:</strong> J. Austin et al., <em>How to Scale Your Model</em>, chapters on transformer arithmetic and inference.</li>
+</ul>
+</section>

@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Attention compute exceeds the matrix multiplies once:",
+   "options": [
+    "Never",
+    "s > 6h",
+    "s > 24h",
+    "s > h"
+   ],
+   "answer": 1,
+   "explanation": "4s²h against 24sh²."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Ring attention merges partial results from each K/V block with:",
+   "options": [
+    "An all-reduce",
+    "A second pass",
+    "Averaging",
+    "The online softmax's running max and sum"
+   ],
+   "answer": 3,
+   "explanation": "As in FlashAttention."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A zigzag split gives rank i:",
+   "options": [
+    "Random chunks",
+    "Chunks i and 2c − 1 − i of 2c",
+    "Every other token",
+    "Chunk i only"
+   ],
+   "answer": 1,
+   "explanation": "Pairs a light chunk with a heavy one."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Ulysses switches layouts with:",
+   "options": [
+    "Ring passes",
+    "Two all-to-alls per attention block",
+    "Broadcasts",
+    "All-reduces"
+   ],
+   "answer": 1,
+   "explanation": "Sequence split to head split and back."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Long-context training usually pairs context parallelism with:",
+   "options": [
+    "FP64",
+    "Bigger batches",
+    "Activation recomputation",
+    "No sharding"
+   ],
+   "answer": 2,
+   "explanation": "Activations still dominate."
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "LOP3 immediate for the bitwise select a ? b : c?",
+   "answer": 202,
+   "tolerance": 0,
+   "explanation": "(0xF0 & 0xCC) | (0x0F & 0xAA)."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Patterns add 1, mul 3, multiply-add 3, move 1. Minimum cost of mul(add(a,b),c)?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "The multiply-add can't apply: mul 3 + add 1."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which instructions does ptxas typically expand rather than map one-to-one?",
+   "options": [
+    "IADD3",
+    "Integer division and 64-bit multiplication",
+    "FFMA",
+    "LOP3"
+   ],
+   "answer": 1,
+   "explanation": "Missing hardware operations become sequences."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A new, larger pattern makes a greedy selector's code worse. Why can this happen?",
+   "options": [
+    "Large patterns are always slower",
+    "Patterns can't overlap",
+    "Maximal munch takes it even when a smaller pattern plus cheap covers below would cost less",
+    "The DP is broken"
+   ],
+   "answer": 2,
+   "explanation": "Optimal DP would ignore it when it doesn't pay."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Fewest LOP3s for xor(xor(a,b),xor(c,d)), covered as written?",
+   "answer": 2,
+   "tolerance": 0,
+   "explanation": "Four distinct inputs: absorb one inner xor, cut the other."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Where should you count instructions in a hot loop?",
+   "options": [
+    "PTX",
+    "LLVM IR",
+    "SASS",
+    "The source"
+   ],
+   "answer": 2,
+   "explanation": "Only SASS shows what runs."
+  }
+ ]
+}

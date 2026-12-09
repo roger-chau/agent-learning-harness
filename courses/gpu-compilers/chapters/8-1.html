@@ -1,0 +1,98 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> the elements a lane holds in the A, B and C fragments of <code>mma.m16n8k16</code>, and the elements it receives from <code>ldmatrix</code> (the judged problem).</li>
+<li><strong>Build</strong> the ldmatrix addressing that loads an A tile, and the <code>.trans</code> form that loads a row-major K × N tile of B.</li>
+<li><strong>Diagnose</strong> ldmatrix bank conflicts from a shared tile's row stride, and fix them with a swizzle.</li>
+<li><strong>Evaluate</strong> when an accumulator can feed the next MMA without moving data between lanes.</li>
+</ul>
+<p><strong>Prerequisites:</strong> tensor cores and mixed precision (<em>GPUs from First Principles</em> 4.5), shared-memory banks (2.5 there) and swizzles (13.1 there), linear layouts (3.2) and distributed layouts (7.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A tensor core doesn't take a tile: it takes registers, spread over a warp in a pattern the instruction fixes. Lowering <code>tl.dot</code> means delivering every operand element to exactly the lane and register position the instruction expects, from wherever the element lives. The cheap route is shared memory read with ldmatrix, and it only works when the shared layout, the addressing and the fragment line up. Get it wrong one way and the kernel computes garbage, because a mislaid fragment still multiplies, silently. Get it wrong another way and it runs at a fraction of peak, with bank-conflicted loads or shuffles patching up a layout. This chapter is the contract between the compiler and the tensor core.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The instruction</h3>
+<p><code>mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 d, a, b, c</code>: one warp computes D = A·B + C with A 16 × 16, B 16 × 8 (K × N), and C and D 16 × 8 in FP32. Each lane holds 8 A elements in 4 registers, 4 B elements in 2, and 4 floats each of C and D. The <code>.row.col</code> qualifiers name the fragment orders, A row-major and B column-major; they describe registers, not memory.</p>
+<h3>The fragment maps</h3>
+<p>For lane l, let g = ⌊l / 4⌋ (its group) and t = l mod 4.</p>
+<table>
+<tr><th>Operand</th><th>Elements</th><th>Row</th><th>Column</th></tr>
+<tr><td>A (16 × 16)</td><td>a0 … a7</td><td>g, plus 8 when bit 1 of i is set</td><td>2t + (i mod 2), plus 8 when i ≥ 4</td></tr>
+<tr><td>B (16 × 8, k × n)</td><td>b0 … b3</td><td>k = 2t + (i mod 2), plus 8 when i ≥ 2</td><td>n = g</td></tr>
+<tr><td>C, D (16 × 8)</td><td>c0 … c3</td><td>g, plus 8 when i ≥ 2</td><td>2t + (i mod 2)</td></tr>
+</table>
+<p>As a linear layout, C's register bases are column 1 and row 8, and its lane bases are columns 2 and 4, then rows 1, 2 and 4. Several warps tile a CTA's output according to warpsPerCTA, and repetition adds register bases: that is Triton's MMA encoding.</p>
+<h3>The 32-byte rule</h3>
+<p>The K extent of one instruction is 32 bytes of each row: k16 for 16-bit inputs, k8 for TF32 and k32 for 8-bit types. Each register therefore packs consecutive k values: pairs for 16-bit, quads for 8-bit.</p>
+<h3>ldmatrix</h3>
+<p><code>ldmatrix.sync.aligned.m8n8.x4.shared.b16 {r0, r1, r2, r3}, [addr]</code> loads four 8 × 8 matrices of 16-bit elements. Lanes 8m to 8m + 7 supply the addresses of matrix m's eight rows, each 16 bytes and 16-byte aligned. Register m of lane l receives row ⌊l / 4⌋, columns 2(l mod 4) and 2(l mod 4) + 1, which is a C-style fragment of each 8 × 8 piece. With <code>.trans</code> it receives the transpose: row 2(l mod 4) + h, column ⌊l / 4⌋ of the stored matrix. If lanes 0 to 15 point at rows 0 to 15 of a 16 × 16 A tile at column 0, and lanes 16 to 31 at the same rows at column 8, each lane receives a0 to a7 in one instruction.</p>
+<h3>Banks</h3>
+<p>Each 8 × 8 matrix is read as eight 16-byte rows, 128 bytes in all. With bank (address / 4) mod 32, a 16-byte chunk c covers banks 4(c mod 8) to 4(c mod 8) + 3, so the read is conflict-free exactly when the eight rows' chunks are distinct mod 8. With a 128-byte row stride every row starts at the same chunk: an 8-way conflict. XOR-ing the chunk index with the row index, chunk′ = chunk ⊕ (row mod 8), spreads them. This is the 128-byte swizzle, the same pattern TMA writes and wgmma reads.</p>
+<h3>Hopper's wgmma</h3>
+<p>Warpgroup MMA (4 warps) reads B, and optionally A, straight from shared memory through a matrix descriptor that encodes the swizzle mode (32, 64 or 128 bytes). That removes ldmatrix for those operands, but the tile must be laid out exactly as the descriptor says: Triton's NVMMA shared encoding. The accumulator extends the m16n8 pattern, with each warp of the group owning 16 rows of the 64-row tile and N up to 256. The transpose option covers only 16-bit types: 8-bit and TF32 operands must be K-major in shared memory.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: lane 13's fragments</h3>
+<p>Lane 13 has g = 3 and t = 1. C: c0 = (3, 2), c1 = (3, 3), c2 = (11, 2), c3 = (11, 3). A: a0 = (3, 2), a1 = (3, 3), a2 = (11, 2), a3 = (11, 3), a4 = (3, 10), a5 = (3, 11), a6 = (11, 10), a7 = (11, 11). B: b0 = (k 2, n 3), b1 = (3, 3), b2 = (10, 3), b3 = (11, 3).</p>
+<h3>Worked example 2: loading A with ldmatrix.x4</h3>
+<p>Lane l points at row l mod 16, column 8 · ⌊l / 16⌋, so with a row stride of s bytes its address is (l mod 16) · s + 16 · ⌊l / 16⌋. Matrix 0 (lanes 0 to 7) is the top-left 8 × 8 block, matrix 1 the bottom-left, matrix 2 the top-right and matrix 3 the bottom-right, and registers r0 to r3 hold a0a1, a2a3, a4a5 and a6a7. Check lane 13: r1 comes from matrix 1, row ⌊13 / 4⌋ = 3 of the bottom-left block, which is tile row 11, columns 2 and 3: a2 and a3, as in worked example 1.</p>
+<h3>Worked example 3: bank conflicts and the fix</h3>
+<p>Matrix 0's rows are at offsets 0, s, …, 7s. With s = 32 bytes the chunk indices are 0, 2, 4, …, 14, which take 4 distinct values mod 8: 2-way conflicts. With s = 64 they take 2 values (4-way), and with s = 128 (a 16 × 64 FP16 tile) all eight share chunk 0: 8-way, eight transactions instead of one. The swizzle chunk′ = chunk ⊕ (row mod 8) sends rows 0 to 7 to chunks 0 to 7. Padding each row to 144 bytes also works (chunks 0, 9, 18, …, 63 are distinct mod 8) at one eighth more shared memory, but the layouts TMA writes and wgmma reads are the hardware swizzles, not padding.</p>
+<h3>Worked example 4: B with .trans</h3>
+<p>B stored row-major as K × N (n contiguous), a 16 × 8 FP16 tile with 16-byte rows. The fragment wants b0 and b1 to be two consecutive k at the same n. ldmatrix.x2.trans with lanes 0 to 7 pointing at k rows 0 to 7 and lanes 8 to 15 at rows 8 to 15 gives lane l, in r0, stored elements (2t + h, g): k = 2t + h, n = g, exactly b0 and b1. r1 does the same 8 rows lower, giving b2 and b3. Without .trans, lane l would receive (k = g, n = 2t + h): two n values at one k, the wrong pair.</p>
+<h3>Worked example 5: an accumulator that is already an operand</h3>
+<p>In attention, S = Q·Kᵀ comes out in the C layout, and P = softmax(S) feeds P·V as A. Two adjacent m16n8 accumulator tiles give lane l rows g and g + 8 at columns 2t, 2t + 1, 2t + 8 and 2t + 9, which are exactly the elements of an m16n8k16 A fragment with k running over those columns. Convert to FP16 and pack: a0a1 = tile 0's c0c1, a2a3 = tile 0's c2c3, a4a5 = tile 1's c0c1, a6a7 = tile 1's c2c3. No lane exchanges anything, which is why FlashAttention-2 keeps P in registers, and why tile compilers treat this MMA-to-dot-operand conversion as a register-only one.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Memory order versus fragment order.</strong> <code>.row.col</code> constrains registers. A shared tile in the other order needs ldmatrix <code>.trans</code> (16-bit types) or a transposing copy.</li>
+<li><strong>8-bit transposes.</strong> ldmatrix.trans moves 16-bit elements, and wgmma requires 8-bit operands to be K-major, so an FP8 B stored N-major has to be transposed by the compiler, or produced K-major in the first place.</li>
+<li><strong>Bank conflicts.</strong> A 128-byte row stride without a swizzle makes every ldmatrix phase 8-way conflicted. Nsight Compute's shared-memory bank-conflict counters show it; the XOR swizzle fixes it, or padding where neither TMA nor wgmma touches the tile.</li>
+<li><strong>Misaligned rows.</strong> Every ldmatrix row address must be 16-byte aligned, and anything else is undefined behaviour. A tile that starts at a k offset of 4 halves needs a different load.</li>
+<li><strong>Silent fragment errors.</strong> A permuted fragment still produces numbers. Test lowerings against a reference product on random, non-symmetric inputs: identity and all-ones matrices hide transposes.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: map the fragments</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>mma-fragments</em> below. Then: (1) write the ldmatrix.x4 byte addresses for all 32 lanes for a 16 × 16 A tile with a 128-byte row stride and the 128-byte swizzle, and check that each of the four phases is conflict-free; (2) show that ldmatrix.x2.trans on a row-major K × N tile delivers b0 to b3; (3) for a 64 × 64 output tile on 4 warps arranged 2 × 2, count the m16n8k16 instructions per warp per k step of 16, and the accumulator registers per thread.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) Lane l's address is (l mod 16) · 128 + 16 · (⌊l / 16⌋ ⊕ (l mod 8)): row l mod 16, swizzled chunk ⌊l / 16⌋ ⊕ (l mod 8). The eight lanes of each phase land on eight distinct chunks.</li>
+<li>(2) Each lane's r0 holds (k 2t, n g) and (k 2t + 1, n g), and r1 the same 8 rows lower.</li>
+<li>(3) Each warp's 32 × 32 is 2 × 4 instruction tiles: 8 instructions per k step and 8 × 4 = 32 accumulator registers per thread, which matches 64 · 64 / 128.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> m16n8k16 with g = lane / 4 and t = lane mod 4. A: rows g (+8 when bit 1 of i is set), columns 2t + (i mod 2) (+8 when i ≥ 4). B: k = 2t + (i mod 2) (+8 when i ≥ 2), n = g. C: rows g (+8 when i ≥ 2), columns 2t + (i mod 2). One instruction covers 32 bytes of K. ldmatrix.x4: lanes 8m to 8m + 7 address matrix m's rows, and register m of lane l gets row l / 4, columns 2(l mod 4) + {0, 1}, transposed with .trans. Eight 16-byte rows are conflict-free iff their chunks are distinct mod 8; the XOR swizzle guarantees it at a 128-byte stride. wgmma reads swizzled shared tiles through descriptors, and transposes only 16-bit types. Two m16n8 accumulators are an m16n8k16 A fragment.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Every operand's register layout derived from the instruction, not assumed.</li>
+<li>Shared layout, ldmatrix addressing and .trans chosen together.</li>
+<li>Bank conflicts computed for the row stride, and a swizzle where TMA or wgmma requires one.</li>
+<li>8-bit operands K-major.</li>
+<li>Lowering tested on random non-symmetric inputs against a reference.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>: the warp-level matrix instructions (mma and ldmatrix, with their fragment figures) and asynchronous warpgroup MMA (wgmma).</li>
+<li><strong>Required:</strong> T. Dao, "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning", ICLR 2024.</li>
+<li><strong>Optional:</strong> the CUTLASS CuTe documentation on MMA atoms and their layouts.</li>
+</ul>
+</section>

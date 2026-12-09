@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Trace</strong> a CUDA or Triton kernel through every layer of its compilation (front end, LLVM-based middle end, PTX, ptxas, SASS) and say which layer makes each decision.</li>
+<li><strong>Predict</strong> which image of a fat binary a given GPU loads, and whether it needs a JIT compile.</li>
+<li><strong>Choose</strong> code-generation targets for a library that must run on several generations of GPU and on GPUs not yet released.</li>
+<li><strong>Locate</strong> a performance or correctness problem in the right layer by comparing that layer's input and output.</li>
+</ul>
+<p><strong>Prerequisites:</strong> an undergraduate compilers course (front end, SSA, the classic middle-end passes), and GPU basics: threads, warps, blocks and the memory hierarchy (the <em>GPUs from First Principles</em> course, Parts 1–2, or equivalent).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A GPU kernel passes through four or five compilers before it runs, and each makes decisions the others can't undo. A loop the middle end didn't unroll is still a loop in the SASS; a register allocation that spills is invisible in the PTX; a library built only for today's GPUs fails on next year's with "no kernel image is available for execution on the device". When a kernel is slow or wrong, the first question a GPU compiler engineer asks is <em>which layer did this?</em>, and it can be answered only by knowing what each layer receives, what it produces and what it is allowed to change. This chapter is the map the rest of the course fills in.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The CUDA pipeline</h3>
+<ul>
+<li><strong>The front end</strong> splits a <code>.cu</code> file into host code and device code and applies the language's rules (templates, lambdas, <code>__device__</code> and <code>__global__</code>).</li>
+<li><strong>The middle end</strong> (NVVM, built on LLVM) optimises device code in SSA form: inlining, scalar replacement, loop unrolling, invariant code motion, value numbering, address-space inference. Its back end, the NVPTX target, selects PTX instructions.</li>
+<li><strong>PTX</strong> is a virtual instruction set: typed instructions over an unlimited supply of virtual registers, with explicit address spaces (<code>.global</code>, <code>.shared</code>, <code>.local</code>, <code>.const</code>, <code>.param</code>). It is stable and documented, and it is not what runs.</li>
+<li><strong>ptxas</strong> compiles PTX to <strong>SASS</strong>, the real machine code of one architecture. It is a full optimising back end: final instruction selection, register allocation (the first point at which a register count exists), instruction scheduling, and the per-instruction control information (stalls and dependency barriers, Part 6) the hardware relies on. SASS's encoding is undocumented, but <code>cuobjdump -sass</code> and <code>nvdisasm</code> print it.</li>
+<li><strong>The fat binary</strong> packs any number of images (SASS for some architectures, PTX for others) into the executable. At load time the driver picks one, and if it picks PTX, it runs ptxas itself (a JIT compile) and caches the result.</li>
+</ul>
+<h3>Targets and compatibility</h3>
+<p>A GPU's <strong>compute capability</strong> X.Y names its architecture: 8.0 is A100, 8.9 is the RTX 40 series, 9.0 is H100, 10.0 is B200. The flag <code>-gencode arch=compute_XY,code=sm_XY</code> asks for SASS for X.Y compiled from PTX for X.Y; <code>code=compute_XY</code> embeds the PTX itself. The rules, which the judged problem below implements:</p>
+<ul>
+<li>SASS for X.Y runs on devices X.Z with Z ≥ Y: forward within a major version only.</li>
+<li>PTX for X.Y can be JIT-compiled for any device of compute capability X.Y or higher.</li>
+<li>Architecture-specific targets (<code>sm_90a</code>, <code>sm_100a</code>) unlock features of exactly one architecture, such as Hopper's <code>wgmma</code> or Blackwell's <code>tcgen05</code>, and are not forward-compatible at all. Recent toolkits also offer family-specific targets (suffix <code>f</code>) that run across one family's minor versions.</li>
+</ul>
+<h3>The Triton pipeline</h3>
+<p>Triton compiles a decorated Python function through MLIR dialects: the Python AST becomes <strong>TTIR</strong> (tile operations without hardware details), then <strong>TTGIR</strong> (the same operations annotated with <em>layouts</em> that say which thread holds which element, Part 7), then LLVM IR with NVVM intrinsics, then PTX through LLVM's NVPTX back end, and finally a cubin through ptxas. Each stage is cached on disk; the intermediate files are the best way to see what the compiler did.</p>
+<h3>Who decides what</h3>
+<p>The middle end decides what the program computes after optimisation (unrolling, inlining, vectorisation of memory accesses, which values are uniform). The tile compiler, where there is one, decides how work maps to threads and which layouts and pipelines to use. ptxas decides register allocation, scheduling and the final instructions, so register counts, spills and stall cycles belong to it. The driver decides only which image to load. Debugging means comparing one layer's output with the next layer's input.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: what loads where</h3>
+<p>A library builds with <code>-gencode arch=compute_80,code=sm_80</code>, <code>arch=compute_90a,code=sm_90a</code> and <code>arch=compute_90,code=compute_90</code>, giving images sm_80, sm_90a and compute_90. An A100 (8.0) loads sm_80. An RTX 4090 (8.9) also loads sm_80, since 8.0 SASS runs on 8.9. An H100 (9.0) loads sm_90a, with its <code>wgmma</code> kernels. A B200 (10.0) has no compatible SASS, so the driver JIT-compiles compute_90, and because that PTX is generic it can't contain <code>wgmma</code>: the library needs a portable code path for it.</p>
+<h3>Worked example 2: the first-launch stall</h3>
+<p>An application takes 40 seconds to start on a new GPU and two on the old one. The new GPU had no matching SASS, so the driver JIT-compiled every kernel's PTX at load time. Fixes, in order of preference: ship SASS for that architecture, keep the JIT cache warm and big enough, or load modules lazily so only the kernels actually used are compiled.</p>
+<h3>Worked example 3: where the register count comes from</h3>
+<p>The PTX of a kernel declares <code>.reg .f32 %f&lt;212&gt;;</code>, 212 virtual registers. Compiling with <code>-Xptxas -v</code> reports "Used 64 registers, 0 bytes spill stores". The 212 are names in a virtual ISA; ptxas's allocator decided the 64, and it alone decides whether anything spills.</p>
+<h3>Worked example 4: finding the guilty layer</h3>
+<p>A Triton kernel is slower than expected. Its TTGIR shows a <code>convert_layout</code> between the load and the dot (a trip through shared memory, Part 7); its PTX shows <code>ld.global.v4</code> loads, so vectorisation worked; its SASS shows <code>STL</code> instructions in the loop, so ptxas spilled. Two problems, in two layers: a layout choice in the tile compiler, and register pressure that only ptxas reveals.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Shipping SASS without PTX.</strong> The binary runs on today's GPUs and fails on the next generation with "no kernel image is available for execution on the device". Always embed PTX for the newest generic target.</li>
+<li><strong>Shipping only architecture-specific code.</strong> <code>sm_90a</code> code runs on nothing but 9.0. Pair it with a generic path.</li>
+<li><strong>Reading PTX as if it were the machine.</strong> Register counts, spills, instruction counts in hot loops and scheduling all change in ptxas. Measure on SASS.</li>
+<li><strong>Stale caches.</strong> JIT and Triton caches keyed incompletely, or shared across toolkit versions, can serve old code after a change. When behaviour makes no sense, clear the cache and rebuild.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: trace a kernel</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>fatbin-select</em> below. Then (1) choose the smallest set of images for a library that must run on a V100 (7.0), an A100 (8.0), an RTX 4090 (8.9) and an H100 (using <code>wgmma</code>), and on GPUs released later, and check your choice with your implementation; (2) if you have the CUDA toolkit, compile a small kernel with <code>-keep</code> and name every intermediate file and the layer that produced it.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>(1) is sm_70, sm_80, sm_90a and compute_90 (or an equivalent set), and you note that later GPUs will JIT the generic PTX, so the <code>wgmma</code> kernels need a generic fallback.</li>
+<li>(2) identifies the PTX, the cubin and the fat binary, and where host and device code part ways.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> CUDA: front end, then NVVM (LLVM) optimises SSA and emits PTX, a virtual ISA with unlimited registers; ptxas, a full back end, allocates registers, schedules and emits SASS; the fat binary carries SASS and PTX images, and the driver loads the best compatible SASS or JIT-compiles PTX. SASS X.Y runs on X.Z for Z ≥ Y; PTX X.Y JITs for anything ≥ X.Y; arch-specific targets run only on their exact architecture. Triton: Python, TTIR, TTGIR (layouts), LLVM IR, PTX, cubin, all cached and inspectable. Debug by comparing adjacent layers.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>SASS for every architecture you care about, plus PTX for the newest generic target.</li>
+<li>A generic fallback beside every arch-specific kernel.</li>
+<li>Register and spill counts read from ptxas, not from PTX.</li>
+<li>Intermediate IRs kept for any kernel you are investigating.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA Compiler Driver NVCC</em>, the chapters on the compilation trajectory, GPU generations and <code>-gencode</code>.</li>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, "Compilation with NVCC": binary, PTX and application compatibility.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>PTX ISA</em>, the introduction and the programming model chapters.</li>
+<li><strong>Optional:</strong> P. Tillet, H. T. Kung, D. Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations", MAPL 2019.</li>
+</ul>
+</section>

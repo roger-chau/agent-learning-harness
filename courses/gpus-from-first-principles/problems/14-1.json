@@ -1,0 +1,114 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Cache arithmetic",
+   "statement": "<p>A model with 64 layers, 8 KV heads and head dimension 128 stores its cache in BF16 and serves a 32,768-token context.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "KV bytes per token?",
+     "answer": 262144,
+     "unit": "bytes",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Cache size for one full-length sequence, in GB?",
+     "answer": 8.589934592,
+     "unit": "GB",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Minimum time per generated token for attention alone at 3.35 TB/s, in ms?",
+     "answer": 2.564159579701492,
+     "unit": "ms",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "2 × layers × KV heads × head dimension × 2 bytes."
+   ],
+   "solution": "<p>262,144 bytes per token; 8.59 GB per sequence; 2.56 ms per token.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "A merge",
+   "statement": "<p>q = (1, 2); keys (1, 0), (0, 1), (1, 1), (−1, 2), (2, −1); values 1, 2, 3, 4, 5 (one dimension); scale 0.5; splits of 2 keys.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "m for the first split?",
+     "answer": 1.0,
+     "unit": "",
+     "tolerance": "0.1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The merged log-sum-exp?",
+     "answer": 2.6623818458012867,
+     "unit": "",
+     "tolerance": "0.1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The output?",
+     "answer": 3.0325158621170165,
+     "unit": "",
+     "tolerance": "0.1%"
+    }
+   ],
+   "hints": [
+    "Scores are 0.5, 1.0, 1.5, 1.5 and 0.",
+    "Splits: {0.5, 1.0}, {1.5, 1.5}, {0}."
+   ],
+   "solution": "<p>m₁ = 1.0, lse = 2.6624, output 3.0325: the softmax over all five scores, computed in three pieces.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Choosing splits",
+   "statement": "<p>Batch 1, 4 KV heads, a 108-SM GPU, a 2,048-token context, and at least 128 keys per split.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Fewest splits per KV head that give one CTA per SM?",
+     "answer": 27,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Most splits allowed by the 128-key minimum?",
+     "answer": 16,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Fraction of SMs busy with that many splits?",
+     "answer": 0.5925925925925926,
+     "unit": "",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "The two constraints conflict here."
+   ],
+   "solution": "<p>A full wave needs 27 splits, but the minimum allows only 16, so 64 CTAs keep 59% of the SMs busy. Short contexts at batch 1 can't fill the GPU without tiny splits; batching more sequences is the real fix.</p>"
+  }
+ ]
+}

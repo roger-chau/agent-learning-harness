@@ -1,0 +1,149 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Ridge points",
+   "statement": "<p>Use: H100 SXM 989 TFLOP/s dense FP16, 67 TFLOP/s FP32, 3.35 TB/s, 132 SMs, 65,536 registers per SM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "FLOPs per byte at the FP16 tensor ridge?",
+     "answer": 295.2238805970149,
+     "unit": "",
+     "tolerance": "2%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "…at the FP32 ridge?",
+     "answer": 20.0,
+     "unit": "",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Attainable TFLOP/s for an FP32-core kernel with intensity 50?",
+     "answer": 67,
+     "unit": "TFLOP/s",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Ridge = peak / bandwidth; attainable = min(peak, intensity × bandwidth)."
+   ],
+   "solution": "<p>295 and 20 FLOPs per byte. At intensity 50, FP32 cores are the limit: 67 TFLOP/s (50 × 3.35 = 167 exceeds it).</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Little's law",
+   "statement": "<p>Use: H100 SXM 989 TFLOP/s dense FP16, 67 TFLOP/s FP32, 3.35 TB/s, 132 SMs, 65,536 registers per SM.</p><p>Assume 600 ns of memory latency.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "MB in flight to saturate bandwidth (10⁶ bytes)?",
+     "answer": 2.01,
+     "unit": "MB",
+     "tolerance": "2%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "KB per SM (10³ bytes)?",
+     "answer": 15.227272727272728,
+     "unit": "KB",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Outstanding warp-wide 16-byte loads per SM (512 bytes each, round up)?",
+     "answer": 30,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Bytes in flight = bandwidth × latency."
+   ],
+   "solution": "<p>2.0 MB, 15.2 KB per SM, 30 warp loads. With 32 warps per SM that's about one outstanding 16-byte load per warp; with scalar loads, four.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 1,
+   "title": "A memory-bound kernel",
+   "statement": "<p>Use: H100 SXM 989 TFLOP/s dense FP16, 67 TFLOP/s FP32, 3.35 TB/s, 132 SMs, 65,536 registers per SM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "LayerNorm on 16,384 × 4,096 BF16 in and out: MB moved (10⁶)?",
+     "answer": 268.435456,
+     "unit": "MB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Time at 85% of bandwidth, in µs?",
+     "answer": 94.27057278314311,
+     "unit": "µs",
+     "tolerance": "2%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Time for a skinny FP16 GEMM, M = 16, N = K = 8,192, at 85% of bandwidth (bytes of B only), in µs?",
+     "answer": 47.135286391571555,
+     "unit": "µs",
+     "tolerance": "2%"
+    }
+   ],
+   "hints": [
+    "Count unique bytes."
+   ],
+   "solution": "<p>268 MB in 94 µs. The skinny GEMM moves 134 MB of B: 47 µs, while its 2.1 GFLOP would take about 2 µs at peak.</p>"
+  },
+  {
+   "id": "p4",
+   "level": 2,
+   "title": "Occupancy and tails",
+   "statement": "<p>Use: H100 SXM 989 TFLOP/s dense FP16, 67 TFLOP/s FP32, 3.35 TB/s, 132 SMs, 65,536 registers per SM.</p><p>Registers are allocated per warp in units of 256.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Warps per SM at 255 registers per thread?",
+     "answer": 8,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "…at 96 registers per thread?",
+     "answer": 21,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Wave efficiency for 133 blocks at one block per SM, in per cent?",
+     "answer": 50.378787878787875,
+     "unit": "%",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "255 × 32 = 8,160, rounded up to 8,192."
+   ],
+   "solution": "<p>8 warps, 21 warps (3,072 registers per warp), and 50.4%: the last block runs alone in a second wave.</p>"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Training FLOPs per token per parameter (the rule of thumb)?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "2 forward, 4 backward."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "KV-cache bytes per token for Llama-3-8B in FP16 (L 32, KVH 8, dh 128)?",
+   "answer": 131072,
+   "tolerance": 0,
+   "explanation": "2·L·KVH·dh × 2 bytes."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Decode at batch 1 is:",
+   "options": [
+    "Network-bound",
+    "Compute-bound",
+    "Latency-free",
+    "Bandwidth-bound: every weight read for one token"
+   ],
+   "answer": 3,
+   "explanation": "Batching adds reuse."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "Llama-3-70B weights at 4 bits, GB (to the nearest 5)?",
+   "answer": 35,
+   "tolerance": "5%",
+   "explanation": "70 × 10⁹ × 0.5 bytes."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Grouped-query attention with H = 64, KVH = 8 shrinks the KV cache by:",
+   "options": [
+    "Nothing",
+    "64×",
+    "2×",
+    "8×"
+   ],
+   "answer": 3,
+   "explanation": "H / KVH."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Days to train 8B parameters on 15 T tokens with 4,096 GPUs at 40% of 989 TFLOP/s (to 1 decimal)?",
+   "answer": 5.1,
+   "tolerance": "3%",
+   "explanation": "6·P·tokens / throughput."
+  }
+ ]
+}

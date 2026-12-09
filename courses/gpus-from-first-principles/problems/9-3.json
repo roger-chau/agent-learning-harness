@@ -132,15 +132,15 @@
      "type": "multi",
      "prompt": "What helps?",
      "options": [
-      "Lock clocks (if allowed) or record them",
+      "Run each version once, cold",
       "Warm up until the clock and temperature stabilise",
       "Interleave runs",
-      "Run each version once, cold"
+      "Lock clocks (if allowed) or record them"
      ],
      "answer": [
-      0,
       1,
-      2
+      2,
+      3
      ]
     }
    ],
@@ -253,14 +253,14 @@
      "prompt": "Select",
      "options": [
       "the power limit is reached",
+      "the kernel uses FP32",
       "the temperature limit is reached",
-      "the kernel is memory-bound (some GPUs lower clocks under low core utilisation)",
-      "the kernel uses FP32"
+      "the kernel is memory-bound (some GPUs lower clocks under low core utilisation)"
      ],
      "answer": [
       0,
-      1,
-      2
+      2,
+      3
      ]
     }
    ],

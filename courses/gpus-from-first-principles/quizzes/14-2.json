@@ -1,0 +1,88 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Bits per weight for INT4 with groups of 64, an FP16 scale and a 4-bit zero point per group?",
+   "answer": 4.3125,
+   "tolerance": 0,
+   "explanation": "4 + 20/64 = 4.3125."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Minimum time per token to read 8 billion weights at 4.16 bits each over 1 TB/s, in ms?",
+   "answer": 4.15625,
+   "tolerance": "0.5%",
+   "explanation": "4.16 GB / 1 TB/s."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "In a symmetric INT4 format, what value does the nibble 0xC (12) stand for, before scaling?",
+   "answer": -4,
+   "tolerance": 0,
+   "explanation": "Two's complement: 12 − 16 = −4."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "What is the FP16 value of the bit pattern 0x6407?",
+   "answer": 1031,
+   "tolerance": 0,
+   "explanation": "0x6400 is 1024, and the mantissa step there is 1."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What does group-sum factoring, s(Σ q·x − z·Σ x), buy a GEMV kernel?",
+   "options": [
+    "The zero and scale cost one operation per group, and the group sums of x are shared by every row",
+    "It lets the kernel skip groups",
+    "It removes the need to unpack nibbles",
+    "It makes the result exact"
+   ],
+   "answer": 0,
+   "explanation": "The inner loop becomes a dot product of raw codes with x."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "On a GPU whose ridge point is 200 FLOPs per byte, at roughly what batch does a 4-bit weight-only GEMM become compute-bound?",
+   "answer": 50,
+   "tolerance": "1%",
+   "explanation": "Intensity ≈ 4B FLOPs per byte of weights."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "Which bugs would a test matrix whose codes run 0, 1, …, 15 in order expose? Select all that apply.",
+   "options": [
+    "Nibbles read in the wrong order",
+    "Missing sign extension in a symmetric format",
+    "Precision lost by accumulating very long rows in FP16",
+    "Zero points applied to the wrong group"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explanation": "Accumulation precision needs long rows of realistic data to show up."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Past the ridge batch, what should a weight-only quantised GEMM do differently?",
+   "options": [
+    "Stream weights faster",
+    "Use smaller groups",
+    "Dequantise each weight tile once into registers and reuse it across the batch on the tensor cores",
+    "Switch to BF16 weights"
+   ],
+   "answer": 2,
+   "explanation": "Below the ridge it streams like a GEMV; above it, dequantisation must be amortised."
+  }
+ ]
+}

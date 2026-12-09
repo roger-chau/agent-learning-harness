@@ -88,11 +88,11 @@
      "type": "single",
      "prompt": "The bigger risk is…",
      "options": [
+      "DRAM traffic",
       "the extra instruction",
-      "the 30-cycle latency on a dependency, if not hidden",
-      "DRAM traffic"
+      "the 30-cycle latency on a dependency, if not hidden"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -111,10 +111,10 @@
      "type": "single",
      "prompt": "Keeping it costs…",
      "options": [
-      "a register for the whole kernel",
-      "nothing"
+      "nothing",
+      "a register for the whole kernel"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -144,8 +144,8 @@
      "prompt": "Does what?",
      "options": [
       "Limits every kernel in the file to 64 registers per thread",
-      "Reserves 64 registers",
-      "Sets the occupancy to 64%"
+      "Sets the occupancy to 64%",
+      "Reserves 64 registers"
      ],
      "answer": 0
     }
@@ -195,10 +195,10 @@
      "prompt": "For straight-line code (interval graphs), the colours needed equal…",
      "options": [
       "the number of values",
-      "the maximum number of simultaneously live values",
-      "half the values"
+      "half the values",
+      "the maximum number of simultaneously live values"
      ],
-     "answer": 1
+     "answer": 2
     },
     {
      "id": "b",
@@ -243,10 +243,10 @@
      "type": "single",
      "prompt": "Is the trade good for a latency-bound loop?",
      "options": [
-      "Usually yes: 4× the independent work per warp for a modest occupancy loss",
-      "Never"
+      "Never",
+      "Usually yes: 4× the independent work per warp for a modest occupancy loss"
      ],
-     "answer": 0
+     "answer": 1
     }
    ],
    "hints": [
@@ -265,11 +265,11 @@
      "type": "single",
      "prompt": "each variable is…",
      "options": [
-      "assigned exactly once",
+      "global",
       "assigned at most twice",
-      "global"
+      "assigned exactly once"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",

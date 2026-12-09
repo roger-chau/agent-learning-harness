@@ -276,12 +276,12 @@
      "type": "single",
      "prompt": "Which costs the least per useful byte?",
      "options": [
-      "32 bytes from 32 different rows",
-      "32 consecutive bytes from one row",
+      "1 byte from 32 rows",
       "4 bytes each from 8 rows",
-      "1 byte from 32 rows"
+      "32 bytes from 32 different rows",
+      "32 consecutive bytes from one row"
      ],
-     "answer": 1
+     "answer": 3
     },
     {
      "id": "b",
@@ -289,11 +289,11 @@
      "prompt": "Nsight Compute reports 16 sectors per request for a kernel's 4-byte loads. The simplest pattern that explains it is…",
      "options": [
       "stride 1",
-      "stride 2",
       "stride 4",
-      "stride 8"
+      "stride 8",
+      "stride 2"
      ],
-     "answer": 2
+     "answer": 1
     }
    ],
    "hints": [

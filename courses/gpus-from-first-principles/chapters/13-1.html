@@ -1,0 +1,110 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Use</strong> a thread block cluster's distributed shared memory to exchange data between CTAs without a round trip through global memory, and state the synchronisation it requires.</li>
+<li><strong>Configure</strong> a TMA tensor map (box, swizzle, alignment) and compute the transaction bytes a pipeline stage's barrier must expect.</li>
+<li><strong>Calculate</strong> shared-memory wavefronts for swizzled and padded layouts, and choose between them for a given access width.</li>
+<li><strong>Estimate</strong> the L2-to-SM traffic that TMA multicast saves across a cluster.</li>
+</ul>
+<p><strong>Prerequisites:</strong> shared memory banks (2.5), async copies and mbarriers (4.4), tensor cores (4.5), and the memory pipeline (12.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An H100 SM's tensor cores do about 4,096 dense BF16 FLOPs per cycle. A 128 × 256 output tile stepping through K in slices of 64 needs 48 KB of operands every 1,024 cycles: 48 bytes per cycle per SM, about 11.6 TB/s across 132 SMs at 1.83 GHz, several times HBM bandwidth. A loop of threads issuing loads and storing to shared memory can't sustain that and still leave registers and issue slots for the math. Hopper's answer is three features that work together: the <strong>Tensor Memory Accelerator</strong> (TMA) moves whole tiles with one instruction, <strong>swizzled layouts</strong> let both the TMA's writes and the tensor cores' reads run at full bank bandwidth, and <strong>clusters</strong> let neighbouring SMs share loads and data.</p>
+<p>The failures are quiet. A swizzled buffer at the wrong alignment gives wrong answers, not an error. An unswizzled operand tile reads 8 times slower than it should. A GEMM that doesn't multicast can be limited by L2 bandwidth while every kernel-level metric looks healthy.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Thread block clusters</h3>
+<p>A <strong>cluster</strong> is a group of CTAs that the hardware guarantees to run at the same time on SMs of one GPC (graphics processing cluster, a group of SMs sharing an on-chip network). It's declared with <code>__cluster_dims__(x, y, z)</code> or a launch attribute. The portable maximum is 8 CTAs; H100 allows 16 if the kernel opts in with <code>cudaFuncAttributeNonPortableClusterSizeAllowed</code>. Inside the kernel, <code>cooperative_groups::this_cluster()</code> gives each CTA's rank and a barrier, <code>cluster.sync()</code>, with release–acquire semantics across the cluster.</p>
+<p><strong>Distributed shared memory</strong> (DSMEM) lets a CTA read, write and perform atomics on another CTA's shared memory in the same cluster: <code>cluster.map_shared_rank(p, r)</code> turns a pointer into this CTA's shared memory into the same location in CTA <em>r</em>'s. Accesses travel over the SM-to-SM network inside the GPC, which avoids the write, fence and read-back that an exchange through L2 needs. Two rules follow from the guarantee. A CTA must not exit while others may still access its shared memory, so kernels that use DSMEM end with a cluster barrier. And a cluster launches only when enough SMs in one GPC are free at once, so large clusters can leave SMs idle; <code>cudaOccupancyMaxActiveClusters</code> reports how many fit.</p>
+<h3>The Tensor Memory Accelerator</h3>
+<p>The host describes a global tensor once, in a 128-byte <strong>tensor map</strong> built with <code>cuTensorMapEncodeTiled</code> and passed to the kernel as a <code>const __grid_constant__ CUtensorMap</code>. It records:</p>
+<ul>
+<li>the element type and rank (1 to 5);</li>
+<li>the global dimensions and strides (the base address 16-byte aligned, every stride a multiple of 16 bytes);</li>
+<li>the <strong>box</strong>, the tile one copy moves (each dimension at most 256 elements, the inner dimension a multiple of 16 bytes);</li>
+<li>the swizzle mode, the L2 promotion and the fill used for out-of-bounds elements (zero, or NaN for floats).</li>
+</ul>
+<p>One thread then issues <code>cp.async.bulk.tensor</code> with the box's coordinates. The TMA unit generates the addresses, fetches the box, writes it densely into shared memory with the swizzle applied, and reports completion to an <strong>mbarrier</strong> by <em>transaction count</em>: a thread first calls <code>mbarrier.arrive.expect_tx</code> with the number of bytes the stage will receive, each completed copy subtracts its bytes, and the barrier's phase completes when both the pending arrivals and the expected bytes reach zero. Consumers wait on the phase's parity (<code>mbarrier.try_wait.parity</code>). A box that hangs over the tensor's edge still delivers all its bytes, filled, so edge tiles need no predication and the expected count never changes.</p>
+<p>The TMA also stores tiles from shared memory to global memory, can combine them with an element-wise reduction (add, min, max, and, or) as they land, and can <strong>multicast</strong>: with <code>.multicast::cluster</code> and a CTA mask, one read from L2 is written to the same shared-memory offset in every CTA in the mask, and each destination's barrier receives the bytes.</p>
+<h3>Swizzled layouts</h3>
+<p>Shared memory has 32 banks of 4 bytes. A 16-byte-per-lane access is serviced 8 lanes at a time (128 bytes, one wavefront per phase if conflict-free), and 16-byte accesses are what the tensor-core data path uses: <code>ldmatrix</code> reads 8 rows of 16 bytes per 8 × 8 matrix, and <code>wgmma</code> reads operand tiles in the same units. Store a tile with 128-byte rows naively and every row starts in bank 0, so 8 rows at the same column offset all hit the same 4 banks: an 8-way conflict.</p>
+<p>The fix is to permute the 16-byte chunks of each row by XOR with the row number. In the 128-byte mode, byte offset $o$ is stored at</p>
+<p>$$\text{phys}(o) = o \oplus \big((\lfloor o / 128 \rfloor \bmod 8) \cdot 16\big),$$</p>
+<p>so bits 4–6 (the chunk within a 128-byte segment) are XORed with bits 7–9 (the segment's index mod 8). The 64-byte and 32-byte modes XOR only the low 2 bits or 1 bit of the chunk index (with the segment index mod 4 or mod 2). Three properties make it work:</p>
+<ul>
+<li>It permutes whole 16-byte chunks within each row, so a row read still touches every bank once.</li>
+<li>Eight consecutive 128-byte rows send the same logical chunk to 8 different physical chunks, which is all 32 banks, so a 16-byte "column" read is conflict-free.</li>
+<li>It's a bijection on each 1,024-byte block (512 and 256 bytes for the smaller modes), so no space is wasted.</li>
+</ul>
+<p>The hardware applies the XOR to the absolute shared-memory address bits, which is why a 128-byte-swizzled buffer is placed on a 1,024-byte boundary: otherwise the TMA's writes and the readers' view of the layout disagree, unless every reader corrects for the offset (<code>wgmma</code>'s descriptors have a field for exactly this). A tensor map also requires the box's inner dimension in bytes to be no wider than the swizzle span, so a tile wider than 128 bytes is stored as several 128-byte-wide panels. Padding (one extra chunk per row) also removes conflicts, but the TMA writes dense boxes and the tensor cores' descriptors describe only the canonical swizzled layouts, so on Hopper the swizzle is the layout.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: reading a column</h3>
+<p>A warp reads one column of a tile whose rows are 128 bytes (lane <em>l</em> reads row <em>l</em>). The judged problem <em>smem-swizzle</em> below computes the wavefronts. The answer is the same for 2-, 4-, 8- and 16-byte elements:</p>
+<table>
+<tr><th>Swizzle</th><th>none</th><th>32 B</th><th>64 B</th><th>128 B</th></tr>
+<tr><td>Wavefronts</td><td>32</td><td>16</td><td>8</td><td>4</td></tr>
+</table>
+<p>For 16-byte elements, 4 is the minimum (512 bytes at 128 bytes per wavefront), so the 128-byte swizzle is perfect. For 4-byte elements the minimum is 1, and the swizzle still leaves a 4-way conflict: it spreads 8 rows over 8 chunks, but rows <em>l</em> and <em>l</em> + 8 land on the same word position in the same chunk. Padding each row by 16 bytes (a 144-byte pitch) also gives 4. Padding by one word (132 bytes) gives 1, because word $33l + c$ is in bank $(l + c) \bmod 32$, distinct for all 32 lanes, but rows no longer start on 16-byte boundaries, so 16-byte accesses and TMA boxes (whose rows must be multiples of 16 bytes) can't use it. Choose the layout for the access width that matters: tensor-core operands want the swizzle, a scalar transpose wants the one-word pad.</p>
+<h3>Worked example 2: a TMA stage for a GEMM</h3>
+<p>BF16, a 128 × 256 output tile, K slices of 64, both operands K-major. The A box is 64 × 128 (inner dimension K first): 64 × 2 = 128 bytes inner, exactly the 128-byte swizzle span, and 16,384 bytes. The B box is 64 × 256: 32,768 bytes (256 is the largest box dimension allowed). The stage's barrier expects 49,152 bytes. Four stages take 196,608 bytes (192 KB) of the 227 KB a CTA can use, leaving 35 KB for epilogue staging and barriers. Each stage buffer starts on a 1,024-byte boundary.</p>
+<h3>Worked example 3: multicast in a 2 × 1 cluster</h3>
+<p>Two CTAs compute vertically adjacent tiles, so they need different A tiles and the same B tile. Without multicast, each loads 48 KB per K slice: 48 bytes per cycle per SM, 11.6 TB/s chip-wide (132 SMs at 1.83 GHz). With multicast, each CTA loads half of B and multicasts it to both, so each SM's share of L2 reads is 16 + 16 = 32 KB: 32 bytes per cycle, 7.7 TB/s chip-wide, a third less. A 2 × 2 cluster shares both operands: each CTA loads half of its A and half of its B, 24 KB, half the original.</p>
+<h3>Worked example 4: a split-K reduction through DSMEM</h3>
+<p>A cluster of 4 CTAs splits K four ways for one 128 × 128 FP32 output tile; each ends with a 64 KB partial in shared memory. Through global memory, they would write 256 KB of partials and read them back (or issue 256 KB of atomics). Through DSMEM, each CTA owns 32 rows (16 KB): after <code>cluster.sync()</code>, it reads the other three CTAs' copies of its rows (48 KB over the SM-to-SM network), adds, and writes 16 KB of output. Global traffic is just the 64 KB result. A second <code>cluster.sync()</code> before exit keeps every CTA's shared memory alive until its peers have finished reading.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>A misaligned swizzled buffer.</strong> Symptom: wrong results, often only in some tiles, with no error. The XOR uses absolute address bits, so align 128-byte-swizzled buffers to 1,024 bytes (512 and 256 for the smaller modes).</li>
+<li><strong>A box wider than the swizzle span.</strong> <code>cuTensorMapEncodeTiled</code> returns an error, and code that ignores return values fails later and obscurely. Check it, and split wide tiles into 128-byte panels.</li>
+<li><strong>The wrong transaction count.</strong> If <code>expect_tx</code> doesn't equal the bytes the stage's copies deliver, the barrier never completes and the kernel hangs. Count full boxes, including filled out-of-bounds parts, and every operand.</li>
+<li><strong>A CTA exiting while peers read its shared memory.</strong> Symptom: garbage or faults in DSMEM reads near the end of the kernel. End with a cluster barrier.</li>
+<li><strong>A cluster too large for the machine.</strong> Fewer clusters fit than CTAs suggest, and some SMs sit idle. Check <code>cudaOccupancyMaxActiveClusters</code> and compare cluster sizes in a profile.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: count the wavefronts</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>smem-swizzle</em> below. Then use it to (1) reproduce the table in worked example 1 for all four element sizes, (2) find the smallest padding, in bytes, that makes 4-byte column reads of a 64-column FP32 tile conflict-free, (3) compute the wavefronts for 16-byte column reads of a tile with 256-byte rows under each swizzle mode, and explain the result.</p>
+<p><strong>Constraints.</strong> Use only your implementation; no GPU is needed.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>Your table matches worked example 1 for every element size.</li>
+<li>Your padding is 4 bytes (a 260-byte pitch), and you show that 16 bytes isn't enough.</li>
+<li>For 256-byte rows you find 32, 32, 16 and 8 wavefronts, and you explain that the row index enters the XOR only through bits 7–9 of the offset, which a 256-byte pitch steps by 2. That's why tensor maps limit the box's inner dimension to the swizzle span.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A cluster co-schedules up to 8 CTAs (16 on H100 with opt-in) on one GPC; DSMEM gives load, store and atomic access to peers' shared memory, and a cluster barrier must precede exit. A tensor map (host-built, 128 bytes) describes a global tensor: 16-byte-aligned base and strides, boxes of at most 256 per dimension, a swizzle mode and an out-of-bounds fill. One thread issues a TMA copy; an mbarrier completes when arrivals and expected transaction bytes reach zero, and consumers wait on parity. Multicast delivers one L2 read to several CTAs. The 128-byte swizzle XORs bits 4–6 with bits 7–9 of the absolute address, needs 1,024-byte alignment, makes 16-byte column access over 8 rows conflict-free, and is what both TMA and the tensor cores expect.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Box inner bytes ≤ swizzle span, buffers aligned to the swizzle repeat.</li>
+<li><code>expect_tx</code> equal to the full bytes of every copy in the stage.</li>
+<li>Layout chosen for the access width: swizzle for 16-byte tensor-core reads, padding for scalar transposes.</li>
+<li>Multicast considered whenever neighbouring CTAs read the same tiles.</li>
+<li>A cluster barrier before exit in any kernel that uses DSMEM.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> NVIDIA, <em>CUDA C++ Programming Guide</em>, the sections on thread block clusters, distributed shared memory and the Tensor Memory Accelerator (tensor maps and swizzle modes).</li>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>, <code>cp.async.bulk.tensor</code> and the mbarrier transaction-count operations.</li>
+<li><strong>Optional:</strong> NVIDIA, <em>Hopper Tuning Guide</em>, on clusters and TMA.</li>
+<li><strong>Optional:</strong> NVIDIA CUTLASS documentation, CuTe's <code>Swizzle</code> and the GMMA shared-memory layout atoms.</li>
+<li><strong>Optional:</strong> W. Luo et al., "Benchmarking and Dissecting the Nvidia Hopper GPU Architecture", IPDPS 2024, for measured DSMEM and TMA behaviour.</li>
+</ul>
+</section>

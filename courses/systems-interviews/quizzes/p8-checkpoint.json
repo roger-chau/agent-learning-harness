@@ -1,0 +1,100 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "An ADC ISR stores samples into a 64-bit running sum that main reads every second. Main occasionally sees a value about 4.3 billion too high. Which fix is complete?",
+   "options": [
+    "Declare the sum volatile",
+    "Make the ISR higher priority",
+    "Use a 32-bit sum",
+    "Read the sum with interrupts masked (save and restore PRIMASK), or use a retry loop over the two words"
+   ],
+   "answer": 3,
+   "explanation": "It's a torn read: the two 32-bit halves come from before and after an ISR update. volatile doesn't make the pair atomic; a narrower sum just overflows."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "IRQ A (priority 0) takes 2 µs every 10 µs; IRQ B (priority 1) takes 3 µs every 20 µs; IRQ C (priority 2) takes 4 µs, and main masks interrupts for up to 5 µs. Worst-case response time of C in µs?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "B for C is the 5 µs mask. R⁰ = 4 + 5 + 2 + 3 = 14; R¹ = 9 + ⌈14/10⌉·2 + ⌈14/20⌉·3 = 9 + 4 + 3 = 16; R² = 9 + ⌈16/10⌉·2 + ⌈16/20⌉·3 = 16."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A camera driver on a Cortex-M7 receives frames by DMA into a cacheable, line-aligned buffer. Which sequence is correct?",
+   "options": [
+    "Clean-and-invalidate the buffer, DSB, start DMA; on completion invalidate the buffer, then read it",
+    "Start DMA; on completion clean the buffer, then read it",
+    "Clean the buffer, start DMA, read it when done",
+    "Invalidate the buffer once at boot"
+   ],
+   "answer": 0,
+   "explanation": "Before: no dirty line may be evicted over incoming data. After: drop lines refilled speculatively during the transfer. Cleaning after the transfer would overwrite the frame with stale cache contents."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "A 600-byte DMA buffer starts at address 0x2400_0040. With 32-byte cache lines, how many lines does it touch?",
+   "answer": 19,
+   "tolerance": 0,
+   "explanation": "0x40 = 64 is line 2; the last byte is 64 + 599 = 663, in line ⌊663/32⌋ = 20. Lines 2 to 20: 19 lines. The start is aligned, but 600 isn't a multiple of 32, so the last line is shared unless the buffer is padded to 608 bytes."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Deadline-monotonic: τ₁ = (C 1, T 5, D 3), τ₂ = (C 2, T 10, D 10), τ₃ = (C 4, T 20, D 20). Under priority ceilings, τ₃ holds a resource shared with τ₁ for 2. Worst-case response time of τ₁?",
+   "answer": 3,
+   "tolerance": 0,
+   "explanation": "τ₁ is the highest priority, so R₁ = C₁ + B₁ = 1 + 2 = 3, exactly its deadline. Any longer critical section in τ₃ would make τ₁ miss."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "The same task set must also tolerate a 1 µs-per-tick scheduler overhead and release jitter of 1 on τ₁. How do these enter the analysis?",
+   "options": [
+    "Multiply each C by the jitter",
+    "Ignore them; RTA is already worst case",
+    "Add them to the deadlines",
+    "Add the overhead to each C, and use ⌈(R + J)/T⌉ for the jittery task's interference on lower-priority tasks"
+   ],
+   "answer": 3,
+   "explanation": "RTA is only as worst-case as its inputs. Overheads are execution time; jitter lets more releases of a higher-priority task fall into a window."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "During an OTA update, power fails while the bootloader is writing the slot metadata. Which design guarantees a consistent state afterwards?",
+   "options": [
+    "A single metadata page written quickly",
+    "Keeping the metadata in RAM",
+    "Writing the metadata twice to the same page",
+    "Two metadata copies with sequence numbers and CRCs, always overwriting the older one; boot uses the newest copy whose CRC checks"
+   ],
+   "answer": 3,
+   "explanation": "At any instant at least one copy is complete and valid. The newest valid one wins, so an interrupted write simply means the previous state."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "Which of these belong on a production-readiness checklist for a secure-boot device? Select all that apply.",
+   "options": [
+    "Production keys fused, test keys absent",
+    "The private signing key stored in the bootloader for field re-signing",
+    "Debug ports locked or authenticated",
+    "Rollback counter raised only after an image is confirmed",
+    "Watchdog enabled during trial boots"
+   ],
+   "answer": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "explanation": "A private key on the device lets anyone who extracts it sign firmware for the whole fleet. Signing belongs in an HSM."
+  }
+ ]
+}

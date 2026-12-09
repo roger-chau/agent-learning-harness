@@ -1,0 +1,17 @@
+<section class="blk" data-n="01">
+<h2>What this is</h2>
+<p>A 90-minute mock online assessment at the level of the hardest OAs: quant and HFT firms, and the "hard" tier of big-tech assessments. Three unseen problems draw on Parts 9–11 (advanced graphs, hard-OA techniques and practical build-to-spec rounds), and none of them appears anywhere else in the course. One is a specification to implement exactly; one is a DP whose obvious solution is a factor of n too slow; one needs two techniques from different chapters combined.</p>
+<p>Take it after the Part 11 checkpoint, in one sitting, timed, with no notes. The worked solutions unlock afterwards. Score at least 60% to complete it. Below 60%, the solution notes name the chapter to revisit for each problem; retake no sooner than a week later.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>How to run a hard assessment</h2>
+<ol>
+<li><strong>Triage for five minutes.</strong> Read all three statements and their constraints. For each, write down the brute force, its complexity, and the complexity the constraints demand. On a hard OA, the gap between those two is the problem.</li>
+<li><strong>Bank the spec problem first.</strong> Build-to-spec problems reward careful reading more than insight, so they convert time into points most reliably. Make a table of every command's failure cases before coding, then test each row.</li>
+<li><strong>Submit brute force early on the hard ones.</strong> A correct slow solution often passes a third of the hidden tests. Then optimise with the brute force as your oracle: run both on random small inputs and compare.</li>
+<li><strong>Look for the combination.</strong> When one technique gets you most of the way but not all ("SCCs make it a DAG, but counting reachable pairs on a DAG is still quadratic"), ask which second technique attacks the remaining bottleneck (bitsets, a deque, an offline order).</li>
+<li><strong>Guard the boundaries.</strong> 64-bit totals, recursion depth on 10⁴-vertex paths, windows defined by distance rather than count, and empty outputs.</li>
+</ol>
+<p>Each problem's score is the fraction of hidden tests passed. You can run against the samples as often as you like; hidden tests run once, when you submit.</p>
+</section>

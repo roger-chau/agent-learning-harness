@@ -1,0 +1,69 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Counting sectors",
+   "statement": "<p>A cold 4-way, 4-set cache (128-byte lines, 32-byte sectors). A warp loads bytes 0–127 as 32 words; then the same warp loads 32 words at byte 32l (lane l).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Sectors requested by the second load?",
+     "answer": 32,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Sector hits in the second load?",
+     "answer": 4,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Tag misses in the second load?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "The first load leaves line 0 fully valid."
+   ],
+   "solution": "<p>The second load touches 32 sectors in 8 lines; line 0's 4 sectors hit; the other 7 lines are tag misses.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Bytes in flight",
+   "statement": "<p>A GPU with 2 TB/s of bandwidth, 700 ns of latency and 100 SMs runs a kernel with 16 warps per SM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes in flight needed per SM, in KB (1 KB = 1000 B)?",
+     "answer": 14,
+     "unit": "KB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Independent 128-byte loads in flight needed per warp, rounded up?",
+     "answer": 7,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "B × L / SMs, then divide by 128 B and by warps."
+   ],
+   "solution": "<p>2×10¹² × 7×10⁻⁷ / 100 = 14 KB per SM; 14,000/128 ≈ 109 loads, /16 warps ≈ 7 per warp.</p>"
+  }
+ ]
+}

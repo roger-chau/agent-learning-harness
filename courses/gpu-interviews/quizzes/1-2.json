@@ -1,0 +1,73 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Shuffle steps for a full-warp reduction?",
+   "answer": 5,
+   "tolerance": 0,
+   "explanation": "16, 8, 4, 2, 1."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why can a float sum with atomics differ between identical runs?",
+   "options": [
+    "The GPU rounds differently each run",
+    "Atomics lose updates",
+    "Shuffles are random",
+    "Atomics apply in arrival order, and float addition isn't associative"
+   ],
+   "answer": 3,
+   "explanation": "Order changes the rounding."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The correct argmax combine on ties is:",
+   "options": [
+    "Keep the larger index",
+    "Average them",
+    "Keep the smaller index",
+    "Keep either"
+   ],
+   "answer": 2,
+   "explanation": "Associative and commutative, independent of the tree."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Identity for masked lanes in a max reduction:",
+   "options": [
+    "−∞",
+    "The lane's index",
+    "+∞",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "0 is wrong for all-negative data."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "10⁷ elements, 132 SMs × 4 blocks × 256 threads: about how many elements per thread?",
+   "answer": 74,
+   "tolerance": "2%",
+   "explanation": "The register phase does the work."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A deterministic single-launch reduction can use an atomic to:",
+   "options": [
+    "Lock the output",
+    "Nothing: impossible",
+    "Add the floats",
+    "Count finished blocks, so the last one reduces the partials in order"
+   ],
+   "answer": 3,
+   "explanation": "The atomic orders nothing numerically."
+  }
+ ]
+}

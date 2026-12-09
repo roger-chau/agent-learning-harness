@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "10⁹ instructions, CPI 1.35, 3 GHz: CPU time in seconds?",
+   "answer": 0.45,
+   "tolerance": "1%",
+   "explanation": "IC × CPI / f."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Amdahl: 90% of the time is sped up 10×. Overall speed-up?",
+   "answer": 5.2631578947368425,
+   "tolerance": "1%",
+   "explanation": "1 / (0.1 + 0.09)."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "…and the limit with an infinite speed-up of that 90%?",
+   "answer": 10,
+   "tolerance": "1%",
+   "explanation": "1 / (1 − f)."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Lowering voltage and frequency together by a factor k cuts dynamic energy per operation by about:",
+   "options": [
+    "Nothing",
+    "k³",
+    "k²",
+    "k"
+   ],
+   "answer": 2,
+   "explanation": "Energy per switch is ½CV²; power also scales with f, giving k³."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "When can racing to idle use less energy than running slower?",
+   "options": [
+    "When dynamic power dominates",
+    "Never",
+    "When static (leakage) power is a large share",
+    "Only on GPUs"
+   ],
+   "answer": 2,
+   "explanation": "Running longer pays leakage for longer."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "Die yield with D₀ = 0.03 per cm², area 3 cm², N = 12 (to 3 decimals)?",
+   "answer": 0.356,
+   "tolerance": "1%",
+   "explanation": "1 / (1 + 0.09)¹²."
+  },
+  {
+   "id": "q7",
+   "type": "numeric",
+   "prompt": "A system of 10 components, each with MTTF 1,000,000 hours (exponential): system MTTF in hours?",
+   "answer": 100000.0,
+   "tolerance": "1%",
+   "explanation": "Failure rates add."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Gustafson's law is the right model when:",
+   "options": [
+    "Memory is the bottleneck",
+    "The problem size grows with the number of processors",
+    "There is no serial part",
+    "The workload is fixed"
+   ],
+   "answer": 1,
+   "explanation": "Amdahl fixes the work; Gustafson fixes the time."
+  }
+ ]
+}

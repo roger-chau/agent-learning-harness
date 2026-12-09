@@ -1,0 +1,37 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>This is the build a product team actually ships, with every part of the course in it at once: a distro of your own, where the policies live in one file a reviewer can read; a read-only image of exactly what the product runs; a size budget and a boot-time budget; a licence policy with the manifest to prove it; an SBOM for every release; packages that rebuild bit for bit; and tests that pass on the exact image you would ship. It is a release gate in small. Each check is something a customer, an auditor or the next engineer will ask you about.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>The distro.</strong> Copy <code>labs/Y7/gw.conf</code> to <code>meta-groundwork/conf/distro/gw.conf</code> and settle its three TODOs: the init manager, the exact DISTRO_FEATURES the product needs (the file opts out of all of OE-Core's defaults first), and INCOMPATIBLE_LICENSE. Select it with <code>bitbake-config-build enable-fragment distro/gw</code>, or <code>DISTRO = "gw"</code> in local.conf. Keep DL_DIR and SSTATE_DIR shared with your earlier builds.</li>
+<li><strong>The image.</strong> Copy <code>labs/Y7/gw-product-image.bb</code> to <code>meta-groundwork/recipes-gw/images/</code>. Your gwhello (Lab Y2) and gwcalc (Lab Y4) recipes must be in the layer, and the runtime tests <code>readonly.py</code> (Y3), <code>gwhello.py</code> (Y2) and <code>gwcalc.py</code> (Y4) in <code>meta-groundwork/lib/oeqa/runtime/cases/</code>.</li>
+<li><strong>Test settings, in configuration.</strong> The testimage settings from the labs README go in local.conf (the three login features can come from the <code>core/yocto/root-login-with-empty-password</code> fragment instead). Never in the image recipe: the checker reads it.</li>
+<li><strong>Build and measure.</strong> <code>bitbake gw-product-image</code>, then, in <code>labs/Y7</code>, <code>python3 check.py --no-boot</code> for a first reading: it prints the root filesystem's contents. Trim to the budget. <code>oe-pkgdata-util list-pkg-files -p</code> and the image's <code>.manifest</code> show what is big; <code>bitbake -g gw-product-image</code> shows who asked for it.</li>
+<li><strong>Test.</strong> <code>bitbake gw-product-image -c testimage</code>.</li>
+<li><strong>Reproducibility.</strong> In build B, Lab Y5's second directory, set the same DISTRO and MACHINE, then in <code>labs/Y7</code> from B's shell run <code>make rebuild-b</code>: it forces the recipes in <code>recipes.txt</code> to compile again and packages them.</li>
+<li><strong>Check.</strong> In build A's shell, in <code>labs/Y7</code>: <code>make check B=&lt;build B&gt;/tmp/deploy/rpm</code> (or <code>ipk</code>), then <code>make submit</code>. The check boots the image once with <code>runqemu &lt;machine&gt; gw-product-image nographic slirp snapshot</code> (adding <code>kvm</code> for an x86-64 machine when <code>/dev/kvm</code> is usable) and times it to the login prompt.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>How much of your earlier work rebuilds after switching to your distro, and why: which variables changed, which recipes' signatures read them, and what happens to everything that depends on those.</li>
+<li>The root filesystem's contents before you trim, and its three biggest packages. Then the contents after each change you make.</li>
+<li>Where the boot time goes on your machine: the kernel, udev's coldplug, the init scripts, and dropbear, which on a read-only image keeps its host keys in volatile <code>/var/lib/dropbear</code> and so creates them on every boot. How the number changes between emulation (an arm64 machine on an x86-64 host) and KVM.</li>
+<li>What INCOMPATIBLE_LICENSE removes from this image, if anything, and what it would break in a bigger one.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The first build after the switch is long: DISTRO_FEATURES and the init manager reach into many recipes' signatures, and the hash chain does the rest (Chapter 2.2 and the capstone, in practice). <code>make check</code> then reads, through <code>bitbake-getvar</code>, the distro and the file that defines it in your layer, DISTRO_FEATURES and the licence policy; the image recipe and its features; the root filesystem's contents, from <code>IMAGE_ROOTFS</code> or, if that is gone, from the package sizes pkgdata records for every package in the image's manifest; the licence manifest and the SPDX 3.0 SBOM; your recipes' packages, byte for byte, between builds A and B; the latest testimage results; and the boot, whose console it saves to <code>boot.log</code>.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass: your distro in your layer with no graphics or audio features and a GPLv3 policy; the image in your layer, read-only, without development login features in its recipe, with no GPLv3-family package in its licence manifest and an SBOM with licences; at least five packages of your recipes identical between the two builds; ping, ssh and the read-only test passing; and a boot to the login prompt. The targets: root filesystem contents at most 32 MiB, the boot at most 60 s, and at least four image tests passed. The report answers the three questions on the lab card: your distro configuration, each policy and why the product needs it; how you met each budget, with numbers; and what you would change to take this build to a real board.</p>
+</section>

@@ -1,0 +1,58 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> per-row top-k with per-lane candidate lists and warp-level selection.</li>
+<li><strong>Write</strong> one FlashAttention tile: streamed K and V, an online softmax, no score matrix in memory.</li>
+<li><strong>Explain</strong> the rescaling step and why it is exact.</li>
+<li><strong>Evaluate</strong> the path from this tile to FlashAttention-2 and 3.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 1.2, 2.2 and 2.3 here.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>These are the questions that separate strong candidates. Top-k is selection, which doesn't map onto the reduction patterns directly. Attention combines a GEMM, a softmax and another GEMM, and the whole point of the fast version is to never write the N × N matrix. Teams building inference engines ask both, because sampling and attention are their hot paths.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Selection</h3>
+<p>For small k, each lane keeps its own top k from a strided scan (insertion into a short sorted list), then the warp extracts the global top k by k rounds of argmax over the lanes' heads. For large k, select by threshold: a radix select over the float's bits (order-preserving bit tricks for negative numbers), or a bitonic sort of candidates.</p>
+<h3>Attention without the matrix</h3>
+<p>For one query block, stream K and V tiles. For each tile, compute scores, update the running max m and denominator l, and rescale the accumulated output by e^(m_old − m_new) before adding P·V. Memory traffic per query block is O(N·d) instead of O(N²), and the extra cost is the exponentials and the rescale.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: top-k cost</h3>
+<p>k = 8, a 50,000-wide row: each lane scans about 1,563 values with a short insertion each, then 8 rounds of a 5-step shuffle argmax. The scan dominates, and it's memory-bound: 200 KB per row.</p>
+<h3>Worked example 2: rescaling by hand</h3>
+<p>Tile 1 scores (1, 2): m = 2, l = e^(−1) + 1 = 1.368, o = e^(−1)·v₁ + v₂. Tile 2 score 4: m′ = 4, scale e^(−2): l′ = 1.368·e^(−2) + 1, o′ = o·e^(−2) + v₃. That equals Σ e^(sᵢ − 4)·vᵢ, exactly what a one-shot softmax with max 4 would give.</p>
+<h3>Worked example 3: the memory saved</h3>
+<p>N = 8,192 tokens, 32 heads, FP16: the score matrix would be 8,192² × 32 × 2 bytes = 4.3 GB per layer per sequence. Streaming never stores it.</p>
+<h3>Worked example 4: the FA2 and FA3 ladder</h3>
+<p>FA2: tensor cores for both GEMMs, parallelism over query blocks, fewer non-matmul FLOPs. FA3 (Hopper): wgmma and TMA, warp specialisation with producer warps, ping-pong scheduling so one warpgroup's softmax overlaps another's MMAs, and FP8.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Ties in top-k:</strong> decide the rule and make every comparison use it.</li>
+<li><strong>Forgetting to rescale the accumulator,</strong> or rescaling l but not o.</li>
+<li><strong>Fully masked tiles</strong> (causal): m stays −∞, so guard exp(−∞ − (−∞)).</li>
+<li><strong>Loading Q per lane</strong> when one load and a broadcast would do.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass both drills. Then write, in a paragraph, how you'd move the attention tile onto tensor cores, with the layouts involved.</p>
+<p><strong>Self-grading rubric.</strong> Both pass; the rescaling derivation is on paper; the tensor-core paragraph names the accumulator-to-operand layout trick.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Small-k top-k: per-lane sorted lists, then k warp argmax rounds with "value, then smaller index". Large k: radix select. Attention: stream K and V; per tile, m′ = max(m, tile max), scale = e^(m − m′), l′ = l·scale + Σp, o′ = o·scale + P·V; output o / l. Traffic O(N·d) per query block.</p>
+<p><strong>Checklist.</strong> Tie rule fixed · rescale applied to both l and o · masked tiles guarded · the FA2/FA3 ladder known.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> T. Dao, D. Fu, S. Ermon, A. Rudra, C. Ré, "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness", NeurIPS 2022.</li>
+<li><strong>Required:</strong> T. Dao, "FlashAttention-2", ICLR 2024; J. Shah et al., "FlashAttention-3", NeurIPS 2024.</li>
+</ul>
+</section>

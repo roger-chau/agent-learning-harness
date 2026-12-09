@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In Yocto's naming, <code>gcc-cross-aarch64</code> is:",
+   "options": [
+    "The SDK's compiler",
+    "A target recipe that runs on the device",
+    "A native recipe: a tool for the build machine's own programs",
+    "A cross recipe: built for and run on the build machine, generating aarch64 code"
+   ],
+   "answer": 3,
+   "explanation": "Native, cross and target are the three kinds of recipe."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A binary built for x86-64 is run on the aarch64 target. The error is:",
+   "options": [
+    "Segmentation fault",
+    "Permission denied",
+    "No such file or directory",
+    "Exec format error"
+   ],
+   "answer": 3,
+   "explanation": "The kernel rejects the ELF machine."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "What does <code>--sysroot=DIR</code> change?",
+   "options": [
+    "Which CPU the code is generated for",
+    "Where object files are written",
+    "Where the compiler and linker look for headers and libraries: under DIR instead of the build machine's /usr",
+    "The loader path written into the binary"
+   ],
+   "answer": 2,
+   "explanation": "Escaping it is host contamination."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Your <code>/init</code> ends after its last <code>echo</code>. What happens?",
+   "options": [
+    "Nothing; the kernel idles",
+    "PID 1 exits and the kernel panics: Attempted to kill init",
+    "The kernel starts a shell for you",
+    "The system powers off cleanly"
+   ],
+   "answer": 1,
+   "explanation": "PID 1 must never exit."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "The ELF <code>e_machine</code> value for AArch64?",
+   "answer": 183,
+   "tolerance": "0%",
+   "explanation": "62 is x86-64 and 40 is 32-bit Arm."
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Unroll against occupancy",
+   "statement": "<p>A streaming kernel uses 40 registers per thread at unroll 1; each extra unrolled iteration adds 12. Blocks have 256 threads; the SM has 65,536 registers, at most 2,048 threads, and allocates registers per warp in units of 256. Each unrolled iteration keeps one independent 4-byte load in flight per thread.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Warps per SM at unroll 1?",
+     "answer": 48,
+     "unit": "warps",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Warps per SM at unroll 2?",
+     "answer": 32,
+     "unit": "warps",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Warps per SM at unroll 4?",
+     "answer": 24,
+     "unit": "warps",
+     "tolerance": "0%"
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "Bytes in flight per SM at unroll 4?",
+     "answer": 12288,
+     "unit": "bytes",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Round each warp's registers up to a multiple of 256, then count whole 8-warp blocks."
+   ],
+   "solution": "<p>48, 32 and 24 warps; bytes in flight 6144, 8192 and 12288. Unroll 4 has half the occupancy and twice the bytes in flight.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Legality",
+   "statement": "<p><code>for i, for j: A[i][j] = A[i−1][j+1] + A[i][j−1]</code>.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Is interchanging the i and j loops legal?",
+     "options": [
+      "Only with fast-math",
+      "Only if j is parallel",
+      "No: (1, −1) becomes (−1, 1)",
+      "Yes"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "After skewing j′ = j + i, the j′ component of the distance that was (1, −1)?",
+     "answer": 0,
+     "unit": "",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "After that skew, is rectangular tiling of (i, j′) legal?",
+     "options": [
+      "Yes: all components are non-negative",
+      "Only for square tiles",
+      "No",
+      "Only with one tile per thread"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Distances: (1, −1) from A[i−1][j+1], (0, 1) from A[i][j−1]."
+   ],
+   "solution": "<p>Interchange would reverse the first dependence. Skewing gives (1, 0) and (0, 1), a fully permutable band, so tiling and interchange become legal.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A register regression",
+   "statement": "<p>After a compiler upgrade, a kernel with 256-thread blocks goes from 96 to 130 registers per thread (65,536 registers per SM, 256-register allocation units per warp).</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Warps per SM before?",
+     "answer": 16,
+     "unit": "warps",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Warps per SM after?",
+     "answer": 8,
+     "unit": "warps",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The per-thread register cap that __launch_bounds__(256, 2) implies?",
+     "answer": 128,
+     "unit": "registers",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Blocks per SM = ⌊65,536 / (registers per warp × 8)⌋."
+   ],
+   "solution": "<p>16 warps before, 8 after: a cliff. Two 256-thread blocks need 512 threads' registers, so at most 128 each; check the spills that cap causes before shipping it.</p>"
+  }
+ ]
+}

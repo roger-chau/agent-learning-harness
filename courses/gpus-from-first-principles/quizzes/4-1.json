@@ -6,13 +6,13 @@
     {"id": "q2", "type": "numeric", "prompt": "Best-case arithmetic intensity of an n×n FP32 GEMM with n = 1,200, in FLOP/byte?", "unit": "FLOP/B", "answer": 200, "tolerance": 0,
      "explanation": "n/6 = 200: deep in compute-bound territory."},
     {"id": "q3", "type": "single", "prompt": "Why is the naive GEMM kernel slow even if every load hits in cache?",
-     "options": ["FMAs are slow", "Each FMA comes with two loads and a branch, so only ~1 in 4 issued instructions does math", "Matrices are too big", "Divergence"], "answer": 1,
+     "options": ["Each FMA comes with two loads and a branch, so only ~1 in 4 issued instructions does math", "Matrices are too big", "FMAs are slow", "Divergence"], "answer": 0,
      "explanation": "Instruction mix caps it at about 25% of peak."},
     {"id": "q4", "type": "single", "prompt": "What is an FMA?",
-     "options": ["Fast memory access", "a·b + c computed as one instruction with one rounding", "A floating-point move", "Two separate instructions"], "answer": 1,
+     "options": ["A floating-point move", "Fast memory access", "a·b + c computed as one instruction with one rounding", "Two separate instructions"], "answer": 2,
      "explanation": "Fused multiply-add: one instruction, one rounding, two FLOPs."},
     {"id": "q5", "type": "multi", "prompt": "Which techniques raise the share of FMAs among issued instructions?",
-     "options": ["Tiling A and B in shared memory", "Computing several outputs per thread from values in registers", "Fewer, wider (vector) loads", "Adding more __syncthreads()"], "answer": [0, 1, 2],
+     "options": ["Computing several outputs per thread from values in registers", "Tiling A and B in shared memory", "Adding more __syncthreads()", "Fewer, wider (vector) loads"], "answer": [0, 1, 3],
      "explanation": "Barriers are overhead, not math."}
   ]
 }

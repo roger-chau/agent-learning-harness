@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why do structured interviews ask about past behaviour ('tell me about a time…') rather than hypotheticals?",
+   "options": [
+    "Hypotheticals are illegal",
+    "Interviewers don't know the job",
+    "Past behaviour in similar situations is the best available predictor, and it yields evidence a rubric can score",
+    "It's faster"
+   ],
+   "answer": 2,
+   "explanation": "Rubrics need specific evidence: what you decided, measured and achieved."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "How many Leadership Principles does Amazon publish?",
+   "answer": 16,
+   "tolerance": 0,
+   "explanation": "Fourteen long-standing ones plus two added in 2021: Strive to be Earth's Best Employer, and Success and Scale Bring Broad Responsibility."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "In one Amazon loop, two interviewers ask questions that fit your best story. What do you do?",
+   "options": [
+    "Merge both into one long answer",
+    "Tell it once, and use a second prepared story for the other interviewer",
+    "Refuse the second question",
+    "Tell the same story twice"
+   ],
+   "answer": 1,
+   "explanation": "Interviewers compare notes in the debrief; a repeated story leaves a principle with weaker evidence."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "You're asked about 'Dive Deep' and your best story is an outage you led. Where should the answer start?",
+   "options": [
+    "With how quickly you restored service",
+    "With the company's revenue",
+    "With the team's celebration",
+    "With how you found the root cause: the data you looked at, the hypothesis you tested and what you ruled out"
+   ],
+   "answer": 3,
+   "explanation": "Same incident, different competency: lead with the decisions that evidence the one being asked about."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "For a senior role, what usually distinguishes a strong 'ownership' story from a mid-level one?",
+   "options": [
+    "Larger scope and ambiguity, influence across teams, and impact that lasted beyond the project",
+    "Working more hours",
+    "A longer story",
+    "More technical jargon"
+   ],
+   "answer": 0,
+   "explanation": "Rubrics are level-specific; the same competency expects broader scope at higher levels."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Which help prepare a competency matrix? Select all that apply.",
+   "options": [
+    "Memorising slogans to repeat",
+    "Marking gaps and finding new stories for them",
+    "Two strong stories per competency",
+    "Asking the recruiter which competencies the loop covers",
+    "The employer's published values or principles"
+   ],
+   "answer": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "explanation": "Naming a principle proves nothing; evidence does."
+  }
+ ]
+}

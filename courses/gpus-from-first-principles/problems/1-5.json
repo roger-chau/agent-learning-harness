@@ -179,12 +179,12 @@
      "type": "single",
      "prompt": "Which is most likely to compile to a select instruction?",
      "options": [
-      "<code>v = v &lt; 0 ? 0 : v;</code>",
       "<code>if (v &lt; 0) v = expensiveFunction(v);</code>",
+      "<code>for (k = 0; k &lt; n; k++) s += a[k];</code>",
       "<code>while (v &lt; 0) v += step;</code>",
-      "<code>for (k = 0; k &lt; n; k++) s += a[k];</code>"
+      "<code>v = v &lt; 0 ? 0 : v;</code>"
      ],
-     "answer": 0
+     "answer": 3
     },
     {
      "id": "b",
@@ -192,9 +192,9 @@
      "prompt": "In this course's simulator, which construct is counted as a branch?",
      "options": [
       "<code>Math.max</code>",
-      "a ternary",
+      "<code>Math.abs</code>",
       "<code>if</code>",
-      "<code>Math.abs</code>"
+      "a ternary"
      ],
      "answer": 2
     }
@@ -292,8 +292,8 @@
      "prompt": "Long but warp-uniform (depends only on blockIdx)",
      "options": [
       "Branch",
-      "Predicate",
-      "Restructure the data"
+      "Restructure the data",
+      "Predicate"
      ],
      "answer": 0
     },
@@ -302,11 +302,11 @@
      "type": "single",
      "prompt": "Long and data-dependent",
      "options": [
-      "Branch",
+      "Restructure the data",
       "Predicate",
-      "Restructure the data"
+      "Branch"
      ],
-     "answer": 2
+     "answer": 0
     }
    ],
    "hints": [

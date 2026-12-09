@@ -156,11 +156,11 @@
      "type": "single",
      "prompt": "The price of the separable version?",
      "options": [
+      "More threads",
       "Less accuracy",
-      "An intermediate image written and read once",
-      "More threads"
+      "An intermediate image written and read once"
      ],
-     "answer": 1
+     "answer": 2
     }
    ],
    "hints": [
@@ -179,20 +179,20 @@
      "type": "single",
      "prompt": "A warp where every lane reads <code>F[k]</code> for the same k…",
      "options": [
-      "costs one broadcast",
-      "serialises 32 ways"
+      "serialises 32 ways",
+      "costs one broadcast"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
      "type": "single",
      "prompt": "A warp reading <code>F[lane]</code>…",
      "options": [
-      "costs one broadcast",
-      "serialises: constant memory broadcasts one address per cycle"
+      "serialises: constant memory broadcasts one address per cycle",
+      "costs one broadcast"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -259,9 +259,9 @@
      "type": "single",
      "prompt": "Why?",
      "options": [
-      "Tiling is broken",
+      "The filter was too small",
       "L2 already served the repeated reads, and L2 bandwidth wasn't the limit",
-      "The filter was too small"
+      "Tiling is broken"
      ],
      "answer": 1
     },
@@ -270,15 +270,15 @@
      "type": "multi",
      "prompt": "When would tiling matter?",
      "options": [
-      "Large images with long reuse distances",
-      "3-D convolutions",
       "When L2 SOL is high",
-      "When the kernel is launch-bound"
+      "When the kernel is launch-bound",
+      "3-D convolutions",
+      "Large images with long reuse distances"
      ],
      "answer": [
       0,
-      1,
-      2
+      2,
+      3
      ]
     }
    ],

@@ -1,0 +1,76 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Tell</strong> a disagreement story that shows how you sought to understand, used evidence, and committed once a decision was made.</li>
+<li><strong>Tell</strong> a real failure story with ownership, a concrete lesson and evidence that you changed.</li>
+<li><strong>Explain</strong> how you influenced people you didn't manage: stakeholders, incentives, data and small wins.</li>
+<li><strong>Diagnose</strong> what makes these answers fail (blame, fake failures, winning arguments) and fix them.</li>
+</ul>
+<p><strong>Prerequisites:</strong> the story bank (1.1) and the competency matrix (1.4).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Conflict, failure and influence questions are where behavioural interviews are decided, because they reveal how you behave when things go badly: whether you blame, whether you learn, whether colleagues will want to work with you. They're also where candidates are least prepared, reaching for a disagreement they "won", a failure that's really a boast, or an influence story that's really an order. Senior roles weigh these most heavily, since most of a senior engineer's impact runs through other people.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Disagreement</h3>
+<p>Interviewers look for four behaviours: <strong>understanding</strong> the other view well enough to state it fairly; <strong>evidence</strong> (data, a prototype, a benchmark) rather than authority or volume; a <strong>decision process</strong> (who decides, by when, escalation if needed, done respectfully); and <strong>commitment</strong> once decided, including when you lost. A story where you were wrong and changed your mind can score better than one you won.</p>
+<h3>Failure</h3>
+<p>A real failure has a cost: a missed deadline, an outage, a wrong technical bet, a project cancelled. The answer shows <strong>ownership</strong> of your part without self-flagellation or blaming others, the <strong>root cause</strong> in your own behaviour or judgement, the <strong>change</strong> you made, and <strong>evidence</strong> that the change stuck (a later situation that went differently). "My weakness is perfectionism" is a non-answer.</p>
+<h3>Influence without authority</h3>
+<p>Influence is getting people who don't report to you to act. The levers: understand their goals and constraints; frame your proposal in their terms; bring evidence (a measurement, a prototype, a cost estimate); lower the cost of saying yes (do the first piece yourself, offer a reversible trial); find allies; and make small, visible wins that build credibility for the larger ask.</p>
+<h3>Structure</h3>
+<p>Use STAR (situation, task, action, result) with an added reflection: what you'd do differently. Spend most of the time on actions, and in these three types, on your reasoning and on how you treated the other people.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: disagreement</h3>
+<p>Situation: the tech lead wanted to adopt a new message queue; you thought the existing one could meet the target. Actions: you wrote down both positions and the decision criteria (throughput target, operational cost, migration risk); benchmarked the existing queue at the target load (it reached 80% of the target, and tuning batch sizes reached 105%); presented the results in the design review; and agreed to the lead's proposal for a time-boxed trial of the new system. Result: the trial showed no gain worth the migration, the team kept the existing queue, and the benchmark became the team's standard load test. Reflection: you'd raise the criteria earlier, before positions hardened.</p>
+<h3>Worked example 2: failure</h3>
+<p>"I shipped a cache change that cut database load by 40% and, two days later, caused a stale-price incident that cost a customer a mis-priced order. I'd tested correctness on a single node but not invalidation across replicas. I led the post-mortem, added a multi-node invalidation test to CI, and now write the failure modes into every design doc. The next cache project, six months later, shipped with a staged rollout and no incident."</p>
+<h3>Worked example 3: influence</h3>
+<p>"The platform team owned the build system and had no time for our request to cache test results. I measured that our 15 engineers each spent about 30 minutes a day waiting on tests, roughly 20 engineer-days a month for our team alone; built a prototype that cut median test time by 60% on our repo; and offered to maintain it for a quarter. They adopted it behind a flag, and after a month extended it to three other teams."</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>The villain.</strong> If the other person is foolish in your story, you're the problem in the interviewer's mind. State their view fairly.</li>
+<li><strong>The humble-brag failure.</strong> "I worked too hard" fails. Choose a failure with a real cost and a real change.</li>
+<li><strong>Winning as the result.</strong> The result is the outcome for the team and the product, and what you learned.</li>
+<li><strong>Influence by escalation only.</strong> Going to a manager can be right, but a story whose only action is escalation shows no influence.</li>
+<li><strong>No reflection.</strong> End each story with what you'd do differently.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: the three hardest stories</h2>
+<p><strong>Brief.</strong> In the write-up box, write one disagreement, one failure and one influence story, each in STAR form with a reflection. Then ask the Ask panel to play an interviewer who probes each with three follow-ups.</p>
+<p><strong>Self-grading rubric.</strong> The disagreement story states the other view fairly and shows evidence and commitment; the failure has a real cost, your own root cause, a change and later evidence; the influence story uses at least two levers other than authority; each has a measured result and a reflection, and survives the follow-ups without new details contradicting old ones.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Disagreement: understand, use evidence, agree on how to decide, commit (even when you lose). Failure: real cost, your root cause, the change, later evidence it stuck. Influence: their goals, their terms, evidence, a cheap yes, allies, small wins. STAR plus reflection; most time on actions and reasoning; never a villain.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>One prepared story of each type, plus a backup.</li>
+<li>Other people described fairly.</li>
+<li>Measured results and a reflection.</li>
+<li>Follow-ups rehearsed.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> K. Patterson, J. Grenny, R. McMillan, A. Switzler, <em>Crucial Conversations</em>, 2nd ed., 2011, Chapters 1–4.</li>
+<li><strong>Optional:</strong> R. Fisher, W. Ury, B. Patton, <em>Getting to Yes</em>, 3rd ed., 2011, on interests versus positions.</li>
+<li><strong>Optional:</strong> W. Larson, <em>Staff Engineer: Leadership Beyond the Management Track</em>, 2021, on influence without authority.</li>
+</ul>
+</section>

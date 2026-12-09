@@ -112,10 +112,10 @@
      "type": "single",
      "prompt": "Effect on GEMM efficiency?",
      "options": [
-      "Worse",
-      "Better: a wider N fills the GPU and reuses W more"
+      "Better: a wider N fills the GPU and reuses W more",
+      "Worse"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [
@@ -134,11 +134,11 @@
      "type": "single",
      "prompt": "∂L/∂W is…",
      "options": [
-      "(∂L/∂Y) Xᵀ",
+      "X Y",
       "Wᵀ (∂L/∂Y)",
-      "X Y"
+      "(∂L/∂Y) Xᵀ"
      ],
-     "answer": 0
+     "answer": 2
     },
     {
      "id": "b",
@@ -244,11 +244,11 @@
      "type": "single",
      "prompt": "For r = (ch·K + ky)·K + kx and c = oy·Wo + ox, the input address is…",
      "options": [
-      "inp[(ch·H + oy + ky)·W + ox + kx]",
+      "inp[c]",
       "inp[r·HoWo + c]",
-      "inp[c]"
+      "inp[(ch·H + oy + ky)·W + ox + kx]"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [
@@ -267,10 +267,10 @@
      "type": "single",
      "prompt": "Choose",
      "options": [
-      "NCHW",
-      "NHWC (channels contiguous)"
+      "NHWC (channels contiguous)",
+      "NCHW"
      ],
-     "answer": 1
+     "answer": 0
     }
    ],
    "hints": [

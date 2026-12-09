@@ -1,0 +1,3 @@
+# Recipes whose packages must come out identical from build B (Lab Y5's second build directory, now with
+# DISTRO = "gw" too). One or more per line; add any recipe of yours the product image installs.
+gwhello gwcalc

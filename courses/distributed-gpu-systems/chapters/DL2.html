@@ -1,0 +1,20 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Chapter 2.2 says full sharding divides model-state memory by the number of GPUs and costs about half again as much communication. Here you predict the memory, measure it, and see what prefetching buys, on the same model trained three ways.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<p>Fill in <code>predict_state_bytes()</code> in <code>lab.py</code>, then <code>make run</code>. It builds a GPT-style model (about 1.3B parameters by default; <code>ARGS="--size medium"</code> for about 370M on smaller GPUs), trains it on random tokens with DDP, with FSDP and prefetching, and with FSDP without prefetching, and reports for each the model-state memory after an optimizer step, the peak memory and the median step time.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<p>Model-state bytes per GPU for DDP and for FSDP (fp32 weights and gradients, two fp32 Adam moments); peak memory for each, adding activations at the chosen micro-batch; which mode is fastest and by how much, from 2.1 and 2.2's communication volumes and the machine's α and β from DL1.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>DDP's state close to 16 bytes per parameter (the harness keeps gradients inside DDP's buckets, so there's no extra copy), FSDP's close to 16/p, plus small padding. Peak memory falls by less than the state does, because activations aren't sharded. FSDP's step is a little slower than DDP's on NVLink and can be much slower over PCIe; removing prefetching exposes every gather.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>FSDP's peak memory at most 0.6 of DDP's (use 4 or more GPUs if 2 isn't enough with your model size), your state prediction within 20% for both modes, and a write-up of 300 words or more answering the three prompts.</p>
+</section>

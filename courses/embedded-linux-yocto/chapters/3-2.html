@@ -1,0 +1,81 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Create</strong> a layer with the right configuration (collections, priority, dependencies, series compatibility) and add it to a build.</li>
+<li><strong>Extend</strong> another layer's recipes with bbappends and FILESEXTRAPATHS instead of editing them.</li>
+<li><strong>Predict</strong> which recipe file and version BitBake builds for a name (judged: <em>yp-providers</em>).</li>
+<li><strong>Control and inspect</strong> those choices with PREFERRED_PROVIDER, PREFERRED_VERSION, DEFAULT_PREFERENCE, <code>bitbake -s</code> and <code>bitbake-layers</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 3.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A product build stacks ten to thirty layers: OE-Core, community layers, a vendor's BSP, your company's distro and product layers. Two of them will provide the same recipe, a BSP will pin an old version of something you need new, and a patch you need will belong to a recipe you don't own. Layers, appends and providers are how all of that is resolved without forking anyone's layer, and the rules for which recipe wins are exact enough to predict.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>A layer</h3>
+<p>A layer is a directory with <code>conf/layer.conf</code>:</p>
+<pre>BBPATH .= ":${LAYERDIR}"
+BBFILES += "${LAYERDIR}/recipes-*/*/*.bb ${LAYERDIR}/recipes-*/*/*.bbappend"
+BBFILE_COLLECTIONS += "mine"
+BBFILE_PATTERN_mine = "^${LAYERDIR}/"
+BBFILE_PRIORITY_mine = "7"
+LAYERDEPENDS_mine = "core"
+LAYERSERIES_COMPAT_mine = "wrynose"</pre>
+<p><code>bitbake-layers create-layer</code> writes one, <code>add-layer</code> adds it to <code>conf/bblayers.conf</code>. BBLAYERS order decides BBPATH, and therefore which layer's <code>conf/</code> and <code>classes/</code> files are found first. BBFILE_PRIORITY decides something else: which recipe file wins when several layers have recipes for the same PN. A layer whose LAYERSERIES_COMPAT doesn't name the release is refused.</p>
+<h3>Appends</h3>
+<p><code>busybox_%.bbappend</code> in any layer is parsed after every <code>busybox_*.bb</code> it matches (<code>%</code> matches any version), as if its lines were at the end of the recipe. To add files, a bbappend says <code>FILESEXTRAPATHS:prepend := "${THISDIR}/files:"</code>, with <code>:=</code> because THISDIR is the directory of the file being parsed only at that moment. An append that matches no recipe is a fatal error, so appends must track version changes; <code>bitbake-layers show-appends</code> lists which appends apply to which recipe.</p>
+<h3>Providers</h3>
+<p>Every recipe provides its PN; PROVIDES adds names, usually virtual ones (<code>virtual/kernel</code>, <code>virtual/bootloader</code>). A DEPENDS entry or a target is resolved to a recipe file by these rules (<code>bb.providers</code>):</p>
+<ul>
+<li>For each PN that provides the name, choose one file: the first file that matches the PN's PREFERRED_VERSION (searched across all layers, highest priority first; <code>%</code> at the end matches a prefix), or else the newest version <em>among the files of the highest-priority layer only</em>, preferring higher DEFAULT_PREFERENCE first. A version marked <code>DEFAULT_PREFERENCE = "-1"</code> is built only when asked for.</li>
+<li>Among PNs: the PN named like the dependency wins by default; PREFERRED_PROVIDER_&lt;name&gt; overrides that; without either, the first PN alphabetically wins and BitBake notes that several providers exist.</li>
+<li>Versions compare as epoch (PE), then PV, then PR, splitting each into digit runs, letter runs and other characters; <code>~</code> sorts before a release, so 1.0~rc1 &lt; 1.0, and 1.9 &lt; 1.10.</li>
+</ul>
+<p>Runtime names work similarly through RPROVIDES and PREFERRED_RPROVIDER. REQUIRED_VERSION is a PREFERRED_VERSION that fails the build if no file matches.</p>
+<h3>Seeing the choices</h3>
+<p><code>bitbake -s</code> lists every recipe's latest and preferred version; <code>bitbake-layers show-layers</code> lists layers with their priorities, <code>show-overlayed</code> recipes shadowed by a higher-priority layer, <code>show-recipes</code> where each recipe comes from.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the newer version that never builds</h3>
+<p>OE-Core (priority 5) has <code>openssl_3.5.0.bb</code>; a BSP layer (priority 8) carries <code>openssl_3.0.15.bb</code>. BitBake builds 3.0.15: without a preferred version only the highest-priority layer's files are candidates. <code>PREFERRED_VERSION_openssl = "3.5%"</code> in your distro configuration selects 3.5.0, because the preferred version is searched across every layer. <code>bitbake-layers show-overlayed</code> would have listed openssl.</p>
+<h3>Worked example 2: a patch for someone else's recipe</h3>
+<p>In <code>meta-mine/recipes-core/busybox/</code>: <code>busybox_%.bbappend</code> with</p>
+<pre>FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+SRC_URI += "file://0001-fix-the-thing.patch"</pre>
+<p>and the patch in <code>files/</code>. Written with <code>=</code>, FILESEXTRAPATHS would expand THISDIR later, when it names some other file's directory, and the patch would not be found.</p>
+<h3>Worked example 3: choosing the kernel</h3>
+<p>OE-Core's <code>linux-yocto</code> and a BSP's <code>linux-board</code> both PROVIDE virtual/kernel. With no PREFERRED_PROVIDER, linux-board wins because it sorts first, which is luck. A machine configuration says <code>PREFERRED_PROVIDER_virtual/kernel ?= "linux-board"</code>, with <code>?=</code> so a product can still choose otherwise.</p>
+<h3>Worked example 4: an experimental version</h3>
+<p>A layer adds <code>busybox_1.38.0.bb</code> with <code>DEFAULT_PREFERENCE = "-1"</code> beside OE-Core's 1.37.0 at the same priority. 1.37.0 still builds; a product that wants the new one says <code>PREFERRED_VERSION_busybox = "1.38.0"</code>.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Raising a layer's priority to win one recipe:</strong> it wins every recipe the layer has. Prefer PREFERRED_VERSION or a bbappend.</li>
+<li><strong>FILESEXTRAPATHS with <code>=</code>:</strong> files not found, or found in the wrong layer.</li>
+<li><strong>Dangling appends</strong> after an upgrade: use <code>%</code> in the version, and delete appends whose recipe is gone.</li>
+<li><strong>PREFERRED_VERSION in a recipe or bbappend:</strong> it must be in configuration (local.conf, distro, machine) to affect choice.</li>
+<li><strong>Editing upstream layers in place:</strong> your change disappears at the next update; carry it in your layer.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: choose like BitBake</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-providers</em>, then do lab Y2: your own layer, a recipe in two versions, a patch carried by a bbappend from a second layer, and a runtime test that proves the result in QEMU.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; Y2's checks and tests pass; you can predict the output of <code>bitbake -s</code> for your recipe before running it.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> layer.conf: collection, pattern, priority, LAYERDEPENDS, LAYERSERIES_COMPAT. BBLAYERS order → BBPATH; BBFILE_PRIORITY → which recipe file wins. bbappend = lines added to the end of the matching recipe; FILESEXTRAPATHS:prepend := "${THISDIR}/files:". Choice per PN: PREFERRED_VERSION across all layers, else newest in the highest-priority layer (DEFAULT_PREFERENCE first); across PNs: PREFERRED_PROVIDER, else the PN named like the dependency, else alphabetical.</p>
+<p><strong>Checklist.</strong> LAYERSERIES_COMPAT set · priorities deliberate · appends versioned with % · FILESEXTRAPATHS with := · virtual providers chosen in machine or distro configuration · <code>bitbake -s</code> checked.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Understanding and Creating Layers".</li>
+<li><strong>Required:</strong> Yocto Project Reference Manual: BBFILE_PRIORITY, PREFERRED_PROVIDER, PREFERRED_VERSION, DEFAULT_PREFERENCE, FILESEXTRAPATHS.</li>
+<li><strong>Optional:</strong> BitBake source, <code>lib/bb/providers.py</code> and <code>vercmp</code> in <code>lib/bb/utils.py</code>.</li>
+</ul>
+</section>

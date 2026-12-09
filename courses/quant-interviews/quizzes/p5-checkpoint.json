@@ -1,0 +1,101 @@
+{
+ "pass": 0.75,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "SE of a proportion:",
+   "options": [
+    "p/n",
+    "√(p(1−p)/n)",
+    "√p"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "OLS slope:",
+   "options": [
+    "Cov/Var",
+    "σ_y/σ_x",
+    "ρ only"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Centre data before OLS because…",
+   "options": [
+    "of catastrophic cancellation",
+    "it changes the slope",
+    "style"
+   ],
+   "answer": 0,
+   "explanation": ""
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "20 tests at 5%:",
+   "options": [
+    "1%",
+    "64% chance of a false positive",
+    "5%"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Sharpe of 1 needs ~__ years for t = 2:",
+   "options": [
+    "1",
+    "4",
+    "16"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Best of 1,000 random strategies (3 years):",
+   "options": [
+    "≈ 5",
+    "Sharpe ≈ 2 from luck",
+    "≈ 0"
+   ],
+   "answer": 1,
+   "explanation": ""
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Max drawdown of [100, 120, 90, 130, 65, 140]:",
+   "options": [
+    "25%",
+    "35%",
+    "50%"
+   ],
+   "answer": 2,
+   "explanation": ""
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "prompt": "Valid time-series CV:",
+   "options": [
+    "shuffle",
+    "walk-forward + purge",
+    "none"
+   ],
+   "answer": 1,
+   "explanation": ""
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Capacity",
+   "statement": "<p>T = 8,192 tokens per batch, E = 128 experts, k = 8, capacity factor 1.0.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Capacity per expert?",
+     "answer": 512,
+     "unit": "slots",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Drops at an expert receiving 1.2% of all assignments?",
+     "answer": 274,
+     "unit": "drops",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Capacity factor needed for that expert to drop nothing (2 decimals)?",
+     "answer": 1.54,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Uniform share is 1/128 = 0.78%."
+   ],
+   "solution": "<p>512 slots; 786 wanted, 274 dropped; a factor of 1.54 would be needed, padding every other expert by half.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Dispatch volume",
+   "statement": "<p>16,384 tokens per GPU per micro-batch, k = 4, h = 4,096, FP8 dispatch (1 byte), 64 GPUs with experts spread uniformly, 50 GB/s per GPU.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes per GPU per direction if routing is uniform (63/64 of assignments leave the GPU), MB?",
+     "answer": 264.241152,
+     "unit": "MB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Dispatch time at 50 GB/s, ms?",
+     "answer": 5.28482304,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "If node-limited routing keeps 75% of assignments within the 8-GPU node (on NVLink), network bytes per GPU, MB?",
+     "answer": 67.108864,
+     "unit": "MB",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Tokens × k × h × bytes."
+   ],
+   "solution": "<p>264 MB per direction, 5.3 ms at 50 GB/s; keeping three quarters on NVLink leaves 67 MB, 1.3 ms, for the network.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "The straggler",
+   "statement": "<p>8 GPUs; one GPU's experts receive 1.6× the average number of assignments. Expert compute at the average load takes 2 ms; each all-to-all takes 1 ms.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Layer time with the imbalance, ms?",
+     "answer": 5.2,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Layer time if perfectly balanced, ms?",
+     "answer": 4,
+     "unit": "ms",
+     "tolerance": "1%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Slowdown from the imbalance, per cent?",
+     "answer": 30.000000000000004,
+     "unit": "%",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "The layer waits for the busiest GPU."
+   ],
+   "solution": "<p>5.2 ms against 4 ms: 30% slower, from one hot GPU, before any drops.</p>"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Ring all-reduce of 2 GB on 16 ranks at 50 GB/s per link, ignoring latency. Time in ms?",
+   "answer": 75.0,
+   "tolerance": "1%",
+   "explanation": "2(P − 1)/P · n/B = 1.875 × 2 GB / 50 GB/s = 75 ms."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Ring all-reduce latency term on 128 ranks with α = 4 µs, in µs?",
+   "answer": 1016,
+   "tolerance": "0.5%",
+   "explanation": "2(P − 1)α = 1,016 µs: why small messages use trees."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A benchmark reports all-reduce algorithm bandwidth of 180 GB/s on 8 GPUs. What per-link (bus) bandwidth does that correspond to?",
+   "options": [
+    "90 GB/s",
+    "1,440 GB/s",
+    "180 GB/s",
+    "About 315 GB/s: algorithm bandwidth × 2(P − 1)/P"
+   ],
+   "answer": 3,
+   "explanation": "180 × 14/8 = 315 GB/s: compare that with the links' rated speed."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "GPipe-style pipeline with 4 stages and 12 microbatches. Bubble fraction?",
+   "answer": 0.2,
+   "tolerance": "0.5%",
+   "explanation": "(p − 1)/(m + p − 1) = 3/15 = 0.2."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why is tensor parallelism usually kept within a node?",
+   "options": [
+    "MPI doesn't support it across nodes",
+    "It all-reduces activations twice per layer in each direction, too often and too much for inter-node links",
+    "It only works with 8 GPUs",
+    "It needs shared memory between GPUs"
+   ],
+   "answer": 1,
+   "explanation": "NVLink bandwidth makes per-layer collectives affordable; network links don't."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "Fully sharded data parallelism versus plain data parallelism: communication and memory?",
+   "options": [
+    "About 1.5× the communication (two parameter all-gathers and a gradient reduce-scatter) for about 1/P of the per-rank memory for model state",
+    "Less communication and less memory",
+    "The same communication, double the memory",
+    "No communication"
+   ],
+   "answer": 0,
+   "explanation": "The trade is memory for traffic; overlap hides much of the extra traffic."
+  },
+  {
+   "id": "q7",
+   "type": "multi",
+   "prompt": "In the ring all-reduce with P ranks, which are true? Select all that apply.",
+   "options": [
+    "The total data each rank sends approaches 2n as P grows",
+    "Its latency term grows logarithmically in P",
+    "It needs a central coordinator",
+    "After reduce-scatter, rank r holds the full sum of one chunk",
+    "Each rank sends 2(P − 1) messages of n/P elements"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explanation": "The ring is fully symmetric and its latency is linear in P."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Three ranks with buffers (1, 2, 3), (10, 20, 30), (100, 200, 300) after the first reduce-scatter step: what is rank 1's chunk 0?",
+   "answer": 11,
+   "tolerance": 0,
+   "explanation": "Rank 0 sent its chunk 0 (value 1) to rank 1, which added it to its own 10."
+  }
+ ]
+}

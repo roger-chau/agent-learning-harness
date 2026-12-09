@@ -1,0 +1,66 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> a single-launch reduction with the four levels (thread, warp, block, grid) in under 25 minutes.</li>
+<li><strong>Build</strong> reductions with payloads and tie rules (argmax), and prove the combine is associative.</li>
+<li><strong>Evaluate</strong> atomics against two-pass and last-block schemes for speed and determinism.</li>
+<li><strong>Diagnose</strong> nondeterministic or wrong reductions: races, missing barriers, bad identities, order.</li>
+</ul>
+<p><strong>Prerequisites:</strong> <em>GPUs from First Principles</em> 3.1 (reduction) and 1.4 (warp primitives).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The reduction is the most-asked GPU interview kernel because it has everything in a small space: a memory-bound phase, a synchronisation-bound phase, a choice between shared memory and shuffles, atomics, and a correctness subtlety (floating-point order) that real systems trip over. Losses that differ between identical training runs, and inference results that change with batch size, are reductions in disguise.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Four levels</h3>
+<ol>
+<li><strong>Thread:</strong> a grid-stride loop accumulates in a register. This is where the bytes are read, so it must be coalesced and keep enough loads in flight.</li>
+<li><strong>Warp:</strong> five shuffle steps fold 32 values, with no memory and no barrier.</li>
+<li><strong>Block:</strong> one value per warp goes to shared memory; after one barrier, one warp folds those.</li>
+<li><strong>Grid:</strong> one atomic per block, or a partials array and a second pass.</li>
+</ol>
+<h3>What makes a combine legal</h3>
+<p>A tree reduction reorders operations, so the combine must be associative (and, for most trees, commutative), with an identity for empty or masked lanes. Sum, max and min qualify. Argmax qualifies with the rule "larger value, then smaller index". Floating-point addition is associative only up to rounding, so different trees give different bits.</p>
+<h3>Determinism</h3>
+<p>Atomics apply in arrival order, which depends on scheduling, so a float sum with atomics can change between runs. A fixed decomposition (fixed grid, fixed per-block tree, partials reduced in index order) gives the same bits every run on the same configuration. A single-launch variant uses an atomic <em>counter</em> to detect the last block, which then reduces the partials in order.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the cost of each level</h3>
+<p>10⁷ floats on 132 SMs with 4 blocks of 256 threads each: each thread reads about 74 elements (the memory-bound part, about 13 µs at 3 TB/s), then 5 shuffles, 1 barrier and 5 more shuffles per block, and 528 atomics in total. Everything after the loop is noise unless n is small. Then launch overhead (a few µs) dominates, and fusing the reduction into its producer matters more.</p>
+<h3>Worked example 2: why shuffles beat shared memory in the warp</h3>
+<p>The classic shared-memory tree does 8 rounds with a barrier each for 256 values. Shuffles do the in-warp part with no barriers and no shared traffic. The remaining 8 warp totals need one barrier. Older versions relied on "warp-synchronous" shared-memory code without <code>__syncwarp</code>, which independent thread scheduling (Volta onwards) broke.</p>
+<h3>Worked example 3: argmax ties</h3>
+<p>Values (5, 9, 9, 1) at indices 0 to 3: lane-local scans with strict greater-than keep index 1 or 2 depending on the lane. The combine "larger value, or equal value with the smaller index" gives 1 regardless of the tree's shape. A combine that keeps "the other one" on ties returns 2 for some trees.</p>
+<h3>Worked example 4: how big the nondeterminism is</h3>
+<p>Summing values spread over seven orders of magnitude in FP32, different block orders change the result in the third to sixth significant digit, which drill c makes visible. For a training loss that's noise; for a test that compares bitwise, or for debugging divergence between runs, it's a blocker.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>A barrier inside a branch</strong> that some threads skip: a deadlock or undefined behaviour.</li>
+<li><strong>Reading a neighbour's shared value before the barrier</strong>: a race that passes small tests.</li>
+<li><strong>Wrong identity for masked lanes:</strong> 0 for max over negative numbers gives 0.</li>
+<li><strong>One atomic per element:</strong> serialised on one address, so slower than a CPU.</li>
+<li><strong>FP16 accumulation:</strong> accumulate in FP32.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: the drills</h2>
+<p><strong>Brief.</strong> Pass drills a, b and c in their time boxes. For c, first make the atomic version, watch it fail the shuffled-order check, then fix it.</p>
+<p><strong>Self-grading rubric.</strong> All three pass; you can draw the four levels from memory; you can explain in two sentences why atomics make float sums nondeterministic and how the two-pass version fixes it.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Thread (grid-stride, registers), warp (5 shuffles), block (shared plus 1 barrier plus a warp), grid (one atomic per block, or partials and a second pass). The combine must be associative with an identity; argmax uses value then smaller index. Float atomics are nondeterministic; fixed decompositions are deterministic for a fixed configuration.</p>
+<p><strong>Checklist.</strong> Identity for masked lanes · barriers outside divergent code · one atomic per block at most · FP32 accumulation · determinism stated.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> M. Harris, "Optimizing Parallel Reduction in CUDA", NVIDIA, 2007 (and why some of its tricks are obsolete on Volta and later).</li>
+<li><strong>Optional:</strong> the CUB documentation for <code>BlockReduce</code> and <code>DeviceReduce</code>.</li>
+</ul>
+</section>

@@ -1,0 +1,84 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Glosten–Milgrom with V ∈ {90, 110}, p = ½ and a fraction μ = 0.25 of informed traders. Bid–ask spread?",
+   "answer": 5,
+   "tolerance": "0.5%",
+   "explanation": "μ(V_H − V_L) = 0.25 × 20 = 5: ask 102.5, bid 97.5."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why does a competitive Glosten–Milgrom market maker set a spread even with no inventory risk or costs?",
+   "options": [
+    "Because trades are expensive to process",
+    "To break even: losses to informed traders are recovered from uninformed ones",
+    "Because prices are volatile",
+    "To earn a monopoly profit"
+   ],
+   "answer": 1,
+   "explanation": "The spread is pure adverse-selection compensation: zero expected profit trade by trade."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Kyle model with σ_v = $4 and noise trading σ_u = 50,000 shares. Price impact λ in dollars per share?",
+   "answer": 4e-05,
+   "tolerance": "1%",
+   "explanation": "λ = σ_v/(2σ_u) = 4/100,000 = 4×10⁻⁵: a 25,000-share net order moves the price $1."
+  },
+  {
+   "id": "q4",
+   "type": "numeric",
+   "prompt": "In the same model, what fraction of the insider's private information variance remains after the trade?",
+   "answer": 0.5,
+   "tolerance": "1%",
+   "explanation": "Var(v | y) = σ_v²/2: half the information is impounded in one period."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Square-root law with Y = 1: a stock with 1.5% daily volatility; you trade 9% of daily volume. Impact in basis points?",
+   "answer": 45,
+   "tolerance": "1%",
+   "explanation": "0.015 × √0.09 = 0.015 × 0.3 = 0.45% = 45 bp."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "prompt": "A desk measures impact as the price change during its buy programmes, but its buys follow a short-term momentum signal. What's wrong?",
+   "options": [
+    "Impact is always negative",
+    "Nothing",
+    "Momentum reduces impact",
+    "Part of the measured move is the alpha it was trading on, not impact; costs are overstated unless the two are separated"
+   ],
+   "answer": 3,
+   "explanation": "Use trades made for reasons unrelated to short-term forecasts, or model alpha and impact jointly."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "What does a 10-second markout measure for a passive fill?",
+   "options": [
+    "The mid-price move over the next 10 seconds signed against you: how adversely selected the fill was",
+    "The commission",
+    "The size of the next trade",
+    "The time to fill"
+   ],
+   "answer": 0,
+   "explanation": "Edge = spread earned − markout. Average by fill size, queue position and time of day."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Doubling a metaorder's size under the square-root law multiplies its impact (in bp) by how much?",
+   "answer": 1.4142,
+   "tolerance": "1%",
+   "explanation": "√2 ≈ 1.41, and its total cost (impact × size) by 2√2 ≈ 2.83."
+  }
+ ]
+}

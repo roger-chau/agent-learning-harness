@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Your 6.0 recipe for a git source should set S to:",
+   "options": [
+    "${B}",
+    "${UNPACKDIR}/git",
+    "Nothing: the default UNPACKDIR/BP is right",
+    "${WORKDIR}/git"
+   ],
+   "answer": 2,
+   "explanation": "Setting it to a git directory is a fatal QA error in 6.0."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Where should a change to a recipe from another layer live?",
+   "options": [
+    "In local.conf only",
+    "In a bbappend in your own layer",
+    "In a copy of the recipe with a higher version",
+    "In the other layer, edited in place"
+   ],
+   "answer": 1,
+   "explanation": "Your change survives updates of their layer."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which is the best way to make a product use a newer version a community layer offers?",
+   "options": [
+    "Delete the older recipe",
+    "Rename the recipe",
+    "PREFERRED_VERSION in the distro or product configuration",
+    "Raise that layer's priority above every other"
+   ],
+   "answer": 2,
+   "explanation": "Priority changes win every recipe of the layer."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A layer lacks LAYERSERIES_COMPAT for your release. Then:",
+   "options": [
+    "BitBake refuses the layer as incompatible",
+    "It's used with a warning",
+    "Nothing happens",
+    "Its recipes are skipped silently"
+   ],
+   "answer": 0,
+   "explanation": "Declare the releases you test."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which command lists each recipe's latest and preferred versions?",
+   "options": [
+    "<code>bitbake -s</code>",
+    "<code>bitbake -g</code>",
+    "<code>bitbake-layers show-appends</code>",
+    "<code>bitbake-getvar PV</code>"
+   ],
+   "answer": 0,
+   "explanation": "bitbake-getvar -r shows one recipe's value."
+  }
+ ]
+}

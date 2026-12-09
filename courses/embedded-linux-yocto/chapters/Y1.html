@@ -1,0 +1,35 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Chapter 2.2 claims you can predict, task by task, what BitBake will do after a change. This lab makes you do it for real: a first full build, then one deliberate change, a written prediction, and BitBake's own log as the judge. Predicting rebuilds is the skill behind every conversation about build times, CI caches and "why did that rebuild?".</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>Set up</strong> a Yocto 6.0 build for <code>qemuarm64</code> with the Poky distro, as the labs README describes, with <code>DL_DIR</code> and <code>SSTATE_DIR</code> outside the build directory. Leave hash equivalence at OE-Core's defaults (<code>OEEquivHash</code>, <code>BB_HASHSERVE = "auto"</code>).</li>
+<li><strong>First build:</strong> <code>bitbake core-image-minimal</code>. Note how long it takes. Boot it with <code>runqemu qemuarm64 nographic slirp</code> and log in as root; Ctrl-A then X quits.</li>
+<li><strong>The change:</strong> <code>bitbake -c cleansstate busybox</code>, which deletes busybox's work directory, stamps and shared-state archives.</li>
+<li><strong>Predict,</strong> before building, every task the next <code>bitbake core-image-minimal</code> will <em>run</em>, one per line in <code>labs/Y1/predictions.txt</code> (for example <code>busybox:do_compile</code>). <code>bitbake -c listtasks busybox</code> lists busybox's tasks; for every task of the image itself, decide whether its stamp will still be valid.</li>
+<li><strong>Build again,</strong> then in <code>labs/Y1</code>: <code>make check</code> and <code>make submit</code>. <code>make tasks</code> prints what actually ran.</li>
+<li><strong>Optional, for the report:</strong> move <code>tmp/</code> aside and build once more. Almost every task should now be a setscene restore.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>Which recipes dominate the first build's time, and roughly how many tasks it runs. Look for the toolchain, the C library, the kernel and the native tools.</li>
+<li>For the experiment: busybox has no stamps and no archives, so which of its tasks run, including the ones that are normally restored? Busybox's build is reproducible, so what will hash equivalence report for its sstate tasks, and what does that mean for the stamps of <code>core-image-minimal</code>'s tasks?</li>
+<li>What would change if busybox embedded the build date in a file it installs?</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The first build ends with <em>Tasks Summary: Attempted N tasks …</em>, several thousand of them. The experiment runs busybox's tasks from do_fetch to its packaging and QA tasks, and the image's tasks don't run, because equivalence returns busybox's old unihashes and the image's stamps match again. <code>make check</code> reads both builds from <code>tmp/log/cooker/qemuarm64/</code>, lists what you missed and what you predicted that didn't run, and scores the prediction.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass and your prediction scores an F1 of at least 0.8 against the tasks that ran. The report covers the first build's time and its biggest recipes, explains every task of the experiment (why it ran, or why it didn't), and says what hash equivalence saved and how you can see that in the log.</p>
+</section>

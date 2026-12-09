@@ -1,0 +1,116 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Describe</strong> Blackwell's tcgen05 programming model (single-thread MMA issue, accumulators in tensor memory, completion through mbarriers, CTA pairs) and budget tensor memory for a tile.</li>
+<li><strong>Quantise</strong> a tensor to MXFP8 and NVFP4 exactly as the hardware expects, bit for bit.</li>
+<li><strong>Calculate</strong> the storage, bandwidth and error trade-offs between per-tensor, MX and NVFP4 scaling.</li>
+<li><strong>Diagnose</strong> scale-related accuracy failures: clipped block maxima, underflowing scales and mismatched scale layouts.</li>
+</ul>
+<p><strong>Prerequisites:</strong> floating point down to FP4 (11.5), TMA and swizzles (13.1), and warp-specialised pipelines (13.2).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Per GPU, an HGX B200 lists about 2.25 PFLOPS of dense BF16, 4.5 of FP8 and 9 of FP4, against about 1 and 2 for an H100's BF16 and FP8. Most of that gain is only available in 4- and 8-bit formats, and those formats work only with <strong>block scaling</strong>: a scale factor for every 16 or 32 values, stored next to the data and applied by the tensor core itself. That makes the format a contract between whoever quantises the tensor and the hardware that consumes it. A quantiser that rounds the scale differently, or lays the scales out in a different order, produces results that are plausible and wrong, with no error anywhere. The other half of the chapter is the machinery: Blackwell moves accumulators out of registers into a new memory, which changes how kernels are structured.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>tcgen05 and tensor memory</h3>
+<p>On data-centre Blackwell (sm_100: B200, GB200), the tensor cores are driven by the <code>tcgen05</code> instructions:</p>
+<ul>
+<li><strong>Issue.</strong> One thread issues <code>tcgen05.mma</code> for the whole CTA. A comes from shared memory or tensor memory, B from shared memory (through swizzle-aware descriptors like Hopper's), and the accumulator D lives in tensor memory. <code>tcgen05.commit</code> makes an mbarrier arrive when the issued MMAs complete, so the pipeline of 13.2 carries over with one thread in place of a consumer warpgroup. Per SM, these MMAs run at 2 to 4 times <code>wgmma</code>'s rate, depending on type.</li>
+<li><strong>Tensor memory (TMEM).</strong> 128 lanes × 512 columns of 32-bit cells per SM: 256 KB. <code>tcgen05.alloc</code> reserves a power-of-two number of columns from 32 to 512 (every allocated column has all 128 lanes); <code>tcgen05.dealloc</code> and <code>tcgen05.relinquish_alloc_permit</code> release them. A warp can access only the 32 lanes that match its rank within its warpgroup, so moving a full accumulator to registers (<code>tcgen05.ld</code>) takes a whole warpgroup. <code>tcgen05.cp</code> copies from shared memory into TMEM.</li>
+<li><strong>CTA pairs.</strong> With <code>cta_group::2</code>, two CTAs in a cluster, on two SMs, execute one MMA with M = 256. Each loads its half of A and half of B, the tensor cores read both halves of B through distributed shared memory, and each CTA's TMEM holds its own 128 rows of the accumulator. Only the even CTA of the pair issues. The tile doubles without doubling any SM's shared-memory traffic.</li>
+</ul>
+<p>Two consequences shape Blackwell kernels. Registers are no longer full of accumulators, so the epilogue (or, in attention, the softmax) has the register file to itself. And a 128 × 256 FP32 accumulator takes 256 columns, so two fit in TMEM: the MMAs can fill one while the epilogue drains the other, which is the ping-pong overlap of 13.2 without a second consumer warpgroup. GeForce-class Blackwell (sm_120, such as the RTX 5090) has neither tcgen05 nor TMEM; its tensor cores use warp-level <code>mma.sync</code>, with block-scaled variants, and at most 99 KB of shared memory per block. Kernels written for sm_100 don't run there.</p>
+<h3>Why block scaling</h3>
+<p>The fewer exponent bits an element format has, the narrower its range. E4M3's normal values span $2^{-6}$ to 448, a factor of about $2^{15}$, so one scale per tensor (Hopper's FP8 recipe) is usually enough. E2M1's values are 0, 0.5, 1, 1.5, 2, 3, 4 and 6 (11.5), a range of 12 from smallest to largest nonzero: with one scale per tensor, every value below a twelfth of the tensor's maximum rounds to 0 or 0.5. A scale per small block tracks the local magnitude, and because each block's scale depends only on that block, quantisation can be fused into the kernel that produces the tensor, with no global maximum to compute first.</p>
+<h3>The MX and NVFP4 formats</h3>
+<ul>
+<li><strong>MX</strong> (Open Compute Project specification v1.0, 2023): blocks of 32 elements share one UE8M0 scale, an 8-bit power of two from $2^{-127}$ to $2^{127}$. Elements are FP8 (E4M3 or E5M2), FP6 (E2M3 or E3M2), FP4 (E2M1) or INT8. The specification's scale is $X = 2^{\lfloor \log_2 \text{amax} \rfloor - e_{\max}}$, where amax is the block's largest magnitude and $e_{\max}$ the element format's largest exponent (8 for E4M3, 2 for E2M1). Each element is $V_i / X$, rounded to nearest even and clamped to the largest normal value. MXFP8 costs 8 + 8/32 = 8.25 bits per element, MXFP4 4.25.</li>
+<li><strong>NVFP4</strong>: blocks of 16 E2M1 elements share an E4M3 scale, and the tensor has one FP32 scale. The per-tensor scale is $s_{\text{global}} = \text{amax}_{\text{tensor}} / (448 \cdot 6)$, chosen so that block scales fit E4M3's range; each block's scale is $s_b = \text{E4M3}(\text{amax}_b / (6\, s_{\text{global}}))$, and each element is $\text{E2M1}(v / (s_b\, s_{\text{global}}))$. The E4M3 scale isn't restricted to powers of two, so the block's maximum lands close to 6 instead of anywhere in a factor-of-two range. Cost: 4 + 8/16 = 4.5 bits per element.</li>
+</ul>
+<p>The tensor cores consume these formats directly: <code>tcgen05.mma</code> with <code>kind::mxf8f6f4</code> (MX FP8, FP6 and FP4, at twice Hopper's FP8 rate) or <code>kind::mxf4nvf4</code> (MXFP4 and NVFP4, at four times) and <code>.block_scale</code> reads the scale factors from TMEM and applies them inside the dot product. The scale factors must be in the interleaved order the instruction expects, which libraries such as CUTLASS define.</p>
+<h3>Rounding the scale</h3>
+<p>The specification's floor puts each block's scaled maximum in [256, 512) for E4M3, but E4M3 stops at 448, so maxima above 464 (the rounding midpoint above 448) clip to 448, by up to 12.5%. Mishra et al. (2025) found this rule could make MXFP8 pre-training diverge from BF16, and that rounding the scale up instead, $X = 2^{\lceil \log_2(\text{amax}/448) \rceil}$, which never clips, matched BF16. The judged problem below implements the specification's rule exactly, because bit-exact agreement with a stated rule is what lets you test a kernel; the lab measures the difference.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: an MXFP8 block by hand</h3>
+<p>A block with amax 100: $\lfloor \log_2 100 \rfloor = 6$, so the scale exponent is 6 − 8 = −2 and X = 0.25. Then 1 → 4 is E4M3 code 72 (exponent field 9, mantissa 0), −2 → −8 is 208, 3 → 12 is 84, and 0.25 → 1 is 56. 100 → 400 lies exactly between 384 and 416 (the step is 32 in [256, 512)) and rounds to the even mantissa, 384, code 124: it decodes to 96, 4% low. 0.01 → 0.04 = 1.28 × 2⁻⁵ rounds to 1.25 × 2⁻⁵, code 18, and decodes to 0.0098, 2.3% low.</p>
+<h3>Worked example 2: an NVFP4 block by hand</h3>
+<p>Sixteen values with amax 3.7 (take the per-tensor scale as 1). amax/6 = 0.617; E4M3's step in [0.5, 1) is 0.0625, so the scale rounds to 0.625 (code 50). Dividing by 0.625: 3.7 → 5.92 → 6; −2.2 → −3.52 → −4; −3.1 → −4.96 → −4; 1.1 → 1.76 → 2; 0.15 → 0.24 → 0. The decoded block's largest error is −3.1 → −2.5, because E2M1 has no value between 4 and 6. The RMS error relative to the block is 12.1%.</p>
+<h3>Worked example 3: clipping</h3>
+<p>A block whose amax is 500. The specification's rule: $\lfloor \log_2 500 \rfloor = 8$, X = 1, and 500 saturates to 448, 10.4% low. Rounding the scale up: $\lceil \log_2(500/448) \rceil = 1$, X = 2, 250 rounds to 256, and it decodes to 512, 2.4% high. Over random data, 13% of 32-value Gaussian blocks and 16% of heavy-tailed ones (Student's t with 3 degrees of freedom) have their maximum clipped under the specification's rule.</p>
+<h3>Worked example 4: the error budget</h3>
+<p>RMS error relative to the data, for 64,000 values quantised with the judged problem's encoders:</p>
+<table>
+<tr><th>Format</th><th>Gaussian</th><th>Student's t, 3 d.o.f.</th></tr>
+<tr><td>FP8 E4M3, one scale per tensor</td><td>2.7%</td><td>2.6%</td></tr>
+<tr><td>MXFP8, specification's scale</td><td>2.9%</td><td>3.4%</td></tr>
+<tr><td>MXFP8, rounded-up scale</td><td>2.7%</td><td>2.6%</td></tr>
+<tr><td>MXFP4, specification's scale</td><td>11.5%</td><td>14.3%</td></tr>
+<tr><td>NVFP4</td><td>9.5%</td><td>9.1%</td></tr>
+</table>
+<p>Three lessons. For 8-bit elements, E4M3's range is wide enough that a per-tensor scale loses nothing on well-behaved data; MX's value there is locality and robustness to outliers, and its rounding rule decides whether it matches. For 4-bit elements, block scales are essential, and NVFP4's finer, non-power-of-two scales on smaller blocks cut the error by a third on heavy-tailed data. And no format is free: 9% error per element is why FP4 is used with care, often for weights and for inference first.</p>
+<h3>Worked example 5: tensor memory and bytes</h3>
+<p>A 128 × 256 FP32 accumulator is 256 TMEM columns, so two buffers use all 512. Block-scaled MMAs read their scale factors from TMEM too, so they compete for the same columns. On the memory side, a 70-billion-parameter model's weights are 140 GB in BF16, 72.2 GB in MXFP8 and 39.4 GB in NVFP4. At 8 TB/s, reading every weight once per decoding step takes at least 17.5, 9.0 and 4.9 ms: at small batch, the format sets the speed limit.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Clipped block maxima.</strong> Symptom: training drifts from its BF16 baseline although per-element errors look small. The largest values in each block, often the most important, are the ones clipped. Round scales up, and measure the clipped fraction.</li>
+<li><strong>NVFP4 without its per-tensor scale.</strong> If amax/6 falls outside E4M3's range (below about $2^{-10}$ or above 448), block scales underflow to 0 or saturate and whole blocks are lost. Compute the FP32 scale first, or check the range.</li>
+<li><strong>Scale factors in the wrong order.</strong> Symptom: results that are close in magnitude but wrong, because each block is multiplied by a neighbour's scale. Test every kernel against dequantise-then-multiply in FP32, on data whose blocks have very different scales.</li>
+<li><strong>Dequantising in software.</strong> Converting to BF16 before the MMA gives up both the throughput and the bandwidth. Let the tensor core apply the scales.</li>
+<li><strong>TMEM allocation that can't be satisfied.</strong> <code>tcgen05.alloc</code> waits until columns are free, so two co-resident CTAs that each want all 512 columns serialise, and CTAs that hold some columns while waiting for more can deadlock. Size allocations for the CTAs per SM, and always deallocate and relinquish.</li>
+<li><strong>Assuming every Blackwell is sm_100.</strong> sm_120 parts have no TMEM; check the compute capability and keep a fallback path.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: quantise and measure</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>mx-quantize</em> below. Then, with your encoders and a decoder you write:</p>
+<ol>
+<li>Reproduce worked example 4's table on your own random data (at least 64,000 values per distribution).</li>
+<li>Add the rounded-up MXFP8 scale, and measure the fraction of blocks whose maximum is clipped under each rule.</li>
+<li>For a 70-billion-parameter model, compute the weight bytes in BF16, MXFP8, NVFP4 and MXFP4, and the minimum time per decoding step at 8 TB/s.</li>
+</ol>
+<p><strong>Constraints.</strong> Encode with the judged problem's rules (round to nearest even, saturation); compute errors in double precision.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>The problem passes.</li>
+<li>Your errors are close to the table: about 2.6–2.7% for per-tensor FP8 and rounded-up MXFP8, 2.9–3.4% for the specification's MXFP8, 9–10% for NVFP4 and 11–15% for MXFP4.</li>
+<li>The clipped fraction is about 12–16% with the specification's rule and exactly 0 with rounding up.</li>
+<li>Your bytes are 140, 72.2, 39.4 and 37.2 GB, and your times 17.5, 9.0, 4.9 and 4.6 ms.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> On sm_100, one thread issues <code>tcgen05.mma</code> (A from SMEM or TMEM, B from SMEM, D in TMEM) and <code>tcgen05.commit</code> signals an mbarrier; TMEM is 128 lanes × 512 columns × 32 bits per SM, allocated in power-of-two columns, accessed by a warpgroup's warps 32 lanes each; CTA pairs make M = 256 with each SM staging half of A and B; two 256-column accumulators double-buffer the epilogue. sm_120 has none of this. Narrow element formats need block scales: MX uses 32-element blocks with power-of-two UE8M0 scales (floor rule, clipping above 464 for E4M3; round up for training), NVFP4 uses 16-element blocks with E4M3 scales and an FP32 tensor scale (4.5 bits per element); the tensor core applies scales itself, from TMEM, in a fixed layout.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Scale rounding rule chosen deliberately, and the clipped fraction measured.</li>
+<li>NVFP4's per-tensor scale computed before block scales.</li>
+<li>Scale-factor layout verified against a dequantised FP32 reference.</li>
+<li>TMEM budget covering accumulators and scale factors for every co-resident CTA.</li>
+<li>Architecture checked: sm_100 paths separate from sm_120 paths.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Open Compute Project, <em>OCP Microscaling Formats (MX) Specification</em>, version 1.0, 2023.</li>
+<li><strong>Required:</strong> NVIDIA, <em>PTX ISA</em>, the <code>tcgen05</code> instructions (MMA, tensor memory allocation and access, block scaling).</li>
+<li><strong>Required:</strong> NVIDIA Technical Blog, "Introducing NVFP4 for Efficient and Accurate Low-Precision Inference", 2025.</li>
+<li><strong>Optional:</strong> A. Mishra, D. Stosic, S. Layton, P. Micikevicius, "Recipes for Pre-training LLMs with MXFP8", arXiv:2506.08027, 2025.</li>
+<li><strong>Optional:</strong> B. Darvish Rouhani et al., "Microscaling Data Formats for Deep Learning", arXiv:2310.10537, 2023.</li>
+<li><strong>Optional:</strong> NVIDIA CUTLASS documentation, "Blackwell SM100 GEMMs", on block-scaled kernels and scale-factor layouts.</li>
+</ul>
+</section>

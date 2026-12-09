@@ -1,0 +1,21 @@
+<section class="blk" data-n="01">
+<h2>How this works</h2>
+<p>Open the panel with <b>Start the mock interview</b> and type <b>start</b>. An AI interviewer runs a realistic GPU architecture round using the format, rubric and question bank below, gives hints only when you're stuck, and asks the follow-ups a strong interviewer would. Type <b>score me</b> to end and get scored feedback against the rubric. Use <b>New interview</b> to reset. Think aloud, time yourself, and keep a scratch pad for numbers. This needs the Ask panel's API key, like the rest of Ask.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Format</h2>
+<p>45 minutes: explain or design a mechanism from the bank exactly, then quantify alternatives: area, power, bandwidth, latency, and how you'd model and validate the change.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>Rubric</h2>
+<p>Each dimension is scored 1 to 4 (1 no hire, 2 lean no, 3 lean hire, 4 strong hire).</p>
+<ul><li><b>Mechanism precision:</b> cycle-level behaviour described correctly</li><li><b>Quantitative trade-offs:</b> numbers for bandwidth, latency, area or energy, with stated assumptions</li><li><b>Design alternatives:</b> at least two options compared, with what flips the decision</li><li><b>Modelling and validation:</b> how to evaluate it: analytical model, simulator, microbenchmarks, correlation</li><li><b>Communication:</b> structured, diagrams where useful</li></ul>
+</section>
+<section class="blk" data-n="04">
+<h2>Question bank</h2>
+<ol><li>Walk through a warp's global load from issue to writeback, including a miss.</li><li>Design the coalescer and L1 for a new GPU: sectored or not, MSHRs, store policy.</li><li>Design an SM's register file: banks, ports, operand collectors, energy per access.</li><li>Compare warp-scheduling policies and design the scoreboard.</li><li>Shared-memory banking: make a transpose conflict-free in software, then propose hardware that would.</li><li>How many multipliers does a tensor core need for X TFLOP/s at Y GHz, and can registers feed them?</li><li>Bandwidth doubles next generation. What else in the SM must change?</li><li>A bigger L2 or more SMs for LLM inference? Decide with numbers.</li><li>Add FP4 support with block scaling: datapath, formats, accuracy risks.</li><li>Divergence in hardware: SIMT stack versus independent thread scheduling.</li><li>How would you model and validate a performance feature before RTL?</li><li>A kernel is power-limited and clocks drop 20%. What architectural features matter?</li></ol>
+</section>
+<section class="blk" data-n="05">
+<h2>After each mock</h2>
+<p>Write down the two improvements from the feedback and practise exactly those: the matching Part's drills, problem set or judged problems. Repeat the round within a week with a different question, and track your scores per dimension. Three rounds at 3 or above in every dimension is a good sign you're ready for this loop.</p>
+</section>

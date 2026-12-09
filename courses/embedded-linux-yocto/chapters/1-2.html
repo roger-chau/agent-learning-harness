@@ -1,0 +1,70 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Read</strong> OVERRIDES for a recipe and explain where each part comes from: OS, architecture, recipe, layer, machine, distro, class, toolchain, C library.</li>
+<li><strong>Predict</strong> which override variant wins when several are active, and what happens to appends and parse-time operators around it.</li>
+<li><strong>Distinguish</strong> <code>VAR:o</code>, <code>VAR:append:o</code> and <code>VAR:o:append</code>, and use per-recipe (<code>pn-</code>) overrides from configuration.</li>
+<li><strong>Implement</strong> BitBake's variable resolution exactly (judged: <em>yp-bb-vars</em>).</li>
+</ul>
+<p><strong>Prerequisites:</strong> 1.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>One set of recipes builds for dozens of machines, several distros, the target and the build machine. Overrides are how the differences are written: <code>KERNEL_DEVICETREE:myboard</code>, <code>EXTRA_OECONF:append:class-native</code>, <code>PACKAGECONFIG:remove:pn-busybox</code>. They are also where values vanish: a machine-specific setting that never applies, or an append that wipes out the value it was meant to extend. A BSP layer is mostly overrides, so reading them fluently is most of reading a BSP.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Where OVERRIDES comes from</h3>
+<p>OVERRIDES is an ordinary variable holding a colon-separated list. OE-Core's <code>bitbake.conf</code> defines it as <code>${TARGET_OS}:${TRANSLATED_TARGET_ARCH}:pn-${PN}:layer-${FILE_LAYERNAME}:${MACHINEOVERRIDES}:${DISTROOVERRIDES}:${CLASSOVERRIDE}:${TCOVERRIDE}${LIBCOVERRIDE}:forcevariable</code>. MACHINEOVERRIDES starts as the machine's name and the machine's include files prepend families to it (<code>MACHINEOVERRIDES =. "qemuall:"</code>), so the machine itself comes last; DISTROOVERRIDES is the distro's name; CLASSOVERRIDE is <code>class-target</code>, <code>class-native</code> or <code>class-nativesdk</code>. For busybox on qemuarm64 with Poky, <code>bitbake-getvar -r busybox OVERRIDES</code> prints something like <code>linux:aarch64:pn-busybox:layer-core:qemuall:aarch64:armv8a:qemuarm64:poky:class-target:toolchain-gcc:libc-glibc:forcevariable</code>.</p>
+<h3>Variants and precedence</h3>
+<p><code>VAR:o = "..."</code> creates an <em>override variant</em> of VAR. When VAR is read and one or more of its variants have their override active, the one whose override comes <strong>latest in OVERRIDES</strong> replaces VAR's value; otherwise VAR's own value (or weak default) is used. The order is the policy: an architecture override loses to a machine override, which loses to a distro override, and <code>forcevariable</code>, last of all, beats everything. Override names are lowercase; <code>pn-</code>, <code>class-</code> and <code>layer-</code> overrides let configuration target one recipe, one kind of build or one layer's recipes.</p>
+<h3>Three things that look alike</h3>
+<ul>
+<li><code>VAR:append:arm = " x"</code> appends to VAR when <code>arm</code> is active. A conditional operation: with several conditions, all must be active.</li>
+<li><code>VAR:arm:append = " x"</code> appends to the <em>variant</em> <code>VAR:arm</code>. If arm is active, that variant replaces VAR, and if the variant had no value of its own, VAR becomes just <code>" x"</code>.</li>
+<li><code>VAR:arm = "x"</code> sets the variant: VAR's whole value on arm.</li>
+</ul>
+<h3>The order of a read, completely</h3>
+<p>Choose the value (the winning variant with its own appends and prepends, else the own value, else the weak default); add VAR's active appends; put its active prepends in front; expand; apply its active removes. Parse-time operators (<code>+=</code>, <code>?=</code>, <code>.=</code>) only ever touched the own value, so once a variant wins, whatever they contributed is gone. Until Yocto 3.4 overrides were written with underscores (<code>VAR_append</code>); BitBake 2.x refuses that syntax outright.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: the lost +=</h3>
+<p>OVERRIDES is <code>arm:board</code>. <code>A = "a"</code>, <code>A:board = "b"</code>, <code>A += "c"</code>, <code>A:append = " d"</code>. The own value is <code>a c</code>, but the variant <code>A:board</code> is active and wins, so the read starts from <code>b</code> and adds the append: <code>b d</code>. The <code>+=</code> did exactly what it does, to a value nobody reads.</p>
+<h3>Worked example 2: who wins</h3>
+<p>With OVERRIDES from above, a BSP sets <code>SERIAL_CONSOLES:aarch64 = "115200;ttyS0"</code> and <code>SERIAL_CONSOLES:qemuarm64 = "115200;ttyAMA0"</code>. Both are active; qemuarm64 comes later, so ttyAMA0 wins, whatever order the two lines were written in. A distro-wide <code>SERIAL_CONSOLES:poky</code> would beat both.</p>
+<h3>Worked example 3: the vanishing value</h3>
+<p>OVERRIDES contains <code>qemu</code>. <code>K = "base"</code> then <code>K:qemu:append = " extra"</code> gives K = <code>" extra"</code>: the line created a variant K:qemu with no value of its own, the variant won, and <code>base</code> was never read. <code>K:append:qemu = " extra"</code> gives <code>base extra</code>, which is what was meant.</p>
+<h3>Worked example 4: one recipe from configuration</h3>
+<p>In <code>local.conf</code>: <code>PACKAGECONFIG:remove:pn-curl = "ipv6"</code> and <code>EXTRA_OECONF:append:pn-busybox = " --with-foo"</code>. Each applies only while that recipe is parsed, because <code>pn-${PN}</code> is in that recipe's OVERRIDES and no other's. This is how to change one recipe without a bbappend; for anything larger, write the bbappend so the change lives in a layer.</p>
+<h3>Worked example 5: forcevariable</h3>
+<p>A variable refuses to take your value because a later file sets a variant. <code>VAR:forcevariable = "mine"</code> wins against every variant, since forcevariable is last in OVERRIDES. Use it to confirm a diagnosis, then fix the real assignment: a product configuration full of forcevariable is impossible to reason about.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong><code>+=</code> next to variants:</strong> lost whenever a variant wins. Use <code>:append</code>.</li>
+<li><strong><code>VAR:o:append</code> for <code>VAR:append:o</code>:</strong> replaces the value instead of extending it.</li>
+<li><strong>Wrong precedence assumed:</strong> write the OVERRIDES of the recipe down (<code>bitbake-getvar -r</code>) before reasoning about which variant wins.</li>
+<li><strong>Override names with capitals,</strong> or old underscore syntax: not overrides; the second is a fatal error in BitBake 2.x.</li>
+<li><strong>Configuration that is really a recipe change:</strong> a <code>pn-</code> override in <code>local.conf</code> that should be a bbappend in a layer under version control.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: resolve like BitBake</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-bb-vars</em>: parse configuration statements and resolve variables exactly as BitBake 2.18 does, overrides, appends, removes, expansion and errors included. Its six samples are worked examples from these two chapters. Then work the problem set.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass. You can explain sample 3 and the <code>:=</code> sample without running anything, and say for each operator whether it acts at parse time or at read time.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> OVERRIDES = OS : arch : pn- : layer- : machine families then machine : distro : class : toolchain : libc : forcevariable; later wins. A read: pick the winning variant (with its own appends) or the own value or the weak default; add active appends; prepend active prepends; expand; remove. <code>VAR:append:o</code> extends VAR when o is active; <code>VAR:o:append</code> extends the variant, which replaces VAR.</p>
+<p><strong>Checklist.</strong> OVERRIDES of the recipe printed · variant against conditional operation chosen on purpose · no <code>+=</code> beside variants · <code>pn-</code> overrides only for experiments · forcevariable only to diagnose.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> BitBake User Manual (2.18), "Conditional Syntax (Overrides)" and "Key Expansion".</li>
+<li><strong>Required:</strong> OE-Core <code>meta/conf/bitbake.conf</code>: the definitions of OVERRIDES, MACHINEOVERRIDES and DISTROOVERRIDES, and the include order at the end of the file.</li>
+<li><strong>Optional:</strong> Yocto Project Migration Guide, release 3.4: "Override syntax changes".</li>
+</ul>
+</section>

@@ -1,0 +1,35 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Before letting BitBake run several thousand tasks for you, do the five that matter by hand once: get a cross compiler, build a kernel, build userspace, pack a root filesystem and boot it. Every later lab is Yocto doing these same steps with bookkeeping around them, and every boot failure you will meet at work is one of the ones you can cause here on purpose.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<p>Work in <code>~/y0</code>; the lab files are in <code>labs/Y0</code> of your clone of this repository.</p>
+<ol>
+<li><strong>Tools.</strong> Your distribution's aarch64 cross compiler and QEMU, plus the kernel's build dependencies. On Debian or Ubuntu: <code>gcc-aarch64-linux-gnu qemu-system-arm flex bison bc libssl-dev libelf-dev cpio</code>.</li>
+<li><strong>Kernel.</strong> Unpack a 6.18 LTS release from kernel.org into <code>~/y0/linux</code>, then <code>make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig</code> and <code>make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) Image</code>. The build also produces <code>usr/gen_init_cpio</code>, which packs an archive without needing root.</li>
+<li><strong>BusyBox.</strong> Unpack a 1.36 or 1.37 release, run <code>make defconfig</code>, then set <code>CONFIG_STATIC=y</code> and <code>CONFIG_TC=n</code> in <code>.config</code> (the <code>tc</code> applet doesn't build against current kernel headers), and <code>make CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc)</code>. Copy the <code>busybox</code> binary into <code>labs/Y0</code> and check it with <code>file</code>.</li>
+<li><strong>Init.</strong> Complete <code>labs/Y0/init</code>: mount <code>/proc</code>, <code>/sys</code> and a devtmpfs on <code>/dev</code>, print <code>GROUNDWORK-Y0-OK</code> on a line of its own, print the kernel release and the uptime, then <code>exec</code> a shell. Add to <code>initramfs.list</code> a symlink for each applet <code>/init</code> calls by name.</li>
+<li><strong>Pack and boot.</strong> <code>make initramfs KERNEL_DIR=~/y0/linux</code>, then <code>make boot</code> and use the shell (Ctrl-A then X leaves QEMU). Finally <code>make check</code> and <code>make submit</code>.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>The size of your static BusyBox and of the compressed initramfs, from Chapter 0.1's worked example 3.</li>
+<li>Which message you get, and at which point of the boot, if you (a) delete the <code>nod</code> line, (b) let <code>/init</code> end with its last <code>echo</code>, (c) build BusyBox dynamically, (d) boot with <code>console=ttyS0</code>. Try each, and keep the logs.</li>
+<li>How long QEMU takes to reach your marker. It emulates every instruction on an x86 machine, so expect seconds, not the fraction of a second the same kernel takes on real hardware.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The kernel log ends with <em>Run /init as init process</em>, then your marker, the kernel release (6.18.x) and the uptime, then a shell prompt. <code>make check</code> verifies that the kernel is an arm64 Image, that the archive is a newc cpio with an executable <code>/init</code>, that <code>bin/busybox</code> is a static AArch64 binary, and that QEMU reaches the marker; it records the sizes and the time to the marker, and writes the boot log to <code>boot.log</code>. If the boot fails, it prints the likely cause from the panic message.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass and the compressed initramfs is at most 4 MiB. The report names each artefact, the command that built it and its Yocto counterpart, explains your <code>/init</code> line by line, and accounts for the boot time.</p>
+</section>

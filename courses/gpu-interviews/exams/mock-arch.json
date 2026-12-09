@@ -1,0 +1,156 @@
+{
+ "minutes": 120,
+ "pass": 0.6,
+ "coding_weight": 6,
+ "coding": [
+  "gi-x-warp-sched"
+ ],
+ "problems": [
+  {
+   "id": "a1",
+   "level": 2,
+   "title": "Coalescing",
+   "statement": "<p>A warp loads 8-byte values at base + 16·lane (base 128-byte aligned): 128-byte lines, 32-byte sectors.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Sectors touched?",
+     "answer": 16,
+     "unit": "sectors",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Lines touched?",
+     "answer": 4,
+     "unit": "lines",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Requested bytes over bytes moved, per cent?",
+     "answer": 50.0,
+     "unit": "%",
+     "tolerance": "0.5%"
+    }
+   ],
+   "hints": [
+    "The span is 31 × 16 + 8 = 504 bytes."
+   ],
+   "solution": "<p>Each 32-byte sector holds two lanes' values with 8-byte gaps: 16 sectors in 4 lines, 256 useful bytes of 512 moved, 50%.</p>"
+  },
+  {
+   "id": "a2",
+   "level": 2,
+   "title": "Little's law",
+   "statement": "<p>A next-generation GPU: 10 TB/s, 1,000 ns loaded latency, 160 SMs, up to 64 warps per SM.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Bytes in flight per SM, KB (1,000 bytes)?",
+     "answer": 62.5,
+     "unit": "KB",
+     "tolerance": "1%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "With all 64 warps issuing 16-byte-per-lane loads (512 bytes each), loads each warp must keep in flight?",
+     "answer": 1.9073486328125,
+     "unit": "",
+     "tolerance": "1%"
+    }
+   ],
+   "hints": [
+    "Bandwidth × latency."
+   ],
+   "solution": "<p>62.5 KB per SM; about 1.9 loads per warp outstanding at all times, so unrolled or asynchronous loads are mandatory.</p>"
+  },
+  {
+   "id": "a3",
+   "level": 2,
+   "title": "Register banks",
+   "statement": "<p>4 single-ported banks, bank = register number mod 4, one collector unit.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Cycles to collect the sources of FFMA R1, R0, R4, R9?",
+     "answer": 2,
+     "unit": "cycles",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Cycles for FFMA R1, R2, R6, R10?",
+     "answer": 3,
+     "unit": "cycles",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "The cheapest way to fix (b) without changing hardware:",
+     "options": [
+      "Insert a NOP",
+      "Have the register allocator assign R2, R6, R10's values to registers in different banks",
+      "Add a bank",
+      "Raise the clock"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Count operands per bank."
+   ],
+   "solution": "<p>R0 and R4 share bank 0: two cycles. R2, R6 and R10 are all bank 2: three. Bank-aware register assignment removes it.</p>"
+  },
+  {
+   "id": "a4",
+   "level": 2,
+   "title": "Decide per dollar",
+   "statement": "<p>A fleet is 60% bandwidth-bound and 40% compute-bound by time. Option A: +50% compute for +10% cost. Option B: +25% bandwidth for +15% cost.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Speed-up with A?",
+     "answer": 1.1538461538461537,
+     "unit": "×",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Speed-up with B?",
+     "answer": 1.1363636363636365,
+     "unit": "×",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Better performance per dollar:",
+     "options": [
+      "B",
+      "A",
+      "Can't tell",
+      "Equal"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Scale each part by its own resource."
+   ],
+   "solution": "<p>A: 1.154×, 1.049 per dollar; B: 1.136×, 0.988 per dollar. A wins on both here, despite the workload being mostly bandwidth-bound, because B's gain is small for its price.</p>"
+  }
+ ]
+}

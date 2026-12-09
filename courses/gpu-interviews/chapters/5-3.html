@@ -1,0 +1,119 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Run</strong> a 45-minute ML-systems design round to a script: requirements, numbers, design, deep dive, failure modes, measurement.</li>
+<li><strong>Convert</strong> product requirements (users, prompts, latency targets, deadlines) into tokens per second, FLOPs, bytes and GPUs within the first ten minutes.</li>
+<li><strong>Choose</strong> the deep dive by finding the term that dominates the GPU count, and size what each lever saves.</li>
+<li><strong>Plan</strong> for failure: interruption rates, checkpoint intervals, admission control.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 5.1 and 5.2 here, and both planners passing.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every ML-systems loop has at least one open design round, and it's where senior candidates separate from the rest. Interviewers aren't looking for a particular architecture. They're watching whether you anchor the conversation in numbers, find the dominant cost before decorating the diagram, and know what breaks at scale. A candidate who says "prefill is two-thirds of our GPUs, so prefix caching is the first lever" in minute twelve has usually passed.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The script</h3>
+<table>
+<tr><th>Minutes</th><th>Phase</th><th>What you produce</th></tr>
+<tr><td>0–5</td><td>Requirements</td><td>Model, traffic (average and peak), prompt and output lengths, latency targets (TTFT, TPOT, percentiles), deadline or budget, quality constraints (can we quantise?)</td></tr>
+<tr><td>5–15</td><td>Numbers</td><td>Memory per replica, FLOPs and bytes per step, the binding limit, GPUs for each phase</td></tr>
+<tr><td>15–25</td><td>Design</td><td>Components and data flow: routing, batching, caches, pools, parallelism</td></tr>
+<tr><td>25–40</td><td>Deep dive</td><td>The component that dominates cost or risk, with what each alternative saves</td></tr>
+<tr><td>40–45</td><td>Failure and measurement</td><td>What breaks, how it degrades, what you'd monitor, what you'd do next</td></tr>
+</table>
+<h3>What gets scored</h3>
+<ul>
+<li><strong>Requirements:</strong> asked for the numbers that change the design, stated assumptions out loud.</li>
+<li><strong>Quantitative reasoning:</strong> memory, compute and bandwidth estimates within 2× and checked for sanity.</li>
+<li><strong>Design:</strong> components justified by the numbers, not by fashion.</li>
+<li><strong>Depth:</strong> one component explained down to the mechanism (how a paged cache allocates, how a pipeline schedule orders micro-batches).</li>
+<li><strong>Trade-offs and operations:</strong> what each choice costs, what fails, how you'd know.</li>
+</ul>
+<h3>Numbers to carry</h3>
+<ul>
+<li>Training state: 16 bytes per parameter (mixed-precision Adam). Training FLOPs: 6 per parameter per token.</li>
+<li>Inference FLOPs: 2 per parameter per token, plus attention 4·L·H·dh per token of context.</li>
+<li>KV cache: 2·L·KVH·dh bytes per value per token (Llama-3-70B: 320 KB per token in 16 bits).</li>
+<li>H100 SXM: 80 GB, 3.35 TB/s, about 989 TFLOP/s dense BF16 and twice that in FP8, NVLink 450 GB/s each way. Plan at 40 to 50% of peak FLOPs and 80% of bandwidth.</li>
+<li>Large clusters fail often: Meta's report on Llama 3 405B counted 466 job interruptions in a 54-day snapshot on 16,384 H100s, 419 of them unexpected (about one every three hours), and still kept more than 90% effective training time.</li>
+</ul>
+<h3>Levers, by what they change</h3>
+<table>
+<tr><th>Lever</th><th>Changes</th></tr>
+<tr><td>FP8 or INT4 weights</td><td>Weight bytes (and, with FP8 compute, peak FLOPs ×2)</td></tr>
+<tr><td>8-bit KV cache</td><td>Cache bytes: batch that fits ×2</td></tr>
+<tr><td>Prefix caching</td><td>Prefill FLOPs: only new tokens are computed</td></tr>
+<tr><td>Prefill/decode disaggregation</td><td>Interference: prefill no longer stalls decode steps; each pool sized and parallelised separately</td></tr>
+<tr><td>Chunked prefill</td><td>TPOT spikes from long prompts</td></tr>
+<tr><td>Speculative decoding</td><td>Steps per token, at a compute cost</td></tr>
+<tr><td>Tensor parallelism</td><td>Memory and bandwidth per replica, for all-reduces per layer</td></tr>
+<tr><td>Selective recomputation</td><td>Training activations, for a few per cent of FLOPs</td></tr>
+<tr><td>Pipeline parallelism</td><td>Memory per GPU, for a bubble and in-flight activations</td></tr>
+</table>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked round 1: a chat assistant for 10 million daily users</h3>
+<p><strong>Requirements.</strong> Llama-3-70B. 10 requests per user per day: 100M a day, 1,160 a second on average, 2,900 at a peak of 2.5×. Prompts average 2,000 tokens (system prompt plus conversation history), answers 400. TPOT ≤ 40 ms, TTFT ≤ 1 s at p99. FP8 is acceptable after evaluation.</p>
+<p><strong>Decode.</strong> The serving planner, at peak, 10% memory reserve:</p>
+<table>
+<tr><th>Configuration</th><th>Batch</th><th>Step (ms)</th><th>Tokens/s per GPU</th><th>Decode GPUs</th></tr>
+<tr><td>BF16, TP 4</td><td>186</td><td>28.1</td><td>1,655</td><td>704</td></tr>
+<tr><td>BF16, TP 8</td><td>552</td><td>31.6</td><td>2,186</td><td>536</td></tr>
+<tr><td>FP8, TP 2</td><td>186</td><td>27.6</td><td>3,375</td><td>344</td></tr>
+<tr><td>FP8, TP 4</td><td>552</td><td>30.8</td><td>4,486</td><td>260</td></tr>
+<tr><td>FP8, TP 8</td><td>1,285</td><td>38.8</td><td>4,140</td><td>288</td></tr>
+</table>
+<p>FP8 with an FP8 cache at TP 4 is cheapest: memory binds at batch 552 with time to spare under 40 ms. At TP 8 the batch grows but the per-layer all-reduces and compute eat the gain.</p>
+<p><strong>Prefill.</strong> 2,900 × 2,000 = 5.8M prompt tokens a second at about 1.4 × 10¹¹ FLOPs each is 8.2 × 10¹⁷ FLOP/s: 830 H100s in FP8 at 50%. Prefill costs three times as many GPUs as decode. That decides the deep dive.</p>
+<p><strong>Deep dive: prefix caching.</strong> In a conversation, everything but the new user message was in the previous turn's context, so its KV cache already existed. Keep it (SGLang's radix-tree cache, or a tiered KV store in host memory as in Mooncake) and route each conversation to the replica holding its prefix. If 1,700 of the 2,000 tokens hit, prefill drops to 300 new tokens: 126 GPUs. Total GPUs go from about 1,090 to about 390. The cost moves to memory: idle conversations' caches at 160 KB per token (FP8) need host DRAM or SSD tiers, and a hit rate you must measure.</p>
+<p><strong>Then:</strong> separate prefill and decode pools (DistServe, Splitwise) so long prompts don't stall decoding; chunked prefill inside each pool; TTFT is about 72 ms for a 2,000-token prompt at TP 4 in FP8, so p99 TTFT is a queueing question: admission control and autoscaling on queue depth.</p>
+<p><strong>Failure and measurement.</strong> A failed GPU takes down its TP group (1.5% of 65 replicas); its requests retry elsewhere, with their caches lost. Overload sheds the lowest-priority traffic first. Monitor TTFT and TPOT at p50 and p99, goodput (requests per second meeting both targets), cache hit rate, batch size and KV occupancy, and cost per million tokens.</p>
+<h3>Worked round 2: pretrain a 70B model on 15T tokens in 60 days</h3>
+<p><strong>Numbers.</strong> 6 × 70 × 10⁹ × 15 × 10¹² = 6.3 × 10²⁴ FLOPs. At 40% of 989 TFLOP/s, that's 1.6 × 10¹⁰ GPU-seconds: 3,072 H100s for 60 days, before failures.</p>
+<p><strong>Layout,</strong> from the training planner at 8K sequence length, micro-batch 1, about 16M tokens per step:</p>
+<table>
+<tr><th>dp · tp · pp, ZeRO, recomputation</th><th>Memory (GB)</th><th>Bubble</th><th>Days</th></tr>
+<tr><td>96 · 8 · 4, ZeRO-1, selective</td><td>31.8</td><td>13%</td><td>69</td></tr>
+<tr><td>192 · 8 · 2, ZeRO-1, selective</td><td>40.6</td><td>9%</td><td>66</td></tr>
+<tr><td>384 · 8 · 1, ZeRO-1, selective</td><td>58.1</td><td>0</td><td>60</td></tr>
+<tr><td>384 · 8 · 1, ZeRO-1, none</td><td>273 (doesn't fit)</td><td>0</td><td>60</td></tr>
+<tr><td>384 · 8 · 1, ZeRO-1, full</td><td>46.0</td><td>0</td><td>80</td></tr>
+</table>
+<p>The simplest layout that fits wins: tensor parallelism inside each 8-GPU node, ZeRO-1 data parallelism across nodes, selective recomputation, no pipeline. Check the network: each GPU reduce-scatters gradients and all-gathers weights, 2 × 17.5 GB per 5.4 s step, about 6.5 GB/s, well within a 400 Gb/s (50 GB/s) NIC per GPU, and it overlaps with the backward pass.</p>
+<p><strong>Deep dive: failures.</strong> At Llama 3's rate scaled to 3,072 GPUs, expect an interruption every 16 hours or so. With a checkpoint costing C seconds to write and a mean time between failures M, Young's approximation puts the best interval near √(2CM): for C = 60 s and M = 16 h, about 44 minutes. Each failure then loses about half an interval plus the restart. Asynchronous checkpointing (copy to host memory, write in the background) cuts C to seconds; hot spares and fast restart cut the rest. Budget 5 to 10% of the schedule.</p>
+<h3>Worked round 3: summarise 100M documents by next week</h3>
+<p><strong>Requirements.</strong> 2,000-token documents, 200-token summaries, Llama-3-8B, no latency target, minimum cost.</p>
+<p><strong>Numbers.</strong> Prefill: 2 × 10¹¹ tokens at about 1.6 × 10¹⁰ FLOPs each, 3.1 × 10²¹ FLOPs, 1,750 GPU-hours at 50% in BF16. Decode: 2 × 10¹⁰ tokens; the planner with a loose latency target gives batch 193 (memory binds) and 7,500 tokens per second per GPU, 740 GPU-hours. Total about 2,500 GPU-hours: 15 GPUs for a week, about $7,500 at an assumed $3 per GPU-hour.</p>
+<p><strong>Deep dive.</strong> Offline work is prefill-dominated and latency-free, so: FP8 compute halves prefill; one long-lived process per GPU with continuous batching keeps decode full; sort documents by length to cut padding; checkpoint progress per shard so preemptible capacity, often much cheaper, is usable.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Drawing boxes before numbers:</strong> the diagram can't be judged until you know which term dominates.</li>
+<li><strong>Deep-diving the familiar part</strong> instead of the expensive one. In round 1, the decode kernel is interesting, but prefill is the money.</li>
+<li><strong>Average instead of peak:</strong> provision for peak, and say how you handle bursts beyond it.</li>
+<li><strong>No failure story:</strong> at a few thousand GPUs, failures are daily events, not edge cases.</li>
+<li><strong>Silent assumptions:</strong> say "assuming 50% of peak" out loud; the interviewer may change it, and that's the point.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: three rounds against the clock</h2>
+<p><strong>Brief.</strong> Run three rounds, 45 minutes each, on paper or with the Part 8 live interviewer: (1) a code-completion service for 50,000 developers (short outputs, very tight TTFT); (2) fine-tuning a 405B model on 1B tokens with 512 GPUs; (3) a batch embedding job over 10B passages. Use both planners. Then work the problem set below.</p>
+<p><strong>Self-grading rubric (per round, 1–4 each).</strong> Requirements asked and stated · numbers within 2× and sanity-checked · design follows the numbers · deep dive on the dominant cost, with savings quantified · failure modes and metrics named. Aim for 3 or more everywhere; repeat any round below that a week later.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Requirements (5 minutes) → numbers (10) → design (10) → deep dive on the dominant cost (15) → failure and measurement (5). Carry 16 bytes and 6 FLOPs per parameter for training, 2 FLOPs per parameter per token for inference, KV bytes per token, and the GPU's peaks at 40–50% and 80%. Prefill often dominates chat serving, so prefix caching and disaggregation come first; decode is sized by memory and TPOT. In training, the simplest layout that fits wins; budget for failures with √(2CM) checkpoint intervals.</p>
+<p><strong>Checklist.</strong> Peak traffic in tokens per second · memory per replica · GPUs per phase · dominant term named · lever savings computed · failure modes · metrics.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Y. Zhong et al., "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving", OSDI 2024.</li>
+<li><strong>Required:</strong> Llama Team, AI @ Meta, "The Llama 3 Herd of Models", 2024, section 3.3 (infrastructure, scaling and reliability).</li>
+<li><strong>Optional:</strong> P. Patel et al., "Splitwise: Efficient Generative LLM Inference Using Phase Splitting", ISCA 2024; L. Zheng et al., "SGLang: Efficient Execution of Structured Language Model Programs", NeurIPS 2024 (RadixAttention); R. Qin et al., "Mooncake: Trading More Storage for Less Computation", FAST 2025.</li>
+</ul>
+</section>

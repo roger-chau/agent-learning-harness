@@ -1,0 +1,106 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Encode by hand",
+   "statement": "<p>Round to nearest even.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "fp16 bits of 0.1, as an integer?",
+     "answer": 11878,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "E4M3 bits of 17.0, as an integer?",
+     "answer": 88,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "bf16 bits of 1.01171875, as an integer?",
+     "answer": 16258,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "0.1 = 1.6 × 2⁻⁴.",
+    "17 is a tie between 16 and 18 in E4M3."
+   ],
+   "solution": "<p>fp16 0x2E66 = 11878; E4M3 16 = 0 1011 000 = 88; bf16: 1 + 3·2⁻⁸ is a tie between mantissas 1 and 2, so 2: 0x3F82 = 16258.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Ranges",
+   "statement": "<p>E4M3 has bias 7 and 3 mantissa bits.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Smallest positive normal value?",
+     "answer": 0.015625,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Smallest positive subnormal?",
+     "answer": 0.001953125,
+     "unit": "",
+     "tolerance": "0.5%"
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "Spacing between consecutive values just above 256?",
+     "answer": 32,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Subnormal step 2^(1 − bias − M)."
+   ],
+   "solution": "<p>2⁻⁶ = 0.015625; 2⁻⁹ = 0.001953; in [256, 512) the step is 2⁸ × 2⁻³ = 32.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "A stalled sum",
+   "statement": "<p>bf16 accumulator, adding 1.0 repeatedly starting from 0.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "Value at which it stops changing?",
+     "answer": 256,
+     "unit": "",
+     "tolerance": 0
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Same question for fp16?",
+     "answer": 2048,
+     "unit": "",
+     "tolerance": 0
+    }
+   ],
+   "hints": [
+    "Integers are exact up to 2^(M+1)."
+   ],
+   "solution": "<p>bf16: 2⁸ = 256; fp16: 2¹¹ = 2048 (then the spacing is 2 and x + 1 ties back to the even x).</p>"
+  }
+ ]
+}

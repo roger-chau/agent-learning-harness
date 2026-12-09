@@ -1,0 +1,85 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Calculate</strong> connection setup costs, bandwidth-delay products and the throughput a TCP window allows.</li>
+<li><strong>Explain</strong> head-of-line blocking across HTTP/1.1, HTTP/2 and HTTP/3 (QUIC), and choose between them.</li>
+<li><strong>Compare</strong> L4 and L7 load balancing, and design timeouts and retries that don't cause retry storms.</li>
+<li><strong>Quantify</strong> how fan-out amplifies tail latency, and evaluate hedged requests.</li>
+</ul>
+<p><strong>Prerequisites:</strong> system design building blocks (3.2), caching (6.3), basic probability (independence, complements).</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Designs that look fine in a diagram fall apart on the wire: a cross-region call that needs three round trips before the first byte, a single TCP connection that can't fill a 10 Gb/s link to another continent, a request that fans out to 100 shards and is therefore slow whenever any one shard is slow, or a retry policy that triples load exactly when the backend is struggling. Dean and Barroso's "The tail at scale" made the last two famous; every senior systems interviewer probes them.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<p><strong>Round trips dominate.</strong> Light in fibre covers about 200 km per millisecond, so a 4,000 km path costs at least 40 ms round trip. A fresh HTTPS request over TCP with TLS 1.3 needs 1 RTT for the TCP handshake and 1 for TLS before the request: 2 RTTs, plus 1 for the response. Connection reuse and TLS session resumption (or 0-RTT, with its replay caveats) remove setup costs; QUIC combines transport and TLS handshakes into 1 RTT.</p>
+<p><strong>Bandwidth-delay product.</strong> A TCP connection can have at most one window of unacknowledged bytes in flight, so throughput ≤ window ÷ RTT. To fill a link of bandwidth $B$ with round trip $R$, the window must reach $B\times R$ (the BDP): 10 Gb/s × 80 ms = 100 MB. Slow start doubles the congestion window every RTT from about 10 segments (~14 KB), so reaching 100 MB takes about $\log_2(100\text{ MB}/14\text{ KB}) \approx 13$ RTTs, over a second; short transfers never leave slow start. Packet loss makes things worse: classic loss-based congestion control (Reno, CUBIC) has throughput roughly proportional to $\text{MSS}/(R\sqrt{p})$ for loss rate $p$ (Mathis et al., 1997).</p>
+<p><strong>Head-of-line blocking.</strong> HTTP/1.1 allows one request at a time per connection, so browsers open several connections. HTTP/2 multiplexes many streams over one TCP connection, removing application-level blocking, but one lost TCP segment stalls every stream until it's retransmitted. HTTP/3 runs over QUIC (UDP), where loss on one stream stalls only that stream.</p>
+<p><strong>Load balancing.</strong> An L4 balancer forwards TCP or UDP flows by address and port without parsing payloads: fast, protocol-agnostic, but balancing whole connections (a long-lived HTTP/2 or gRPC connection pins all its requests to one backend). An L7 balancer terminates the connection, parses requests and routes each one: per-request balancing, retries, header-based routing, at higher CPU cost. Connection-hashing balancers like Maglev (Eisenbud et al., 2016) use consistent hashing so flows survive balancer changes.</p>
+<p><strong>Tail latency and fan-out.</strong> If one server is slow (above its p99) with probability 0.01 per request, a request that must wait for all of $n$ servers is slow with probability $1-0.99^{n}$: 63% at $n=100$. The p99 of the whole is set by the extreme tail of the parts. <strong>Hedged requests</strong> send a second copy after, say, the 95th-percentile latency; the first response wins, cutting the tail sharply for about 5% extra load. <strong>Tied requests</strong> send both at once and cancel the slower.</p>
+<p><strong>Timeouts and retries.</strong> Retries turn transient failures into success but multiply load when the backend is overloaded: with 3 retries at each of 3 layers, one user request can become $4^3=64$ backend calls. Rules: retry only idempotent operations (or use idempotency keys); exponential backoff with jitter; a retry budget (e.g. retries ≤ 10% of requests); deadlines propagated downstream so work stops when the caller has given up; and circuit breakers that fail fast when a dependency is down.</p>
+<p><strong>Little's law</strong> ($L=\lambda W$) links concurrency, throughput and latency: a service with 2,000 requests/s and 50 ms latency has 100 requests in flight. When latency doubles under load, in-flight requests (threads, connections, memory) double too.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution</h2>
+<h3>Procedure for the network part of a design</h3>
+<ol>
+<li>Count round trips on the critical path, with distances; remove setup with connection pooling and resumption.</li>
+<li>For bulk transfers, compute the BDP and check windows (or use several connections).</li>
+<li>Choose L4 or L7 balancing from whether you need per-request routing.</li>
+<li>For fan-out, compute the probability of hitting a slow server and decide on hedging.</li>
+<li>Write the timeout, retry and backoff policy with a budget; propagate deadlines.</li>
+</ol>
+<h3>Worked example 1: first-byte latency</h3>
+<p>Client in Sydney, server in Virginia: about 16,000 km of fibre path, so roughly 160 ms RTT. New TCP + TLS 1.3 connection: 2 RTTs before the request goes out, 1 more for the response: about 480 ms. With a warm pooled connection: 160 ms. Terminating TLS at a Sydney edge proxy with a warm long-haul connection to Virginia: about 20 ms to the edge for setup (2 × 10 ms) + 160 ms for the request: 180 ms.</p>
+<h3>Worked example 2: fan-out</h3>
+<p>A search query fans out to 50 leaf servers, each with p99 = 40 ms and a median of 10 ms. Probability at least one leaf exceeds 40 ms: $1-0.99^{50}\approx 39\%$. The query's p99 is therefore far above 40 ms. Hedging each leaf request after 15 ms (about its p95) costs ≈ 5% more leaf requests and makes a leaf slow only if both copies are slow, roughly $0.01\times0.05$ per leaf, so $1-(1-0.0005)^{50}\approx 2.5\%$.</p>
+<h3>Worked example 3: a retry storm</h3>
+<p>Frontend, mid-tier and storage each retry failed calls 2 times (3 attempts). Storage starts failing 50% of calls from overload. Expected storage calls per user request: each mid-tier attempt makes up to 3 storage attempts, each frontend attempt up to 3 mid-tier attempts, so up to 9 storage calls instead of 1. The overload gets worse. Fix: retry at one layer only, with a budget, jittered backoff and a circuit breaker.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Ignoring setup round trips.</strong> Per-request new connections across regions add 2 RTTs each. Pool connections and resume TLS sessions.</li>
+<li><strong>One TCP stream for bulk cross-continent copies.</strong> Window-limited throughput far below the link. Raise buffers to the BDP or parallelise streams.</li>
+<li><strong>gRPC behind an L4 balancer.</strong> Long-lived HTTP/2 connections pin load to a few backends. Symptom: badly uneven CPU across replicas. Fix: L7 balancing or client-side balancing with periodic reconnects.</li>
+<li><strong>Retrying non-idempotent calls.</strong> Duplicate charges or messages. Use idempotency keys (7.4) or don't retry.</li>
+<li><strong>Timeouts without deadlines.</strong> Downstream services keep working on requests the caller abandoned, wasting capacity during overload. Propagate a deadline and check it.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: a latency budget</h2>
+<p><strong>Brief.</strong> A mobile app in Europe calls an API in us-east, which fans out to 20 shards and one cross-region cache. Write a one-page latency budget for p50 and p99: every round trip with distance, connection setup policy, the fan-out tail calculation with and without hedging, and the timeout/retry policy with numbers.</p>
+<p><strong>Self-grading rubric.</strong> Round trips are counted from distances; the fan-out probability is computed; hedging's extra load is stated; the retry policy has a budget and backoff and avoids multi-layer amplification.</p>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Fibre: about 1 ms RTT per 100 km of path. New TCP + TLS 1.3: 2 RTTs before the request; pooling and resumption remove them; QUIC needs 1. Throughput ≤ window ÷ RTT; fill a link with a BDP-sized window; slow start needs log₂ of the BDP in segments RTTs. HTTP/2 fixes application head-of-line blocking but not TCP's; HTTP/3 fixes both. L4 balances connections, L7 balances requests. Fan-out to n servers is slow with probability $1-(1-q)^n$; hedge after the p95. Retries: idempotent only, one layer, budget, jittered backoff, deadlines, circuit breakers. Little's law: in-flight = rate × latency.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Round trips with distances on the critical path.</li>
+<li>BDP for bulk paths.</li>
+<li>L4 or L7, and why.</li>
+<li>Fan-out tail probability, and hedging.</li>
+<li>Timeouts, retries, budgets, deadlines.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> J. Dean, L. Barroso, "The tail at scale", <em>Communications of the ACM</em> 56(2), 2013.</li>
+<li><strong>Required:</strong> I. Grigorik, <em>High Performance Browser Networking</em>, Chapters 1–4 (latency, TCP, UDP, TLS) and 12 (HTTP/2).</li>
+<li><strong>Optional:</strong> D. Eisenbud et al., "Maglev: a fast and reliable software network load balancer", <em>NSDI</em> 2016.</li>
+<li><strong>Optional:</strong> M. Mathis, J. Semke, J. Mahdavi, T. Ott, "The macroscopic behavior of the TCP congestion avoidance algorithm", <em>ACM SIGCOMM CCR</em> 27(3), 1997.</li>
+</ul>
+</section>

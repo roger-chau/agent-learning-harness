@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "numeric",
+   "prompt": "Bytes per parameter per GPU under ZeRO-2 with W = 64?",
+   "answer": 2.21875,
+   "tolerance": "1%",
+   "explanation": "2 + 14/W."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Communication of ZeRO-3/FSDP relative to DDP:",
+   "options": [
+    "1.5×: gathers in forward and backward plus a reduce-scatter",
+    "The same",
+    "Half",
+    "2×"
+   ],
+   "answer": 0,
+   "explanation": "3Ψ against 2Ψ."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why does FSDP issue the next unit's all-gather before the current unit's reduce-scatter in the backward pass?",
+   "options": [
+    "So the next unit's compute doesn't wait behind a reduce-scatter",
+    "To save memory",
+    "Because reduce-scatters are faster",
+    "It doesn't"
+   ],
+   "answer": 0,
+   "explanation": "Compute needs the gather; the scatter can trail."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "HSDP (shard within a node, replicate across nodes) requires:",
+   "options": [
+    "InfiniBand SHARP",
+    "That the full training state fit in one node's GPUs",
+    "FP8",
+    "Pipeline parallelism"
+   ],
+   "answer": 1,
+   "explanation": "The shard group holds everything."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Adding GPUs to a fully sharded job at a fixed global batch eventually:",
+   "options": [
+    "Has no effect",
+    "Makes it compute-bound",
+    "Reduces traffic per GPU",
+    "Makes it communication-bound: per-GPU traffic stays at 3Ψ while per-GPU compute shrinks"
+   ],
+   "answer": 3,
+   "explanation": "Worked example 2."
+  }
+ ]
+}

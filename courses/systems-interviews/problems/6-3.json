@@ -1,0 +1,21 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {"id": "p1", "level": 1, "title": "Effective latency", "statement": "<p>Cache hit 0.5 ms, miss 12 ms (including the cache lookup), hit rate 92%.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Mean latency (ms)?", "answer": 1.42, "tolerance": "2%"},
+             {"id": "b", "type": "numeric", "prompt": "At 80,000 requests/s, database reads/s?", "answer": 6400, "tolerance": "1%"}],
+   "hints": ["0.92 × 0.5 + 0.08 × 12."], "solution": "<p>(a) 0.46 + 0.96 = 1.42 ms. (b) 0.08 × 80,000 = 6,400/s.</p>"},
+  {"id": "p2", "level": 2, "title": "Node failure", "statement": "<p>120,000 reads/s, hit rate 96%, 6 cache nodes with keys spread evenly, database capacity 12,000 reads/s. One node fails and its keys miss until refilled.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Database reads/s during the failure?", "answer": 24000, "tolerance": "2%"},
+             {"id": "b", "type": "single", "prompt": "Over capacity?", "options": ["Yes, 2× capacity", "No"], "answer": 0}],
+   "hints": ["Normal misses 4,800/s; the failed node's hits (1/6 of 0.96 × 120,000) also miss."], "solution": "<p>(a) 4,800 + 120,000 × (1/6) × 0.96 = 4,800 + 19,200 = 24,000/s. (b) Twice capacity: replicate hot shards or rate-limit refills.</p>"},
+  {"id": "p3", "level": 2, "title": "Memory for a hit rate", "statement": "<p>2×10⁸ items of 1 KB with Zipf (s = 1) popularity; use hit rate ≈ ln C / ln N.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Items cached for an 85% hit rate (millions)?", "answer": 11.35, "tolerance": "8%"},
+             {"id": "b", "type": "numeric", "prompt": "Memory (GB, 10⁹ bytes, 1 KB = 1024 bytes)?", "answer": 11.6, "tolerance": "8%"}],
+   "hints": ["ln C = 0.85 × ln(2×10⁸)."], "solution": "<p>(a) ln(2×10⁸) = 19.11; × 0.85 = 16.24; C = e^16.24 ≈ 1.13×10⁷. (b) × 1024 bytes ≈ 11.6 GB.</p>"},
+  {"id": "p4", "level": 3, "title": "Stampede", "statement": "<p>A hot key gets 4,000 requests/s; recomputing it takes 250 ms. Without protection, every request that misses during the recompute also goes to the backend.</p>",
+   "parts": [{"id": "a", "type": "numeric", "prompt": "Backend requests caused by one expiry without coalescing?", "answer": 1000, "tolerance": "2%"},
+             {"id": "b", "type": "numeric", "prompt": "With single-flight per process across 20 processes?", "answer": 20}],
+   "hints": ["4,000/s × 0.25 s."], "solution": "<p>(a) About 1,000 concurrent recomputes. (b) One per process: 20. Leases or early refresh bring it to about 1.</p>"}
+ ]
+}

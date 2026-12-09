@@ -1,0 +1,130 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<p>By the end of this chapter you will be able to:</p>
+<ul>
+<li><strong>Write</strong> the program-level logic of a tile kernel (program ids, offsets, masks) and <strong>calculate</strong> its grid and its masked-off lanes.</li>
+<li><strong>Trace</strong> a Triton kernel through its levels (Python, TTIR, TTGIR, LLVM IR, PTX) and say what each level adds.</li>
+<li><strong>Calculate</strong> a tile's register and shared-memory footprint from its block sizes, num_warps and num_stages.</li>
+<li><strong>Evaluate</strong> which decisions stay with the programmer and which the compiler takes, and read the IR to check the compiler's choices.</li>
+</ul>
+<p><strong>Prerequisites:</strong> coalescing and shared-memory tiling of GEMM (<em>GPUs from First Principles</em> 2.3 and 4.2), alignment analysis (3.1) and layouts as functions (3.2). MLIR itself comes in Part 10; here a dialect is just a set of operations.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A fast GEMM in CUDA C fixes, by hand, which thread loads which element, how loads are vectorised, how tiles are staged through shared memory and with what swizzle, which register fragments the tensor cores need, and how copies overlap compute. Much of it is redone for each architecture. A <strong>tile language</strong> moves those decisions into the compiler: the programmer writes what one block of the output computes, on whole tiles, and the compiler decides how the tiles are spread over threads. Triton's bet is that once tile shapes are fixed, the hard parts are mechanical enough for a compiler to do consistently. It is a successful bet: PyTorch's compiler generates Triton for its GPU kernels, and much of the fused-kernel ecosystem is written in it.</p>
+<p>The price is that the source no longer shows the decisions. The same ten lines of Python can run at peak or at half of it, depending on whether a mask defeated vectorisation or a layout conversion landed in the inner loop, and nothing in the Python says which. Reading the IR is how you find out, and this Part teaches the IR.</p>
+</section>
+
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Programs and blocks</h3>
+<p>A Triton kernel runs as a grid of <strong>program instances</strong>; <code>tl.program_id(axis)</code> gives an instance's index. Each instance runs on one CTA of <code>num_warps</code> warps (4 by default). Values are scalars or <strong>tensors</strong> with static power-of-two shapes: <code>tl.arange(0, B)</code> is [0, B), operations are elementwise with NumPy broadcasting, and <code>x[:, None]</code> adds an axis. A tensor of pointers comes from adding offsets to a base pointer; <code>tl.load(ptrs, mask=m, other=v)</code> skips the masked-off elements and gives them the value v, and <code>tl.store(ptrs, x, mask=m)</code> writes only the unmasked ones. On top of that: reductions along an axis (<code>tl.sum</code>, <code>tl.max</code>), <code>tl.dot</code> on tiles of at least 16 in each dimension, and scalar control flow. There is no per-element control flow except masks and <code>tl.where</code>.</p>
+<p>Parameters annotated <code>tl.constexpr</code>, typically block sizes, are compile-time constants: each distinct value compiles a new kernel. The JIT also <strong>specialises</strong> on argument properties: integers equal to 1, and integers and pointers divisible by 16. Those facts are what the alignment analysis of 3.1 starts from.</p>
+<h3>What the compiler owns</h3>
+<p>Given the tile shapes, the compiler chooses the distribution of every tile over threads (a layout, 7.2), the vector width of each access, when a tile passes through shared memory and with which swizzle, whether a dot becomes tensor-core instructions (Part 8), the software pipeline of a loop's loads (8.2), and every per-thread index computation. The programmer keeps the tile sizes, the mapping of program ids to output tiles (which decides L2 reuse), and <code>num_warps</code> and <code>num_stages</code>. These are tuning parameters, usually picked by autotuning over a list of configurations.</p>
+<h3>The levels</h3>
+<table>
+<tr><th>Level</th><th>What it is</th><th>What this level adds</th></tr>
+<tr><td>Python</td><td>The decorated function</td><td>Parsed by the JIT, never executed as Python</td></tr>
+<tr><td>TTIR</td><td>The <code>tt</code> dialect: tensors without layouts</td><td>make_range, splat, broadcast, addptr, load, store, dot, reduce; inlining, canonicalisation, CSE, loop-invariant code motion</td></tr>
+<tr><td>TTGIR</td><td>The <code>ttg</code> (TritonGPU) dialect: every tensor type carries an encoding</td><td>Layouts (blocked, slice, MMA, dot operand, shared); coalescing, matmul acceleration, removal of layout conversions, pipelining</td></tr>
+<tr><td>LLVM IR</td><td>Per-thread code with NVVM intrinsics and inline PTX</td><td>Each op expanded per thread from its layout; conversions lowered to shuffles or shared memory</td></tr>
+<tr><td>PTX, then SASS</td><td>The NVPTX back end, then ptxas</td><td>Register allocation and scheduling (Parts 5 and 6)</td></tr>
+</table>
+<p>The decisive step is TTIR to TTGIR: it is where "a tensor" becomes "these registers in these threads". After it, lowering is mechanical expansion. To look: the object a launch returns has an <code>asm</code> dictionary with entries such as <code>'ttir'</code>, <code>'ttgir'</code>, <code>'llir'</code> and <code>'ptx'</code>; setting <code>MLIR_ENABLE_DUMP=1</code> prints the IR around every pass; the cache directory keeps the files.</p>
+<h3>Footprints</h3>
+<p>An FP32 accumulator of BM × BN spread over 32·num_warps threads costs BM·BN / (32·num_warps) registers per thread: 128 for a 128 × 128 tile on 4 warps, 64 on 8. A loop pipelined over S stages keeps on the order of S tiles of each operand in shared memory; budget S·(BM·BK + BK·BN) × bytes per element, so 3 stages of 128 × 128 × 32 in FP16 is 3 × (4,096 + 4,096) × 2 B = 48 KiB.</p>
+</section>
+
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a masked vector add</h3>
+<pre><code>@triton.jit
+def add(x_ptr, y_ptr, out_ptr, n, BLOCK: tl.constexpr):
+    pid = tl.program_id(0)
+    offs = pid * BLOCK + tl.arange(0, BLOCK)
+    mask = offs &lt; n
+    x = tl.load(x_ptr + offs, mask=mask)
+    y = tl.load(y_ptr + offs, mask=mask)
+    tl.store(out_ptr + offs, x + y, mask=mask)
+
+add[(triton.cdiv(n, 1024),)](x, y, out, n, BLOCK=1024)</code></pre>
+<p>For n = 10,000: ⌈10,000 / 1,024⌉ = 10 programs. The last covers 9,216 … 10,239, of which 10,000 − 9,216 = 784 are in range and 240 are masked off: 240 / 10,240 = 2.3% of all lanes do nothing.</p>
+<h3>Worked example 2: a row softmax and the identity of <code>other</code></h3>
+<pre><code>@triton.jit
+def softmax(x_ptr, out_ptr, stride, n_cols, BLOCK: tl.constexpr):
+    row = tl.program_id(0)
+    cols = tl.arange(0, BLOCK)
+    m = cols &lt; n_cols
+    x = tl.load(x_ptr + row * stride + cols, mask=m, other=-float('inf'))
+    e = tl.exp(x - tl.max(x, axis=0))
+    tl.store(out_ptr + row * stride + cols, e / tl.sum(e, axis=0), mask=m)</code></pre>
+<p>One program per row and BLOCK the next power of two above n_cols: for 781 columns, BLOCK = 1,024 and 243 lanes (23.7%) are masked. Those lanes still take part in the reductions with the value of <code>other</code>. With −∞ they are neutral for the max, and exp(−∞) = 0 is neutral for the sum. With <code>other=0.0</code>, a row of negative numbers would get a max of 0, wrong but not obviously so.</p>
+<h3>Worked example 3: program order and L2</h3>
+<p>M = N = 4,096 with 128 × 128 output tiles is a 32 × 32 grid of 1,024 programs. Suppose 64 run at once. In row-major order they cover two rows of tiles and touch 2 panels of A and all 32 panels of B: 34 panels. Remapping the program id so that groups of 8 tile rows are walked column by column puts the same 64 programs on an 8 × 8 square: 8 + 8 = 16 panels, less than half the working set in L2.</p>
+<pre><code>pid = tl.program_id(0)
+n_m, n_n = tl.cdiv(M, BM), tl.cdiv(N, BN)
+in_group = GROUP_M * n_n
+first_m = (pid // in_group) * GROUP_M
+size_m = min(n_m - first_m, GROUP_M)
+pid_m = first_m + (pid % in_group) % size_m
+pid_n = (pid % in_group) // size_m</code></pre>
+<p>The compiler can't make this choice: it changes which output tile each program computes, so it belongs to the programmer.</p>
+<h3>Worked example 4: reading the IR</h3>
+<p>The vector add at BLOCK = 1,024 and 4 warps, abridged. TTIR has no layouts:</p>
+<pre><code>%r    = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor&lt;1024xi32&gt;
+%offs = arith.addi %start, %r : tensor&lt;1024xi32&gt;
+%mask = arith.cmpi slt, %offs, %n : tensor&lt;1024xi32&gt;
+%xp   = tt.addptr %x_base, %offs : tensor&lt;1024x!tt.ptr&lt;f32&gt;&gt;, tensor&lt;1024xi32&gt;
+%x    = tt.load %xp, %mask : tensor&lt;1024x!tt.ptr&lt;f32&gt;&gt;</code></pre>
+<p>TTGIR gives every tensor an encoding (older versions print <code>#triton_gpu</code> for <code>#ttg</code>):</p>
+<pre><code>#blocked = #ttg.blocked&lt;{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}&gt;
+%x = tt.load %xp, %mask : tensor&lt;1024x!tt.ptr&lt;f32&gt;, #blocked&gt;</code></pre>
+<p>Read it: each thread holds 4 consecutive floats (one 16-byte access), a warp covers 128 consecutive floats per instruction (512 bytes, coalesced), and the layout's tile of 4 × 32 × 4 = 512 elements is half the tensor, so each thread holds two chunks of 4, 512 elements apart. In the PTX you should find two predicated <code>ld.global.v4.f32</code> per input, provided n was specialised as a multiple of 16.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Masks that defeat vectorisation.</strong> A masked access can be vectorised only if the compiler proves the mask constant over each vector. With an n that isn't known to be a multiple of 16, the mask's constancy is 1 and 16-byte accesses may become 4-byte ones. Diagnose by comparing <code>ld.global.v4</code> against scalar loads in the PTX; fix by padding sizes to multiples of 16 or by splitting an unmasked body from a masked tail.</li>
+<li><strong>The wrong <code>other</code>.</strong> Masked lanes enter reductions with <code>other</code>: use the reduction's identity (−∞ for max, 0 for sum, 1 for product).</li>
+<li><strong>Tiles that are too large.</strong> Past roughly 128 to 160 accumulator registers per thread, a kernel spills or loses occupancy, and shared memory beyond the limit fails compilation with an out-of-resources error. Compute both footprints and prune configurations before autotuning.</li>
+<li><strong>Recompilation storms.</strong> Each new constexpr value, dtype or specialisation compiles a new kernel, so a size passed as a constexpr recompiles for every shape. Pass sizes as ordinary arguments, and mark an argument <code>do_not_specialize</code> where the specialisation doesn't pay for its compilations.</li>
+<li><strong>Trusting the source.</strong> Reshapes, transposes and reductions can force layout conversions the source doesn't show. Check the TTGIR for <code>ttg.convert_layout</code>, above all inside loops.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="06">
+<h2>Lab: read the IR</h2>
+<p><strong>Brief.</strong> Work the problem set below. Then: (1) for the vector add at BLOCK = 512 and 4 warps, predict the blocked layout, the number of 16-byte loads per thread for each input, and the grid for n = 1,000,000; (2) for a matmul with BM = BN = 128, BK = 64, FP16 inputs, 8 warps and 4 stages, compute the accumulator registers per thread and the shared memory, and decide whether it fits in 227 KB; (3) if you have a GPU with Triton, run the vector add, print <code>asm['ttgir']</code> and <code>asm['ptx']</code>, and check (1). Then call it with n = 1,000,001 and compare the load widths in the new PTX.</p>
+<p><strong>Self-grading rubric.</strong></p>
+<ul>
+<li>(1) sizePerThread = [4] with a layout tile of exactly 512 (one 16-byte load per thread per input) and 1,954 programs.</li>
+<li>(2) 64 accumulator registers per thread and 4 × (8,192 + 8,192) × 2 B = 128 KiB: it fits.</li>
+<li>(3) The IR matches your prediction, and you can say why the n = 1,000,001 kernel was compiled again and what changed in its loads.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> A tile kernel is a program per CTA operating on power-of-two tensors; masks handle ragged edges, and masked lanes take <code>other</code>, which must be the identity of any reduction they enter. Constexprs and argument specialisation (divisibility by 16, value 1) compile separate kernels and feed the alignment analysis. The programmer owns tile sizes, program order (L2 reuse), num_warps and num_stages; the compiler owns layouts, vector widths, shared-memory staging, tensor-core lowering and pipelining. TTIR has tensors without layouts, TTGIR attaches an encoding to every tensor, and LLVM IR expands each op per thread. Accumulator registers per thread = BM·BN / (32·num_warps); pipeline shared memory ≈ S·(BM·BK + BK·BN)·bytes.</p>
+<p><strong>Checklist.</strong></p>
+<ul>
+<li>Grid and masks computed, and <code>other</code> is the right identity.</li>
+<li>Register and shared-memory footprints checked before autotuning.</li>
+<li>Program order grouped for L2 reuse in GEMM-like kernels.</li>
+<li>TTGIR read for layouts and conversions; PTX read for load widths.</li>
+<li>Specialisation and recompilation understood for the shapes you'll see.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> P. Tillet, H. T. Kung, D. Cox, "Triton: An Intermediate Language and Compiler for Tiled Neural Network Computations", MAPL 2019.</li>
+<li><strong>Required:</strong> the Triton tutorials on vector addition, fused softmax and matrix multiplication (triton-lang.org).</li>
+<li><strong>Optional:</strong> J. Ansel et al., "PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation", ASPLOS 2024, for how TorchInductor generates Triton.</li>
+<li><strong>Optional:</strong> the JAX Pallas documentation, a second tile language with its own lowering.</li>
+</ul>
+</section>

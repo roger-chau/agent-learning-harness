@@ -1,0 +1,65 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "LLM decode at moderate batch is memory-bound by 3.5×. Which investment speeds it up most?",
+   "options": [
+    "More SMs",
+    "More DRAM bandwidth",
+    "Higher clocks",
+    "A bigger L2"
+   ],
+   "answer": 1,
+   "explanation": "Weights stream once per step without reuse."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "Bytes in flight to sustain 3.35 TB/s at 800 ns, MB?",
+   "answer": 2.68,
+   "tolerance": "1%",
+   "explanation": "Little's law."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why move MMA accumulators out of the register file (Blackwell's tensor memory)?",
+   "options": [
+    "Registers are too slow",
+    "To save DRAM bandwidth directly",
+    "To free registers, allowing bigger tiles and deeper pipelines",
+    "To support FP64"
+   ],
+   "answer": 2,
+   "explanation": "128 × 256 FP32 accumulators fill half a register file."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "4-bit tensor-core formats keep accuracy usable by:",
+   "options": [
+    "Using stochastic rounding only",
+    "Avoiding scales",
+    "Accumulating in FP4",
+    "Sharing a scale per small block of elements"
+   ],
+   "answer": 3,
+   "explanation": "MXFP4: 32 elements per scale; NVFP4: 16."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The first step of a trade-off round:",
+   "options": [
+    "Pick the option with the most FLOPs",
+    "Draw the floorplan",
+    "Characterise the workload: which kernels, how long, bound by what",
+    "Estimate area"
+   ],
+   "answer": 2,
+   "explanation": "Then model, cost, stress."
+  }
+ ]
+}

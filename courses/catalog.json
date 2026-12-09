@@ -4,43 +4,117 @@
   "status": "available",
   "track": "GPU & compilers",
   "title": "GPUs from First Principles",
-  "summary": "How a GPU really works and how to make code fast on it, from why throughput machines exist to a fused attention kernel you design, tune, profile and explain."
- },
- {
-  "slug": "interview-ready",
-  "status": "available",
-  "track": "Careers",
-  "title": "Interview Ready",
-  "summary": "Coding, systems, quant and behavioural interview preparation built on a method: six moves from brute force to optimal, invariants and proofs, with a Python/C++ judge, hidden tests and timed drills."
- },
- {
-  "slug": "build-a-tiny-gpu-kernel-compiler",
-  "status": "planned",
-  "track": "GPU & compilers",
-  "title": "Build a Tiny GPU Kernel Compiler",
-  "summary": "A mini Triton-like tile language compiled to a simulated GPU, one hardware concept at a time."
+  "summary": "How a GPU really works and how to make code fast on it: SIMT, memory, GEMM to tensor cores and a fused attention capstone, then all of PMPP, inside the SM, Hopper and Blackwell, inference kernels, and correctness and measurement.",
+  "card": [["Why throughput machines", "Part 0"], ["Memory and GEMM", "Parts 2–6"], ["All of PMPP", "Parts 10–11"], ["The SM, Hopper, Blackwell", "Parts 12–13"], ["Inference and rigour", "Parts 14–16"]]
  },
  {
   "slug": "gpu-compilers",
-  "status": "planned",
+  "status": "available",
   "track": "GPU & compilers",
   "title": "GPU Compilers from First Principles",
-  "summary": "IR, SSA, passes, register allocation, scheduling, NVPTX/AMDGPU lowering, MLIR and Triton internals."
+  "summary": "How CUDA, Triton and tile languages become SASS: divergence and reconvergence, memory and layouts, instruction selection, register allocation against occupancy, scheduling and software pipelining, tensor-core lowering, fusion, MLIR, ML graph compilers and autotuning.",
+  "card": [["The compilation stack", "Part 0"], ["Divergence and reconvergence", "Parts 1–2"], ["Layouts and instruction selection", "Parts 3–4"], ["Registers and scheduling", "Parts 5–6"], ["Tiles, tensor cores, MLIR", "Parts 7–12"]]
  },
  {
-  "slug": "quantitative-architecture",
+  "slug": "distributed-gpu-systems",
+  "status": "available",
+  "track": "GPU & compilers",
+  "title": "Distributed GPU Systems",
+  "summary": "Collectives, data, tensor, pipeline, context and expert parallelism, layout planning, serving and reliability across many GPUs, with judged simulators and multi-GPU cloud labs.",
+  "card": [["Collectives", "Parts 0–1"], ["Data parallel and FSDP", "Part 2"], ["Tensor, context, pipeline, MoE", "Parts 3–5"], ["Planning and serving", "Parts 6–8"], ["Multi-GPU labs", "Part 9"]]
+ },
+ {
+  "slug": "optimizing-compilers",
   "status": "planned",
-  "track": "Companion",
-  "title": "Quantitative Computer Architecture",
-  "summary": "Companion to Hennessy & Patterson (7th ed.): performance equations, ILP, memory hierarchy, data-level parallelism."
+  "track": "GPU & compilers",
+  "title": "Optimizing Compilers",
+  "summary": "Past the undergraduate course: dataflow and abstract interpretation, SSA, scalar and loop optimisation, dependence analysis and the polyhedral model, vectorisation, JIT compilers and compiler correctness.",
+  "card": [["Dataflow, rigorously", "Part 1"], ["SSA", "Part 2"], ["Scalar optimisation", "Part 3"], ["Loops and polyhedra", "Parts 5–6"], ["JITs and correctness", "Parts 7–9"]]
  },
  {
+  "slug": "gpu-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "GPU Interviews",
+  "summary": "Kernel, ML-systems, compiler and architecture loops, drilled against the clock: kernels judged on correctness and counters, napkin math checked to the per cent, find-the-bug cases, judged capacity planners, mock loops and an H100 portfolio project.",
+  "card": [["Kernel canon", "Parts 1–2"], ["Estimation", "Part 3"], ["Debugging and profiles", "Part 4"], ["ML systems, arch, compilers", "Parts 5–7"], ["Mock loops and portfolio", "Parts 8–9"]]
+ },
+ {
+  "slug": "coding-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Coding Interviews",
+  "summary": "Coding rounds and online assessments with a method: six moves from brute force to optimal, invariants and proofs, every major pattern, hard-OA techniques and practical rounds, on a Python/C++ judge with hidden tests.",
+  "card": [["The six-move method", "Part 0"], ["Arrays, stacks, search", "Parts 1–2"], ["Trees, graphs, DP", "Parts 3–7"], ["Hard-OA techniques", "Parts 8–10"], ["Practicals and OA 3", "Parts 11–12"]]
+ },
+ {
+  "slug": "systems-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Systems & Design Interviews",
+  "summary": "C++, operating systems and low latency, distributed-systems fundamentals, storage and networking internals, system and ML-systems design, and embedded and firmware rounds.",
+  "card": [["What systems rounds test", "Part 0"], ["C++, OS, low latency", "Parts 1–2"], ["System and ML design", "Parts 3–4"], ["Distributed systems", "Parts 5–6"], ["Casebook and embedded", "Parts 7–8"]]
+ },
+ {
+  "slug": "quant-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Quant Interviews",
+  "summary": "Probability, mental maths, trading games, statistics, stochastic calculus and the quant developer's toolkit, then linear algebra, market microstructure and research rounds.",
+  "card": [["The quant loop", "Part 0"], ["Probability", "Parts 1–2"], ["Mental maths and games", "Parts 3–4"], ["Statistics and pricing", "Parts 5–7"], ["Markets and research", "Parts 8–10"]]
+ },
+ {
+  "slug": "behavioural-interviews",
+  "status": "available",
+  "track": "Interviews",
+  "title": "Behavioural Interviews & Offers",
+  "summary": "From résumé to signed offer: the search, a six-story bank mapped to every competency, project deep dives, then offers, compensation maths and negotiation.",
+  "card": [["The search", "Part 0"], ["Your story bank", "Part 1"], ["Competencies and conflict", "Part 1"], ["Offers and comp maths", "Part 2"], ["The mock", "Part 3"]]
+ },
+ {
+  "slug": "cpu-performance-engineering",
+  "status": "available",
+  "track": "Companion",
+  "title": "CPU Performance Engineering",
+  "summary": "Companion to Hennessy & Patterson (7th ed.), measured on your own machine: the performance equation and top-down analysis, RISC-V pipelines, branch prediction and out-of-order cores, caches, DRAM and virtual memory, SIMD, coherence and consistency, tail latency and networks, arithmetic, and a cycle-level machine model.",
+  "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and multicore", "Parts 5–6"], ["Scale, arithmetic, capstone", "Parts 7–9"]]
+ }, {
   "slug": "embedded-linux-yocto",
+  "status": "available",
+  "track": "Work track",
+  "title": "Yocto from First Principles",
+  "summary": "A Linux system by hand, then BitBake's datastore and overrides, the task graph, signatures and shared state, recipes, layers and providers, packaging, images and disk layouts, SDKs, licences and SBOMs, and builds at the scale of a team, with judged models of BitBake's rules and labs on real builds.",
+  "card": [["By hand, then BitBake", "Parts 0–1"], ["Tasks and shared state", "Part 2"], ["Recipes, layers, packages", "Parts 3–4"], ["Images, SDKs, compliance", "Parts 5–7"], ["At scale, and the capstone", "Parts 8–9"]]
+ },
+ {
+  "slug": "electronics-for-software",
   "status": "planned",
   "track": "Work track",
-  "title": "Embedded Linux & Yocto",
-  "summary": "The boot chain, cross toolchains, and BitBake from first principles: recipes, layers, sstate, images, devicetree."
+  "title": "Electronics for Software Engineers",
+  "summary": "Ohm and Kirchhoff, reading schematics and datasheets, pins, pull-ups and logic levels, buses at the wire, power and regulators, transistors as switches, analog basics and debugging hardware, tied to the device tree."
  },
+ {
+  "slug": "embedded-linux-platform",
+  "status": "planned",
+  "track": "Work track",
+  "title": "Embedded Linux Platform: Boot, Kernel and Drivers",
+  "summary": "The Arm64 boot chain, U-Boot and FIT images, device trees, the driver model and drivers for a device you build in QEMU, debugging, verified boot, OP-TEE and A/B updates."
+ },
+ {
+  "slug": "embedded-interviews",
+  "status": "planned",
+  "track": "Interviews",
+  "title": "Embedded Interviews",
+  "summary": "Linux and BSP rounds first: embedded C and kernel drills, debugging rounds, and design rounds for fleet updates and secure boot; microcontroller rounds follow that course."
+ },
+ {
+  "slug": "microcontrollers",
+  "status": "planned",
+  "track": "Work track",
+  "title": "Microcontrollers from Bare Metal",
+  "summary": "Bare metal from the reset vector, peripherals and DMA, a real-time OS of your own, vehicle networks and control loops, built around the chips CRUMB Advanced emulates once it ships."
+ },
+
  {
   "slug": "embedded-gpus",
   "status": "planned",

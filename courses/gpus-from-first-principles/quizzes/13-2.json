@@ -1,0 +1,92 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why is a warpgroup four warps?",
+   "options": [
+    "The register file has four banks",
+    "TMA copies arrive in four parts",
+    "Four warps fill one cache line",
+    "Consecutive warps sit on the SM's four sub-partitions, so one wgmma can drive all four tensor cores"
+   ],
+   "answer": 3,
+   "explanation": "Each sub-partition has its own scheduler and tensor core; a warpgroup spans all four."
+  },
+  {
+   "id": "q2",
+   "type": "numeric",
+   "prompt": "How many FP32 accumulator registers does each thread hold for one m64n192 wgmma tile?",
+   "answer": 96,
+   "tolerance": 0,
+   "explanation": "64 × 192 values over 128 threads: N/2 = 96."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "At 4,096 dense BF16 FLOPs per cycle per SM, how many cycles does one m64n128k16 wgmma occupy the tensor cores?",
+   "answer": 64.0,
+   "tolerance": 0,
+   "explanation": "2 · 64 · 128 · 16 = 262,144 FLOPs, half of m64n256k16's 128 cycles."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "When may a consumer warpgroup arrive on a stage's empty barrier?",
+   "options": [
+    "As soon as it has issued the MMAs that read the stage",
+    "When the stage's full barrier completes",
+    "At the end of the tile",
+    "After wgmma.wait_group shows the MMAs that read the stage have completed"
+   ],
+   "answer": 3,
+   "explanation": "wgmma is asynchronous: issued MMAs may still be reading shared memory."
+  },
+  {
+   "id": "q5",
+   "type": "numeric",
+   "prompt": "Load latency L = 1,200 cycles and tensor-core time per stage C = 400. Smallest number of stages S that hides the latency in steady state?",
+   "answer": 4,
+   "tolerance": 0,
+   "explanation": "L ≤ (S − 1)C needs S − 1 ≥ 3."
+  },
+  {
+   "id": "q6",
+   "type": "numeric",
+   "prompt": "A cooperative schedule has K = 8 stages per tile, C = 500 and an epilogue E = 1,000. Upper bound on the tensor cores' busy fraction?",
+   "answer": 0.8,
+   "tolerance": "1%",
+   "explanation": "KC / (KC + E) = 4,000 / 5,000."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "Why does a producer's first wait on each empty barrier use parity 1?",
+   "options": [
+    "The consumers arrive twice per stage",
+    "An mbarrier treats the phase before its first as complete, so the first pass through the ring doesn't block",
+    "Parity 1 means 'empty' and parity 0 'full'",
+    "The TMA flips the parity when it starts"
+   ],
+   "answer": 1,
+   "explanation": "Buffers start free; waiting on the preceding phase's parity returns immediately."
+  },
+  {
+   "id": "q8",
+   "type": "multi",
+   "prompt": "An FP8 GEMM on Hopper has its B operand N-major. What can make it work with wgmma? Select all that apply.",
+   "options": [
+    "Store B with the 32-byte swizzle",
+    "Transpose B to K-major in a separate kernel",
+    "Transpose it in the producer before the consumers read it",
+    "Set wgmma's transpose flag for B"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explanation": "wgmma's transpose options exist only for 16-bit types, and a swizzle doesn't change the major order."
+  }
+ ]
+}

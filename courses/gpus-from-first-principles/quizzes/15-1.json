@@ -1,0 +1,102 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Two lanes of the same warp access one shared-memory word, one of them writing, with no synchronisation between them. Is it a race?",
+   "options": [
+    "Only if the warp diverges",
+    "Yes: since Volta, lanes of a warp aren't guaranteed to execute in lockstep",
+    "No: a warp executes in lockstep",
+    "Only on GPUs older than Volta"
+   ],
+   "answer": 1,
+   "explanation": "Use __syncwarp() or shuffles."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "What does __syncthreads() guarantee?",
+   "options": [
+    "Nothing about memory, only control flow",
+    "That global memory is visible to other blocks",
+    "Accesses before the barrier, by any thread of the block, happen before accesses after it by any thread of the block",
+    "That all warps run at the same speed afterwards"
+   ],
+   "answer": 2,
+   "explanation": "It is a block-wide barrier with memory ordering for the block; other blocks need fences or atomics."
+  },
+  {
+   "id": "q3",
+   "type": "numeric",
+   "prompt": "Sixty-four threads transpose an 8 × 8 tile through shared memory (write word t, then read the transposed word) with no barrier. On how many words is there a hazard?",
+   "answer": 56,
+   "tolerance": 0,
+   "explanation": "Every off-diagonal word is written by one thread and read by another; the 8 diagonal words are not."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Which compute-sanitizer tool reports reads of global memory that was never written?",
+   "options": [
+    "initcheck",
+    "racecheck",
+    "synccheck",
+    "memcheck's leak checker"
+   ],
+   "answer": 0,
+   "explanation": "racecheck covers shared-memory hazards; synccheck, synchronisation misuse."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A single-buffered tile loop has one __syncthreads() per iteration, after the tile is loaded. What hazard remains?",
+   "options": [
+    "RAW on the first iteration",
+    "WAW between loads",
+    "WAR: a fast thread's next load can overwrite data a slow thread hasn't read yet",
+    "None"
+   ],
+   "answer": 2,
+   "explanation": "Add a barrier after the reads, or double-buffer."
+  },
+  {
+   "id": "q6",
+   "type": "multi",
+   "prompt": "Block A writes data to global memory and sets a flag that block B polls. Which protocols make B read A's data correctly? Select all that apply.",
+   "options": [
+    "A: a release store to the flag; B: an acquire load of the flag, then read the data",
+    "Declare the data and the flag volatile, with no fences",
+    "A: write the data, __threadfence(), then set the flag atomically; B: read the flag atomically, __threadfence(), then read the data",
+    "__syncthreads() between A's data write and its flag store"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explanation": "volatile gives no ordering, and __syncthreads() orders only within one block."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "prompt": "racecheck reports no hazards. What have you learned?",
+   "options": [
+    "The kernel has no global-memory races",
+    "The kernel is race-free",
+    "No shared-memory hazard occurred in the executions it observed; other schedules and global-memory protocols aren't covered",
+    "The kernel is deterministic"
+   ],
+   "answer": 2,
+   "explanation": "Tools observe executions; they don't prove the absence of races."
+  },
+  {
+   "id": "q8",
+   "type": "numeric",
+   "prompt": "Threads 0, 1 and 2 access one word in the same epoch: thread 0 writes, thread 1 reads, thread 2 performs an atomic. How many distinct hazards (RAW, WAR, WAW) are there on that word?",
+   "answer": 3,
+   "tolerance": 0,
+   "explanation": "RAW (the read after the write), WAR (the atomic after the read) and WAW (the atomic after the write)."
+  }
+ ]
+}

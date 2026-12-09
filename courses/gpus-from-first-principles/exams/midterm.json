@@ -235,12 +235,12 @@
      "type": "single",
      "prompt": "Limiter?",
      "options": [
-      "warps",
+      "shared memory",
       "blocks",
-      "registers",
-      "shared memory"
+      "warps",
+      "registers"
      ],
-     "answer": 3
+     "answer": 0
     }
    ],
    "hints": [],
@@ -336,13 +336,13 @@
      "prompt": "What's required?",
      "options": [
       "A device-scope fence (or release) between A's two writes",
-      "volatile/atomic (acquire) flag reads in B",
+      "A grid-wide barrier",
       "__syncthreads() in A",
-      "A grid-wide barrier"
+      "volatile/atomic (acquire) flag reads in B"
      ],
      "answer": [
       0,
-      1
+      3
      ]
     }
    ],
@@ -438,10 +438,10 @@
      "type": "single",
      "prompt": "Are all products exact in FP32?",
      "options": [
-      "Yes",
-      "No"
+      "No",
+      "Yes"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "b",
@@ -477,8 +477,8 @@
      "prompt": "Stride-32 global reads in a transpose",
      "options": [
       "Shared-memory staging",
-      "More registers",
-      "Tensor cores"
+      "Tensor cores",
+      "More registers"
      ],
      "answer": 0
     },
@@ -487,22 +487,22 @@
      "type": "single",
      "prompt": "32-way bank conflicts reading tile columns",
      "options": [
+      "float4 global loads",
       "Pad rows to 33 (or swizzle)",
-      "Bigger blocks",
-      "float4 global loads"
+      "Bigger blocks"
      ],
-     "answer": 0
+     "answer": 1
     },
     {
      "id": "c",
      "type": "single",
      "prompt": "Tiled GEMM stuck at a third of peak, issue-bound",
      "options": [
-      "Register tiling",
       "Coalescing",
-      "Fewer blocks"
+      "Fewer blocks",
+      "Register tiling"
      ],
-     "answer": 0
+     "answer": 2
     }
    ],
    "hints": [],
