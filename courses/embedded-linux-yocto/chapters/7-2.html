@@ -1,0 +1,77 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Produce</strong> a CVE report for an image from its SBOM, and read it: which recipe, which version, which status, and why.</li>
+<li><strong>Record</strong> a CVE's status correctly: a patch that fixes it, or CVE_STATUS with a justification, and know how the status reaches the SBOM as VEX.</li>
+<li><strong>Explain</strong> how OE makes builds reproducible (SOURCE_DATE_EPOCH, path mapping, fixed environment) and <strong>diagnose</strong> a package that differs between two builds.</li>
+<li><strong>Plan</strong> CVE maintenance over an LTS release's life.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 7.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A product is maintained for years after it ships, and every component in it accumulates published vulnerabilities. Customers and regulators expect you to know, per release, which apply and what you did about them: the CRA's reporting duties have applied since September 2026. Reproducibility is the other half of trust: if two builds of the same commit give the same bits, you can verify a release, rebuild a field image years later to patch it, and trust that shared state reused across machines is what it claims to be.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>How a CVE is matched</h3>
+<p>Each recipe declares how vulnerability databases name it: CVE_PRODUCT (default <code>${BPN}</code>; for example tiff sets <code>libtiff</code>, and a vendor prefix can be given as <code>vendor:product</code>) and CVE_VERSION (default <code>${PV}</code>). A CVE whose affected product and version range match is reported for the recipe, unless the recipe says otherwise:</p>
+<ul>
+<li><strong>A patch</strong> whose file name contains the CVE identifier, or whose header has a line <code>CVE: CVE-2026-12345</code>, marks it Patched (fix-file-included).</li>
+<li><strong>CVE_STATUS</strong>: <code>CVE_STATUS[CVE-2026-12345] = "not-applicable-config: the affected module is disabled"</code>. The part before the colon is a status from CVE_CHECK_STATUSMAP, which maps it to Patched (<code>backported-patch</code>, <code>fixed-version</code>, <code>cpe-stable-backport</code>…), Ignored (<code>not-applicable-config</code>, <code>not-applicable-platform</code>, <code>cpe-incorrect</code>, <code>disputed</code>, <code>upstream-wontfix</code>, <code>ignored</code>) or Unpatched; the rest is the justification. CVE_STATUS_GROUPS sets one status for a list of CVEs.</li>
+</ul>
+<h3>The 6.0 tooling</h3>
+<p>Yocto 6.0 checks the SBOM rather than scanning recipes. The vex class turns each recipe's patches and CVE_STATUS into VEX statements in its SPDX data (SPDX_INCLUDE_VEX). <code>sbom-cve-check</code>, enabled with the fragment <code>core/yocto/sbom-cve-check</code>, runs after the image SBOM is written: it matches the SBOM's packages against CVE databases fetched by the <code>sbom-cve-check-update-cvelist-native</code> and <code>-nvd-native</code> recipes, applies the VEX data, and writes next to the image <code>&lt;image&gt;.sbom-cve-check.spdx.json</code> (the SBOM with findings) and <code>&lt;image&gt;.sbom-cve-check.yocto.json</code> (per package, each CVE with its status: Patched, Unpatched or Ignored, in the format the older cve-check class used), and warns about unpatched ones. Because the database changes daily, the report belongs to a date as much as to a build: run it on a schedule against each shipped release's SBOM, not just at build time.</p>
+<h3>Keeping an LTS patched</h3>
+<p>Yocto 6.0 is maintained until April 2030: point releases backport security fixes to the same component versions. Your share is your own layers and the recipes you've changed or added: upgrade or backport, record each decision as a patch or a CVE_STATUS with its reason, and review the Unpatched list for every release.</p>
+<h3>Reproducible builds</h3>
+<p>A build is reproducible if the same inputs give bit-identical outputs on another machine, at another time, in another directory. OE removes the usual sources of difference:</p>
+<ul>
+<li><strong>Time:</strong> SOURCE_DATE_EPOCH, per recipe, is taken from the source: a <code>__source_date_epoch.txt</code> it provides, the last git commit, the date of NEWS or ChangeLog, the newest file, or SOURCE_DATE_EPOCH_FALLBACK. Compilers, archivers, Python byte-compilation and the package formats use it instead of the clock; images use REPRODUCIBLE_TIMESTAMP_ROOTFS.</li>
+<li><strong>Paths:</strong> DEBUG_PREFIX_MAP passes <code>-ffile-prefix-map</code> for the source, build and sysroot directories, so build paths don't end up in binaries or debug information; the <em>buildpaths</em> QA check (an error) catches the rest.</li>
+<li><strong>Environment:</strong> TZ is UTC, the locale and umask are fixed, and host tools come only through HOSTTOOLS.</li>
+</ul>
+<p>What remains is usually the software itself: <code>__DATE__</code> or <code>__TIME__</code>, embedded host names, output that depends on directory order or hash-table iteration, or a build race. OE-Core's <code>oe-selftest -r reproducible</code> builds images twice, in directories of different lengths, and compares every package with diffoscope; the Yocto Project publishes the results for OE-Core, which is nearly all reproducible.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a report for an image</h3>
+<pre>$ bitbake-config-build enable-fragment core/yocto/sbom-cve-check
+$ bitbake gw-image-small
+$ python3 -c "import json; r = json.load(open('tmp/deploy/images/qemuarm64/gw-image-small-qemuarm64.rootfs.sbom-cve-check.yocto.json')); \
+  print([(p['name'], i['id']) for p in r['package'] for i in p.get('issue', []) if i['status'] == 'Unpatched'])"</pre>
+<h3>Worked example 2: recording a decision</h3>
+<p>The report lists a busybox CVE in an applet your configuration doesn't build. In meta-groundwork's busybox bbappend:</p>
+<pre>CVE_STATUS[CVE-2026-12345] = "not-applicable-config: applet not enabled in our defconfig"</pre>
+<p>The next report shows it Ignored with that justification, and the image SBOM carries it as a VEX "not affected" statement. If instead you backport the fix, name the patch after the CVE or add <code>CVE: CVE-2026-12345</code> to its header: the status follows the code.</p>
+<h3>Worked example 3: finding a difference</h3>
+<p>Build the same recipes in two build directories with paths of different lengths, compare the packages, and run <code>diffoscope a.rpm b.rpm</code> on any that differ. Typical findings: a build path in a string (fix the build system, or add a prefix map), a timestamp in a generated header (use SOURCE_DATE_EPOCH), a list in hash order (sort it).</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Ignoring CVEs without a reason:</strong> a status needs a justification someone else can check; "not applicable" without saying why isn't one.</li>
+<li><strong>A wrong CVE_PRODUCT:</strong> too broad gives false matches, too narrow hides real ones. Check the CPE the database uses.</li>
+<li><strong>Reports only at build time:</strong> new CVEs appear every day against old releases; rescan the archived SBOMs.</li>
+<li><strong>Turning off reproducibility to fix a build:</strong> find the cause with diffoscope instead.</li>
+<li><strong>Trusting shared state across sites without reproducibility:</strong> hash equivalence assumes equal outputs mean equal results.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: ship it legally</h2>
+<p><strong>Brief.</strong> Lab Y5: a GPLv3-free policy on your image, its licence manifest and SBOM, a CVE report with one decision of your own recorded, and a second build in another directory to measure how many of your packages come out identical.</p>
+<p><strong>Self-grading rubric.</strong> Every Unpatched CVE in your report has an owner and a plan; every package that differs between builds has a cause.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Match: CVE_PRODUCT (BPN) + CVE_VERSION (PV). Status: patch named after the CVE or with a <code>CVE:</code> line, or CVE_STATUS[CVE-…] = "status: reason" (statusmap → Patched, Ignored, Unpatched). 6.0: vex class → VEX in SPDX; fragment core/yocto/sbom-cve-check → <code>.sbom-cve-check.yocto.json</code> and <code>.spdx.json</code> next to the image; rescan regularly. Reproducible: SOURCE_DATE_EPOCH from the source, -ffile-prefix-map, TZ=UTC, HOSTTOOLS; check with two builds and diffoscope, or <code>oe-selftest -r reproducible</code>.</p>
+<p><strong>Checklist.</strong> CVE report per release, archived with the SBOM · every Ignored status justified · scheduled rescans · two-build reproducibility check for your own recipes in CI.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Checking for Vulnerabilities" and "Reproducible Builds".</li>
+<li><strong>Required:</strong> reproducible-builds.org, "SOURCE_DATE_EPOCH" specification.</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/lib/oe/reproducible.py</code> and <code>meta/classes/vex.bbclass</code>.</li>
+</ul>
+</section>

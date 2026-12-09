@@ -957,7 +957,6 @@
      "id": "7-1",
      "title": "Licences and SBOMs",
      "summary": "LICENSE expressions and LIC_FILES_CHKSUM, INCOMPATIBLE_LICENSE and how a choice between licences is made, license manifests, and SPDX 3.0 SBOMs.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1001,7 +1000,6 @@
      "id": "7-2",
      "title": "CVEs and reproducible builds",
      "summary": "Matching CVEs to recipes, CVE_STATUS and VEX, keeping an LTS release patched, and SOURCE_DATE_EPOCH and the other sources of non-determinism.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1042,7 +1040,6 @@
      "id": "Y5",
      "title": "Lab Y5: Ship it legally",
      "summary": "Build with a licence policy, produce and inspect the SBOM and the CVE report, and measure how reproducible your packages are.",
-     "status": "planned",
      "dir": "labs/Y5",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 4,
@@ -1090,8 +1087,7 @@
      "type": "checkpoint",
      "id": "p7-checkpoint",
      "title": "Part 7 checkpoint",
-     "summary": "Compliance and security.",
-     "status": "planned"
+     "summary": "Compliance and security."
     }
    ]
   },

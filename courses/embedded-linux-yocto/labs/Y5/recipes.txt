@@ -1,0 +1,9 @@
+# Lab Y5: the recipes you rebuild from source in build B. Add your own; keep at least these.
+gwhello
+gwcalc
+zlib
+busybox
+dropbear
+base-files
+netbase
+sysvinit

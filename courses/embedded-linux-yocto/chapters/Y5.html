@@ -1,0 +1,33 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>Before a product ships, someone has to answer four questions with evidence: what licences are in it, what exactly is in it, which known vulnerabilities apply, and can we build the same thing again. The build system can answer all four; this lab makes it do so for your image, and makes you act on the answers.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>Policy.</strong> In build A (your usual build): <code>INCOMPATIBLE_LICENSE = "GPL-3.0* LGPL-3.0* AGPL-3.0*"</code> in local.conf for now (Y7 moves it into your distro). <code>bitbake gw-image-small</code> and fix whatever stops building, without exceptions if you can.</li>
+<li><strong>CVE report.</strong> <code>bitbake-config-build enable-fragment core/yocto/sbom-cve-check</code>, then build the image again. Pick one CVE from the report for a recipe in your image, decide its status, and record it in meta-groundwork: a bbappend with CVE_STATUS and a justification, or a backported patch with a <code>CVE:</code> line. Rebuild and confirm the report agrees.</li>
+<li><strong>Build B.</strong> Make a second build directory with a path of a different length (for example <code>~/yocto/build-reproducible-b</code>), with the same layers and configuration, and with DL_DIR and SSTATE_DIR pointing at build A's (absolute paths), and no PR service. In build B's shell, in <code>labs/Y5</code>: <code>make rebuild-b</code>. It forces each recipe in <code>recipes.txt</code> to compile again, so their packages are rebuilt from source in B's directory, while everything else comes from shared state.</li>
+<li><strong>Check.</strong> Back in build A's shell, in <code>labs/Y5</code>: <code>make check B=~/yocto/build-reproducible-b/tmp/deploy/rpm</code>, then <code>make submit</code>. For any package that differs, run the diffoscope command it prints (<code>bitbake diffoscope-native -c addto_recipe_sysroot</code> provides diffoscope) and find out why.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>Which recipes in your image's dependency tree the policy skips or trims, before you build: check their LICENSE values.</li>
+<li>Roughly how many software packages the SBOM will list, compared with the licence manifest's package count, and why the numbers differ.</li>
+<li>Which of your rebuilt packages, if any, will differ between A and B, and what kind of difference you expect.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The licence manifest has no GPLv3-family licence outside packages you excepted. The SBOM lists every package with licence expressions attached. The CVE report lists CVEs by package with their status, and yours shows the status you gave it. Most or all of your rebuilt packages are identical. <code>make check</code> reads the policy with <code>bitbake-getvar</code>, the manifest under <code>tmp/deploy/licenses</code>, the SBOM and the CVE report next to the image, your layer's CVE_STATUS lines, and compares every package of the listed recipes found in both builds byte for byte.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass, at least ten packages are compared, and at least 95% of them are identical. The report answers the three questions on the lab card: your licence policy, what it removed or replaced, and how you checked the manifest; what the SBOM records for one package and how a customer would use it; and your CVE report: how many issues, which matter, and what you would do about each kind, including the one you recorded. Name the cause of every package that differed between builds.</p>
+</section>

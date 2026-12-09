@@ -1,0 +1,120 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "What the policy does",
+   "statement": "<p>INCOMPATIBLE_LICENSE is <code>GPL-3.0* LGPL-3.0*</code> and INCOMPATIBLE_LICENSE_EXCEPTIONS is <code>libparted:GPL-3.0-or-later</code>. Four target recipes:</p><pre>gdb  ;  target  ;  GPL-3.0-or-later  ;  gdb gdbserver\nlibunistring  ;  target  ;  LGPL-3.0-or-later | GPL-2.0-or-later  ;  libunistring libunistring-dev\nparted  ;  target  ;  GPL-3.0-or-later  ;  parted libparted\nelfutils  ;  target  ;  (GPL-3.0-or-later & LGPL-3.0-only) | GPL-2.0-only  ;  elfutils libelf</pre><p>(Each line: name ; licence ; packages.)</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "gdb:",
+     "options": [
+      "gdbserver dropped, gdb kept",
+      "Kept: it's a development tool",
+      "Skipped only if an image asks for it",
+      "Skipped: neither package is acceptable"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "libunistring:",
+     "options": [
+      "libunistring-dev dropped",
+      "Skipped",
+      "Kept only with an exception",
+      "Kept: the right-hand choice, GPL-2.0-or-later, is acceptable"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "parted:",
+     "options": [
+      "Skipped",
+      "parted is dropped, libparted is kept by its exception",
+      "Both kept",
+      "Both dropped"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "prompt": "elfutils:",
+     "options": [
+      "Skipped",
+      "Kept: the left choice contains LGPL-3.0-only, so the right, GPL-2.0-only, is taken",
+      "Kept, under GPL-3.0-or-later",
+      "libelf dropped"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "At each |, the left choice if all of it is acceptable, else the right. A recipe is skipped only when no package remains."
+   ],
+   "solution": "<p>(a) Both packages carry GPL-3.0-or-later. (b) LGPL-3.0-or-later is listed, so the right side is chosen. (c) The exception names one package; parted itself still fails. (d) The left side fails on LGPL-3.0-only; the whole parenthesised group is the left side.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "What gets archived",
+   "statement": "<p>The archiver runs with the default copyleft filter (include <code>GPL* LGPL* AGPL*</code>, exclude <code>CLOSED Proprietary</code>, target recipes only) and <code>COPYLEFT_PN_EXCLUDE = \"kernel\"</code>:</p><pre>dual  ;  target  ;  GPL-2.0-only | MIT  ;  dual\nblob  ;  target  ;  Proprietary & GPL-2.0-only  ;  blob\ntool-native  ;  native  ;  GPL-2.0-only  ;  tool-native\nkernel  ;  target  ;  GPL-2.0-only  ;  kernel</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "dual (<code>GPL-2.0-only | MIT</code>):",
+     "options": [
+      "Archived: the GPL side weighs more",
+      "Not archived: MIT is permissive",
+      "Archived only if both sides are copyleft",
+      "Skipped"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "blob (<code>Proprietary &amp; GPL-2.0-only</code>):",
+     "options": [
+      "Not archived: Proprietary is excluded",
+      "Archived: it contains GPL",
+      "Skipped",
+      "Archived without the proprietary part"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "tool-native and kernel:",
+     "options": [
+      "Only kernel",
+      "Only tool-native",
+      "Neither: tool-native isn't a target recipe and kernel is excluded by name",
+      "Both archived"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "An excluded licence in the flattened list wins over included ones."
+   ],
+   "solution": "<p>(a) Weights 1 and 0: GPL-2.0-only is kept. (b) Proprietary can't be in an archive you publish; such recipes need legal review, not automation. (c) Type and name filters apply after the licence test; in a real product you'd archive the kernel's source, of course: excluding it here only shows the mechanism.</p>"
+  }
+ ]
+}
