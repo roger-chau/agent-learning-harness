@@ -1,0 +1,90 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Write</strong> an image recipe and choose its contents with IMAGE_INSTALL, IMAGE_FEATURES and packagegroups, avoiding the local.conf IMAGE_INSTALL trap.</li>
+<li><strong>Trace</strong> do_rootfs and do_image: package installation, postinstall scripts, post-processing, image types, conversions and deployed names.</li>
+<li><strong>Calculate</strong> ROOTFS_SIZE from the image variables, and <strong>find and cut</strong> what makes an image big.</li>
+<li><strong>Build</strong> variants: an initramfs, a read-only root filesystem, an image that testimage boots.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 4 (packages and their dependencies).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>The image is the product. Flash is a hard budget, every installed package is attack surface and a licence obligation, and the image you test must be the one you ship. Image recipes are short, which makes them easy to get subtly wrong: a package silently missing because of operator order, a debug feature left on, a filesystem twice the size anyone intended.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>An image recipe</h3>
+<p>An image is a recipe that inherits <code>image</code>, usually through <code>core-image</code>, and has no sources. What goes in:</p>
+<ul>
+<li><strong>IMAGE_INSTALL</strong>: packages to install. The package manager adds everything they RDEPEND on, and what they RRECOMMEND unless refused. core-image's default is <code>packagegroup-core-boot packagegroup-base-extended ${CORE_IMAGE_EXTRA_INSTALL}</code>; core-image-minimal sets just <code>packagegroup-core-boot ${CORE_IMAGE_EXTRA_INSTALL}</code>.</li>
+<li><strong>IMAGE_FEATURES</strong>: named features, each adding packages (FEATURE_PACKAGES_&lt;feature&gt;) or post-processing: <code>ssh-server-dropbear</code>, <code>package-management</code>, <code>tools-debug</code>, <code>read-only-rootfs</code>, and the development-only <code>allow-empty-password</code>, <code>empty-root-password</code>, <code>allow-root-login</code>, which replaced debug-tweaks. EXTRA_IMAGE_FEATURES, in configuration, applies to every image.</li>
+<li><strong>Packagegroups</strong>: empty packages that only carry dependencies, to name a set once.</li>
+<li><strong>IMAGE_LINGUAS</strong>: locales to install (core-image-minimal: none).</li>
+</ul>
+<p>The trap, from Part 1: <code>IMAGE_INSTALL += "gwhello"</code> in local.conf is parsed before the image recipe, so IMAGE_INSTALL becomes <code>" gwhello"</code>; core-image's <code>?=</code> then does nothing, and an image that assigns IMAGE_INSTALL with <code>=</code> throws it away. Use <code>IMAGE_INSTALL:append = " gwhello"</code>, applied when the variable is read, or <code>CORE_IMAGE_EXTRA_INSTALL += "gwhello"</code>.</p>
+<h3>do_rootfs</h3>
+<p>do_rootfs builds the tree in IMAGE_ROOTFS (<code>${WORKDIR}/rootfs</code>): the image's package manager (the first of PACKAGE_CLASSES) installs the packages; their postinstall scripts run there on the build machine when they can, and the rest are deferred to first boot; ROOTFS_POSTPROCESS_COMMAND functions run (setting passwords, writing test data, adjusting for read-only); the package database is removed unless <code>package-management</code> is on; and the manifest lists every installed package.</p>
+<h3>do_image</h3>
+<p>First ROOTFS_SIZE is computed (in kB):</p>
+<pre>ROOTFS_SIZE = align_up( ceil( max(du(rootfs) × IMAGE_OVERHEAD_FACTOR, IMAGE_ROOTFS_SIZE) + IMAGE_ROOTFS_EXTRA_SPACE ),
+                        IMAGE_ROOTFS_ALIGNMENT )</pre>
+<p>with defaults 1.3, 65536 (core-image-minimal: 8192), 0 and 1. Above IMAGE_ROOTFS_MAXSIZE the build fails, which turns a flash budget into a build rule. Then one task per entry of IMAGE_FSTYPES makes an image of that type from IMAGE_ROOTFS: <code>ext4</code> (a filesystem of ROOTFS_SIZE), <code>tar</code>, <code>cpio</code>, <code>squashfs</code> or <code>erofs</code> (compressed, read-only, sized by their content), <code>wic</code> (a partitioned disk, Chapter 5.2). Suffixes chain conversions: <code>ext4.zst</code>, <code>wic.bmap</code>, <code>.sha256sum</code>. do_image_complete deploys them to DEPLOY_DIR_IMAGE as <code>&lt;image&gt;-&lt;machine&gt;.rootfs-&lt;timestamp&gt;.&lt;type&gt;</code>, with a link without the timestamp. The default IMAGE_FSTYPES is <code>tar.zst</code>; the QEMU machines add <code>ext4.zst</code>.</p>
+<h3>Variants</h3>
+<ul>
+<li><strong>initramfs</strong>: a small image built as <code>cpio.gz</code> (INITRAMFS_FSTYPES), named in INITRAMFS_IMAGE and, with INITRAMFS_IMAGE_BUNDLE = "1", built into the kernel image.</li>
+<li><strong>Read-only root</strong>: <code>read-only-rootfs</code> makes every postinstall run at build time (one that can't is an error), and writable state goes to tmpfs or a data partition; <code>overlayfs-etc</code> keeps <code>/etc</code> writable.</li>
+<li><strong>Testable</strong>: <code>IMAGE_CLASSES += "testimage"</code> and <code>bitbake &lt;image&gt; -c testimage</code> boot it in QEMU and run TEST_SUITES over SSH.</li>
+</ul>
+<h3>Where size goes</h3>
+<p>With buildhistory, each image gets <code>installed-package-sizes.txt</code> (largest first), <code>installed-package-names.txt</code>, <code>files-in-image.txt</code> and <code>depends.dot</code>, which says why each package is there. The levers, from cheapest: IMAGE_FEATURES you don't need; recommendations (BAD_RECOMMENDATIONS for some, NO_RECOMMENDATIONS = "1" for all); PACKAGE_EXCLUDE, which fails the build if something needs the package; IMAGE_LINGUAS; DISTRO_FEATURES you don't need (Chapter 5.2); and finally distribution choices: busybox instead of separate utilities, musl (TCLIBC), poky-tiny.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: an image recipe</h3>
+<pre>SUMMARY = "Groundwork's small image"
+LICENSE = "MIT"
+inherit core-image
+IMAGE_INSTALL = "packagegroup-core-boot gwhello ${CORE_IMAGE_EXTRA_INSTALL}"
+IMAGE_FEATURES += "ssh-server-dropbear"
+IMAGE_LINGUAS = ""
+IMAGE_ROOTFS_MAXSIZE = "24576"</pre>
+<p>In <code>meta-groundwork/recipes-core/images/gw-image-small.bb</code>, built with <code>bitbake gw-image-small</code>. The maximum turns "it got bigger" into a failed build at the commit that did it.</p>
+<h3>Worked example 2: computing ROOTFS_SIZE</h3>
+<p>core-image-minimal's root filesystem measures 10,000 kB. 10,000 × 1.3 = 13,000, which beats IMAGE_ROOTFS_SIZE's 8,192; no extra space, alignment 1: ROOTFS_SIZE = 13,000 kB, and the ext4 image is that size. With systemd, core-image-minimal adds 4,096 kB of extra space: 17,096. The same root filesystem in an image that doesn't set IMAGE_ROOTFS_SIZE gets the 65,536 kB floor: five times larger.</p>
+<h3>Worked example 3: why is that in my image?</h3>
+<pre>$ head -5 buildhistory/images/qemuarm64/glibc/gw-image-small/installed-package-sizes.txt
+$ grep -- '-&gt; "eudev-hwdb"' buildhistory/images/qemuarm64/glibc/gw-image-small/depends.dot</pre>
+<p>The first command shows the biggest packages; the second shows what pulls one in, here the udev hardware database, which usbutils recommends. A dotted edge (<code>[style=dotted]</code>) is a recommendation: <code>BAD_RECOMMENDATIONS += "eudev-hwdb"</code> in the image refuses it (the variable takes real package names, not RPROVIDES aliases). A solid edge is a dependency: change the package that depends on it, or accept it.</p>
+<h3>Worked example 4: development access without shipping it</h3>
+<pre>$ bitbake-config-build enable-fragment core/yocto/root-login-with-empty-password</pre>
+<p>The fragment adds the three development features to EXTRA_IMAGE_FEATURES in your build configuration (it's recorded in <code>conf/toolcfg.conf</code>), not in any image recipe, so a release build from clean configuration doesn't have them. <code>disable-fragment</code> removes it.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong><code>IMAGE_INSTALL +=</code> in local.conf:</strong> your package, or everyone else's, disappears. Use <code>:append</code> with a leading space, or CORE_IMAGE_EXTRA_INSTALL.</li>
+<li><strong>Development features in images that ship:</strong> keep them in configuration fragments or local.conf, never in image recipes.</li>
+<li><strong>Postinstalls deferred to first boot</strong> on a read-only root filesystem: fix the script so it runs offline (<code>$D</code> set) or move the work into the recipe.</li>
+<li><strong>The 64 MiB floor:</strong> an image without IMAGE_ROOTFS_SIZE gets 65,536 kB however small its contents.</li>
+<li><strong>Testing a different image than you ship:</strong> testimage boots QB_DEFAULT_FSTYPE; make sure that's the image type you deploy.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: an image on a budget</h2>
+<p><strong>Brief.</strong> Lab Y3, at the end of this Part: your own image within 24 MiB, booting from a .wic disk under testimage. This chapter gives you the image recipe and the size controls; Chapter 5.2 the disk layout.</p>
+<p><strong>Self-grading rubric.</strong> You can compute your image's ROOTFS_SIZE before building it and name the five largest packages in it and why each is there.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Image = recipe inheriting core-image. Contents: IMAGE_INSTALL closure + FEATURE_PACKAGES of IMAGE_FEATURES; add from configuration with <code>IMAGE_INSTALL:append</code> or CORE_IMAGE_EXTRA_INSTALL. do_rootfs: install, offline postinsts, ROOTFS_POSTPROCESS_COMMAND, manifest. do_image: ROOTFS_SIZE = align(ceil(max(du × 1.3, IMAGE_ROOTFS_SIZE) + EXTRA)); one task per IMAGE_FSTYPES type; deployed as <code>&lt;image&gt;-&lt;machine&gt;.rootfs.&lt;type&gt;</code>. Shrink with features, recommendations, PACKAGE_EXCLUDE, IMAGE_LINGUAS, distro choices; enforce with IMAGE_ROOTFS_MAXSIZE.</p>
+<p><strong>Checklist.</strong> No IMAGE_INSTALL += in configuration · no development features in image recipes · IMAGE_ROOTFS_MAXSIZE set · buildhistory on · the image under test is the image shipped.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Customizing Images" and "Working with Read-Only Root Filesystems".</li>
+<li><strong>Required:</strong> Yocto Project Reference Manual: IMAGE_INSTALL, IMAGE_FEATURES, IMAGE_FSTYPES, IMAGE_ROOTFS_SIZE, IMAGE_OVERHEAD_FACTOR, IMAGE_ROOTFS_MAXSIZE.</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/classes-recipe/image.bbclass</code> (<code>get_rootfs_size</code>) and <code>rootfs-postcommands.bbclass</code>.</li>
+</ul>
+</section>

@@ -1,0 +1,43 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>A product's flash layout is fixed early and lives for years, and the root filesystem has to fit its slot in every release after that. Products also run their root filesystem read-only, so that power loss can't corrupt it and an update can replace it whole. This lab is that job in small: an image recipe of your own, read-only, a disk layout you can predict to the sector, a 24 MiB budget with room left to grow, and automated tests of the exact disk image you'd ship.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>The image.</strong> Write <code>meta-groundwork/recipes-core/images/gw-image-small.bb</code>, starting from worked example 1 of Chapter 5.1 (packagegroup-core-boot, gwhello, dropbear, no locales), and add:
+<pre>IMAGE_FEATURES += "read-only-rootfs"
+IMAGE_FSTYPES = "wic"
+WKS_FILE = "gw-small.wks"
+QB_DEFAULT_FSTYPE = "wic"
+QB_FSINFO = "wic:no-kernel-in-fs"
+QB_KERNEL_ROOT = "/dev/vda1 ro"</pre>
+The last three make runqemu, and so testimage, boot the .wic with the kernel passed separately and the root filesystem mounted read-only from the disk's first partition. Keep the development login features out of this recipe: the testimage settings in the labs README enable them from configuration.</li>
+<li><strong>The layout.</strong> Copy <code>labs/Y3/gw-small.wks</code> next to the recipe.</li>
+<li><strong>Measure.</strong> <code>bitbake gw-image-small -c rootfs</code>, then <code>du -ks</code> the directory <code>bitbake-getvar -r gw-image-small --value IMAGE_ROOTFS</code> names. If it's much above 20 MiB, find out why with buildhistory and trim before going on.</li>
+<li><strong>Size and predict.</strong> Choose the root partition's size in the .wks so the whole partition is at most 24 MiB and the filesystem will keep at least 10% free. Then write the partition's first sector and length into <code>labs/Y3/predicted.txt</code>, with your working.</li>
+<li><strong>Build and test.</strong> Copy <code>labs/Y3/oeqa/readonly.py</code> to <code>meta-groundwork/lib/oeqa/runtime/cases/</code> and complete its TODO. With the testimage settings from the labs README and <code>TEST_SUITES = "ping ssh readonly"</code> (add your gwhello test from Y2 if you like): <code>bitbake gw-image-small</code>, then <code>bitbake gw-image-small -c testimage</code>.</li>
+<li><strong>Check.</strong> In <code>labs/Y3</code>: <code>make check</code>, then <code>make submit</code>.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>Before step 4: the size wic would give the root partition with the .wks as supplied, from your measurement, ROOTFS_SIZE's formula and wic's rules. Then build it once that way and compare, before you fix it.</li>
+<li>The first sector of the root partition, and why it isn't sector 1.</li>
+<li>How the free space reported by the filesystem compares with the partition size minus your content, and what accounts for the difference.</li>
+<li>What has to change for the image to work read-only: where dropbear's host keys go, what happens to <code>/var</code>, and what the build does with a postinstall script that can only run on the target.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>As supplied, the root partition comes out well above the budget: ROOTFS_SIZE carries one overhead factor and wic applies its own on top. Sized deliberately, <code>fdisk -l</code> on the deployed .wic shows one Linux partition starting at sector 2048, of exactly the length you predicted. <code>make check</code> reads the partition table and the ext4 superblock straight from the .wic file: the partition's position and length, its label, and its block and free-block counts. It then reads the latest testimage run for gw-image-small from <code>tmp/log/oeqa/testresults.json</code>.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass: the root partition is found, matches your prediction to the sector and leaves at least 10% of its filesystem free; the image has read-only-rootfs and its recipe no development login features; and ping, ssh and your read-only test pass in testimage. The targets: the root partition at most 24 MiB, and at least two image tests passed. The report gives your measurement, the as-supplied size you predicted and what you got, the size you chose and why, and the three largest packages in the image and why each is there.</p>
+</section>

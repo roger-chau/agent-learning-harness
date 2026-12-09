@@ -1,0 +1,13 @@
+# Lab Y3: the disk layout for gw-image-small. Copy this file next to your image recipe
+# (meta-groundwork/recipes-core/images/), and set WKS_FILE = "gw-small.wks" in the recipe.
+#
+# One ext4 root partition on an MBR disk, aligned to 1 MiB. runqemu passes the kernel itself
+# (QB_FSINFO = "wic:no-kernel-in-fs"), so the disk needs no boot partition, and the root
+# filesystem is /dev/vda1 (QB_KERNEL_ROOT).
+#
+# TODO: size the partition. As written, wic sizes it from ROOTFS_SIZE with its own overhead
+# on top; decide on a size you can predict to the sector and that fits the 24 MiB budget
+# with at least 10% of the filesystem free.
+
+bootloader --ptable msdos
+part / --source rootfs --fstype=ext4 --label root --align 1024

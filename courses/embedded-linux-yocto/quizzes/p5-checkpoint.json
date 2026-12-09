@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Three axes of a build and what each decides:",
+   "options": [
+    "Machine: hardware; distro: policy; image: contents",
+    "Machine: contents; distro: hardware; image: policy",
+    "They're interchangeable",
+    "Layer: hardware; recipe: policy; task: contents"
+   ],
+   "answer": 0,
+   "explanation": "Keep each decision on its own axis."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "The most reliable way to give the root partition an exact size in a .wks:",
+   "options": [
+    "<code>--align</code>",
+    "<code>--fixed-size</code>",
+    "IMAGE_ROOTFS_MAXSIZE",
+    "<code>--size</code> with <code>--extra-space 0</code>"
+   ],
+   "answer": 1,
+   "explanation": "And it fails the build when the content outgrows it."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "testimage boots which image type?",
+   "options": [
+    "Always the wic image",
+    "QB_DEFAULT_FSTYPE, so set it to the type you ship",
+    "Always ext4",
+    "The first in IMAGE_FSTYPES"
+   ],
+   "answer": 1,
+   "explanation": "Test what you ship."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "With read-only-rootfs, a package's postinstall can only run on the target. The build:",
+   "options": [
+    "Skips it silently",
+    "Fails, because it can't be deferred to first boot",
+    "Runs it on the build machine anyway",
+    "Defers it"
+   ],
+   "answer": 1,
+   "explanation": "Fix the script to run offline."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Where are MACHINE and DISTRO chosen in a 6.0 build directory?",
+   "options": [
+    "In bblayers.conf",
+    "Only in local.conf",
+    "Built-in configuration fragments such as machine/qemuarm64 and distro/poky",
+    "In the image recipe"
+   ],
+   "answer": 2,
+   "explanation": "bitbake-setup and bitbake-config-build manage them."
+  }
+ ]
+}

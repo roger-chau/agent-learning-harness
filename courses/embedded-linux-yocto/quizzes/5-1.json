@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Where do postinstall scripts run when an image is built?",
+   "options": [
+    "Never: images have no postinstalls",
+    "In do_install of each recipe",
+    "On the build machine during do_rootfs when they can; the rest are deferred to first boot",
+    "Always on first boot"
+   ],
+   "answer": 2,
+   "explanation": "With read-only-rootfs, a deferred postinstall is an error."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "IMAGE_ROOTFS_MAXSIZE is exceeded. Then:",
+   "options": [
+    "A warning is printed",
+    "The build fails, naming both sizes",
+    "The image is truncated",
+    "wic shrinks the filesystem"
+   ],
+   "answer": 1,
+   "explanation": "A size budget enforced by the build."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>IMAGE_FSTYPES = \"ext4.zst wic.bmap\"</code> produces:",
+   "options": [
+    "Only an ext4 image",
+    "Two wic images",
+    "A zstd-compressed ext4 image, and a wic disk image with a block map",
+    "An error: types can't have suffixes"
+   ],
+   "answer": 2,
+   "explanation": "Suffixes chain conversions."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Which keeps development login features out of images that ship?",
+   "options": [
+    "Adding them to DISTRO_FEATURES",
+    "Enabling them from configuration, for example the core/yocto/root-login-with-empty-password fragment",
+    "Putting them in the image recipe",
+    "Setting them in a bbappend for busybox"
+   ],
+   "answer": 1,
+   "explanation": "Configuration fragments live in the build directory, not in layers."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "A large package arrives only as a recommendation. To keep it out:",
+   "options": [
+    "Lower its layer's priority",
+    "Remove it from DEPENDS",
+    "<code>INSANE_SKIP</code>",
+    "<code>BAD_RECOMMENDATIONS += \"&lt;package&gt;\"</code> in the image"
+   ],
+   "answer": 3,
+   "explanation": "PACKAGE_EXCLUDE would also fail the build if something needs it."
+  }
+ ]
+}

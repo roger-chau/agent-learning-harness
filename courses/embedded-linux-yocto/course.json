@@ -664,7 +664,6 @@
      "id": "5-1",
      "title": "Building images",
      "summary": "Image recipes, IMAGE_INSTALL and IMAGE_FEATURES, do_rootfs and its post-processing, read-only root filesystems, and keeping an image small.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -705,7 +704,6 @@
      "id": "5-2",
      "title": "Machines, distros and disk layouts",
      "summary": "Machine and tune configuration, distro features and policy, configuration fragments, and wic kickstart files: partition sizes, alignment and offsets.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -749,7 +747,6 @@
      "id": "Y3",
      "title": "Lab Y3: An image on a budget",
      "summary": "Write an image recipe and a wic layout for a read-only product image under a size budget, and prove it boots with automated tests.",
-     "status": "planned",
      "dir": "labs/Y3",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 4,
@@ -781,7 +778,7 @@
        "metric": "rootfs_mib",
        "op": "<=",
        "value": 24,
-       "label": "Root filesystem contents, MiB"
+       "label": "Root partition, MiB"
       },
       {
        "metric": "tests_passed",
@@ -803,8 +800,7 @@
      "type": "checkpoint",
      "id": "p5-checkpoint",
      "title": "Part 5 checkpoint",
-     "summary": "Images, machines and distros.",
-     "status": "planned"
+     "summary": "Images, machines and distros."
     }
    ]
   },

@@ -1,0 +1,113 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Predict the canned layout",
+   "statement": "<p>An image uses OE-Core's <code>sdimage-bootpart.wks</code>:</p><pre>part /boot --source bootimg_partition --ondisk mmcblk0 --fstype=vfat --label boot --active --align 4 --size 16\npart / --source rootfs --ondisk mmcblk0 --fstype=ext4 --label root --align 4</pre><p>Its boot files measure 3,000 kB and its root filesystem 20,000 kB; IMAGE_ROOTFS_SIZE is 8192, everything else is default.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "ROOTFS_SIZE, in kB?",
+     "answer": 26000,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "The boot partition's filesystem, in kB?",
+     "answer": 21299,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "The root partition's filesystem, in kB?",
+     "answer": 39312,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "The root partition's first sector?",
+     "answer": 42608,
+     "tolerance": "0",
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "The extra space is at least 10 MiB, and the factor applies to content plus extra."
+   ],
+   "solution": "<p>(a) 20,000 × 1.3 = 26,000. (b) Requested 16,384: extra = max(13,384, 10,240) = 13,384, so ⌊16,384 × 1.3⌋ = 21,299. (c) Requested ROOTFS_SIZE: extra = max(6,000, 10,240) = 10,240, so ⌊30,240 × 1.3⌋ = 39,312. (d) The boot partition starts at sector 8 (one MBR sector, aligned to 4 KiB) and takes 42,598 sectors; 42,606 is already a multiple of 8, so the root partition starts there.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Getting the size you meant",
+   "statement": "<p>You want the root partition to be exactly 24 MiB on a 20,000 kB root filesystem.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "<code>part / --source rootfs --fstype=ext4 --label root --align 1024 --fixed-size 24M</code> gives:",
+     "options": [
+      "A partition at sector 2048 of 49,152 sectors, with a 24,576 kB filesystem",
+      "An error: --fixed-size needs --overhead-factor",
+      "A partition at sector 1",
+      "A 24 MiB filesystem × 1.3"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The same line with <code>--size 24m</code> instead:",
+     "options": [
+      "Is 24 megabytes",
+      "Fails: lower-case m is not a valid suffix",
+      "Is 24 MiB",
+      "Is 24 KiB"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "<code>--size 24M --overhead-factor 1 --extra-space 0</code> gives a filesystem of:",
+     "options": [
+      "An error",
+      "20,000 kB",
+      "30,240 kB: an extra space of 0 means the 10 MiB default",
+      "24,576 kB exactly"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "prompt": "On a GPT disk, a raw bootloader at <code>--offset 8K</code> before the partitions:",
+     "options": [
+      "Works",
+      "Fails: the GPT header occupies the first 17 KiB",
+      "Becomes partition 1",
+      "Is moved to 17 KiB"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Which options are exact, and which defaults can't be turned off?"
+   ],
+   "solution": "<p>(a) --fixed-size is exact: 24 MiB × 2 sectors per KiB; with 1 MiB alignment it starts at 2048. (b) Suffixes are K, k, M, G. (c) 20,000 + max(4,576, 10,240) = 30,240 with factor 1: over budget. (d) 34 sectors of GPT header and table come first; MBR disks, with one sector, allow it, which is why SoC layouts that need a bootloader at 8 KiB use MBR or put it elsewhere.</p>"
+  }
+ ]
+}

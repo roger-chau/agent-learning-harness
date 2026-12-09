@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which belongs in a machine configuration?",
+   "options": [
+    "KERNEL_DEVICETREE and SERIAL_CONSOLES",
+    "DISTRO_FEATURES",
+    "INIT_MANAGER",
+    "IMAGE_INSTALL"
+   ],
+   "answer": 0,
+   "explanation": "Hardware in the machine, policy in the distro, contents in the image."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In 6.0, how do you drop x11 from Poky's distro features?",
+   "options": [
+    "<code>DISTRO_FEATURES_OPTED_OUT += \"x11\"</code>",
+    "Edit poky.conf",
+    "<code>MACHINE_FEATURES:remove = \"x11\"</code>",
+    "<code>DISTRO_FEATURES_BACKFILL_CONSIDERED += \"x11\"</code>"
+   ],
+   "answer": 0,
+   "explanation": "DISTRO_FEATURES = own + DISTRO_FEATURES_DEFAULTS − OPTED_OUT; BACKFILL_CONSIDERED is the old name."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A recipe reads MACHINE but keeps the tune's package architecture. The risk:",
+   "options": [
+    "Its licence is wrong",
+    "It ends up in every image",
+    "Its shared state is reused for another machine, or rebuilt needlessly",
+    "It can't be built"
+   ],
+   "answer": 2,
+   "explanation": "Machine-specific recipes set PACKAGE_ARCH = \"${MACHINE_ARCH}\"."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A wks root partition without --size is sized from:",
+   "options": [
+    "The disk's size",
+    "ROOTFS_SIZE, which already includes IMAGE_OVERHEAD_FACTOR, then wic's own factor and extra space",
+    "IMAGE_ROOTFS_MAXSIZE",
+    "The content alone"
+   ],
+   "answer": 1,
+   "explanation": "Size it in one place."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "On an MBR disk with six partitions in the table, partitions 4 to 6 are:",
+   "options": [
+    "Not created",
+    "Logical partitions numbered 5, 6 and 7",
+    "GPT partitions",
+    "Primary partitions 4, 5 and 6"
+   ],
+   "answer": 1,
+   "explanation": "The extended partition takes the fourth slot."
+  }
+ ]
+}
