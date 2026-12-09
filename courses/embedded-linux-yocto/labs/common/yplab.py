@@ -97,6 +97,54 @@ def elf_info(path):
         return None
 
 
+def elf_dynamic(path):
+    """DT_NEEDED entries and RUNPATH (or RPATH) of an ELF file: {"needed": [...], "runpath": str or None};
+    None if it isn't ELF. A static binary has no needed entries."""
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        return None
+    if len(data) < 52 or data[:4] != b"\x7fELF":
+        return None
+    is64, e = data[4] == 2, "<" if data[5] == 1 else ">"
+    if is64:
+        phoff, = struct.unpack_from(e + "Q", data, 32)
+        phentsize, phnum = struct.unpack_from(e + "HH", data, 54)
+    else:
+        phoff, = struct.unpack_from(e + "I", data, 28)
+        phentsize, phnum = struct.unpack_from(e + "HH", data, 42)
+    loads, dyn = [], None
+    for i in range(phnum):
+        off = phoff + i * phentsize
+        if is64:
+            ptype, _, poff, vaddr, _, filesz = struct.unpack_from(e + "IIQQQQ", data, off)
+        else:
+            ptype, poff, vaddr, _, filesz = struct.unpack_from(e + "IIIII", data, off)
+        if ptype == 1:
+            loads.append((vaddr, poff, filesz))
+        elif ptype == 2:
+            dyn = (poff, filesz)
+    if not dyn:
+        return {"needed": [], "runpath": None}
+    size, fmt = (16, e + "qQ") if is64 else (8, e + "iI")
+    entries = []
+    for k in range(dyn[1] // size):
+        tag, val = struct.unpack_from(fmt, data, dyn[0] + k * size)
+        if tag == 0:
+            break
+        entries.append((tag, val))
+    strtab = next((v for t, v in entries if t == 5), None)
+    base = next((o + strtab - va for va, o, sz in loads if strtab is not None and va <= strtab < va + sz), None)
+    if base is None:
+        return {"needed": [], "runpath": None}
+
+    def string(o):
+        end = data.index(b"\0", base + o)
+        return data[base + o:end].decode(errors="replace")
+    return {"needed": [string(v) for t, v in entries if t == 1],
+            "runpath": next((string(v) for t, v in entries if t in (29, 15)), None)}
+
+
 def arm64_image(path):
     """True if the file is an arm64 kernel Image (magic 'ARM\\x64' at byte 56)."""
     try:

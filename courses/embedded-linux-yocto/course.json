@@ -815,7 +815,6 @@
      "id": "6-1",
      "title": "Cross-compilation inside Yocto",
      "summary": "The three kinds of recipe, recipe-specific sysroots and what gets staged into them, tune and package architectures, multilib and multiconfig.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -856,7 +855,6 @@
      "id": "6-2",
      "title": "SDKs and devtool",
      "summary": "populate_sdk and the extensible SDK, the environment script, building outside BitBake, and devtool's add, modify, upgrade and finish workflow.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -897,7 +895,6 @@
      "id": "Y4",
      "title": "Lab Y4: Build outside, run inside",
      "summary": "Generate an SDK, build an application with it outside BitBake, then bring the same application into the image with devtool and test it there.",
-     "status": "planned",
      "dir": "labs/Y4",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 3,
@@ -945,8 +942,7 @@
      "type": "checkpoint",
      "id": "p6-checkpoint",
      "title": "Part 6 checkpoint",
-     "summary": "Toolchains, sysroots and SDKs.",
-     "status": "planned"
+     "summary": "Toolchains, sysroots and SDKs."
     }
    ]
   },

@@ -1,0 +1,34 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>This is the hand-off every platform team makes: application developers build with an SDK, outside BitBake, and their code ends up as a recipe in the product layer, built and tested with the image. You'll do both halves with the same program, and prove that the binary built outside matches the image it's meant for.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>The SDK.</strong> Add zlib to core-image-minimal (<code>CORE_IMAGE_EXTRA_INSTALL += "zlib"</code> in local.conf), then <code>bitbake core-image-minimal -c populate_sdk</code>. Install the installer from <code>tmp/deploy/sdk/</code> with <code>-d ~/gw-sdk</code>.</li>
+<li><strong>Outside BitBake.</strong> In a new shell: <code>. ~/gw-sdk/environment-setup-cortexa57-poky-linux</code>, then in <code>labs/Y4</code>, <code>make sdk-build</code>. Inspect <code>build/gwcalc</code> with <code>file</code>, <code>aarch64-poky-linux-readelf -d</code> and <code>-V</code>.</li>
+<li><strong>Into a recipe.</strong> Back in the build shell: <code>make dist</code> in <code>labs/Y4</code>, then <code>devtool add gwcalc file://$PWD/build/gwcalc-1.0.tar.gz</code>. Review the recipe with <code>devtool edit-recipe gwcalc</code> (licence, DEPENDS, inherit), <code>devtool build gwcalc</code>, then <code>devtool finish gwcalc ../meta-groundwork</code> (adjust the path to your layer).</li>
+<li><strong>Into the image and test.</strong> <code>CORE_IMAGE_EXTRA_INSTALL += "gwcalc"</code>; copy <code>labs/Y4/oeqa/gwcalc.py</code> to <code>meta-groundwork/lib/oeqa/runtime/cases/</code> and complete its TODO; with the testimage settings from the labs README and <code>TEST_SUITES = "ping ssh gwcalc"</code>, <code>bitbake core-image-minimal</code> and <code>bitbake core-image-minimal -c testimage</code>.</li>
+<li><strong>Check.</strong> <code>make check</code> (pass <code>SDK=…</code> if you installed elsewhere), then <code>make submit</code>.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>Which variables the environment script sets, and what <code>cmake</code> would do without them on this machine.</li>
+<li>What recipetool will put in the recipe it writes: LICENSE, DEPENDS and the class it inherits, from what's in <code>src/</code>.</li>
+<li>Whether the binary from the SDK and the one from the recipe are identical, and if not, which differences you expect (paths, build IDs, flags).</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The SDK build produces a 64-bit Arm executable whose interpreter is <code>/lib/ld-linux-aarch64.so.1</code> and which NEEDs <code>libz.so.1</code> and <code>libc.so.6</code>. devtool's recipe inherits cmake and has zlib in DEPENDS; after finish it lives in meta-groundwork, not the workspace. On the target, <code>gwcalc hello</code> prints <em>3610a686  hello</em>. <code>make check</code> reads both ELF headers itself, resolves each NEEDED soname through pkgdata's shlibs data to a package in the image manifest, asks <code>bitbake-getvar</code> where the recipe is and what it depends on, and reads the latest testimage run.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass, and at least two image tests pass, gwcalc's among them. The report answers the three questions on the lab card: what the environment script sets and why each variable matters, how you proved the binary was built for the target against the image's C library, and your devtool session command by command with what each step changed.</p>
+</section>

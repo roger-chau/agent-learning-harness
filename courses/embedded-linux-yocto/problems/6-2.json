@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Read the environment script",
+   "statement": "<p>You've sourced <code>environment-setup-cortexa57-poky-linux</code> from an SDK installed in ~/gw-sdk.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "What makes <code>pkg-config --libs zlib</code> describe the device's zlib?",
+     "options": [
+      "CFLAGS",
+      "The SDK replaces pkg-config with a script",
+      "CONFIG_SITE",
+      "PKG_CONFIG_SYSROOT_DIR and PKG_CONFIG_PATH point into the target sysroot"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Why does a plain <code>cmake -S src -B build</code> cross-compile?",
+     "options": [
+      "The SDK's cmake is patched to cross-compile always",
+      "CMake reads CMAKE_TOOLCHAIN_FILE from the environment, and the script sets it to OE's toolchain file",
+      "CC is set",
+      "It doesn't; you must pass -DCMAKE_SYSTEM_NAME"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Where do the target's headers come from?",
+     "options": [
+      "The build machine's /usr/include",
+      "The toolchain's own headers only",
+      "The image's -dev packages, installed in the SDK's target sysroot",
+      "The kernel source"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "CC itself carries --sysroot."
+   ],
+   "solution": "<p>(a) The sysroot prefix is applied to every path pkg-config returns. (b) Since CMake 3.21 the variable can come from the environment, and the SDK's cmake setup script exports it. (c) TOOLCHAIN_TARGET_TASK installs the image's packages with their development parts.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Which workflow?",
+   "statement": "<p>Three situations on one product team.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "An application team never changes recipes and wants a compiler that matches the image.",
+     "options": [
+      "The standard SDK",
+      "devtool modify",
+      "A full build directory each",
+      "The extensible SDK"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "You need to patch busybox, which lives in OE-Core, and keep the patch in your layer.",
+     "options": [
+      "devtool add busybox",
+      "Copy busybox's recipe into your layer and edit it",
+      "Edit OE-Core's recipe",
+      "devtool modify, commit, devtool finish into your layer: it writes a bbappend and the patch"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "devtool deploy-target fails on the read-only image from lab Y3.",
+     "options": [
+      "deploy-target needs the eSDK",
+      "It copies files over SSH into the root filesystem, which is read-only: test through the image instead",
+      "The SSH key is wrong",
+      "The recipe isn't finished"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "What does each tool change, and where?"
+   ],
+   "solution": "<p>(a) It's smaller and needs no shared state. (b) finish writes to the layer you name: a bbappend when the recipe lives elsewhere. (c) deploy-target is for development images with a writable root.</p>"
+  }
+ ]
+}

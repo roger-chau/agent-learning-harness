@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A library you link depends on another library. Is the second one in your sysroot?",
+   "options": [
+    "Yes: target dependencies are followed transitively",
+    "Only with BBCLASSEXTEND",
+    "No: list it in DEPENDS",
+    "Only in the SDK"
+   ],
+   "answer": 0,
+   "explanation": "Unlike its build tools."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which recipe kind builds the compiler that runs inside the SDK?",
+   "options": [
+    "nativesdk",
+    "cross",
+    "native",
+    "cross-canadian"
+   ],
+   "answer": 3,
+   "explanation": "Built on the build machine, running on the SDK host, targeting the device."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "The binary you built with the SDK should be checked for:",
+   "options": [
+    "Its loader, its NEEDED libraries and the highest GLIBC version it needs, against the image",
+    "Nothing: the SDK guarantees it",
+    "Its file size",
+    "Its timestamp"
+   ],
+   "answer": 0,
+   "explanation": "readelf -l, -d and -V."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>devtool finish busybox ../meta-groundwork</code> when busybox comes from OE-Core writes:",
+   "options": [
+    "A modified busybox recipe in OE-Core",
+    "Nothing until you run bitbake",
+    "A new busybox recipe in meta-groundwork",
+    "A bbappend and the patch in meta-groundwork"
+   ],
+   "answer": 3,
+   "explanation": "Your layer carries your change."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "When is the extensible SDK worth its size?",
+   "options": [
+    "Only for kernel work",
+    "Always",
+    "Never: devtool needs a build directory",
+    "When the SDK's users also change recipes or build images"
+   ],
+   "answer": 3,
+   "explanation": "It's a build system with shared state."
+  }
+ ]
+}

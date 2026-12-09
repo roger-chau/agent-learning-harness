@@ -1,0 +1,116 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Where does it run?",
+   "statement": "<p>A build for qemuarm64 on an x86-64 build machine, with an SDK for x86-64 hosts.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "<code>cmake-native</code> runs on:",
+     "options": [
+      "The device",
+      "The build machine",
+      "The SDK host",
+      "Both build machine and device"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "<code>gcc-cross-canadian-aarch64</code> runs on, and produces code for:",
+     "options": [
+      "The SDK host; the device",
+      "The build machine; the device",
+      "The SDK host; the SDK host",
+      "The device; the device"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "A recipe needs a setting only in its native variant. The right spelling:",
+     "options": [
+      "An if on PN in a python function",
+      "A separate recipe file",
+      "<code>EXTRA_OECONF:append:native = \" --disable-docs\"</code>",
+      "<code>EXTRA_OECONF:append:class-native = \" --disable-docs\"</code>"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Native: build machine for build machine; cross: build machine for device; canadian: SDK host for device."
+   ],
+   "solution": "<p>(a) Native tools run where BitBake runs. (b) The SDK's compiler is built by BitBake, runs on the developer's machine and compiles for the device: the classic Canadian cross. (c) Each variant adds <code>class-&lt;variant&gt;</code> to OVERRIDES.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "What's in sensord's sysroots?",
+   "statement": "<p>Ignoring the compiler and C library, the dependencies are:</p><pre>sensord:          DEPENDS = \"libsensor cmake-native\"\nlibsensor:        DEPENDS = \"protobuf protobuf-native zlib\"\nprotobuf:         DEPENDS = \"zlib\"\nprotobuf-native:  DEPENDS = \"zlib-native\"\ncmake-native:     DEPENDS = \"openssl-native zlib-native\"\nopenssl-native:   DEPENDS = \"zlib-native\"</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "multi",
+     "prompt": "Which recipes are staged in sensord's <code>recipe-sysroot</code>?",
+     "options": [
+      "zlib",
+      "libsensor",
+      "protobuf-native",
+      "protobuf",
+      "cmake-native"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "multi",
+     "prompt": "Which in its <code>recipe-sysroot-native</code>?",
+     "options": [
+      "cmake-native",
+      "openssl-native",
+      "zlib-native",
+      "protobuf-native"
+     ],
+     "answer": [
+      0,
+      1,
+      2
+     ],
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "sensord's build also runs <code>protoc</code>. What happens, and what's the fix?",
+     "options": [
+      "Add protobuf-native to sensord's RDEPENDS",
+      "It works: libsensor brings protoc",
+      "protoc isn't found; add protobuf-native to sensord's DEPENDS",
+      "It works: protoc is in HOSTTOOLS"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Three rules: target dependencies of target dependencies are followed; native dependencies of native ones are; native dependencies of target ones are not."
+   ],
+   "solution": "<p>(a) libsensor, and through it protobuf and zlib: libraries you link may need their own libraries. (b) cmake-native and, because native tools need theirs to run, openssl-native and zlib-native. (c) protobuf-native was libsensor's build tool, not sensord's; say what you use.</p>"
+  }
+ ]
+}

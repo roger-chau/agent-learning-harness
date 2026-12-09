@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Generate</strong> a standard and an extensible SDK for an image, and explain what each part of the installed SDK is for.</li>
+<li><strong>Build</strong> an application outside BitBake with the SDK, using CMake, Meson or a Makefile, and prove the result matches the image.</li>
+<li><strong>Use</strong> devtool's add, modify, upgrade, build, deploy-target and finish workflow, and know what each step changes on disk.</li>
+<li><strong>Choose</strong> between the SDK, the eSDK and working in the build directory for a given team.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 6.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Most of the people writing code for the device are not Yocto people: they write the application, and they need a compiler, headers and libraries that match the image exactly, without learning BitBake. The SDK is how a platform team hands that over. The other direction matters as much: application code eventually has to become a recipe in a layer, built and tested with the image, and devtool is the supported way to get there without hand-copying patches.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The standard SDK</h3>
+<p><code>bitbake &lt;image&gt; -c populate_sdk</code> writes a self-extracting installer to <code>tmp/deploy/sdk/</code>, named after the distro, C library, SDK host, image, tune and machine (Poky: <code>poky-glibc-x86_64-core-image-minimal-cortexa57-qemuarm64-toolchain-6.0.5.sh</code>). Installed (Poky's default is <code>/opt/poky/&lt;version&gt;</code>; <code>-d</code> chooses), it holds:</p>
+<ul>
+<li><code>sysroots/&lt;sdk host&gt;-pokysdk-linux/</code>: the cross toolchain (cross-canadian gcc, binutils, gdb) and host tools (cmake, meson, pkg-config, …), all nativesdk builds that don't depend on the host's libraries.</li>
+<li><code>sysroots/cortexa57-poky-linux/</code>: the target sysroot: the image's packages with their -dev (headers, .so links, .pc files) and -dbg parts, selected by TOOLCHAIN_TARGET_TASK.</li>
+<li><code>environment-setup-cortexa57-poky-linux</code>: a script that sets CC, CXX, CPP (cross compiler with the tune's flags and <code>--sysroot=$SDKTARGETSYSROOT</code>), CFLAGS, LDFLAGS, PATH, PKG_CONFIG_SYSROOT_DIR and PKG_CONFIG_PATH (so pkg-config answers about the target), CONFIG_SITE (autoconf's answers for the target), CMAKE_TOOLCHAIN_FILE (OE's toolchain file, which CMake reads from the environment) and the OECORE_* variables (Meson's cross file is generated from them).</li>
+</ul>
+<p>The SDK matches the image it was built from: same compiler, same headers, same library versions. Build against another image's SDK and you get a binary that may link against symbols the device doesn't have.</p>
+<h3>The extensible SDK</h3>
+<p><code>bitbake &lt;image&gt; -c populate_sdk_ext</code> makes the eSDK: a minimal build system with shared state, so its users get devtool and can build recipes, images and updated SDKs (<code>devtool sdk-update</code>) without a full Yocto setup. It's larger and needs the shared state to stay available. The standard SDK suits teams that only build applications; the eSDK suits teams that also change recipes.</p>
+<h3>devtool</h3>
+<p>devtool works in a <code>workspace</code> layer it adds to your build:</p>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>devtool add &lt;name&gt; &lt;source or URL&gt;</code></td><td>Writes a first recipe (recipetool detects CMake, Meson, autotools, Python, …, licences and dependencies) and puts the source in <code>workspace/sources/&lt;name&gt;</code>.</td></tr>
+<tr><td><code>devtool modify &lt;recipe&gt;</code></td><td>Unpacks and patches an existing recipe's source into a git tree in the workspace; the recipe builds from that tree (externalsrc) until you finish.</td></tr>
+<tr><td><code>devtool upgrade &lt;recipe&gt; [-V version | -S srcrev]</code></td><td>Moves a recipe to a new upstream version and rebases its patches.</td></tr>
+<tr><td><code>devtool build</code>, <code>edit-recipe</code>, <code>status</code></td><td>Build the workspace recipe, open it in an editor, list what's in the workspace.</td></tr>
+<tr><td><code>devtool deploy-target &lt;recipe&gt; root@&lt;ip&gt;</code></td><td>Copies the recipe's installed files to a running device over SSH (and <code>undeploy-target</code> removes them).</td></tr>
+<tr><td><code>devtool finish &lt;recipe&gt; &lt;layer&gt;</code></td><td>Turns your commits into patches, updates or writes the recipe (or a bbappend) in that layer, and removes it from the workspace.</td></tr>
+<tr><td><code>devtool reset &lt;recipe&gt;</code></td><td>Abandons the workspace copy.</td></tr>
+<tr><td><code>devtool ide-sdk &lt;recipe&gt; &lt;image&gt;</code></td><td>Configures an IDE (VS Code) for a modified recipe, with cross debugging into QEMU or a device.</td></tr>
+</table>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: CMake with the SDK</h3>
+<pre>$ ./poky-glibc-x86_64-core-image-minimal-cortexa57-qemuarm64-toolchain-6.0.5.sh -d ~/gw-sdk -y
+$ . ~/gw-sdk/environment-setup-cortexa57-poky-linux
+$ cmake -S src -B build &amp;&amp; cmake --build build
+$ file build/gwcalc
+build/gwcalc: ELF 64-bit LSB pie executable, ARM aarch64, … interpreter /lib/ld-linux-aarch64.so.1 …
+$ aarch64-poky-linux-readelf -d build/gwcalc | grep NEEDED</pre>
+<p>No toolchain argument: CMake reads CMAKE_TOOLCHAIN_FILE from the environment, and <code>find_package(ZLIB)</code> searches the target sysroot only. Use a fresh shell for the SDK: sourcing it in a shell where the BitBake environment is set up mixes two toolchains.</p>
+<h3>Worked example 2: proving the match</h3>
+<p>The binary's interpreter is the image's dynamic loader; every NEEDED entry is a soname some package in the image registers (Part 4's shlibs data); <code>readelf -V</code> shows the highest GLIBC symbol version it needs, which must not exceed the image's glibc. If the SDK came from the same image build, all three hold by construction; if they don't, the SDK is stale.</p>
+<h3>Worked example 3: from source to recipe</h3>
+<pre>$ devtool add gwcalc file://$HOME/labs/Y4/build/gwcalc-1.0.tar.gz
+$ devtool edit-recipe gwcalc        # check LICENSE, DEPENDS = "zlib", inherit cmake
+$ devtool build gwcalc
+$ devtool finish gwcalc ../meta-groundwork
+$ bitbake core-image-minimal</pre>
+<p>add wrote <code>workspace/recipes/gwcalc/gwcalc_1.0.bb</code> and unpacked the source to <code>workspace/sources/gwcalc</code>; finish moved the recipe to a path in meta-groundwork that matches its BBFILES and took it out of the workspace. From then on it's an ordinary recipe.</p>
+<h3>Worked example 4: fixing someone else's recipe</h3>
+<pre>$ devtool modify busybox
+$ cd workspace/sources/busybox &amp;&amp; $EDITOR …; git commit -a -m "…"
+$ devtool build busybox &amp;&amp; devtool deploy-target busybox root@192.168.7.2
+$ devtool finish busybox ../meta-groundwork</pre>
+<p>Because busybox lives in OE-Core, finish writes a bbappend and the patch into meta-groundwork rather than touching OE-Core.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>An SDK from another image:</strong> headers or libraries the device doesn't have; rebuild the SDK with the image, and version them together.</li>
+<li><strong>Mixing environments:</strong> the SDK script and the BitBake environment in one shell.</li>
+<li><strong>Hard-coded compilers or <code>-I/usr/include</code></strong> in an application's build: works on the developer's PC, fails with the SDK. Use CC, pkg-config and the toolchain file.</li>
+<li><strong>Forgetting to finish:</strong> the recipe stays in the workspace, which nobody else has; <code>devtool status</code> lists what's pending.</li>
+<li><strong>deploy-target on a read-only image:</strong> it needs a writable root filesystem; test those images through the image build instead.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: build outside, run inside</h2>
+<p><strong>Brief.</strong> Lab Y4: generate the SDK, build gwcalc with it outside BitBake and prove the binary matches the image, then bring the same source into the image with devtool and test it there.</p>
+<p><strong>Self-grading rubric.</strong> You can say what every variable the environment script sets is for, and what each devtool command changed on disk.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> <code>-c populate_sdk</code>: toolchain (nativesdk, cross-canadian) + target sysroot (image packages + -dev/-dbg) + environment script (CC with <code>--sysroot</code>, PKG_CONFIG_*, CONFIG_SITE, CMAKE_TOOLCHAIN_FILE, OECORE_*). <code>-c populate_sdk_ext</code>: + devtool and shared state. devtool: add / modify / upgrade → build → deploy-target → finish into your layer (recipe or bbappend + patches); reset to abandon.</p>
+<p><strong>Checklist.</strong> SDK built from the shipped image and versioned with it · fresh shell per environment · no hard-coded compilers in application builds · every workspace recipe finished · tests run on the image build.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Application Development and the Extensible SDK Manual (6.0), "Using the Standard SDK" and "Using the Extensible SDK".</li>
+<li><strong>Required:</strong> Yocto Project Reference Manual, "devtool Quick Reference".</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/classes-recipe/toolchain-scripts.bbclass</code>, which writes the environment script.</li>
+</ul>
+</section>
