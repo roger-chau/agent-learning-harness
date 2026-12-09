@@ -1,0 +1,105 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Plan a rebuild",
+   "statement": "<p>Six tasks; <em>sstate</em> marks those with shared-state archives:</p><ul><li><code>a:do_fetch</code> → <code>a:do_compile</code> → <code>a:do_sysroot</code> (sstate)</li><li><code>a:do_sysroot</code> → <code>b:do_configure</code> → <code>b:do_sysroot</code> (sstate) → <code>img:do_image</code> (sstate)</li></ul><p>The previous build built all six and filled the cache. Now a:do_compile's inputs change. The target is img:do_image.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "A fresh build directory, no hash equivalence: tasks run?",
+     "answer": 6,
+     "unit": "tasks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "Fresh directory, hash equivalence on, and a:do_sysroot's output turns out identical: tasks run?",
+     "answer": 3,
+     "unit": "tasks",
+     "tolerance": "0%"
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "In (b), what happens to img:do_image?",
+     "options": [
+      "It fails",
+      "It runs",
+      "It is skipped by its stamp",
+      "It is restored from shared state"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "numeric",
+     "prompt": "The same build directory as before (stamps valid), hash equivalence on, a:do_sysroot identical: tasks run?",
+     "answer": 2,
+     "unit": "tasks",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "A changed task changes every dependent's taskhash, unless equivalence gives it its old unihash back."
+   ],
+   "solution": "<p>(a) 6: every signature from a:do_compile up changes, nothing is in the cache under the new unihashes, and the fresh directory has no stamps, so even a:do_fetch runs. (b) 3: a's chain runs; a:do_sysroot reports its old output, takes its old unihash, and img:do_image's signature is the old one again, so it is restored and b's tasks aren't needed. (c) restored. (d) 2: a:do_fetch's stamp is valid; compile and sysroot run, and after equivalence every other stamp matches.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "What changes a signature?",
+   "statement": "<p>For each change, what rebuilds?</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "You move TMPDIR to a new path and build again.",
+     "options": [
+      "Everything rebuilds",
+      "Only native recipes rebuild",
+      "Only the image",
+      "Nothing runs for real: TMPDIR is excluded from signatures, so everything is restored from shared state"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "You fix a comment inside a recipe's <code>do_install</code> shell function.",
+     "options": [
+      "do_install's signature changes, so it and its dependents rerun until equivalence finds do_populate_sysroot's output unchanged",
+      "Only do_install reruns",
+      "Nothing: comments aren't part of the signature",
+      "The whole image rebuilds unconditionally"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "You edit a patch file listed in the recipe's SRC_URI.",
+     "options": [
+      "Only do_compile reruns",
+      "Nothing until you run -c cleanall",
+      "do_fetch's file checksums change, so the recipe's whole chain reruns",
+      "Only do_patch reruns"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "What does BB_BASEHASH_IGNORE_VARS hold? Which task carries the file checksums?"
+   ],
+   "solution": "<p>(a) OE-Core excludes TMPDIR (through BB_HASHEXCLUDE_COMMON), so every signature is unchanged and a new TMPDIR restores from the cache. (b) The function's text is part of the task's signature, comments included. (c) OE-Core records the checksums of local SRC_URI files on do_fetch, so do_fetch and everything after it get new signatures.</p>"
+  }
+ ]
+}

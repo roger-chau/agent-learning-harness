@@ -1,0 +1,67 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>List</strong> what goes into a task's signature and what is deliberately left out.</li>
+<li><strong>Distinguish</strong> the three ways a needed task is satisfied: a valid stamp, a restore from shared state, or running it.</li>
+<li><strong>Explain</strong> hash equivalence (output hashes, unihashes, the server) and predict what it saves (judged: <em>yp-sstate</em>).</li>
+<li><strong>Diagnose</strong> an unexpected rebuild with <code>bitbake -S printdiff</code> and <code>bitbake-diffsigs</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 2.1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A first build of a minimal image takes hours; a rebuild after a one-line change should take minutes, and a fresh CI checkout with a warm cache should take minutes too. Whether it does depends on signatures: change something a task really depends on and it must rerun; change something it doesn't and it mustn't. When teams complain that "Yocto rebuilds everything", the cause is almost always a signature that captures something it shouldn't (a timestamp, an absolute path) or an output that differs on every build, which defeats hash equivalence.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The signature</h3>
+<p>BitBake parses each task's code, shell or Python, and finds every variable and function it uses, recursively. The <strong>basehash</strong> hashes that code and those values, minus variables listed in <code>BB_BASEHASH_IGNORE_VARS</code> (OE-Core puts TMPDIR, DL_DIR, PATH and similar machine-specific settings there, through BB_HASHEXCLUDE_COMMON) and per-variable <code>[vardepsexclude]</code>. The <strong>taskhash</strong> is a SHA-256 of the basehash, the unihashes of the task's dependencies in a fixed order, the checksums of local files it uses (patches and other files in SRC_URI), and a taint if the task was forced. Change anything in there and the task, and every task whose signature includes it, has a new hash.</p>
+<h3>Stamps</h3>
+<p>When a task finishes, BitBake writes a stamp in <code>tmp/stamps</code> named with its signature. In the same build directory, a needed task whose stamp matches its current signature is already done. Stamps are local: a new build directory has none.</p>
+<h3>Shared state</h3>
+<p>Tasks whose outputs other builds can reuse have a <code>_setscene</code> twin: <code>do_populate_sysroot</code>, <code>do_package</code>, <code>do_packagedata</code>, <code>do_package_write_rpm</code>, <code>do_package_qa</code>, <code>do_deploy</code>, <code>do_image_complete</code> and others. When one of them runs, its output is archived in <code>SSTATE_DIR</code> under a name that includes its unihash. Before running real tasks, BitBake looks for every needed sstate task's archive; if it is there, the setscene task restores it, and that task's dependencies needn't run on its account: a recipe's do_compile never runs if its sysroot and packages can be restored. Tasks without sstate (fetch, configure, compile, install, rootfs) run whenever they are needed and not stamped.</p>
+<h3>Hash equivalence</h3>
+<p>A changed taskhash doesn't always mean a changed output: a comment in do_install, or a variable that doesn't affect the result. With OE-Core's defaults (<code>BB_SIGNATURE_HANDLER = "OEEquivHash"</code>, <code>BB_HASHSERVE = "auto"</code>), after an sstate task runs BitBake hashes its output (the <em>outhash</em>) and asks the hash equivalence server whether another taskhash produced the same outhash. If so, the task gets that earlier task's <strong>unihash</strong>; dependents compute their taskhashes from unihashes, so they come out unchanged, and their archives are found again. BitBake re-plans as answers arrive, so work it had scheduled turns into restores. Equivalence only helps if outputs are bit-for-bit reproducible, which is one reason Part 7 cares about reproducibility.</p>
+<h3>Asking why</h3>
+<p><code>bitbake -S printdiff core-image-minimal</code> compares the current signatures with the closest ones already in shared state and prints which variables or dependencies differ. <code>bitbake-diffsigs</code> compares two signature files (<code>*.sigdata.*</code>, written next to the stamps), and <code>bitbake-dumpsig</code> prints one.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<p>The examples are the judged problem's samples: zlib, openssl and curl, each with fetch, configure, compile, install (no sstate), populate_sysroot and package_write (sstate), and an image whose do_image_complete has sstate. The change: <code>V=1</code> in zlib's compile, which makes the log verbose and leaves every installed file identical.</p>
+<h3>Worked example 1: fresh directory, no equivalence</h3>
+<p>zlib:do_compile has a new signature, so do_install, do_populate_sysroot and do_package_write do too; openssl:do_configure depends on zlib's sysroot, so all of openssl changes, then curl, then the image. Nothing needed is in the cache under its new unihash. 19 tasks run and nothing is restored, including fetches that are unchanged but have no sstate and no stamp in a fresh directory.</p>
+<h3>Worked example 2: the same, with equivalence</h3>
+<p>zlib's populate_sysroot and package_write run and report outputs identical to the previous build, so their unihashes revert to the old ones. openssl's, curl's and the image's signatures are then the old ones, and the image is restored from its archive. 8 tasks run: zlib's chain, plus curl's and openssl's fetch, which were ready before the answer came. BitBake, running tasks in parallel, wastes a little work the same way.</p>
+<h3>Worked example 3: the same build directory</h3>
+<p>With stamps, zlib:do_fetch and do_configure are unchanged and stamped; compile, install and the two sstate tasks run (4 tasks); once equivalence restores the old unihashes, every other task's signature matches its stamp and nothing else runs or is restored.</p>
+<h3>Worked example 4: the leaked timestamp</h3>
+<p>A recipe's do_install writes <code>BUILD_DATE=$(date)</code> into a header that other recipes include. Its signature doesn't change between builds, but its output does, every time it runs. After any rebuild of that recipe, equivalence finds no match, every dependent rebuilds, and their outputs (which embed the header) differ too. The fix is to use <code>SOURCE_DATE_EPOCH</code>, which OE-Core sets from the source, not the clock; <code>bitbake -S printdiff</code> shows nothing wrong here, because the inputs were fine. Comparing two builds' outputs (Part 7) finds it.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Excluding a variable that matters</strong> (<code>vardepsexclude</code> on something that changes the output): changes stop triggering rebuilds, and stale archives are reused silently. Exclude only what cannot affect the result.</li>
+<li><strong>Signatures that capture the machine:</strong> absolute paths or host-specific values in task code make every build machine's hashes differ, so shared state is never shared. <code>printdiff</code> between two machines shows them.</li>
+<li><strong>Non-reproducible outputs:</strong> equivalence never matches, so every change cascades. Fix the output.</li>
+<li><strong>Clean versus cleansstate:</strong> <code>-c clean</code> removes the work directory and stamps, so the recipe restores from shared state next time; <code>-c cleansstate</code> also deletes its archives, forcing a real rebuild.</li>
+<li><strong>Deleting tmp/ to "fix" a build:</strong> usually only hides a real dependency problem; the next build restores everything from shared state anyway.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: simulate a rebuild</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-sstate</em>, then do lab Y1: build an image, clean one recipe's shared state, predict exactly which tasks the rebuild runs, and check the prediction against BitBake's own log. Then work the problem set.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; your Y1 prediction scores at least 0.8; you can explain each task that ran, or didn't, in terms of stamps, archives and unihashes.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> taskhash = SHA-256(basehash: code + used variables − ignored ones; dependency unihashes; local file checksums; taint). A needed task is done if its stamp matches, restored if its archive exists under its unihash (then its dependencies aren't needed on its account), else run. Hash equivalence maps a new taskhash with an old output to the old unihash, so dependents keep their old signatures. printdiff explains changed inputs; only comparing outputs explains non-reproducible ones.</p>
+<p><strong>Checklist.</strong> SSTATE_DIR and DL_DIR outside the build directory · hash equivalence on · <code>printdiff</code> before deleting anything · outputs reproducible · no machine-specific values in task code.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Overview and Concepts Manual (6.0), "Shared State Cache", including "Hash Equivalence".</li>
+<li><strong>Required:</strong> BitBake User Manual (2.18), "Checksums (Signatures)" and "Setscene".</li>
+<li><strong>Optional:</strong> BitBake source, <code>lib/bb/siggen.py</code> (<code>get_taskhash</code>) and OE-Core <code>classes-global/sstate.bbclass</code>.</li>
+</ul>
+</section>

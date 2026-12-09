@@ -271,7 +271,6 @@
      "id": "2-1",
      "title": "The task graph",
      "summary": "Tasks and addtask, [depends], [deptask], [rdeptask] and [recrdeptask]; how DEPENDS and RDEPENDS become edges; the run queue.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -315,7 +314,6 @@
      "id": "2-2",
      "title": "Signatures, shared state and hash equivalence",
      "summary": "Task hashes from variables, functions and dependencies; setscene tasks and sstate objects; unihashes and the hash equivalence server; why things rebuild.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -359,7 +357,6 @@
      "id": "Y1",
      "title": "Lab Y1: First build, and what rebuilds",
      "summary": "Build an image for QEMU, then change one variable, predict exactly which tasks run, and check the prediction against BitBake's own log.",
-     "status": "planned",
      "dir": "labs/Y1",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 4,
@@ -407,8 +404,7 @@
      "type": "checkpoint",
      "id": "p2-checkpoint",
      "title": "Part 2 checkpoint",
-     "summary": "Tasks, signatures and shared state.",
-     "status": "planned"
+     "summary": "Tasks, signatures and shared state."
     }
    ]
   },

@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which tasks can be restored from shared state?",
+   "options": [
+    "Only tasks with a _setscene twin, such as do_populate_sysroot and do_package_write_rpm",
+    "Only do_compile",
+    "Only image tasks",
+    "Every task"
+   ],
+   "answer": 0,
+   "explanation": "fetch, configure, compile, install and rootfs have none."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "In a fresh build directory with a warm cache and no changes, what runs for real?",
+   "options": [
+    "Everything, because there are no stamps",
+    "Almost nothing: needed sstate tasks are restored and their dependencies skipped",
+    "Only the fetches",
+    "Only native recipes"
+   ],
+   "answer": 1,
+   "explanation": "Lab Y1's optional step shows it."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why does a build-time dependency not end up in the image?",
+   "options": [
+    "Images ignore DEPENDS entirely",
+    "DEPENDS feeds the sysroot through deptask; the image follows runtime dependencies",
+    "It does end up in the image",
+    "DEPENDS is only for native recipes"
+   ],
+   "answer": 1,
+   "explanation": "Runtime needs belong in RDEPENDS."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A recipe's outputs embed the build time. What does that do to later rebuilds?",
+   "options": [
+    "BitBake refuses to build it",
+    "It speeds builds up",
+    "Equivalence never matches it, so every change to it rebuilds all its dependents",
+    "Nothing; signatures don't depend on time"
+   ],
+   "answer": 2,
+   "explanation": "Worked example 4 of 2.2."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Excluding a variable that does affect a task's output from its signature:",
+   "options": [
+    "Is required for reproducibility",
+    "Makes the task rerun every time",
+    "Stops changes to it from triggering rebuilds, so stale archives are reused",
+    "Has no effect"
+   ],
+   "answer": 2,
+   "explanation": "Exclude only what cannot change the result."
+  }
+ ]
+}

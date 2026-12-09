@@ -1,0 +1,75 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "multi",
+   "prompt": "What goes into a taskhash? Select all that apply.",
+   "options": [
+    "Its dependencies' unihashes",
+    "The task's code and the variables it uses (minus ignored ones)",
+    "Checksums of local files it uses",
+    "The build machine's hostname",
+    "The path of TMPDIR"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explanation": "TMPDIR and machine-specific values are excluded so builds can share state."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A needed task with shared state finds its archive under its current unihash. Then:",
+   "options": [
+    "Its setscene task restores it, and its dependencies aren't needed on its account",
+    "BitBake asks the hash server for its outhash",
+    "Its stamp is deleted",
+    "It runs anyway"
+   ],
+   "answer": 0,
+   "explanation": "That's how a compile is skipped entirely."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Hash equivalence compares:",
+   "options": [
+    "The output hashes of tasks whose taskhashes differ",
+    "File timestamps",
+    "Recipe names",
+    "The variables of two recipes"
+   ],
+   "answer": 0,
+   "explanation": "Same output, different inputs: same unihash."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>-c clean</code> against <code>-c cleansstate</code>:",
+   "options": [
+    "cleansstate keeps the work directory",
+    "cleansstate also deletes the recipe's shared-state archives",
+    "They're identical",
+    "clean also deletes shared state"
+   ],
+   "answer": 1,
+   "explanation": "clean alone lets the next build restore."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which command shows which inputs differ from the closest signature in shared state?",
+   "options": [
+    "<code>bitbake-layers show-layers</code>",
+    "<code>devtool status</code>",
+    "<code>bitbake -S printdiff target</code>",
+    "<code>bitbake -g target</code>"
+   ],
+   "answer": 2,
+   "explanation": "bitbake-diffsigs compares two signature files."
+  }
+ ]
+}

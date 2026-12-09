@@ -1,0 +1,71 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Read</strong> a recipe's tasks and the flags that order them: <code>addtask … after … before …</code>, <code>[depends]</code>, <code>[deptask]</code>, <code>[rdeptask]</code>, <code>[recrdeptask]</code> and <code>[noexec]</code>.</li>
+<li><strong>Derive</strong> which tasks of which recipes a target pulls in, edge by edge (judged: <em>yp-taskdeps</em>).</li>
+<li><strong>Explain</strong> how DEPENDS and RDEPENDS turn into edges, and why an image waits for packaging data from every recipe beneath it.</li>
+<li><strong>Inspect</strong> the real graph with <code>bitbake -g</code> and run or list single tasks with <code>bitbake -c</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 1.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A build is a graph of tasks, and every question about build time or a surprising rebuild is a question about that graph: why is this recipe being built at all, why does the image wait for that one, why did changing a library rebuild half the world. BitBake doesn't guess any of it; a few flags on a few dozen tasks in OE-Core's classes produce the whole graph. Knowing those flags lets you predict a build, and spot the dependency that shouldn't be there.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Tasks</h3>
+<p>A task is a shell or Python function named <code>do_*</code>, registered with <code>addtask</code>. OE-Core's classes give every recipe the same backbone: <code>do_fetch</code>, <code>do_unpack</code>, <code>do_patch</code>, <code>do_prepare_recipe_sysroot</code>, <code>do_configure</code>, <code>do_compile</code>, <code>do_install</code>, then <code>do_populate_sysroot</code> (files other recipes build against) and the packaging chain <code>do_package</code>, <code>do_packagedata</code>, <code>do_package_qa</code> and <code>do_package_write_rpm</code> (or ipk, deb). <code>do_build</code>, the default target, is <code>[noexec]</code>: it runs nothing and exists to tie dependencies together. <code>bitbake -c listtasks busybox</code> prints a recipe's tasks.</p>
+<h3>Ordering inside a recipe</h3>
+<p><code>addtask configure after do_patch</code> makes do_configure depend on do_patch in the same recipe; <code>before do_build</code> adds the reverse edge. OE-Core writes, for example, <code>addtask do_prepare_recipe_sysroot before do_configure after do_fetch</code>.</p>
+<h3>Ordering between recipes</h3>
+<ul>
+<li><code>do_X[depends] = "recipe:do_Y"</code>: an explicit edge to one task of one recipe (named by anything it PROVIDES).</li>
+<li><code>do_X[deptask] = "do_Y"</code>: an edge to do_Y of <em>every recipe in DEPENDS</em>. OE-Core: <code>do_prepare_recipe_sysroot[deptask] = "do_populate_sysroot"</code>, which is how a build dependency's headers and libraries reach your sysroot.</li>
+<li><code>do_X[rdeptask] = "do_Y"</code>: an edge to do_Y of every recipe providing something in RDEPENDS. OE-Core: <code>do_build[rdeptask] += "do_package_write_rpm"</code>, so building a recipe builds the packages it needs at run time.</li>
+<li><code>do_X[recrdeptask] = "do_Y"</code>: the same for DEPENDS and RDEPENDS, then recursively for every recipe those tasks lead to. OE-Core: <code>do_build[recrdeptask] += "do_deploy"</code>, and in an image (with rpm packaging) <code>do_rootfs[recrdeptask] = "do_packagedata do_package_write_rpm do_package_qa"</code>.</li>
+</ul>
+<p>Names in DEPENDS and RDEPENDS are resolved to recipes first, through PROVIDES and the preferred providers (Chapter 3.2). Native variants are separate recipes: <code>zlib-native</code> has its own tasks and its own edges.</p>
+<h3>The run queue</h3>
+<p>BitBake builds the direct edges for every task of every recipe it might need, adds the recursive ones, keeps what the targets reach, and schedules the result: setscene tasks (restores from shared state, Chapter 2.2) first, then real tasks, up to <code>BB_NUMBER_THREADS</code> at a time. <code>bitbake -g core-image-minimal</code> writes the graph to <code>task-depends.dot</code> and the recipe-level view to <code>pn-buildlist</code>.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<p>The examples use the judged problem's samples: OE-Core's flags with rpm packaging on six recipes. zlib; openssl, which DEPENDS and RDEPENDS on zlib; curl, on both; busybox; a kernel with <code>do_deploy</code>; and an image that DEPENDS on the kernel and RDEPENDS on busybox and curl.</p>
+<h3>Worked example 1: configuring curl</h3>
+<p><code>bitbake -c configure curl</code> pulls in curl's fetch, unpack, patch and sysroot preparation; the sysroot preparation's deptask pulls <code>do_populate_sysroot</code> from openssl and zlib, and those pull each recipe's chain up to do_install. 21 tasks run, and none of them packages anything: configuring needs only the build-time view.</p>
+<h3>Worked example 2: building curl</h3>
+<p><code>bitbake curl</code> targets <code>curl:do_build</code>. Its rdeptask adds <code>do_package_write_rpm</code> of openssl and zlib, which pull their packaging chains; its recrdeptask on do_deploy finds nothing to add, because no recipe it reaches has a do_deploy. 34 tasks.</p>
+<h3>Worked example 3: the root filesystem waits for everything</h3>
+<p><code>image:do_rootfs</code> has recrdeptask <code>do_packagedata do_package_write_rpm</code>. The first level adds them for busybox and curl (RDEPENDS) and the kernel (DEPENDS); the recursion adds them for every recipe those tasks reach: openssl and zlib. The root filesystem therefore waits for the packages of the kernel too, although the kernel was only a build dependency of the image: recursion follows both kinds of dependency.</p>
+<h3>Worked example 4: an edge to the wrong task</h3>
+<p>A recipe needs a code generator built by another recipe and writes <code>do_compile[depends] = "gen-native:do_install"</code>. The edge exists, but <code>do_install</code> writes into gen-native's own work directory, which nothing copies into this recipe's sysroot, and after a restore from shared state do_install doesn't run at all. The right edge is to <code>do_populate_sysroot</code>, usually written simply as <code>DEPENDS += "gen-native"</code>.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>DEPENDS where RDEPENDS was meant,</strong> or the reverse: a build dependency doesn't install anything in the image; a runtime dependency isn't in the sysroot to build against.</li>
+<li><strong>Edges to tasks that don't share outputs:</strong> depend on <code>do_populate_sysroot</code> (or <code>do_deploy</code> for deployed artefacts), never on do_install or do_compile of another recipe.</li>
+<li><strong>"Why is this being built?":</strong> <code>bitbake -g</code>, then search <code>task-depends.dot</code> for edges into it.</li>
+<li><strong>Dependency loops,</strong> usually a target recipe depending on itself through a native variant or an RDEPENDS cycle; BitBake reports the loop's tasks.</li>
+<li><strong><code>bitbake -c compile -f</code></strong> forces a task and marks it tainted in its signature, so later builds rebuild what depends on it until the next clean.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: expand a graph</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-taskdeps</em>: the direct edges, the two recursive rules, and the tasks a target reaches. Then run <code>bitbake -g core-image-minimal</code> in a real build and find, in <code>task-depends.dot</code>, the edges from <code>core-image-minimal.do_rootfs</code> to busybox.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; you can derive worked example 3 on paper, and say which flag produced each edge you found in the real graph.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> addtask after/before: within a recipe. [depends]: one task of one recipe. [deptask]: a task of every DEPENDS recipe. [rdeptask]: of every RDEPENDS provider. [recrdeptask]: of both, recursively through everything reached. OE-Core: sysroot preparation ← populate_sysroot of DEPENDS; do_build ← package_write of RDEPENDS; do_rootfs ← packagedata and package_write of the whole closure. do_build is noexec.</p>
+<p><strong>Checklist.</strong> Build edge to do_populate_sysroot, not do_install · runtime needs in RDEPENDS · <code>bitbake -g</code> before guessing · no <code>-f</code> left behind.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> BitBake User Manual (2.18), "Tasks" and "Dependencies".</li>
+<li><strong>Required:</strong> OE-Core classes <code>base.bbclass</code>, <code>staging.bbclass</code>, <code>package_rpm.bbclass</code> and <code>image.bbclass</code>: search them for <code>addtask</code> and <code>deptask</code>.</li>
+<li><strong>Optional:</strong> BitBake source, <code>lib/bb/runqueue.py</code>, <code>RunQueueData.prepare()</code>: the recursive dependency resolution this chapter models.</li>
+</ul>
+</section>
