@@ -72,7 +72,6 @@
      "id": "0-1",
      "title": "From toolchain to init",
      "summary": "Target triplets, sysroots and the C library, the kernel image and device tree, BusyBox, the initramfs and PID 1, and how QEMU boots them.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -113,7 +112,6 @@
      "id": "Y0",
      "title": "Lab Y0: A Linux system by hand",
      "summary": "Cross-compile a kernel and a static BusyBox, pack an initramfs with your own init, and boot it in QEMU; measure the size and the boot.",
-     "status": "planned",
      "dir": "labs/Y0",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 3,
@@ -161,8 +159,7 @@
      "type": "checkpoint",
      "id": "p0-checkpoint",
      "title": "Part 0 checkpoint",
-     "summary": "A Linux system by hand.",
-     "status": "planned"
+     "summary": "A Linux system by hand."
     }
    ]
   },

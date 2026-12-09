@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "What does a loader hand the arm64 kernel?",
+   "options": [
+    "Only the image",
+    "The image in memory, a device tree and a command line",
+    "An initramfs, a BIOS table and a password",
+    "A root filesystem, a shell and a console"
+   ],
+   "answer": 1,
+   "explanation": "QEMU's virt machine generates the device tree itself."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "The initramfs has no <code>/dev/console</code>. Then:",
+   "options": [
+    "Nothing changes",
+    "The kernel warns it can't open an initial console, and /init starts with no stdin, stdout or stderr",
+    "The kernel creates the node",
+    "The kernel panics immediately"
+   ],
+   "answer": 1,
+   "explanation": "devtmpfs isn't mounted automatically on an initramfs."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Why link BusyBox statically for a minimal initramfs?",
+   "options": [
+    "The kernel only runs static binaries",
+    "Static binaries run faster",
+    "aarch64 has no dynamic linking",
+    "So the archive needs no dynamic loader or C library"
+   ],
+   "answer": 3,
+   "explanation": "Worked example 3 sizes the difference."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "Yocto calls 32-bit hard-float Arm <code>arm-poky-linux-gnueabi</code>. Where is hard-float chosen?",
+   "options": [
+    "On the kernel command line",
+    "In the compiler flags from the tune: -mfloat-abi=hard",
+    "In the triplet's vendor field",
+    "Nowhere: Yocto only builds soft-float"
+   ],
+   "answer": 1,
+   "explanation": "A triplet doesn't name the whole ABI."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Nothing appears after QEMU starts the kernel. First thing to check:",
+   "options": [
+    "console= names the machine's UART (ttyAMA0 on QEMU's virt)",
+    "The initramfs compression",
+    "The BusyBox version",
+    "The kernel's defconfig"
+   ],
+   "answer": 0,
+   "explanation": "No output usually means the wrong console."
+  }
+ ]
+}

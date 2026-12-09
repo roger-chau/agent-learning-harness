@@ -1,0 +1,94 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Read</strong> a target triplet and an ELF header and say which machine, ABI and C library a binary needs, and why it will or won't run.</li>
+<li><strong>Explain</strong> what a cross toolchain is made of (binutils, compiler, C library, kernel headers) and what a sysroot is for.</li>
+<li><strong>Build</strong> a kernel, a static BusyBox and an initramfs with your own <code>/init</code>, and boot them in QEMU (lab Y0).</li>
+<li><strong>Diagnose</strong> the classic boot failures from their messages: no init, init exited, no console, the missing loader.</li>
+</ul>
+<p><strong>Prerequisites:</strong> compiling and linking C on Linux, and a shell. Nothing about Yocto yet: this chapter is what Yocto automates.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A Yocto build of a minimal image runs several thousand tasks, but every one of them serves a handful of steps you can do by hand in an afternoon: build a cross compiler and a C library, build a kernel, build userspace, pack a root filesystem, boot it. When a build fails or an image won't boot, the message is always about one of those steps: <em>cannot find crt1.o</em>, <em>QA Issue: architecture mismatch</em>, <em>No working init found</em>. Knowing the steps is how you know where to look. "Walk me through power-on to a shell prompt" is also a standard interview question for BSP roles.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Build, host and target</h3>
+<p>Three machines matter. The <strong>build</strong> machine runs the compiler, the <strong>host</strong> is where the produced program runs, and for compilers the <strong>target</strong> is what the program generates code for. A cross compiler is built and hosted on x86-64 and targets, say, aarch64. Yocto builds all three kinds of recipe: <em>native</em> tools for the build machine, <em>cross</em> tools that run on it and emit target code, and <em>target</em> software.</p>
+<p>A <strong>target triplet</strong> names the target: <code>aarch64-linux-gnu</code> is 64-bit Arm, Linux, the GNU C library. It doesn't name everything: Debian's <code>arm-linux-gnueabihf</code> encodes the hard-float calling convention (floating-point arguments in VFP registers) in the name, while Yocto calls both conventions <code>arm-poky-linux-gnueabi</code> and puts <code>-mfloat-abi=hard</code> in the compiler flags. Yocto's triplets carry a vendor field: <code>aarch64-poky-linux</code>.</p>
+<h3>What a toolchain is</h3>
+<ul>
+<li><strong>binutils:</strong> the assembler, linker and object tools (<code>as</code>, <code>ld</code>, <code>objcopy</code>, <code>readelf</code>).</li>
+<li><strong>The compiler</strong> (GCC or Clang) and its runtime, libgcc.</li>
+<li><strong>The C library</strong> (glibc or musl): headers, <code>libc.so</code>, the startup files <code>crt1.o</code>, <code>crti.o</code>, <code>crtn.o</code>, and the dynamic loader, <code>/lib/ld-linux-aarch64.so.1</code> for glibc on aarch64.</li>
+<li><strong>Kernel headers:</strong> the kernel's user-space API (<code>linux/*.h</code>), which the C library is compiled against.</li>
+</ul>
+<p>A <strong>sysroot</strong> is a directory laid out like the target's root filesystem, holding its headers and libraries. <code>--sysroot=DIR</code> makes the compiler and linker search <code>DIR/usr/include</code> and <code>DIR/usr/lib</code> instead of the build machine's. Anything that escapes it, such as an explicit <code>-I/usr/include</code> or a <code>pkg-config</code> that reports the build machine's paths, is <strong>host contamination</strong>: build-machine headers or libraries in a target binary. Yocto's QA checks exist largely to catch it.</p>
+<h3>The facts in an ELF file</h3>
+<p>Three fields decide whether a binary runs: the machine (<code>e_machine</code>: 183 is AArch64, 62 is x86-64, 40 is 32-bit Arm), the program interpreter (<code>PT_INTERP</code>, the dynamic loader's path; absent in a static binary) and the <code>NEEDED</code> shared libraries. <code>file</code> summarises them; <code>readelf -h -l -d</code> shows them. Running a binary for the wrong machine fails with <em>Exec format error</em>. Running a dynamic binary whose loader is missing fails with <em>No such file or directory</em>, even though the binary itself exists: the kernel is reporting the missing loader.</p>
+<h3>From kernel to PID 1</h3>
+<p>The kernel build produces <code>vmlinux</code> (an ELF file, for debugging), <code>arch/arm64/boot/Image</code> (the raw image a bootloader loads; its header carries the magic <code>ARM\x64</code> at byte 56) and device tree blobs describing boards. Whatever loads the kernel hands it three things: the image in memory, a device tree, and a command line. QEMU's <code>virt</code> machine generates its own device tree; a real board's bootloader loads one from storage.</p>
+<p>If an <strong>initramfs</strong> was supplied, a gzip-compressed cpio archive in the "newc" format, the kernel unpacks it into an in-memory root filesystem, opens <code>/dev/console</code> as the first file descriptors and runs <code>/init</code> (or whatever <code>rdinit=</code> names) as process 1. Without one, it mounts the device named by <code>root=</code> and tries <code>init=</code>, then <code>/sbin/init</code>, <code>/etc/init</code>, <code>/bin/init</code> and <code>/bin/sh</code>. PID 1 must mount what it needs (<code>/proc</code>, <code>/sys</code>, a devtmpfs on <code>/dev</code>), start the system and never exit: if it does, the kernel panics.</p>
+<h3>BusyBox and the smallest userspace</h3>
+<p>BusyBox is one binary that behaves as <code>sh</code>, <code>mount</code>, <code>ls</code> and several hundred other tools, chosen by the name it was invoked under (<code>argv[0]</code>, via symlinks). Linked statically, it needs no loader and no C library on the target, so an initramfs can hold just BusyBox, its symlinks, a <code>/dev/console</code> node and a script.</p>
+<h3>What Yocto automates</h3>
+<table>
+<tr><th>By hand</th><th>In Yocto</th></tr>
+<tr><td>Cross binutils and GCC</td><td><code>binutils-cross-aarch64</code>, <code>gcc-cross-aarch64</code></td></tr>
+<tr><td>Kernel headers and the C library</td><td><code>linux-libc-headers</code>, <code>glibc</code> (or musl with <code>TCLIBC = "musl"</code>)</td></tr>
+<tr><td><code>--sysroot</code></td><td>A sysroot per recipe, holding only its declared dependencies</td></tr>
+<tr><td>Kernel configure and build</td><td><code>linux-yocto</code>: a base configuration plus fragments</td></tr>
+<tr><td>BusyBox</td><td>The <code>busybox</code> recipe and its configuration fragments</td></tr>
+<tr><td>cpio and gzip</td><td>An image with <code>IMAGE_FSTYPES = "cpio.gz"</code>, or <code>INITRAMFS_IMAGE</code></td></tr>
+<tr><td>The QEMU command line</td><td><code>runqemu</code></td></tr>
+<tr><td>Nothing</td><td>Licences, packages, signatures, shared state, SBOMs: the rest of this course</td></tr>
+</table>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: will it run?</h3>
+<p>An aarch64 initramfs holds a <code>hello</code> that <code>file</code> describes as <em>ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked, interpreter /lib/ld-linux-aarch64.so.1</em>, and nothing else in <code>/lib</code>. Running it prints <em>/bin/hello: not found</em> from BusyBox's shell. The machine is right; the loader is missing. Either link it statically, or copy the loader and its <code>NEEDED</code> libraries (<code>readelf -d</code>: <code>libc.so.6</code>) into the initramfs. Had <code>file</code> said <em>x86-64</em>, the error would have been <em>Exec format error</em>: the binary came from the build machine's compiler.</p>
+<h3>Worked example 2: what host contamination does</h3>
+<p>A 32-bit Arm program is compiled with <code>-I/usr/include</code> on an x86-64 build machine. The build machine's headers describe x86-64: <code>long</code> is 8 bytes there and 4 on 32-bit Arm. A struct <code>{ long id; int flags; }</code> is 16 bytes according to the leaked headers (8, plus 4, plus 4 of padding) and 8 bytes on the target. Code compiled against the wrong layout reads the wrong offsets, silently. Yocto prevents this by never giving a recipe the build machine's include paths, and its QA checks flag target binaries that were built for the wrong machine.</p>
+<h3>Worked example 3: sizing an initramfs</h3>
+<p>A static BusyBox linked against glibc is about 2.0 MB; against musl, about 1.1 MB. The script and device node add a few hundred bytes, and symlinks cost a cpio header each (110 bytes plus the name). gzip typically halves an executable: about 1 MB compressed with glibc, 0.55 MB with musl. Lab Y0's budget is 4 MiB compressed, which a static BusyBox meets with room to spare; a dynamic one would need the loader and libc (about 2 MB more) as well.</p>
+<h3>Worked example 4: reading a failed boot</h3>
+<table>
+<tr><th>Message</th><th>Cause</th><th>Fix</th></tr>
+<tr><td><em>Kernel panic - not syncing: No working init found</em></td><td>No <code>/init</code> in the initramfs (or not executable), and no usable root device</td><td>Check the cpio listing and the file's mode; check <code>rdinit=</code></td></tr>
+<tr><td><em>Attempted to kill init! exitcode=0x00000100</em></td><td>PID 1 ran and exited with status 1</td><td>End <code>/init</code> with <code>exec sh</code> or a loop, never a return</td></tr>
+<tr><td><em>Warning: unable to open an initial console</em></td><td>No <code>/dev/console</code> in the archive</td><td>Add the node (character device 5, 1), or mount devtmpfs and redirect in <code>/init</code></td></tr>
+<tr><td>Nothing after "Starting kernel"</td><td>Wrong <code>console=</code> for the UART</td><td><code>console=ttyAMA0</code> for QEMU's <code>virt</code> (a PL011); <code>ttyS0</code> on PCs</td></tr>
+<tr><td><em>VFS: Unable to mount root fs on unknown-block(0,0)</em></td><td>No initramfs reached the kernel, and <code>root=</code> names nothing</td><td>Check the <code>-initrd</code> path and that the kernel supports the compression</td></tr>
+</table>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>The build machine's compiler sneaks in:</strong> a Makefile that uses <code>cc</code> rather than <code>$(CC)</code>. Check every output with <code>file</code> before packing it.</li>
+<li><strong>A dynamic binary in a static world:</strong> "not found" for a file you can see means its loader is missing.</li>
+<li><strong>No <code>/dev/console</code>:</strong> creating it needs root (<code>mknod</code>); without root, use the kernel's <code>usr/gen_init_cpio</code> with a <code>nod</code> line, or redirect to <code>/dev/console</code> after mounting devtmpfs.</li>
+<li><strong>PID 1 returns:</strong> a script that ends after its last command panics the kernel.</li>
+<li><strong>Mixed float ABIs on 32-bit Arm:</strong> soft-float and hard-float objects don't link together, and a hard-float binary on a soft-float system fails to find its loader.</li>
+<li><strong>New kernel headers, old tools:</strong> BusyBox 1.36's <code>tc</code> applet doesn't build against kernel headers from 6.8 on; disable it (<code>CONFIG_TC=n</code>).</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: build one by hand</h2>
+<p><strong>Brief.</strong> Do lab Y0: cross-compile a kernel and a static BusyBox, write <code>/init</code>, pack the initramfs and boot it in QEMU until your marker prints; <code>make check</code> verifies each artefact and times the boot. Then work the problem set below.</p>
+<p><strong>Self-grading rubric.</strong> The lab's checks pass; you can name each artefact's Yocto counterpart; and for each failure in worked example 4 you can cause it on purpose and recognise it.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Build compiles, host runs, target is generated for. Toolchain = binutils + compiler + C library + kernel headers; sysroot = the target's headers and libraries in a directory. ELF: machine (183 AArch64, 62 x86-64, 40 Arm), interpreter (absent if static), NEEDED. Wrong machine: <em>Exec format error</em>; missing loader: <em>not found</em>. Boot: image + device tree + command line; initramfs (newc cpio) unpacked, <code>/dev/console</code> opened, <code>/init</code> runs as PID 1, which must never exit.</p>
+<p><strong>Checklist.</strong> <code>file</code> on every binary · static or loader present · <code>/dev/console</code> in the archive · <code>/init</code> executable and never returns · <code>console=</code> matches the UART · panic message read before anything else.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Linux kernel documentation, "Ramfs, rootfs and initramfs" (Documentation/filesystems/ramfs-rootfs-initramfs.rst) and "Booting AArch64 Linux" (Documentation/arch/arm64/booting.rst).</li>
+<li><strong>Required:</strong> Bootlin, "Embedded Linux system development" training materials: the toolchain, bootloader, kernel and root filesystem chapters (free, CC BY-SA).</li>
+<li><strong>Optional:</strong> F. Vasquez and C. Simmonds, <em>Mastering Embedded Linux Programming</em>, 3rd ed., Packt, 2021, chapters 2–5; the crosstool-NG documentation.</li>
+</ul>
+</section>

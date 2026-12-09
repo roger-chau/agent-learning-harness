@@ -1,0 +1,15 @@
+# gen_init_cpio list for lab Y0: one line per archive entry. Third-column paths are relative to this directory.
+#   dir   <name> <mode> <uid> <gid>
+#   nod   <name> <mode> <uid> <gid> <c|b> <major> <minor>
+#   file  <name> <source> <mode> <uid> <gid>
+#   slink <name> <target> <mode> <uid> <gid>
+dir /dev 0755 0 0
+nod /dev/console 0600 0 0 c 5 1
+dir /proc 0755 0 0
+dir /sys 0755 0 0
+dir /bin 0755 0 0
+file /bin/busybox busybox 0755 0 0
+slink /bin/sh busybox 0777 0 0
+file /init init 0755 0 0
+# TODO: a slink line for each applet your /init uses by name (mount, uname, cat, setsid, cttyhack, ...),
+# or call them as "busybox mount ..." in /init instead.
