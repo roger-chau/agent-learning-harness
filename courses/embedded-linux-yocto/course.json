@@ -419,7 +419,6 @@
      "id": "3-1",
      "title": "Writing recipes",
      "summary": "The fetchers and SRC_URI, checksums and SRCREV, UNPACKDIR, S and B, patches, the build-system classes, do_install and devtool's recipe workflow.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -460,7 +459,6 @@
      "id": "3-2",
      "title": "Layers, appends and providers",
      "summary": "Layer configuration and compatibility, BBFILE_PRIORITY, bbappends and FILESEXTRAPATHS, PROVIDES, virtual providers, PREFERRED_PROVIDER and PREFERRED_VERSION.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -504,7 +502,6 @@
      "id": "Y2",
      "title": "Lab Y2: Your own layer",
      "summary": "Create a layer with a recipe, a patch carried by a bbappend and two versions to choose from; build it into an image and prove it runs with an automated test.",
-     "status": "planned",
      "dir": "labs/Y2",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 4,
@@ -552,8 +549,7 @@
      "type": "checkpoint",
      "id": "p3-checkpoint",
      "title": "Part 3 checkpoint",
-     "summary": "Recipes, classes and layers.",
-     "status": "planned"
+     "summary": "Recipes, classes and layers."
     }
    ]
   },

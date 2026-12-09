@@ -1,0 +1,94 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 2,
+   "title": "Which curl?",
+   "statement": "<p>Three layers carry curl: OE-Core (priority 5) has 8.17.0, meta-oe (priority 6) has 8.18.0, and a vendor layer (priority 9) has 8.11.1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "With no preferred version, BitBake builds:",
+     "options": [
+      "OE-Core's 8.17.0",
+      "meta-vendor's 8.11.1",
+      "meta-oe's 8.18.0",
+      "It refuses: ambiguous"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "With <code>PREFERRED_VERSION_curl = \"8.18%\"</code>:",
+     "options": [
+      "meta-oe's 8.18.0",
+      "OE-Core's 8.17.0",
+      "Nothing matches",
+      "meta-vendor's 8.11.1"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Which command would have shown the vendor layer shadowing the others?",
+     "options": [
+      "<code>bitbake-layers show-overlayed</code>",
+      "<code>bitbake -g</code>",
+      "<code>devtool status</code>",
+      "<code>bitbake-getvar PV</code>"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Without a preferred version, only the highest-priority layer's files are candidates."
+   ],
+   "solution": "<p>(a) The vendor layer has the highest priority, so its 8.11.1 wins however new the others are. (b) The preferred version is searched across every layer: 8.18.0. (c) show-overlayed lists recipes that a higher-priority layer shadows.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 1,
+   "title": "Order the versions",
+   "statement": "<p>BitBake compares PV by splitting it into runs of digits, runs of letters and single other characters.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which order is right, lowest first?",
+     "options": [
+      "2.0 &lt; 2.0.1 &lt; 2.0+git &lt; 2.0a &lt; 2.0~rc1",
+      "2.0~rc1 &lt; 2.0 &lt; 2.0.1 &lt; 2.0a &lt; 2.0+git",
+      "2.0 &lt; 2.0~rc1 &lt; 2.0a &lt; 2.0.1 &lt; 2.0+git",
+      "2.0~rc1 &lt; 2.0 &lt; 2.0a &lt; 2.0+git &lt; 2.0.1"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Why does 2.0a sort below 2.0.1?",
+     "options": [
+      "After the common 2.0, a letter run sorts below the punctuation character '.'",
+      "Because a comes before 1",
+      "Versions compare as plain text",
+      "Letters are ignored"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "~ first, then the end of the string, then digits, then letters, then other characters (by character code)."
+   ],
+   "solution": "<p>The tilde sorts before even the end of the string, which is why release candidates use it. After 2.0, a letter run beats nothing but loses to any punctuation; '+' (0x2B) sorts below '.' (0x2E).</p>"
+  }
+ ]
+}

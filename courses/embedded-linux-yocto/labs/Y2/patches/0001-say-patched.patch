@@ -1,0 +1,21 @@
+From: Groundwork <lab@groundwork.invalid>
+Subject: [PATCH] gwhello: say that the product layer patched it
+
+Carried by the product layer's bbappend in lab Y2.
+
+Upstream-Status: Inappropriate [lab exercise]
+---
+ gwhello.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/gwhello.c b/gwhello.c
+--- a/gwhello.c
++++ b/gwhello.c
+@@ -7,6 +7,6 @@
+
+ int main(void)
+ {
+-    printf("gwhello %s: hello from your layer\n", GWHELLO_VERSION);
++    printf("gwhello %s: hello from your layer, patched by the product layer\n", GWHELLO_VERSION);
+     return 0;
+ }

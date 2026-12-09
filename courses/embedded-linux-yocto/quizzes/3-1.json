@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "In Yocto 6.0, where does a tarball's source unpack, by default?",
+   "options": [
+    "${WORKDIR}/git",
+    "${UNPACKDIR}/${BP}, with UNPACKDIR = ${WORKDIR}/sources",
+    "${S}/sources",
+    "${WORKDIR}/${BP}"
+   ],
+   "answer": 1,
+   "explanation": "S defaults to UNPACKDIR/BP."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which task may use the network?",
+   "options": [
+    "Only do_fetch, unless a task's [network] flag allows it",
+    "Every task",
+    "do_fetch and do_compile",
+    "None: downloads come from DL_DIR only"
+   ],
+   "answer": 0,
+   "explanation": "Since Yocto 4.0."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "A patch file in SRC_URI is applied:",
+   "options": [
+    "Only if listed in PATCHES",
+    "Automatically in do_patch, in SRC_URI order",
+    "By do_unpack",
+    "Only with devtool"
+   ],
+   "answer": 1,
+   "explanation": "striplevel= and apply=no adjust it."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>devtool modify busybox</code> does what?",
+   "options": [
+    "Removes busybox from the image",
+    "Upgrades busybox",
+    "Edits the recipe in its layer",
+    "Checks busybox's source out into the workspace as a git tree you can edit and build"
+   ],
+   "answer": 3,
+   "explanation": "devtool finish turns your commits into patches."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Why must a recipe have LIC_FILES_CHKSUM?",
+   "options": [
+    "So a change to the licence text upstream fails the build and gets reviewed",
+    "It's optional",
+    "To speed up fetching",
+    "To sign the package"
+   ],
+   "answer": 0,
+   "explanation": "Part 7."
+  }
+ ]
+}

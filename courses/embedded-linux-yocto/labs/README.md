@@ -53,9 +53,11 @@ on the build machine, use user-mode networking:
 ```
 IMAGE_CLASSES += "testimage"
 TEST_RUNQEMUPARAMS = "slirp"
+EXTRA_IMAGE_FEATURES += "ssh-server-dropbear allow-empty-password empty-root-password allow-root-login"
 ```
 
-With slirp, testimage reaches the image through a forwarded port on 127.0.0.1, and the image sees the build
+The tests log in over SSH as root without a password, which needs an SSH server and those three development
+features (the 6.0 template leaves them commented out; they replaced the old debug-tweaks). Never ship them. With slirp, testimage reaches the image through a forwarded port on 127.0.0.1, and the image sees the build
 machine as 10.0.2.2. Results land in `tmp/log/oeqa/testresults.json`, which the checkers read.
 
 | Lab | Part | What you do |
