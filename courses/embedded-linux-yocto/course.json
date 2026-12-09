@@ -564,7 +564,6 @@
      "id": "4-1",
      "title": "Splitting packages",
      "summary": "PACKAGES and FILES, first match wins, the -dev, -dbg, -staticdev, -doc and -locale packages, debug splitting, and the installed-versus-shipped check.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -608,7 +607,6 @@
      "id": "4-2",
      "title": "Runtime dependencies and package feeds",
      "summary": "Shared-library, pkg-config and perl dependencies found automatically, RDEPENDS and RRECOMMENDS, PE, PV, PR and the PR service, and package feeds.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -651,8 +649,7 @@
      "type": "checkpoint",
      "id": "p4-checkpoint",
      "title": "Part 4 checkpoint",
-     "summary": "Packaging.",
-     "status": "planned"
+     "summary": "Packaging."
     }
    ]
   },

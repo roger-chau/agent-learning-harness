@@ -1,0 +1,107 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Trace the generated dependencies",
+   "statement": "<p>sensord's recipe (PKGV 3.0.1) packages a library <code>/usr/lib/libsensor.so.3.0.1</code> (SONAME libsensor.so.3) with its symlink in libsensor, a daemon <code>/usr/sbin/sensord</code> in sensord, and a client <code>/usr/bin/sensorctl</code> in sensord-cli. Both programs NEED libsensor.so.3 and libc.so.6; the daemon also NEEDs libsystemd.so.0, which the systemd recipe registers in <code>/usr/lib</code> at 258.1.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "What does sensord get for libsensor.so.3?",
+     "options": [
+      "<code>libsensor</code>",
+      "<code>sensord (&gt;= 3.0.1)</code>",
+      "<code>libsensor (&gt;= 3.0.1)</code>",
+      "Nothing: it's the same recipe"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which package gets an ldconfig postinst?",
+     "options": [
+      "sensord-cli",
+      "sensord",
+      "libsensor",
+      "None"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "If the library had been installed with mode 0644, would it still be read?",
+     "options": [
+      "Only with INSANE_SKIP",
+      "Yes: its path contains .so",
+      "Only its symlink is read",
+      "No: only executables are read"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Registration comes before resolution, and the version is the providing package's PKGV."
+   ],
+   "solution": "<p>(a) Every package of the build resolves through the same registry, the recipe's own packages included; only a dependency of a package on itself is dropped. (b) The library sits in a directory ending in /lib. (c) Files are read if executable or if .so appears in the path.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "A compatibility copy",
+   "statement": "<p>The recipe adds sensord-compat, which installs a second copy of the library as <code>/usr/lib/compat/libsensor.so.3</code> (same SONAME) and a program <code>/usr/bin/sensord-legacy</code> that NEEDs libsensor.so.3.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "What happens when sensord's dependencies are resolved?",
+     "options": [
+      "Nothing changes",
+      "An error: libsensor.so.3 has providers in two directories",
+      "sensord depends on libsensor, because /usr/lib is searched first",
+      "sensord depends on sensord-compat"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which line fixes it and keeps the compatibility copy?",
+     "options": [
+      "<code>EXCLUDE_FROM_SHLIBS = \"1\"</code>",
+      "<code>RDEPENDS:${PN} += \"libsensor\"</code>",
+      "An RPATH on sensord",
+      "<code>PRIVATE_LIBS:${PN}-compat = \"libsensor.so.*\"</code>"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "With that fix, what does sensord-compat's program get for libsensor.so.3?",
+     "options": [
+      "An error",
+      "<code>libsensor (&gt;= 3.0.1)</code>",
+      "<code>sensord-compat</code>",
+      "No dependency: the soname is private for sensord-compat, so its need is skipped too"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Count the directories registered for the soname; RPATH doesn't enter into it."
+   ],
+   "solution": "<p>(a) The registry has libsensor.so.3 in /usr/lib and /usr/lib/compat: BitBake reports multiple shlib providers. (b) A private soname is never registered. (c) Private patterns apply to the package's own needs as well, so the legacy program relies on its package's copy, which is the intent.</p>"
+  }
+ ]
+}

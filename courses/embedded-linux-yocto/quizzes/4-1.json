@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Why is ${PN} last in the default PACKAGES?",
+   "options": [
+    "So that it depends on the others",
+    "It is written last",
+    "Its patterns are broad, so narrower packages must claim their files first",
+    "BitBake requires it"
+   ],
+   "answer": 2,
+   "explanation": "First claim wins."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A package in PACKAGES receives no files. Then:",
+   "options": [
+    "Its files go to ${PN}",
+    "It is written empty",
+    "It isn't written, unless ALLOW_EMPTY is set for it",
+    "The build fails"
+   ],
+   "answer": 2,
+   "explanation": "-dev and -dbg have ALLOW_EMPTY by default."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>FILES:${PN}-conf = \"${sysconfdir}/*\"</code> doesn't take <code>/etc/.profile</code> because:",
+   "options": [
+    "Only directories match",
+    "It belongs to -dev",
+    "Wildcards never match names that start with a dot",
+    "Hidden files are never packaged"
+   ],
+   "answer": 2,
+   "explanation": "Name the file, or the directory, which brings dot-files too."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "With 6.0's default PACKAGE_DEBUG_SPLIT_STYLE, the debug information for <code>/usr/bin/foo</code> goes to:",
+   "options": [
+    "Nowhere: it is stripped and discarded",
+    "<code>/usr/bin/.debug/foo</code>, in the -dbg package, and its sources to the -src package",
+    "<code>/usr/lib/debug/usr/bin/foo.debug</code>",
+    "The main package"
+   ],
+   "answer": 1,
+   "explanation": "debug-with-srcpkg."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Which command tells you which package ships <code>/usr/bin/foo</code>?",
+   "options": [
+    "<code>oe-pkgdata-util find-path /usr/bin/foo</code>",
+    "<code>bitbake -s</code>",
+    "<code>devtool status</code>",
+    "<code>bitbake-getvar FILES</code>"
+   ],
+   "answer": 0,
+   "explanation": "pkgdata records every package's files."
+  }
+ ]
+}

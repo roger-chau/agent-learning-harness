@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which files does process_shlibs read?",
+   "options": [
+    "Only files in /usr/lib",
+    "Only files listed in FILES:${PN}",
+    "Executables and files with .so in their path, not symlinks",
+    "Every file"
+   ],
+   "answer": 2,
+   "explanation": "Others are never read, and their needs vanish."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "A program fails on the target with <em>error while loading shared libraries</em>. What do you check first?",
+   "options": [
+    "The kernel configuration",
+    "LAYERSERIES_COMPAT",
+    "Its package's generated RDEPENDS, with <code>oe-pkgdata-util read-value RDEPENDS &lt;pkg&gt;</code>",
+    "The sstate mirror"
+   ],
+   "answer": 2,
+   "explanation": "Then why the dependency is missing."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Devices updating from your feed don't install a rebuilt package. Most likely:",
+   "options": [
+    "Its version didn't change: no PR service",
+    "RRECOMMENDS is empty",
+    "The package is too large",
+    "The feed isn't signed"
+   ],
+   "answer": 0,
+   "explanation": "PKGR gets .N from the PR service."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "pkgdata says gwhello RDEPENDS on <code>zlib (&gt;= 1.3.1)</code>, but the rpm says libz1. Why?",
+   "options": [
+    "The rpm is stale",
+    "debian.bbclass renamed zlib's package after its soname, and dependencies are mapped when packages are written",
+    "PKG:zlib was set in local.conf",
+    "Two recipes provide zlib"
+   ],
+   "answer": 1,
+   "explanation": "pkgdata keeps recipe package names."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "RRECOMMENDS differs from RDEPENDS in that:",
+   "options": [
+    "It needs a version",
+    "It is build-time only",
+    "It applies only to -dev packages",
+    "It is installed if available and can be refused with BAD_RECOMMENDATIONS"
+   ],
+   "answer": 3,
+   "explanation": "NO_RECOMMENDATIONS = \"1\" ignores them all."
+  }
+ ]
+}

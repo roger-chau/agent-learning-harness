@@ -1,0 +1,102 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "The package that came out empty",
+   "statement": "<p>netd installs <code>/usr/bin/netd</code>, <code>/usr/bin/netd-ctl</code>, <code>libnetd.so.2.1.0</code> with symlinks <code>libnetd.so.2</code> and <code>libnetd.so</code>, <code>libnetd.a</code> and <code>/usr/share/netd/schema.json</code>. The recipe adds <code>PACKAGES += \"${PN}-tools\"</code> with <code>FILES:${PN}-tools = \"${bindir}/netd-*\"</code>; everything else is default.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which package ships <code>/usr/lib/libnetd.so</code>?",
+     "options": [
+      "netd-dev",
+      "netd",
+      "Nobody: installed-vs-shipped",
+      "netd-staticdev"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Which package ships <code>/usr/bin/netd-ctl</code>?",
+     "options": [
+      "Nobody",
+      "netd",
+      "netd-tools",
+      "Both"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "The right fix for netd-tools:",
+     "options": [
+      "<code>ALLOW_EMPTY:${PN}-tools = \"1\"</code>",
+      "Raise the recipe's PR",
+      "<code>PACKAGE_BEFORE_PN += \"${PN}-tools\"</code> instead of appending to PACKAGES",
+      "Add <code>INSANE_SKIP:${PN}-tools</code>"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Packages claim files in PACKAGES order, and the main package's patterns are broad."
+   ],
+   "solution": "<p>(a) netd-dev comes before netd and names <code>${libdir}/lib*.so</code>; netd's <code>lib*.so.*</code> wouldn't match the unversioned name anyway. (b) netd, which comes before the appended netd-tools, takes all of <code>${bindir}/*</code>. (c) Put the new package before the main one; ALLOW_EMPTY would only write an empty package.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Dot-files and empty directories",
+   "statement": "<p>netd installs <code>/usr/bin/netd</code>, <code>/etc/netd/netd.conf</code>, <code>/etc/netd/.netdrc</code>, a header, a README and an empty directory <code>/srv/netd</code>. A package netd-conf with <code>FILES:${PN}-conf = \"${sysconfdir}/netd/*\"</code> is inserted before netd with PACKAGE_BEFORE_PN.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which package ships <code>/etc/netd/.netdrc</code>?",
+     "options": [
+      "netd, through its <code>${sysconfdir}</code> directory pattern",
+      "Nobody",
+      "netd-conf",
+      "netd-dev"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "What does installed-vs-shipped report?",
+     "options": [
+      "<code>/srv</code> and <code>/srv/netd</code>",
+      "Nothing",
+      "<code>/etc/netd/.netdrc</code>",
+      "<code>/srv/netd</code> only"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "numeric",
+     "prompt": "How many packages are written? (-dev and -dbg have ALLOW_EMPTY; the others are written only if they have content.)",
+     "answer": 5,
+     "tolerance": "0",
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Wildcards don't match names starting with a dot; directories named in FILES bring everything."
+   ],
+   "solution": "<p>(a) <code>*</code> skips dot-files, so netd-conf takes only netd.conf; netd names <code>${sysconfdir}</code> as a directory and takes the rest. (b) Nothing names <code>/srv</code>, and directories are reported too. (c) netd, netd-conf, netd-dbg, netd-dev, netd-doc: 5.</p>"
+  }
+ ]
+}

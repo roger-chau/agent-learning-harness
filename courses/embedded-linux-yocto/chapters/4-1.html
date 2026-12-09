@@ -1,0 +1,110 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Trace</strong> a recipe from do_install to written packages: PKGD, debug splitting, PACKAGES-split directories, pkgdata.</li>
+<li><strong>Predict</strong> which package every installed file lands in, from PACKAGES order and FILES patterns, and which files nobody ships (judged: <em>yp-pkg-split</em>).</li>
+<li><strong>Add</strong> packages that actually receive their files, and fix installed-vs-shipped, empty packages and the dev-so and staticdev QA errors.</li>
+<li><strong>Inspect</strong> any recipe's packaging with <code>packages-split/</code>, <code>oe-pkgdata-util</code> and buildhistory.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 3 (you can write a recipe and its do_install).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>An image installs packages, not recipes. One recipe usually yields six or more of them: the program, its libraries, headers and static libraries for developers, documentation, translations, debug information and sources. The split decides what reaches the device. Get it wrong and headers, static libraries and debug symbols eat flash and widen the attack surface, a file you installed silently never ships, a package you added turns out empty, or the build stops on installed-vs-shipped. On a product with package feeds or over-the-air updates, packages are also the units you upgrade, so their contents are a contract.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>The pipeline</h3>
+<p>do_install writes into D (<code>${WORKDIR}/image</code>). do_package copies D to PKGD (<code>${WORKDIR}/package</code>) and works there:</p>
+<ol>
+<li><strong>Strip and split debug information</strong> from every ELF file, by PACKAGE_DEBUG_SPLIT_STYLE. The 6.0 default, <code>debug-with-srcpkg</code>, puts each binary's debug information in a <code>.debug</code> directory beside it (<code>/usr/bin/.debug/gwhello</code>) and the sources it was built from under <code>/usr/src/debug</code>, for a <code>-src</code> package. <code>debug-file-directory</code> puts them under <code>/usr/lib/debug</code> instead. INHIBIT_PACKAGE_STRIP and INHIBIT_PACKAGE_DEBUG_SPLIT turn these steps off.</li>
+<li><strong>Split</strong> (PACKAGESPLITFUNCS): <code>split_locales</code> replaces <code>${PN}-locale</code> with one package per language under <code>/usr/share/locale</code> (gwhello-locale-de, …), then <code>populate_packages</code> distributes PKGD into <code>${WORKDIR}/packages-split/&lt;package&gt;/</code>.</li>
+<li><strong>Analyse</strong> the split packages (PACKAGEFUNCS): symlinks, package names, per-file and shared-library dependencies, pkg-config (Chapter 4.2), then write pkgdata.</li>
+</ol>
+<p>do_package_write_rpm (or _ipk, _deb) turns each directory into an archive; do_packagedata publishes pkgdata, the record of every package's files, dependencies and libraries, for other recipes and for images.</p>
+<h3>PACKAGES and FILES</h3>
+<p>PACKAGES lists the packages, by default <code>${PN}-src ${PN}-dbg ${PN}-staticdev ${PN}-dev ${PN}-doc ${PN}-locale ${PACKAGE_BEFORE_PN} ${PN}</code>. FILES:&lt;package&gt; lists patterns for each. The defaults, abbreviated:</p>
+<table>
+<tr><th>Package</th><th>FILES (abbreviated)</th></tr>
+<tr><td>${PN}-dbg</td><td>/usr/lib/debug /usr/lib/debug-static /usr/src/debug, plus every <code>.debug</code> path automatically</td></tr>
+<tr><td>${PN}-staticdev</td><td>${libdir}/*.a ${base_libdir}/*.a ${libdir}/${BPN}/*.a</td></tr>
+<tr><td>${PN}-dev</td><td>${includedir} ${libdir}/lib*.so ${libdir}/*.la ${libdir}/pkgconfig ${datadir}/aclocal ${libdir}/cmake …</td></tr>
+<tr><td>${PN}-doc</td><td>${docdir} ${mandir} ${infodir} …</td></tr>
+<tr><td>${PN}</td><td>${bindir}/* ${sbindir}/* ${libexecdir}/* ${libdir}/lib*.so.* ${sysconfdir} ${localstatedir} ${datadir}/${BPN} ${libdir}/${BPN}/* …</td></tr>
+</table>
+<p><code>populate_packages</code> applies them by these rules:</p>
+<ul>
+<li><strong>Order.</strong> <code>-src</code> packages first, then <code>-dbg</code> packages, then the rest in PACKAGES order. A package listed twice is a QA error and counts once.</li>
+<li><strong>Patterns.</strong> Each pattern is globbed relative to PKGD with Python's glob. A pattern that matches nothing contributes nothing. Wildcards (<code>*</code>, <code>?</code>, <code>[…]</code>) never match a name starting with a dot unless the pattern's component does. A pattern that names a directory brings everything below it, dot-files included.</li>
+<li><strong>First claim wins.</strong> A path goes to the first package, in that order, that names it. Its parent directories are created in that package and count as shipped too.</li>
+<li><strong>Leftovers.</strong> Any path in PKGD that no package claimed, empty directories included, is reported by the installed-vs-shipped QA check, which is an error.</li>
+<li><strong>Empty packages</strong> are not written, unless ALLOW_EMPTY:&lt;package&gt; = "1" (the default for -dev and -dbg, and for every package of a packagegroup).</li>
+</ul>
+<p>So the order of PACKAGES is a priority list, and the main package comes last for a reason: its patterns are broad (all of <code>${bindir}</code>), and the narrower packages must claim their files first. <code>PACKAGE_BEFORE_PN</code> inserts packages just ahead of it.</p>
+<h3>Dynamic packages</h3>
+<p>For one package per plugin or module, <code>do_split_packages(d, root, file_regex, output_pattern, description)</code>, called from <code>python populate_packages:prepend()</code>, adds a package for each matching file and sets its FILES. Declare the names it may create in PACKAGES_DYNAMIC (a regular expression) so that images can depend on packages that only exist after packaging.</p>
+<h3>Packaging QA</h3>
+<p>do_package_qa checks the split. Errors by default in 6.0 include <em>installed-vs-shipped</em>, <em>dev-so</em> (an unversioned <code>.so</code> symlink outside a -dev package), <em>staticdev</em> (a <code>.a</code> outside a -staticdev package), <em>dev-elf</em>, <em>debug-files</em> (<code>.debug</code> files outside -dbg), <em>libdir</em> (libraries in the wrong directory), <em>empty-dirs</em> (files in directories meant to stay empty, such as <code>/proc</code>) and <em>packages-list</em>.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: reading a default split</h3>
+<p>gwhello installs a program, a library (<code>libgw.so.1.2.0</code> with symlinks <code>libgw.so.1</code> and <code>libgw.so</code>), a static library and libtool file, a header, a pkg-config file, a plugin under <code>${libdir}/gwhello/plugins</code>, docs, a German translation, configuration in <code>/etc</code> (one of them a dot-file), an empty <code>/var/lib/gwhello</code>, and a tool in <code>/opt</code>. The split:</p>
+<ul>
+<li>gwhello-src: <code>/usr/src/debug/…</code>; gwhello-dbg: the two <code>.debug</code> directories.</li>
+<li>gwhello-staticdev: <code>libgw.a</code>; gwhello-dev: the header, <code>libgw.la</code>, the <code>libgw.so</code> symlink and the <code>.pc</code> file.</li>
+<li>gwhello-doc and gwhello-locale-de: the docs and the <code>.mo</code> file.</li>
+<li>gwhello: the program, <code>libgw.so.1</code> and <code>libgw.so.1.2.0</code> (through <code>lib*.so.*</code>), the plugin (through <code>${libdir}/${BPN}/*</code>), all of <code>/etc</code> including the dot-file (<code>/etc</code> is named as a directory), and all of <code>/var</code> including the empty directory.</li>
+<li>Unshipped: <code>/opt/gwhello/tool</code> and its directories, so do_package_qa fails with installed-vs-shipped.</li>
+</ul>
+<p>Fix the last one deliberately: ship it (<code>FILES:${PN} += "/opt/gwhello"</code>), install it somewhere standard (<code>${libexecdir}</code>), or remove it in do_install if it isn't wanted. <code>INSANE_SKIP:${PN} += "installed-vs-shipped"</code> silences the error and still ships nothing.</p>
+<h3>Worked example 2: a package that receives its files</h3>
+<pre>PACKAGE_BEFORE_PN += "${PN}-tools"
+FILES:${PN}-tools = "${bindir}/gwhello-*"
+RDEPENDS:${PN}-tools = "${PN}"</pre>
+<p>Written as <code>PACKAGES += "${PN}-tools"</code>, the new package lands after gwhello, whose <code>${bindir}/*</code> has already claimed the tools: gwhello-tools is empty and is never written, with no error. <code>PACKAGES =+ "${PN}-tools"</code> (at the front) also works.</p>
+<h3>Worked example 3: inspecting any recipe</h3>
+<pre>$ ls tmp/work/cortexa57-poky-linux/gwhello/*/packages-split/
+$ oe-pkgdata-util list-pkg-files -p gwhello
+$ oe-pkgdata-util find-path /usr/bin/gwhello-check
+gwhello-tools: /usr/bin/gwhello-check
+$ oe-pkgdata-util lookup-recipe gwhello-tools
+gwhello</pre>
+<p>With <code>INHERIT += "buildhistory"</code>, each package's file list and size is recorded under <code>buildhistory/packages/</code> and committed to git after every build, so a change in packaging shows up as a diff.</p>
+<h3>Worked example 4: one package per plugin</h3>
+<pre>PACKAGES_DYNAMIC += "^${PN}-plugin-.*"
+python populate_packages:prepend () {
+    plugindir = d.expand('${libdir}/gwhello/plugins')
+    do_split_packages(d, plugindir, r'^(.*)\.so$', '${PN}-plugin-%s', 'gwhello plugin for %s', prepend=True)
+}</pre>
+<p>Each plugin becomes gwhello-plugin-&lt;name&gt; with FILES set to that one file, depending on gwhello (do_split_packages adds PN unless told otherwise), and an image can install only the ones it needs. <code>prepend=True</code> matters: by default the new packages are appended to PACKAGES, after gwhello, whose <code>${libdir}/${BPN}/*</code> would take every plugin first, the trap of worked example 2 again.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>New package after ${PN}:</strong> empty and silently dropped. Use PACKAGE_BEFORE_PN or <code>=+</code>, and check with <code>oe-pkgdata-util list-pkg-files</code>.</li>
+<li><strong>Directory patterns take everything:</strong> <code>${sysconfdir}</code> in the main package takes all of <code>/etc</code>, including files you meant for another package listed after it.</li>
+<li><strong>Wildcards skip dot-files:</strong> <code>${sysconfdir}/*</code> does not take <code>/etc/.profile</code>; name it, or name the directory.</li>
+<li><strong>Empty directories</strong> must be shipped too, or removed in do_install.</li>
+<li><strong>A plugin loaded as <code>libfoo.so</code></strong> needs the unversioned symlink in the runtime package: move it with FILES and FILES_SOLIBSDEV, and skip dev-so for that package with a comment explaining why.</li>
+<li><strong>INSANE_SKIP as a fix:</strong> it hides the symptom; the file is still not where it should be.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: split like do_package</h2>
+<p><strong>Brief.</strong> Implement the judged problem <em>yp-pkg-split</em>. Then, in your Y2 build, run <code>oe-pkgdata-util list-pkg-files -p gwhello</code>, add a gwhello-doc file through do_install and predict its package before rebuilding.</p>
+<p><strong>Self-grading rubric.</strong> All hidden tests pass; your prediction for the new file matched; you can explain each line of installed-vs-shipped output you produce on purpose.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> D → PKGD → strip and split debug (6.0 default: <code>.debug</code> directories plus a -src package) → split_locales → populate_packages → packages-split → archives and pkgdata. Order: -src, -dbg, then PACKAGES order; first claim wins; directories bring everything below them, wildcards skip dot-files; parents count as shipped; leftovers are installed-vs-shipped; empty packages vanish without ALLOW_EMPTY. Insert packages with PACKAGE_BEFORE_PN.</p>
+<p><strong>Checklist.</strong> New packages before ${PN} · FILES checked with oe-pkgdata-util · no INSANE_SKIP without a reason in a comment · empty directories handled · plugins split with do_split_packages and PACKAGES_DYNAMIC · buildhistory on in CI.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Reference Manual (6.0), "Package Splitting" in the overview of do_package, and the variables PACKAGES, FILES, PACKAGE_BEFORE_PN, ALLOW_EMPTY, PACKAGE_DEBUG_SPLIT_STYLE.</li>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual, "Splitting an Application into Multiple Packages" and "Maintaining Build Output Quality" (buildhistory).</li>
+<li><strong>Optional:</strong> OE-Core source, <code>meta/lib/oe/package.py</code>: <code>populate_packages</code> and <code>files_from_filevars</code>.</li>
+</ul>
+</section>
