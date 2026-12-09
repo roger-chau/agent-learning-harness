@@ -1263,7 +1263,6 @@
      "id": "Y7",
      "title": "Lab Y7: The product build",
      "summary": "Your own distro and image for QEMU: read-only, under a size and boot-time budget, no GPLv3, with an SBOM, reproducible packages and a passing test suite.",
-     "status": "planned",
      "dir": "labs/Y7",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 8,

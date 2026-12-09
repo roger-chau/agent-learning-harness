@@ -80,7 +80,7 @@
   "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and multicore", "Parts 5–6"], ["Scale, arithmetic, capstone", "Parts 7–9"]]
  }, {
   "slug": "embedded-linux-yocto",
-  "status": "planned",
+  "status": "available",
   "track": "Work track",
   "title": "Yocto from First Principles",
   "summary": "A Linux system by hand, then BitBake's datastore and overrides, the task graph, signatures and shared state, recipes, layers and providers, packaging, images and disk layouts, SDKs, licences and SBOMs, and builds at the scale of a team, with judged models of BitBake's rules and labs on real builds.",
