@@ -78,14 +78,43 @@
   "title": "CPU Performance Engineering",
   "summary": "Companion to Hennessy & Patterson (7th ed.), measured on your own machine: the performance equation and top-down analysis, RISC-V pipelines, branch prediction and out-of-order cores, caches, DRAM and virtual memory, SIMD, coherence and consistency, tail latency and networks, arithmetic, and a cycle-level machine model.",
   "card": [["Measuring performance", "Part 0"], ["Pipelines and ILP", "Parts 1–2"], ["Caches and memory", "Parts 3–4"], ["SIMD and multicore", "Parts 5–6"], ["Scale, arithmetic, capstone", "Parts 7–9"]]
- },
- {
+ }, {
   "slug": "embedded-linux-yocto",
   "status": "planned",
   "track": "Work track",
-  "title": "Embedded Linux & Yocto",
-  "summary": "The boot chain, cross toolchains, and BitBake from first principles: recipes, layers, sstate, images, devicetree."
+  "title": "Yocto from First Principles",
+  "summary": "A Linux system by hand, then BitBake's datastore and overrides, the task graph, signatures and shared state, recipes, layers and providers, packaging, images and disk layouts, SDKs, licences and SBOMs, and builds at the scale of a team, with judged models of BitBake's rules and labs on real builds.",
+  "card": [["By hand, then BitBake", "Parts 0–1"], ["Tasks and shared state", "Part 2"], ["Recipes, layers, packages", "Parts 3–4"], ["Images, SDKs, compliance", "Parts 5–7"], ["At scale, and the capstone", "Parts 8–9"]]
  },
+ {
+  "slug": "electronics-for-software",
+  "status": "planned",
+  "track": "Work track",
+  "title": "Electronics for Software Engineers",
+  "summary": "Ohm and Kirchhoff, reading schematics and datasheets, pins, pull-ups and logic levels, buses at the wire, power and regulators, transistors as switches, analog basics and debugging hardware, tied to the device tree."
+ },
+ {
+  "slug": "embedded-linux-platform",
+  "status": "planned",
+  "track": "Work track",
+  "title": "Embedded Linux Platform: Boot, Kernel and Drivers",
+  "summary": "The Arm64 boot chain, U-Boot and FIT images, device trees, the driver model and drivers for a device you build in QEMU, debugging, verified boot, OP-TEE and A/B updates."
+ },
+ {
+  "slug": "embedded-interviews",
+  "status": "planned",
+  "track": "Interviews",
+  "title": "Embedded Interviews",
+  "summary": "Linux and BSP rounds first: embedded C and kernel drills, debugging rounds, and design rounds for fleet updates and secure boot; microcontroller rounds follow that course."
+ },
+ {
+  "slug": "microcontrollers",
+  "status": "planned",
+  "track": "Work track",
+  "title": "Microcontrollers from Bare Metal",
+  "summary": "Bare metal from the reset vector, peripherals and DMA, a real-time OS of your own, vehicle networks and control loops, built around the chips CRUMB Advanced emulates once it ships."
+ },
+
  {
   "slug": "embedded-gpus",
   "status": "planned",

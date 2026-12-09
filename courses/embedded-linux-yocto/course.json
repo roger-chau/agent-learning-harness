@@ -1,0 +1,1359 @@
+{
+ "title": "Yocto from First Principles",
+ "tagline": "BitBake, layers, packages, images and builds at scale, from the datastore up",
+ "description": "How the Yocto Project turns metadata into a Linux distribution, from first principles. A Linux system built by hand first, so you know what is being automated; then BitBake's datastore and overrides, the task graph, signatures, shared state and hash equivalence; recipes, layers and providers; packaging and runtime dependencies; images, machines, distros and disk layouts; toolchains and SDKs; licences, SBOMs, CVEs and reproducibility; and builds at the scale of a team. It targets Yocto 6.0 (Wrynose, BitBake 2.18) and notes where Scarthgap differs. Judged problems model BitBake's own rules exactly; labs run real builds in QEMU on your Linux machine.",
+ "chips": [
+  "BitBake datastore",
+  "Overrides",
+  "Task graph",
+  "Shared state",
+  "Layers and providers",
+  "Packaging",
+  "Images and wic",
+  "SDKs",
+  "Licences and SBOMs",
+  "CI at scale"
+ ],
+ "companions": [
+  {
+   "title": "Yocto Project Reference Manual and Development Tasks Manual (6.0)",
+   "by": "The Yocto Project"
+  },
+  {
+   "title": "BitBake User Manual (2.18)",
+   "by": "The Yocto Project"
+  },
+  {
+   "title": "Embedded Linux system development and Yocto Project training materials",
+   "by": "Bootlin"
+  }
+ ],
+ "projects": [
+  {
+   "id": "A",
+   "title": "BitBake's core, modelled",
+   "runs": "Parts 1–2",
+   "summary": "Resolve variables exactly, expand task graphs, and decide what runs against a shared-state cache."
+  },
+  {
+   "id": "B",
+   "title": "From recipe to package",
+   "runs": "Parts 3–4",
+   "summary": "Provider and version selection, package splitting and automatic runtime dependencies."
+  },
+  {
+   "id": "C",
+   "title": "From package to product",
+   "runs": "Parts 5–7",
+   "summary": "Disk layouts, licence policy and the evidence a product ships with."
+  },
+  {
+   "id": "Labs",
+   "title": "Real builds",
+   "runs": "Parts 0–9",
+   "summary": "Eight labs on your own machine, checked by scripts that read BitBake's own outputs."
+  },
+  {
+   "id": "Capstone",
+   "title": "mini-BitBake and a product distro",
+   "runs": "Part 9",
+   "summary": "A specification for BitBake's core judged on hidden inputs, and a product build against budgets."
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "n": 0,
+   "title": "A Linux system by hand",
+   "summary": "Cross toolchains, a kernel, BusyBox and an initramfs, booted in QEMU without Yocto: every step the build system automates, done once by hand.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "0-1",
+     "title": "From toolchain to init",
+     "summary": "Target triplets, sysroots and the C library, the kernel image and device tree, BusyBox, the initramfs and PID 1, and how QEMU boots them.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "know what you are automating"
+      ],
+      [
+       "First principles",
+       "triplets, sysroots, boot, init"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "host leakage, wrong ABI"
+      ],
+      [
+       "Lab",
+       "build one by hand"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Bootlin; kernel docs; crosstool-NG"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y0",
+     "title": "Lab Y0: A Linux system by hand",
+     "summary": "Cross-compile a kernel and a static BusyBox, pack an initramfs with your own init, and boot it in QEMU; measure the size and the boot.",
+     "status": "planned",
+     "dir": "labs/Y0",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 3,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "initramfs_kib",
+       "op": "<=",
+       "value": 4096,
+       "label": "Compressed initramfs, KiB"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Each artefact you built, the command that built it, and what Yocto calls the same step.",
+       "What your init does, line by line, and what the kernel needs before it can run it.",
+       "Where the boot time goes, from QEMU start to your marker."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p0-checkpoint",
+     "title": "Part 0 checkpoint",
+     "summary": "A Linux system by hand.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p1",
+   "n": 1,
+   "title": "BitBake's data model",
+   "summary": "The datastore: assignment operators and when they take effect, expansion, weak defaults, appends and removes, and the override mechanism that every machine, distro and recipe customisation rides on.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "1-1",
+     "title": "Variables and operators",
+     "summary": "=, :=, ?=, ??=, +=, .= and their prepending twins; deferred and immediate expansion; :append, :prepend and :remove; reading the result with bitbake-getvar.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "every customisation is an assignment"
+      ],
+      [
+       "First principles",
+       "parse time versus read time"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the leading space, the vanished value"
+      ],
+      [
+       "Lab",
+       "resolve by hand"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "BitBake manual; bitbake-getvar"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "1-2",
+     "title": "Overrides",
+     "summary": "OVERRIDES and where it comes from, override variants against conditional appends, precedence, and the gotchas that make a value vanish.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one recipe, many machines"
+      ],
+      [
+       "First principles",
+       "selection, precedence, conditions"
+      ],
+      [
+       "Execution",
+       "five worked examples"
+      ],
+      [
+       "Pitfalls",
+       "variant appends, wrong order"
+      ],
+      [
+       "Lab",
+       "resolve like BitBake"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "BitBake manual; OE-Core bitbake.conf"
+      ]
+     ],
+     "coding": [
+      "yp-bb-vars"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p1-checkpoint",
+     "title": "Part 1 checkpoint",
+     "summary": "BitBake's data model.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "n": 2,
+   "title": "Tasks, signatures and shared state",
+   "summary": "How recipes become a graph of tasks, how each task's inputs are hashed into a signature, and how shared state and hash equivalence decide what runs and what is restored.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "2-1",
+     "title": "The task graph",
+     "summary": "Tasks and addtask, [depends], [deptask], [rdeptask] and [recrdeptask]; how DEPENDS and RDEPENDS become edges; the run queue.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "why one change rebuilds half the world"
+      ],
+      [
+       "First principles",
+       "flags, edges, the run queue"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "DEPENDS versus RDEPENDS"
+      ],
+      [
+       "Lab",
+       "expand a graph"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "BitBake manual; OE-Core base.bbclass"
+      ]
+     ],
+     "coding": [
+      "yp-taskdeps"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "2-2",
+     "title": "Signatures, shared state and hash equivalence",
+     "summary": "Task hashes from variables, functions and dependencies; setscene tasks and sstate objects; unihashes and the hash equivalence server; why things rebuild.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "minutes instead of hours"
+      ],
+      [
+       "First principles",
+       "hashes, setscene, equivalence"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the leaked timestamp"
+      ],
+      [
+       "Lab",
+       "simulate a rebuild"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "BitBake manual; OE-Core sstate.bbclass"
+      ]
+     ],
+     "coding": [
+      "yp-sstate"
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y1",
+     "title": "Lab Y1: First build, and what rebuilds",
+     "summary": "Build an image for QEMU, then change one variable, predict exactly which tasks run, and check the prediction against BitBake's own log.",
+     "status": "planned",
+     "dir": "labs/Y1",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "prediction_f1",
+       "op": ">=",
+       "value": 0.8,
+       "label": "Predicted versus executed tasks, F1"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your first build: how long, how many tasks, and which recipes dominated.",
+       "Your prediction for the change, task by task, and why each task's signature changed.",
+       "What hash equivalence saved, and how you can tell from the log."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p2-checkpoint",
+     "title": "Part 2 checkpoint",
+     "summary": "Tasks, signatures and shared state.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "n": 3,
+   "title": "Recipes, classes and layers",
+   "summary": "Writing recipes that fetch, patch, configure, compile and install correctly; classes; layers, priorities and appends; and how BitBake chooses among providers and versions.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "3-1",
+     "title": "Writing recipes",
+     "summary": "The fetchers and SRC_URI, checksums and SRCREV, UNPACKDIR, S and B, patches, the build-system classes, do_install and devtool's recipe workflow.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "most of the job is recipes"
+      ],
+      [
+       "First principles",
+       "fetch to install"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "host contamination, missing checksums"
+      ],
+      [
+       "Lab",
+       "write recipes"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto dev manual; OE-Core classes"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "3-2",
+     "title": "Layers, appends and providers",
+     "summary": "Layer configuration and compatibility, BBFILE_PRIORITY, bbappends and FILESEXTRAPATHS, PROVIDES, virtual providers, PREFERRED_PROVIDER and PREFERRED_VERSION.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "many layers, one answer"
+      ],
+      [
+       "First principles",
+       "priority, appends, selection"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the version that won't change"
+      ],
+      [
+       "Lab",
+       "choose like BitBake"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "BitBake manual; bb.providers"
+      ]
+     ],
+     "coding": [
+      "yp-providers"
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y2",
+     "title": "Lab Y2: Your own layer",
+     "summary": "Create a layer with a recipe, a patch carried by a bbappend and two versions to choose from; build it into an image and prove it runs with an automated test.",
+     "status": "planned",
+     "dir": "labs/Y2",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "tests_passed",
+       "op": ">=",
+       "value": 3,
+       "label": "Image tests passed"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your layer's structure and priority, and why each file is where it is.",
+       "How you chose the version, and the command that proved BitBake took it.",
+       "Your runtime test: what it checks and how it runs inside QEMU."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p3-checkpoint",
+     "title": "Part 3 checkpoint",
+     "summary": "Recipes, classes and layers.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "n": 4,
+   "title": "Packaging",
+   "summary": "How the files a recipe installs are split into packages, how runtime dependencies are found automatically, and how versions and feeds let a device update.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "4-1",
+     "title": "Splitting packages",
+     "summary": "PACKAGES and FILES, first match wins, the -dev, -dbg, -staticdev, -doc and -locale packages, debug splitting, and the installed-versus-shipped check.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the image is made of packages"
+      ],
+      [
+       "First principles",
+       "order, globs, debug split"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the .so in the wrong package"
+      ],
+      [
+       "Lab",
+       "split like OE"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "OE-Core package.bbclass; oe.package"
+      ]
+     ],
+     "coding": [
+      "yp-pkg-split"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "4-2",
+     "title": "Runtime dependencies and package feeds",
+     "summary": "Shared-library, pkg-config and perl dependencies found automatically, RDEPENDS and RRECOMMENDS, PE, PV, PR and the PR service, and package feeds.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the image must actually run"
+      ],
+      [
+       "First principles",
+       "shlibs, versions, feeds"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "private libraries, PR going backwards"
+      ],
+      [
+       "Lab",
+       "resolve shlibs"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "OE-Core package.bbclass; dev manual"
+      ]
+     ],
+     "coding": [
+      "yp-shlibs"
+     ]
+    },
+    {
+     "type": "checkpoint",
+     "id": "p4-checkpoint",
+     "title": "Part 4 checkpoint",
+     "summary": "Packaging.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "n": 5,
+   "title": "Images, machines and distros",
+   "summary": "How an image is assembled from packages, what a machine and a distro configure, configuration fragments, and how wic lays an image out on disk.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "5-1",
+     "title": "Building images",
+     "summary": "Image recipes, IMAGE_INSTALL and IMAGE_FEATURES, do_rootfs and its post-processing, read-only root filesystems, and keeping an image small.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the product is an image"
+      ],
+      [
+       "First principles",
+       "rootfs, features, size"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the package that crept in"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto ref manual; OE-Core image.bbclass"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "5-2",
+     "title": "Machines, distros and disk layouts",
+     "summary": "Machine and tune configuration, distro features and policy, configuration fragments, and wic kickstart files: partition sizes, alignment and offsets.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "one image, many boards"
+      ],
+      [
+       "First principles",
+       "machine, distro, wic"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the partition that overflowed"
+      ],
+      [
+       "Lab",
+       "lay out a disk"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto ref manual; wic"
+      ]
+     ],
+     "coding": [
+      "yp-wic"
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y3",
+     "title": "Lab Y3: An image on a budget",
+     "summary": "Write an image recipe and a wic layout for a read-only product image under a size budget, and prove it boots with automated tests.",
+     "status": "planned",
+     "dir": "labs/Y3",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "rootfs_mib",
+       "op": "<=",
+       "value": 24,
+       "label": "Root filesystem contents, MiB"
+      },
+      {
+       "metric": "tests_passed",
+       "op": ">=",
+       "value": 2,
+       "label": "Image tests passed"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your size budget, what you removed and what each removal saved.",
+       "Your partition layout and the arithmetic behind each partition's size and offset.",
+       "What read-only root needed you to change, and how you verified it."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p5-checkpoint",
+     "title": "Part 5 checkpoint",
+     "summary": "Images, machines and distros.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "n": 6,
+   "title": "Toolchains, sysroots and SDKs",
+   "summary": "Native, cross and target recipes, per-recipe sysroots, multilib and multiconfig, then giving application developers an SDK and using devtool to change recipes.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "6-1",
+     "title": "Cross-compilation inside Yocto",
+     "summary": "The three kinds of recipe, recipe-specific sysroots and what gets staged into them, tune and package architectures, multilib and multiconfig.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "the toolchain is a recipe too"
+      ],
+      [
+       "First principles",
+       "native, cross, target, sysroots"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "host headers, wrong sysroot"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto ref manual; OE-Core staging.bbclass"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "6-2",
+     "title": "SDKs and devtool",
+     "summary": "populate_sdk and the extensible SDK, the environment script, building outside BitBake, and devtool's add, modify, upgrade and finish workflow.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "other people build against your image"
+      ],
+      [
+       "First principles",
+       "SDKs, devtool"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "SDK and image out of step"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto SDK manual; devtool"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y4",
+     "title": "Lab Y4: Build outside, run inside",
+     "summary": "Generate an SDK, build an application with it outside BitBake, then bring the same application into the image with devtool and test it there.",
+     "status": "planned",
+     "dir": "labs/Y4",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 3,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "tests_passed",
+       "op": ">=",
+       "value": 2,
+       "label": "Image tests passed"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "What the SDK's environment script sets, and why each variable matters.",
+       "How you proved the binary was built for the target and against the image's C library.",
+       "Your devtool session, command by command, and what each step changed."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p6-checkpoint",
+     "title": "Part 6 checkpoint",
+     "summary": "Toolchains, sysroots and SDKs.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "n": 7,
+   "title": "Compliance and security",
+   "summary": "Licences from recipe to manifest, SPDX bills of materials, checking for CVEs and recording their status, and builds that are bit-for-bit reproducible.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "7-1",
+     "title": "Licences and SBOMs",
+     "summary": "LICENSE expressions and LIC_FILES_CHKSUM, INCOMPATIBLE_LICENSE and how a choice between licences is made, license manifests, and SPDX 3.0 SBOMs.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "shipping is a legal act"
+      ],
+      [
+       "First principles",
+       "expressions, policy, SBOMs"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "the GPLv3 that slipped in"
+      ],
+      [
+       "Lab",
+       "evaluate licences"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "OE-Core license.bbclass; SPDX"
+      ]
+     ],
+     "coding": [
+      "yp-license"
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "7-2",
+     "title": "CVEs and reproducible builds",
+     "summary": "Matching CVEs to recipes, CVE_STATUS and VEX, keeping an LTS release patched, and SOURCE_DATE_EPOCH and the other sources of non-determinism.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "customers will ask"
+      ],
+      [
+       "First principles",
+       "CPEs, status, determinism"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "false positives, embedded timestamps"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto dev manual; reproducible-builds.org"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y5",
+     "title": "Lab Y5: Ship it legally",
+     "summary": "Build with a licence policy, produce and inspect the SBOM and the CVE report, and measure how reproducible your packages are.",
+     "status": "planned",
+     "dir": "labs/Y5",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 4,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "reproducible_pct",
+       "op": ">=",
+       "value": 95,
+       "label": "Packages identical across two builds, %"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your licence policy, what it removed or replaced, and how you checked the manifest.",
+       "What the SBOM records for one package, and how a customer would use it.",
+       "Your CVE report: how many issues, which matter, and what you would do about each kind."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p7-checkpoint",
+     "title": "Part 7 checkpoint",
+     "summary": "Compliance and security.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "n": 8,
+   "title": "Builds at scale",
+   "summary": "Sharing downloads, shared state and hash equivalence across machines and CI, reproducible setups with kas, finding a build's critical path, and testing images automatically.",
+   "items": [
+    {
+     "type": "chapter",
+     "id": "8-1",
+     "title": "Sharing state across machines and CI",
+     "summary": "DL_DIR and source mirrors, sstate mirrors, the hash equivalence and PR servers, kas, and a CI pipeline that rebuilds only what changed.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "a team shares one build"
+      ],
+      [
+       "First principles",
+       "mirrors, servers, kas"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "cache poisoning, missing servers"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto dev manual; kas"
+      ]
+     ]
+    },
+    {
+     "type": "chapter",
+     "id": "8-2",
+     "title": "Build performance and automated testing",
+     "summary": "BB_NUMBER_THREADS and PARALLEL_MAKE, buildstats and the critical path, disk and memory limits, and testimage, ptest and oe-selftest.",
+     "status": "planned",
+     "blocks": [
+      [
+       "Objectives",
+       "four skills"
+      ],
+      [
+       "Why it matters",
+       "time is the team's budget"
+      ],
+      [
+       "First principles",
+       "parallelism, critical path, tests"
+      ],
+      [
+       "Execution",
+       "four worked examples"
+      ],
+      [
+       "Pitfalls",
+       "more threads, slower build"
+      ],
+      [
+       "Lab",
+       "problem set"
+      ],
+      [
+       "Summary",
+       "cheat sheet and checklist"
+      ],
+      [
+       "Readings",
+       "Yocto dev manual; buildstats"
+      ]
+     ]
+    },
+    {
+     "type": "lab",
+     "id": "Y6",
+     "title": "Lab Y6: A CI build that reuses everything",
+     "summary": "Describe your build with kas, serve shared state and hash equivalence, then rebuild in a fresh directory and measure how much was reused.",
+     "status": "planned",
+     "dir": "labs/Y6",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 3,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "reuse_pct",
+       "op": ">=",
+       "value": 95,
+       "label": "Tasks restored from shared state in a fresh build, %"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your kas file and what each section pins.",
+       "Reuse in the fresh build, and what (if anything) still ran and why.",
+       "The critical path of your first build from buildstats, and what would shorten it."
+      ]
+     }
+    },
+    {
+     "type": "checkpoint",
+     "id": "p8-checkpoint",
+     "title": "Part 8 checkpoint",
+     "summary": "Builds at scale.",
+     "status": "planned"
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "n": 9,
+   "title": "Capstone: a product distro",
+   "summary": "Everything at once: a specification for BitBake's core judged on hidden inputs, and a product build of your own distro that meets budgets for size, boot time, licences and tests.",
+   "items": [
+    {
+     "type": "milestone",
+     "id": "capstone",
+     "title": "Capstone: mini-BitBake",
+     "status": "planned",
+     "project": "Capstone",
+     "summary": "Meet a specification for BitBake's core exactly on hidden inputs: configuration, recipes, the task graph and what runs against a shared-state cache.",
+     "coding": [
+      "yp-mini-bitbake"
+     ],
+     "coding_pass": 1.0,
+     "writeup": {
+      "min_words": 300,
+      "prompts": [
+       "Your design: how you represent the datastore, the task graph and signatures, and why.",
+       "The specification's traps: which details your first attempt got wrong, and which hidden test exposed each.",
+       "Where real BitBake does more than this specification, and what you would need to add for it."
+      ]
+     }
+    },
+    {
+     "type": "lab",
+     "id": "Y7",
+     "title": "Lab Y7: The product build",
+     "summary": "Your own distro and image for QEMU: read-only, under a size and boot-time budget, no GPLv3, with an SBOM, reproducible packages and a passing test suite.",
+     "status": "planned",
+     "dir": "labs/Y7",
+     "where": "Your Linux build machine · Yocto 6.0 · QEMU",
+     "hours": 8,
+     "project": "Labs",
+     "blocks": [
+      [
+       "Why this lab",
+       "the build, not the slides"
+      ],
+      [
+       "What you run",
+       "commands and files"
+      ],
+      [
+       "What to predict",
+       "before you build"
+      ],
+      [
+       "What you should see",
+       "and why"
+      ],
+      [
+       "Passing",
+       "checks, targets and report"
+      ]
+     ],
+     "targets": [
+      {
+       "metric": "rootfs_mib",
+       "op": "<=",
+       "value": 32,
+       "label": "Root filesystem contents, MiB"
+      },
+      {
+       "metric": "boot_s",
+       "op": "<=",
+       "value": 60,
+       "label": "QEMU boot to login prompt, s"
+      },
+      {
+       "metric": "tests_passed",
+       "op": ">=",
+       "value": 4,
+       "label": "Image tests passed"
+      }
+     ],
+     "writeup": {
+      "min_words": 250,
+      "prompts": [
+       "Your distro configuration: each policy and why the product needs it.",
+       "How you met each budget, with numbers.",
+       "What you would change to take this build to a real board."
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
