@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "A fresh build with a full mirror still ran a few tasks. Most likely:",
+   "options": [
+    "BitBake ignores mirrors for images",
+    "Tasks without shared state, or whose hashes differ through configuration",
+    "Random",
+    "The mirror is corrupt"
+   ],
+   "answer": 1,
+   "explanation": "List them and run bitbake-diffsigs on one."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Who should write to the shared state everyone reads?",
+   "options": [
+    "Pull-request builds",
+    "CI",
+    "Every developer",
+    "Nobody"
+   ],
+   "answer": 1,
+   "explanation": "Everyone else reads through mirrors."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which variable doesn't affect task signatures?",
+   "options": [
+    "MACHINE",
+    "PREFERRED_VERSION_zlib",
+    "PARALLEL_MAKE",
+    "DISTRO_FEATURES"
+   ],
+   "answer": 2,
+   "explanation": "It's in BB_HASHEXCLUDE_COMMON."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "More BitBake threads shorten a build's critical path:",
+   "options": [
+    "Yes, always",
+    "No: the critical path is a chain of dependent tasks",
+    "Only for images",
+    "Only with sstate"
+   ],
+   "answer": 1,
+   "explanation": "Measure it with buildstats."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "The ptest DISTRO_FEATURE does what?",
+   "options": [
+    "Enables oe-selftest",
+    "Adds debug symbols",
+    "Runs testimage",
+    "Makes recipes build and package their upstream test suites as -ptest packages"
+   ],
+   "answer": 3,
+   "explanation": "Run with ptest-runner or a core-image-ptest image."
+  }
+ ]
+}

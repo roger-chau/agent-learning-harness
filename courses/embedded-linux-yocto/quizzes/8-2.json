@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Where are a task's timings recorded?",
+   "options": [
+    "tmp/stamps",
+    "buildhistory",
+    "tmp/buildstats/&lt;build start&gt;/&lt;recipe&gt;/&lt;task&gt;",
+    "The console log only"
+   ],
+   "answer": 2,
+   "explanation": "pybootchartgui draws them."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "rm_work deletes a recipe's work directory:",
+   "options": [
+    "Once its outputs are safely in shared state, except recipes in RM_WORK_EXCLUDE",
+    "Before it builds",
+    "Only for images",
+    "Never automatically"
+   ],
+   "answer": 0,
+   "explanation": "Big disk savings; exclude what you debug."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "BB_PRESSURE_MAX_CPU makes BitBake:",
+   "options": [
+    "Use fewer CPUs permanently",
+    "Lower PARALLEL_MAKE",
+    "Hold back new tasks while CPU pressure-stall time is above the limit",
+    "Kill tasks"
+   ],
+   "answer": 2,
+   "explanation": "Pressure is read from /proc/pressure."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "To show which tests regressed between two releases:",
+   "options": [
+    "buildstats-diff",
+    "bitbake-diffsigs",
+    "resulttool regression on their test results",
+    "Diff the console logs"
+   ],
+   "answer": 2,
+   "explanation": "resulttool report summarises one run."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "Runtime tests on a real board use:",
+   "options": [
+    "oe-selftest",
+    "A test target such as simpleremote with TEST_TARGET_IP",
+    "testsdk",
+    "runqemu"
+   ],
+   "answer": 1,
+   "explanation": "The same test cases as in QEMU."
+  }
+ ]
+}

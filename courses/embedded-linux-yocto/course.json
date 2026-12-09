@@ -1102,7 +1102,6 @@
      "id": "8-1",
      "title": "Sharing state across machines and CI",
      "summary": "DL_DIR and source mirrors, sstate mirrors, the hash equivalence and PR servers, kas, and a CI pipeline that rebuilds only what changed.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1143,7 +1142,6 @@
      "id": "8-2",
      "title": "Build performance and automated testing",
      "summary": "BB_NUMBER_THREADS and PARALLEL_MAKE, buildstats and the critical path, disk and memory limits, and testimage, ptest and oe-selftest.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -1184,7 +1182,6 @@
      "id": "Y6",
      "title": "Lab Y6: A CI build that reuses everything",
      "summary": "Describe your build with kas, serve shared state and hash equivalence, then rebuild in a fresh directory and measure how much was reused.",
-     "status": "planned",
      "dir": "labs/Y6",
      "where": "Your Linux build machine · Yocto 6.0 · QEMU",
      "hours": 3,
@@ -1232,8 +1229,7 @@
      "type": "checkpoint",
      "id": "p8-checkpoint",
      "title": "Part 8 checkpoint",
-     "summary": "Builds at scale.",
-     "status": "planned"
+     "summary": "Builds at scale."
     }
    ]
   },

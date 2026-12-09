@@ -1,0 +1,13 @@
+# Lab Y6: overlay for the fresh build. Run it from a new, empty directory:
+#   kas build /path/to/gw.yml:/path/to/fresh.yml
+# It keeps the shared hash server but gives the build its own, empty shared-state directory,
+# so everything it reuses has to come through the mirror.
+header:
+  version: 18
+
+local_conf_header:
+  shared: |
+    DL_DIR = "/srv/gw/downloads"
+    SSTATE_DIR = "${TOPDIR}/sstate-fresh"
+    SSTATE_MIRRORS = "file://.* http://127.0.0.1:8687/PATH;downloadfilename=PATH"
+    BB_HASHSERVE = "127.0.0.1:8686"

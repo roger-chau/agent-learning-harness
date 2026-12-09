@@ -1,0 +1,77 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Tune</strong> a build's parallelism to its machine with BB_NUMBER_THREADS, PARALLEL_MAKE and the pressure limits, and keep disk and memory under control.</li>
+<li><strong>Find</strong> a build's critical path and its slowest tasks from buildstats, and <strong>compare</strong> two builds' timings.</li>
+<li><strong>Test</strong> automatically at every level: runtime tests in QEMU (testimage), package test suites on the target (ptest), the SDK (testsdk) and the build system itself (oe-selftest).</li>
+<li><strong>Collect</strong> results with resulttool and run the same tests against real hardware.</li>
+</ul>
+<p><strong>Prerequisites:</strong> 8.1; Part 2.</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Build time is engineering time: a CI build that takes three hours gets run less, and breakages are found a day later. Most slow builds aren't short of CPU but badly balanced: a long chain of dependent tasks, a machine swapping because forty compilers run at once, a disk full at 2 a.m. And a build that isn't tested automatically isn't really known to work: Yocto's test frameworks let the same tests run on every commit, in QEMU, and on the bench.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Two levels of parallelism</h3>
+<p>BB_NUMBER_THREADS is how many tasks BitBake runs at once; PARALLEL_MAKE is how many jobs each compile task's make or ninja runs. Both default to the number of CPUs, so the worst case is the square of it: fine while most tasks are small, painful when several large C++ compiles coincide. Three controls help: lower PARALLEL_MAKE for the few recipes that need gigabytes per job (<code>PARALLEL_MAKE:pn-nodejs = "-j 8"</code>); the pressure limits <code>BB_PRESSURE_MAX_CPU</code>, <code>_IO</code> and <code>_MEMORY</code>, which stop BitBake starting new tasks while the kernel's pressure-stall information (/proc/pressure, in microseconds of stall per second) is above the limit; and <code>BB_LOADFACTOR_MAX</code> for the load average. More threads never shorten the critical path.</p>
+<h3>Where the time goes</h3>
+<p>The buildstats class (inherited by default) records every task: <code>tmp/buildstats/&lt;build start&gt;/&lt;recipe&gt;-&lt;version&gt;/&lt;task&gt;</code> holds its start and end, CPU time and I/O, and <code>build_stats</code> the whole build's. From them:</p>
+<ul>
+<li><code>scripts/pybootchartgui/pybootchartgui.py tmp/buildstats/&lt;date&gt; -o build.svg</code> draws every task on a timeline, with CPU and I/O. Gaps where few tasks run are the critical path: tasks that everything else waits for (the cross compiler, glibc, a big library, the image).</li>
+<li><code>buildstats-summary</code> lists the longest tasks; <code>buildstats-diff</code> compares two builds, which is how you prove an optimisation.</li>
+</ul>
+<p>The fixes follow: shared state removes whole chains (8.1); dropping unneeded DISTRO_FEATURES removes work everywhere; a recipe on the critical path that builds without parallelism (no <code>PARALLEL_MAKE</code>, a serial configure) is worth fixing; and image tasks that run every time can be split into smaller images.</p>
+<h3>Disk and memory</h3>
+<p>A full build uses 50 to 100 GB, mostly in work directories. <code>INHERIT += "rm_work"</code> deletes each recipe's work directory once its outputs are in shared state (RM_WORK_EXCLUDE keeps the ones you're debugging); BB_DISKMON_DIRS stops the build cleanly before a disk fills (the default template sets it). Keep TMPDIR on a fast local disk, never on NFS.</p>
+<h3>Testing</h3>
+<ul>
+<li><strong>testimage:</strong> <code>bitbake &lt;image&gt; -c testimage</code> boots the image (QEMU by default, TEST_TARGET) and runs TEST_SUITES over SSH; each test is a Python class in some layer's <code>lib/oeqa/runtime/cases/</code>, and <code>TEST_SUITES = "auto"</code> picks the tests relevant to the image's packages. Results go to <code>tmp/log/oeqa/testresults.json</code>.</li>
+<li><strong>ptest:</strong> with the <code>ptest</code> DISTRO_FEATURE, recipes package their upstream test suites as <code>-ptest</code> packages, run on the target by <code>ptest-runner</code>; <code>core-image-ptest-&lt;recipe&gt;</code> images run one recipe's suite under testimage, and the <code>ptest-pkgs</code> IMAGE_FEATURE installs them all.</li>
+<li><strong>testsdk:</strong> <code>bitbake &lt;image&gt; -c testsdk</code> installs the SDK and builds sample applications with it.</li>
+<li><strong>oe-selftest:</strong> tests of the build system itself (<code>oe-selftest -r &lt;module&gt;</code>), for layer and BSP maintainers.</li>
+</ul>
+<p><code>resulttool</code> merges, compares and reports results (<code>resulttool report</code>, <code>resulttool regression</code>), so CI can flag a test that used to pass. For hardware, a test target such as <code>simpleremote</code> runs the same runtime tests over SSH on a board, with <code>TEST_TARGET_IP</code> and <code>TEST_SERVER_IP</code>.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: reading a bootchart</h3>
+<p>After a clean build of gw-image-small on a 16-core machine, the chart shows all cores busy for the first half hour, then long stretches where two or three tasks run: gcc-cross's compile, then glibc's, then the image tasks. That's the critical path; a faster machine helps those stretches only through single-thread speed, and shared state removes them entirely.</p>
+<h3>Worked example 2: a machine that thrashes</h3>
+<p>A 32-core build machine with 64 GB of RAM swaps during a build that compiles three large C++ projects at once. Setting <code>BB_PRESSURE_MAX_MEMORY = "10000"</code> (no new task starts while processes spend more than 10 ms per second stalled waiting for memory) and <code>PARALLEL_MAKE:pn-&lt;the largest&gt; = "-j 16"</code> stops the swapping; buildstats-diff confirms the total time fell.</p>
+<h3>Worked example 3: a test in CI</h3>
+<pre>IMAGE_CLASSES += "testimage"
+TEST_SUITES = "ping ssh gwhello gwcalc readonly"
+$ bitbake gw-image-small -c testimage
+$ resulttool report tmp/log/oeqa/testresults.json</pre>
+<p>The same lines in the CI overlay of your kas file run the tests on every merge; <code>resulttool regression</code> against the last release's results lists what changed.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Raising BB_NUMBER_THREADS to go faster:</strong> it doesn't shorten the critical path and can make a memory-bound build slower.</li>
+<li><strong>Measuring once:</strong> builds vary; compare several runs, or the same build with buildstats-diff.</li>
+<li><strong>rm_work while debugging:</strong> exclude the recipes you're working on.</li>
+<li><strong>Tests that need the network or a person:</strong> they won't run in CI; keep runtime tests self-contained.</li>
+<li><strong>Only QEMU:</strong> it doesn't test drivers, timing or firmware; run the same suites on hardware before release.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: measure, then reuse</h2>
+<p><strong>Brief.</strong> In lab Y6, draw the bootchart of your first full build and name its critical path, then show that a fresh build with shared state restores nearly everything.</p>
+<p><strong>Self-grading rubric.</strong> You can name the three tasks that bound your build's time and what would shorten each.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> BB_NUMBER_THREADS (tasks) × PARALLEL_MAKE (jobs per task); BB_PRESSURE_MAX_CPU/IO/MEMORY and BB_LOADFACTOR_MAX throttle task starts; PARALLEL_MAKE:pn-x for memory-heavy recipes. buildstats → pybootchartgui (critical path), buildstats-summary, buildstats-diff. rm_work, BB_DISKMON_DIRS, local fast TMPDIR. Tests: testimage (TEST_SUITES, lib/oeqa/runtime/cases), ptest (DISTRO_FEATURE, ptest-runner, core-image-ptest-*), testsdk, oe-selftest; resulttool report/regression; simpleremote for hardware.</p>
+<p><strong>Checklist.</strong> Pressure limits set on shared build machines · bootchart reviewed after big changes · disk monitoring on · runtime tests and ptests in CI · results compared release to release.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Speeding Up a Build" and "Performing Automated Runtime Testing".</li>
+<li><strong>Required:</strong> Yocto Project Test Environment Manual, chapters on testimage, ptest and resulttool.</li>
+<li><strong>Optional:</strong> Linux kernel documentation, "PSI - Pressure Stall Information".</li>
+</ul>
+</section>

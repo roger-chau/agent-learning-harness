@@ -1,0 +1,101 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Set up</strong> source mirrors and an offline-capable download directory, and explain PREMIRRORS, MIRRORS and BB_NO_NETWORK.</li>
+<li><strong>Share</strong> build results between machines with an sstate mirror, a hash equivalence server and a PR server, and say what each one guarantees.</li>
+<li><strong>Describe</strong> a build reproducibly with kas (or 6.0's bitbake-setup): pinned repositories, configuration and targets in one reviewed file.</li>
+<li><strong>Design</strong> a CI pipeline that rebuilds only what changed and publishes what other builds can reuse.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 2 (signatures and shared state).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>A from-scratch image build takes hours; a team of twenty doing that independently wastes a build farm and still disagrees about what "the build" is. With shared downloads, shared state and a pinned description of the build, a developer's first build reuses CI's work and takes minutes, a release can be rebuilt years later without the internet, and "works on my machine" becomes a diff between two files.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>Downloads</h3>
+<p>do_fetch looks in DL_DIR first, then PREMIRRORS, then the URL in SRC_URI, then MIRRORS. Each mirror variable is a list of pairs: a regular expression on the original URL and a replacement (<code>git://.*/.* https://mirror.example.com/sources/</code>). With <code>BB_GENERATE_MIRROR_TARBALLS = "1"</code>, git and other SCM checkouts are also saved as tarballs, so a plain HTTP server of DL_DIR is a complete mirror. <code>BB_NO_NETWORK = "1"</code> forbids network access entirely (an offline build either succeeds from mirrors or fails clearly); <code>BB_FETCH_PREMIRRORONLY = "1"</code> allows only the premirrors. The <code>own-mirrors</code> class with SOURCE_MIRROR_URL sets a premirror for every fetcher in one line.</p>
+<h3>Shared state across machines</h3>
+<p>SSTATE_DIR holds the archived outputs of tasks, named after their hashes (Part 2). SSTATE_MIRRORS is a read-only fallback: <code>file://.* https://sstate.example.com/PATH;downloadfilename=PATH</code>, where PATH stands for the object's path inside the cache. A build looks there for every setscene task it needs before running anything. Reuse depends on hashes matching, so every reusing build needs the same metadata, the same configuration where it matters, and compatible host tools; <code>bitbake-diffsigs</code> (Part 2) says why a hash differs.</p>
+<p>Hash equivalence makes reuse robust: the server records, for each task hash, the hash of its output, and when two task hashes produced the same output it hands out one unified hash, so a change that doesn't change an output (a comment, a variable that didn't matter) stops invalidating everything downstream. Each build otherwise runs a private server (<code>BB_HASHSERVE = "auto"</code>); to share, run <code>bitbake-hashserv --bind 0.0.0.0:8686 --database /srv/hashserv.db</code> (read-only for consumers with <code>--read-only</code>) and set <code>BB_HASHSERVE = "build-server:8686"</code>, or <code>BB_HASHSERVE_UPSTREAM</code> to pull from a central one. The Yocto Project runs a public sstate mirror and hash server for standard configurations: the fragment <code>core/yocto/sstate-mirror-cdn</code> sets both.</p>
+<p>A PR server (<code>bitbake-prserv</code>, PRSERV_HOST) keeps package revisions increasing across machines (Chapter 4.2); with hash equivalence it bumps them only when an output really changed. Share one with every build that publishes packages.</p>
+<h3>Describing the build</h3>
+<p>Which layer revisions, which configuration and which targets make up the build must be written down and versioned. Two tools do it:</p>
+<ul>
+<li><strong>kas</strong> (Siemens, widely used): a YAML file with a <code>header</code> (format version, includes), <code>machine</code>, <code>distro</code>, <code>target</code>, <code>repos</code> (URL, branch, commit or tag, layers to enable) and <code>local_conf_header</code> snippets. <code>kas build gw.yml</code> clones, checks out, writes bblayers.conf and local.conf and builds; <code>kas shell</code> opens a shell in that environment; overlays (<code>kas build gw.yml:ci.yml</code>) add settings per use; <code>kas dump --resolve-refs</code> prints the fully pinned result; <code>kas-container</code> runs it all in a known container. Recent kas formats default to the nodistro configuration, so set <code>distro</code> explicitly.</li>
+<li><strong>bitbake-setup</strong> (new in Yocto 6.0, the replacement for the poky repository): JSON configurations listing sources and fragments; <code>bitbake-setup init</code> creates a setup with its layers and build directory, and <code>bitbake-setup update</code> moves it to newer revisions.</li>
+</ul>
+<h3>A pipeline that reuses everything</h3>
+<p>A typical arrangement: CI builds every merge with the shared SSTATE_DIR and hash server writable, publishes the cache and DL_DIR over HTTP, and keeps the PR database; developers' builds and pull-request builds use the same kas file with an overlay pointing SSTATE_MIRRORS, BB_HASHSERVE (read-only) and PREMIRRORS at CI. Because inputs are hashed, a pull request that changes one recipe rebuilds that recipe and what depends on it, and restores everything else. Shared state grows without bound: prune with <code>sstate-cache-management.py</code> by age or by what current builds still reference.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: a kas file for the course build</h3>
+<pre>header:
+  version: 18
+machine: qemuarm64
+distro: poky
+target: gw-image-small
+repos:
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: "2.18"
+    commit: &lt;40-character commit id&gt;
+    layers:
+      .: disabled
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    branch: wrynose
+    commit: &lt;id&gt;
+    layers:
+      meta:
+  meta-yocto:
+    url: https://git.yoctoproject.org/meta-yocto
+    branch: wrynose
+    commit: &lt;id&gt;
+    layers:
+      meta-poky:
+  meta-groundwork:
+    path: ../meta-groundwork
+local_conf_header:
+  shared: |
+    DL_DIR = "/srv/gw/downloads"
+    SSTATE_MIRRORS = "file://.* http://build-server:8687/PATH;downloadfilename=PATH"
+    BB_HASHSERVE = "build-server:8686"</pre>
+<p>Branches say where updates come from; commits say exactly what this build is. OE-Core's environment script finds BitBake as a sibling checkout, which is why the bitbake repository has no layers.</p>
+<h3>Worked example 2: serving state from one machine</h3>
+<pre>$ bitbake-hashserv --bind 0.0.0.0:8686 --database /srv/gw/hashserv.db &amp;
+$ python3 -m http.server --directory /srv/gw/sstate 8687 &amp;</pre>
+<p>The producing build uses <code>SSTATE_DIR = "/srv/gw/sstate"</code> directly and the same hash server; consumers use the mirror. For anything beyond a lab, serve with a real web server, and keep the hash server's database on reliable storage: losing it costs reuse, not correctness.</p>
+<h3>Worked example 3: measuring reuse</h3>
+<p>In a fresh directory, build the same kas file with an overlay that sets a new, empty SSTATE_DIR and the mirror. The console log (<code>tmp/log/cooker/&lt;machine&gt;/console-latest.log</code>) shows "Running setscene task" for each restored task and "Running task" for each task that ran. Anything that ran deserves a look: an image task without shared state, a recipe whose hash includes a path or a timestamp, or a configuration difference between the overlays (<code>bitbake-diffsigs</code> finds it).</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong>Branches without commits in the build description:</strong> two builds of the "same" file differ by whatever landed in between.</li>
+<li><strong>Writable shared state for everyone:</strong> let CI write; let other builds read through mirrors, or one bad host pollutes everyone.</li>
+<li><strong>A configuration difference that defeats reuse:</strong> anything in local.conf that reaches task hashes (a tune, a DISTRO_FEATURE, a host-specific path) splits the cache.</li>
+<li><strong>Testing mirrors with a warm local cache:</strong> start from an empty SSTATE_DIR or you measure the local cache.</li>
+<li><strong>Unbounded growth:</strong> prune shared state and downloads on a schedule.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: a CI build that reuses everything</h2>
+<p><strong>Brief.</strong> Lab Y6, at the end of this Part: your build in a pinned kas file, shared state and hash equivalence served from one build, and a fresh build that restores at least 95% of its tasks.</p>
+<p><strong>Self-grading rubric.</strong> You can explain every task that still ran in the fresh build.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Fetch order: DL_DIR → PREMIRRORS → SRC_URI → MIRRORS; BB_GENERATE_MIRROR_TARBALLS, BB_NO_NETWORK. SSTATE_MIRRORS (…/PATH;downloadfilename=PATH) for read-only reuse; bitbake-hashserv shared via BB_HASHSERVE or BB_HASHSERVE_UPSTREAM; PR server for packages; core/yocto/sstate-mirror-cdn for the public cache. Describe the build with kas (header, machine, distro, target, repos with commits, local_conf_header, overlays) or bitbake-setup. CI writes; everyone else reads.</p>
+<p><strong>Checklist.</strong> Every layer pinned to a commit · DL_DIR mirrored and offline builds tested · one hash server and one PR server per product · consumers read-only · cache pruning scheduled.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Efficiently Fetching Source Files During a Build" and "Speeding Up a Build" (shared state, hash equivalence).</li>
+<li><strong>Required:</strong> kas documentation, "User Guide" and "Project Configuration".</li>
+<li><strong>Optional:</strong> Yocto Project Reference Manual: SSTATE_MIRRORS, BB_HASHSERVE, BB_HASHSERVE_UPSTREAM, PRSERV_HOST, and the bitbake-setup chapter.</li>
+</ul>
+</section>

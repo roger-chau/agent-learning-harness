@@ -1,0 +1,35 @@
+<section class="blk" data-n="01">
+<h2>Why this lab</h2>
+<p>This is the arrangement every serious Yocto team runs: the build described in one pinned file, a producer that publishes shared state and hash equivalence, and consumers (developers, pull-request builds) that rebuild only what changed. You'll build it on one machine and prove it works by starting from an empty directory and watching almost nothing run.</p>
+</section>
+
+<section class="blk" data-n="02">
+<h2>What you run</h2>
+<ol>
+<li><strong>Install kas</strong> (<code>pip install kas</code>, in a virtual environment if you prefer), and make <code>/srv/gw</code> writable for yourself (<code>sudo mkdir -p /srv/gw &amp;&amp; sudo chown $USER /srv/gw</code>), or change the paths in both kas files.</li>
+<li><strong>Describe the build.</strong> Fill in <code>labs/Y6/gw.yml</code>: the commits your layers are at now (<code>git -C &lt;layer&gt; rev-parse HEAD</code>), and the absolute path of meta-groundwork. Add your licence policy and anything else from earlier labs your image needs to its <code>local_conf_header</code>.</li>
+<li><strong>Serve.</strong> With BitBake's <code>bin</code> directory on PATH: <code>make serve</code> starts the hash equivalence server on port 8686 and an HTTP server for <code>/srv/gw/sstate</code> on 8687.</li>
+<li><strong>Produce.</strong> In a new directory, <code>kas build /path/to/labs/Y6/gw.yml</code>. This is the CI build: it fills <code>/srv/gw/sstate</code> and the hash server. Keep its <code>build/tmp/buildstats/&lt;date&gt;</code>, and draw it: <code>pybootchartgui.py</code> from OE-Core's scripts directory, as in Chapter 8.2.</li>
+<li><strong>Consume.</strong> In another new, empty directory, <code>kas build /path/to/labs/Y6/gw.yml:/path/to/labs/Y6/fresh.yml</code>. Its shared-state directory starts empty; everything it reuses comes through the mirror.</li>
+<li><strong>Check.</strong> In <code>labs/Y6</code>: <code>make dump</code>, then <code>make check FRESH=&lt;fresh directory&gt;/build BUILDSTATS=&lt;producer&gt;/build/tmp/buildstats/&lt;date&gt;</code>, then <code>make submit</code>.</li>
+</ol>
+</section>
+
+<section class="blk" data-n="03">
+<h2>What to predict</h2>
+<ul>
+<li>Which tasks will still run in the fresh build, and why they have no shared state or can't use it.</li>
+<li>What happens to reuse if the fresh overlay set a different BB_NUMBER_THREADS; a different DISTRO_FEATURES; <code>BB_HASHSERVE = "auto"</code>.</li>
+<li>Your producer build's critical path, before you draw the bootchart.</li>
+</ul>
+</section>
+
+<section class="blk" data-n="04">
+<h2>What you should see</h2>
+<p>The fresh build's log is almost entirely "Running setscene task" lines, with a handful of tasks that ran. <code>make check</code> reads <code>gw.json</code> (kas's own view of the combined configuration) for pinned commits and the shared settings, counts setscene and executed tasks in the fresh build's <code>console-latest.log</code>, confirms its task summary succeeded, lists every task that ran, and, given the buildstats directory, the producer's five longest tasks.</p>
+</section>
+
+<section class="blk" data-n="05">
+<h2>Passing</h2>
+<p>All checks pass and at least 95% of the fresh build's tasks are restored from shared state. The report answers the three questions on the lab card: your kas file and what each section pins; reuse in the fresh build, and what still ran and why; and the critical path of your first build from buildstats, and what would shorten it.</p>
+</section>

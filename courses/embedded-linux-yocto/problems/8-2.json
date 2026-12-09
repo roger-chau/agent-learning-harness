@@ -1,0 +1,115 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "How many compiler processes?",
+   "statement": "<p>A 16-CPU machine with defaults: BB_NUMBER_THREADS and PARALLEL_MAKE are both the CPU count.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "numeric",
+     "prompt": "At most how many compile jobs can run at once if every running task is a compile?",
+     "answer": 256,
+     "tolerance": "0",
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Several large C++ recipes compile at the same time and the machine swaps. The targeted fix:",
+     "options": [
+      "<code>PARALLEL_MAKE:pn-&lt;recipe&gt;</code> lower for those recipes, and BB_PRESSURE_MAX_MEMORY",
+      "Lower BB_NUMBER_THREADS to 1",
+      "Add swap",
+      "Disable shared state"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Doubling the CPUs leaves one 40-minute stretch of the bootchart unchanged. That stretch is:",
+     "options": [
+      "Network time",
+      "A BitBake bug",
+      "I/O bound",
+      "The critical path: tasks that run one after another"
+     ],
+     "answer": 3,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Tasks times jobs per task."
+   ],
+   "solution": "<p>(a) 16 tasks × 16 jobs. (b) Limit the few recipes that need memory and let BitBake hold back new tasks under pressure; global limits slow everything. (c) Only single-thread speed or shared state shortens it.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Pick the test",
+   "statement": "<p>Four things to verify automatically.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "dropbear accepts SSH logins on the booted image:",
+     "options": [
+      "testsdk",
+      "testimage (a runtime test over SSH in QEMU)",
+      "ptest",
+      "oe-selftest"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "zlib's own upstream test suite passes on the target CPU:",
+     "options": [
+      "oe-selftest",
+      "testimage's ssh test",
+      "ptest",
+      "bitbake-selftest"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "The SDK can build a CMake application:",
+     "options": [
+      "testsdk",
+      "testimage",
+      "resulttool",
+      "ptest"
+     ],
+     "answer": 0,
+     "explanation": ""
+    },
+    {
+     "id": "d",
+     "type": "single",
+     "prompt": "Your layer's bbclass handles a new variable correctly in BitBake itself:",
+     "options": [
+      "oe-selftest (a selftest case in your layer)",
+      "ptest",
+      "testimage",
+      "testsdk"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Where does the thing you're testing run: on the target, in the SDK, or in the build system?"
+   ],
+   "solution": "<p>(a) Runtime behaviour of the image. (b) Package tests from upstream, run by ptest-runner on the target. (c) The SDK's own test task. (d) Build-system behaviour is what oe-selftest tests.</p>"
+  }
+ ]
+}
