@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "Which of these act when the variable is read, not when the line is parsed?",
+   "options": [
+    "<code>?=</code> and <code>??=</code>",
+    "<code>:=</code>",
+    "<code>:append</code>, <code>:prepend</code> and <code>:remove</code>",
+    "<code>+=</code> and <code>=+</code>"
+   ],
+   "answer": 2,
+   "explanation": "That's why they survive later assignments."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Which file is parsed first?",
+   "options": [
+    "The image recipe",
+    "The layers' conf/layer.conf files",
+    "local.conf",
+    "The machine configuration"
+   ],
+   "answer": 1,
+   "explanation": "bblayers.conf, layer.conf files, then bitbake.conf, which includes local.conf before the machine and distro files."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>V ??= \"w\"</code>, <code>V:append = \" x\"</code>. V?",
+   "options": [
+    "<code>\"&nbsp;x\"</code>",
+    "<code>\"x\"</code>",
+    "<code>\"w&nbsp;x\"</code>",
+    "<code>\"w\"</code>"
+   ],
+   "answer": 2,
+   "explanation": "The weak default is the value; the append is applied to it."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "A distro needs a value users can change in local.conf. The distro file should use:",
+   "options": [
+    "<code>?=</code> or <code>??=</code>",
+    "<code>forcevariable</code>",
+    "<code>:append</code>",
+    "<code>=</code>"
+   ],
+   "answer": 0,
+   "explanation": "Distro files are parsed after local.conf, so = there would overwrite the user's setting."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "OVERRIDES is <code>a:b</code>. <code>X = \"1\"</code>, <code>X:append:a:c = \" 2\"</code>, <code>X:append:b = \" 3\"</code>. X?",
+   "options": [
+    "<code>\"1&nbsp;2\"</code>",
+    "<code>\"1&nbsp;3\"</code>",
+    "<code>\"1&nbsp;2&nbsp;3\"</code>",
+    "<code>\"1\"</code>"
+   ],
+   "answer": 1,
+   "explanation": "Every condition must be active."
+  }
+ ]
+}

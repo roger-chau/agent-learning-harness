@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "<code>A ??= \"1\"</code>, <code>A ??= \"2\"</code>, <code>A ?= \"3\"</code>. A?",
+   "options": [
+    "<code>\"1\"</code>",
+    "<code>\"3&nbsp;2\"</code>",
+    "<code>\"2\"</code>",
+    "<code>\"3\"</code>"
+   ],
+   "answer": 3,
+   "explanation": "?= sees no own value (weak defaults don't count) and sets one."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "Why does <code>IMAGE_INSTALL += \"htop\"</code> in local.conf not reach core-image-minimal?",
+   "options": [
+    "+= only works inside recipes",
+    "The recipe assigns IMAGE_INSTALL with = after configuration has been parsed",
+    "local.conf is parsed after recipes",
+    "Packages can't be added from local.conf"
+   ],
+   "answer": 1,
+   "explanation": "Use :append, or CORE_IMAGE_EXTRA_INSTALL."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "<code>B = \"1\"</code>, <code>C := \"${B}\"</code>, <code>B = \"2\"</code>. C?",
+   "options": [
+    "<code>\"${B}\"</code>",
+    "<code>\"1&nbsp;2\"</code>",
+    "<code>\"1\"</code>",
+    "<code>\"2\"</code>"
+   ],
+   "answer": 2,
+   "explanation": ":= expands at parse time."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>D = \"x y z y\"</code>, <code>D:remove = \"y\"</code>. D?",
+   "options": [
+    "<code>\"x&nbsp;z&nbsp;\"</code>",
+    "<code>\"x&nbsp;z\"</code>",
+    "<code>\"x&nbsp;&nbsp;z&nbsp;\"</code>",
+    "<code>\"x&nbsp;&nbsp;z\"</code>"
+   ],
+   "answer": 2,
+   "explanation": "Removes keep the whitespace."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "What happens when <code>A = \"${A} x\"</code> is read?",
+   "options": [
+    "An error: the variable refers to itself",
+    "${A} is left as written",
+    "x is appended each time it is read",
+    "${A} expands to nothing"
+   ],
+   "answer": 0,
+   "explanation": "Use +=, :append or :=."
+  }
+ ]
+}

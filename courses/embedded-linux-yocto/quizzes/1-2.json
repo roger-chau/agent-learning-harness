@@ -1,0 +1,70 @@
+{
+ "pass": 0.8,
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "prompt": "OVERRIDES is <code>aarch64:qemuarm64:poky</code>; <code>FOO:aarch64 = \"a\"</code>, <code>FOO:poky = \"p\"</code>, <code>FOO:qemuarm64 = \"q\"</code>. FOO?",
+   "options": [
+    "<code>\"a&nbsp;p&nbsp;q\"</code>",
+    "<code>\"p\"</code>",
+    "<code>\"q\"</code>",
+    "<code>\"a\"</code>"
+   ],
+   "answer": 1,
+   "explanation": "The latest active override in OVERRIDES wins, regardless of line order."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "prompt": "qemu is active. <code>K = \"base\"</code>, <code>K:qemu:append = \" x\"</code>. K?",
+   "options": [
+    "<code>\"&nbsp;x\"</code>",
+    "<code>\"base\"</code>",
+    "<code>\"base&nbsp;x\"</code>",
+    "<code>\"x&nbsp;base\"</code>"
+   ],
+   "answer": 0,
+   "explanation": "The variant K:qemu wins and has no value of its own."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "prompt": "Which override beats every variant?",
+   "options": [
+    "class-target",
+    "the machine's",
+    "the distro's",
+    "forcevariable"
+   ],
+   "answer": 3,
+   "explanation": "It is last in OVERRIDES."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "prompt": "<code>EXTRA_OECONF:append:pn-busybox = \" --x\"</code> in local.conf affects:",
+   "options": [
+    "Only busybox",
+    "Every recipe",
+    "Nothing: appends in local.conf are ignored",
+    "Only native recipes"
+   ],
+   "answer": 0,
+   "explanation": "pn-${PN} is in each recipe's own OVERRIDES."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "prompt": "arm is active. <code>A = \"a\"</code>, <code>A:arm = \"b\"</code>, <code>A += \"c\"</code>. A?",
+   "options": [
+    "<code>\"a&nbsp;b&nbsp;c\"</code>",
+    "<code>\"a&nbsp;c\"</code>",
+    "<code>\"b\"</code>",
+    "<code>\"b&nbsp;c\"</code>"
+   ],
+   "answer": 2,
+   "explanation": "+= changed the own value, which the variant replaces."
+  }
+ ]
+}

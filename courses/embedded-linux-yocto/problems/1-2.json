@@ -1,0 +1,94 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Read the OVERRIDES",
+   "statement": "<p>For busybox, OVERRIDES is <code>linux:aarch64:pn-busybox:layer-core:qemuall:aarch64:armv8a:qemuarm64:poky:class-target:toolchain-gcc:libc-glibc:forcevariable</code>.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "<code>VAR:aarch64 = \"a\"</code>, <code>VAR:qemuall = \"q\"</code>, <code>VAR:qemuarm64 = \"m\"</code>, <code>VAR = \"base\"</code>. VAR?",
+     "options": [
+      "<code>\"a\"</code>",
+      "<code>\"base\"</code>",
+      "<code>\"m\"</code>",
+      "<code>\"q\"</code>"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Add <code>VAR:class-target = \"t\"</code>. VAR?",
+     "options": [
+      "<code>\"m\"</code>",
+      "<code>\"a\"</code>",
+      "<code>\"t\"</code>",
+      "<code>\"base\"</code>"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Which of these overrides would beat class-target?",
+     "options": [
+      "poky",
+      "libc-glibc",
+      "qemuarm64",
+      "linux"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Later in OVERRIDES wins; count positions."
+   ],
+   "solution": "<p>qemuarm64 comes after aarch64 and qemuall, so <code>m</code>; class-target comes later still, so <code>t</code>; of the four, only libc-glibc comes after class-target.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Fix the BSP",
+   "statement": "<p>A BSP layer for qemuarm64 says <code>KERNEL_FEATURES:qemuarm64:append = \" cfg/x.scc\"</code>, meaning to add one kernel feature. The kernel recipe and other layers set KERNEL_FEATURES to <code>base.scc</code> first.</p>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "KERNEL_FEATURES on qemuarm64?",
+     "options": [
+      "<code>\"base.scc\"</code>",
+      "<code>\"base.scc&nbsp;cfg/x.scc\"</code>",
+      "<code>\"cfg/x.scc&nbsp;base.scc\"</code>",
+      "<code>\"&nbsp;cfg/x.scc\"</code>"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The line the BSP should have written:",
+     "options": [
+      "<code>KERNEL_FEATURES:append:qemuarm64 = \" cfg/x.scc\"</code>",
+      "<code>KERNEL_FEATURES:qemuarm64 += \"cfg/x.scc\"</code>",
+      "<code>KERNEL_FEATURES += \"cfg/x.scc\"</code>",
+      "<code>KERNEL_FEATURES:qemuarm64 = \"cfg/x.scc\"</code>"
+     ],
+     "answer": 0,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Which variable does each line create or change?"
+   ],
+   "solution": "<p>The line created a variant KERNEL_FEATURES:qemuarm64 with no value of its own and appended to it; the variant wins on qemuarm64, so the feature list is just <code>\" cfg/x.scc\"</code> and base.scc is lost. The conditional append extends the real value on qemuarm64 only. <code>+=</code> without the override would apply to every machine.</p>"
+  }
+ ]
+}

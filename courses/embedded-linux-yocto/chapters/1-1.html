@@ -1,0 +1,79 @@
+<section class="blk" data-n="01">
+<h2>Objectives and prerequisites</h2>
+<ul>
+<li><strong>Predict</strong> a variable's value after any sequence of <code>=</code>, <code>:=</code>, <code>?=</code>, <code>??=</code>, <code>+=</code>, <code>=+</code>, <code>.=</code> and <code>=.</code>.</li>
+<li><strong>Separate</strong> parse-time operators, which act on a variable's own value as each line is read, from <code>:append</code>, <code>:prepend</code> and <code>:remove</code>, which act whenever the variable is read.</li>
+<li><strong>Explain</strong> deferred and immediate expansion, and what happens to a reference that is undefined when it is expanded.</li>
+<li><strong>Trace</strong> a value to the lines that produced it with <code>bitbake-getvar</code>.</li>
+</ul>
+<p><strong>Prerequisites:</strong> Part 0. This chapter and the next follow BitBake 2.18's own code (<code>lib/bb/parse/ast.py</code> and <code>lib/bb/data_smart.py</code>).</p>
+</section>
+<section class="blk" data-n="02">
+<h2>Why it matters</h2>
+<p>Every customisation in Yocto is an assignment: in <code>local.conf</code>, a distro or machine file, a layer, a recipe, a bbappend or a class. They are read in a fixed order and combined by a handful of operators with exact, slightly surprising rules. "My setting in local.conf has no effect", "the value has a leading space", "the package I appended vanished": each is one rule misunderstood. Know the rules and you can predict a value before building, which is much cheaper than finding out after.</p>
+</section>
+<section class="blk" data-n="03">
+<h2>First principles</h2>
+<h3>One datastore, read in order</h3>
+<p>BitBake first parses the configuration into one datastore: <code>conf/bblayers.conf</code>, each layer's <code>conf/layer.conf</code>, then OE-Core's <code>conf/bitbake.conf</code>, which includes <code>site.conf</code>, <code>auto.conf</code> and <code>local.conf</code> and only then the machine and distro files. Each recipe is then parsed into a copy of that datastore: the <code>.bb</code> file, the classes it inherits, its bbappends. A recipe's lines therefore come after every configuration line. Order matters for the parse-time operators, and only for them.</p>
+<h3>A variable's own value, and the operators that change it</h3>
+<p>Each variable has an <em>own value</em>: the raw, unexpanded text the parse-time operators set. Each operator reads the current own value when its line is parsed and ignores everything else (override variants, appends, removes, weak defaults):</p>
+<table>
+<tr><th>Line</th><th>Own value afterwards</th></tr>
+<tr><td><code>A = "x"</code></td><td><code>x</code></td></tr>
+<tr><td><code>A ?= "x"</code></td><td><code>x</code> only if A has no own value yet; the first <code>?=</code> wins</td></tr>
+<tr><td><code>A ??= "x"</code></td><td>unchanged: x becomes A's <em>weak default</em>, used only if A never gets an own value; the last <code>??=</code> wins</td></tr>
+<tr><td><code>A := "x ${B}"</code></td><td>the text with <code>${B}</code> expanded now</td></tr>
+<tr><td><code>A += "x"</code> / <code>A =+ "x"</code></td><td><code>old x</code> / <code>x old</code>, with a space; a missing old value counts as empty, so <code>+=</code> on nothing gives <code>" x"</code></td></tr>
+<tr><td><code>A .= "x"</code> / <code>A =. "x"</code></td><td><code>oldx</code> / <code>xold</code>, no space</td></tr>
+</table>
+<h3>Operations applied when the variable is read</h3>
+<p><code>A:append = " x"</code>, <code>A:prepend = "x "</code> and <code>A:remove = "x"</code> don't touch the own value. They are recorded in order and applied every time A is read, after its value has been chosen: appends added at the end in order, prepends each put in front in order (so the last prepend ends up first), then the value is expanded, then removes delete matching whitespace-separated words. Because they are applied at read time, a later <code>A = "..."</code> doesn't discard them. Two details matter in practice: <code>:append</code> inserts no space, so write the leading space yourself; and <code>:remove</code> keeps the whitespace around what it removes, so <code>"one two three two"</code> minus <code>two</code> is <code>"one  three "</code>. A removal is final: it applies after every append.</p>
+<h3>Expansion</h3>
+<p><code>${B}</code> in a value is replaced by B's value when the variable is read (deferred expansion), so <code>A = "${B}"</code> follows later changes to B. <code>:=</code> expands at parse time and stores the result, freezing B's value as it is then, but a reference to a variable that is undefined at that moment stays in the text as <code>${B}</code> and is expanded later, when it may be defined. An undefined reference that is never defined stays in the final value verbatim, which is how a value like <code>${UNSET}</code> reaches a compiler command line. A variable whose value refers to itself (<code>A = "${A} x"</code>) is an error when it is read; use <code>+=</code>, <code>:append</code> or <code>:=</code> instead. Inline Python, <code>${@...}</code>, is evaluated at expansion time too, for example <code>${@bb.utils.contains('DISTRO_FEATURES', 'systemd', 'yes', 'no', d)}</code>.</p>
+<h3>Seeing the answer</h3>
+<p><code>bitbake-getvar VAR</code> prints the final value and its history: every assignment, the operator, the file and the line, including the ones that lost. <code>bitbake-getvar -r busybox VAR</code> does the same for one recipe's datastore, and <code>--value</code> prints just the value. <code>bitbake -e busybox</code> dumps the whole datastore.</p>
+</section>
+<section class="blk" data-n="04">
+<h2>Execution: worked examples</h2>
+<h3>Worked example 1: one variable, every operator</h3>
+<p><code>F = "early"</code>, <code>E = "${F}"</code>, <code>G := "${F}"</code>, <code>F = "late"</code>, <code>J := "${LATER}"</code>, <code>LATER = "set-later"</code>. E is <code>late</code> (expanded when read), G is <code>early</code> (frozen at parse time), J is <code>set-later</code>: LATER was undefined when <code>:=</code> ran, so the reference survived and expanded when J was read. With <code>C ??= "w1"</code> then <code>C ??= "w2"</code>, C is <code>w2</code>; with <code>B = "x"</code> then <code>B ?= "y"</code>, B is <code>x</code>.</p>
+<h3>Worked example 2: the local.conf change that does nothing</h3>
+<p><code>IMAGE_INSTALL += "htop"</code> in <code>local.conf</code> sets the configuration's own value to <code>" htop"</code>. Then the recipe <code>core-image-minimal.bb</code> is parsed and says <code>IMAGE_INSTALL = "packagegroup-core-boot ${CORE_IMAGE_EXTRA_INSTALL}"</code>, replacing it. htop is gone and nothing warns you. <code>IMAGE_INSTALL:append = " htop"</code> works, because it is applied when the image reads the variable, after every assignment; so does <code>CORE_IMAGE_EXTRA_INSTALL += "htop"</code>, a variable the recipe reads but doesn't assign. <code>bitbake-getvar -r core-image-minimal IMAGE_INSTALL</code> shows the lost line in the history.</p>
+<h3>Worked example 3: two layers set a default</h3>
+<p>Layer A's <code>layer.conf</code> says <code>FOO ?= "a"</code> and layer B's says <code>FOO ?= "b"</code>; A is listed first in <code>bblayers.conf</code>. FOO is <code>a</code>: the first <code>?=</code> sets the own value and the second sees one. Written with <code>??=</code>, FOO is <code>b</code>, the last weak default. Either way, one <code>FOO = "c"</code> anywhere beats both, and a <code>FOO ??= "d"</code> in <code>local.conf</code> beats nothing that has a real value.</p>
+<h3>Worked example 4: freezing a value twice</h3>
+<p><code>T = "t"</code>, <code>T:append = " p"</code>, <code>T := "${T} x"</code>. At the <code>:=</code> line, reading T applies the append, so the own value becomes <code>t p x</code>. When T is read later, the append is applied again: <code>t p x p</code>. <code>:=</code> on a variable that has appends applies them twice; it is one of the few places where the read-time rules leak into parse time.</p>
+<h3>Worked example 5: removing what others added</h3>
+<p>A distro wants Poky's defaults without X11 or Wayland: <code>DISTRO_FEATURES:remove = "x11 wayland"</code>. The value is computed from every assignment and append first, then both words are deleted, whichever file added them and whenever. Re-assigning DISTRO_FEATURES instead would also throw away features other layers append, and would have to be maintained by hand each release.</p>
+</section>
+<section class="blk" data-n="05">
+<h2>Pitfalls and troubleshooting</h2>
+<ul>
+<li><strong><code>+=</code> in configuration for a variable a recipe assigns:</strong> lost. Use <code>:append</code>, or a variable the recipe only reads.</li>
+<li><strong>No leading space in <code>:append</code>:</strong> <code>"busybox"</code> plus <code>"htop"</code> is <code>"busyboxhtop"</code>, a package that doesn't exist.</li>
+<li><strong><code>?=</code> where <code>??=</code> was meant</strong> (or the reverse) when several layers set defaults: the first against the last.</li>
+<li><strong>Self-reference with <code>=</code>:</strong> an error when the variable is read, often far from the line that caused it.</li>
+<li><strong>Expecting <code>:=</code> to freeze an undefined reference,</strong> or forgetting that it applies existing appends.</li>
+<li><strong>Trying to undo a <code>:remove</code> with an append:</strong> removes are applied last. Remove the <code>:remove</code> instead.</li>
+<li><strong>Guessing:</strong> <code>bitbake-getvar</code> shows the history, including every assignment that lost.</li>
+</ul>
+</section>
+<section class="blk" data-n="06">
+<h2>Lab: resolve by hand</h2>
+<p><strong>Brief.</strong> Work the problem set below without running anything, then check two of your answers in a real build with <code>bitbake-getvar</code> and read the history it prints. The judged problem at the end of Chapter 1.2 automates all of it.</p>
+<p><strong>Self-grading rubric.</strong> At least 80% of the parts right before checking; for each one you got wrong, the rule you misapplied.</p>
+</section>
+<section class="blk" data-n="07">
+<h2>Summary</h2>
+<p><strong>Cheat sheet.</strong> Parse time, on the own value only: <code>=</code> sets, <code>?=</code> sets if unset (first wins), <code>??=</code> sets a weak default (last wins), <code>:=</code> expands now, <code>+=</code>/<code>=+</code> add with a space, <code>.=</code>/<code>=.</code> without. Read time, in this order: choose the value, add appends (no space), put prepends in front, expand, remove words (whitespace kept). Configuration is parsed before every recipe. Undefined references stay verbatim, even through <code>:=</code>.</p>
+<p><strong>Checklist.</strong> Who else assigns this variable, and in what order? · <code>:append</code> with a leading space · <code>:remove</code> rather than re-assigning · no self-reference with <code>=</code> · <code>bitbake-getvar</code> before and after.</p>
+</section>
+<section class="blk" data-n="08">
+<h2>Readings</h2>
+<ul>
+<li><strong>Required:</strong> BitBake User Manual (2.18), "Syntax and Operators": basic syntax through "Removal (Override Style Syntax)".</li>
+<li><strong>Required:</strong> Yocto Project Development Tasks Manual (6.0), "Viewing Variable Values".</li>
+<li><strong>Optional:</strong> BitBake source, <code>lib/bb/parse/ast.py</code> (DataNode.eval) and <code>lib/bb/data_smart.py</code> (getVarFlag): about 300 lines that settle every question above.</li>
+</ul>
+</section>

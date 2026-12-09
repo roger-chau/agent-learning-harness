@@ -174,7 +174,6 @@
      "id": "1-1",
      "title": "Variables and operators",
      "summary": "=, :=, ?=, ??=, +=, .= and their prepending twins; deferred and immediate expansion; :append, :prepend and :remove; reading the result with bitbake-getvar.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -215,7 +214,6 @@
      "id": "1-2",
      "title": "Overrides",
      "summary": "OVERRIDES and where it comes from, override variants against conditional appends, precedence, and the gotchas that make a value vanish.",
-     "status": "planned",
      "blocks": [
       [
        "Objectives",
@@ -258,8 +256,7 @@
      "type": "checkpoint",
      "id": "p1-checkpoint",
      "title": "Part 1 checkpoint",
-     "summary": "BitBake's data model.",
-     "status": "planned"
+     "summary": "BitBake's data model."
     }
    ]
   },

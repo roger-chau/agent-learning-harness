@@ -1,0 +1,127 @@
+{
+ "pass": 0.7,
+ "problems": [
+  {
+   "id": "p1",
+   "level": 1,
+   "title": "Parse time",
+   "statement": "<p>Configuration, in this order:</p><pre>X ??= \"w\"\nX += \"a\"\nY ?= \"1\"\nY ?= \"2\"\nZ = \"z\"\nZ =+ \"pre\"\nZ .= \"-tail\"</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "X?",
+     "options": [
+      "<code>\"w\"</code>",
+      "<code>\"a\"</code>",
+      "<code>\"&nbsp;w&nbsp;a\"</code>",
+      "<code>\"&nbsp;a\"</code>"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "Y?",
+     "options": [
+      "<code>\"1&nbsp;2\"</code>",
+      "<code>\"&lt;undefined&gt;\"</code>",
+      "<code>\"1\"</code>",
+      "<code>\"2\"</code>"
+     ],
+     "answer": 2,
+     "explanation": ""
+    },
+    {
+     "id": "c",
+     "type": "single",
+     "prompt": "Z?",
+     "options": [
+      "<code>\"pre&nbsp;z&nbsp;-tail\"</code>",
+      "<code>\"z&nbsp;pre-tail\"</code>",
+      "<code>\"pre&nbsp;z-tail\"</code>",
+      "<code>\"prez-tail\"</code>"
+     ],
+     "answer": 2,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "Parse-time operators see only the own value; a weak default is not one."
+   ],
+   "solution": "<p>X is <code>\" a\"</code>: <code>+=</code> found no own value (the weak default doesn't count), added a space and made one, so the weak default is never used. Y is <code>1</code>: the first <code>?=</code> wins. Z is <code>pre z-tail</code>.</p>"
+  },
+  {
+   "id": "p2",
+   "level": 2,
+   "title": "Read time",
+   "statement": "<p>A recipe says:</p><pre>P = \"a b c\"\nP:append = \"d\"\nP:append = \" e\"\nP:prepend = \"x \"\nP:prepend = \"y \"\nP:remove = \"b\"</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "P?",
+     "options": [
+      "<code>\"y&nbsp;x&nbsp;a&nbsp;cd&nbsp;e\"</code>",
+      "<code>\"y&nbsp;x&nbsp;a&nbsp;&nbsp;cd&nbsp;e\"</code>",
+      "<code>\"y&nbsp;x&nbsp;a&nbsp;b&nbsp;cd&nbsp;e\"</code>",
+      "<code>\"x&nbsp;y&nbsp;a&nbsp;c&nbsp;d&nbsp;e\"</code>"
+     ],
+     "answer": 1,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "numeric",
+     "prompt": "How many spaces separate <code>a</code> and <code>cd</code> in the result?",
+     "answer": 2,
+     "unit": "spaces",
+     "tolerance": "0%"
+    }
+   ],
+   "hints": [
+    "Appends first (no spaces added), then prepends each put in front, then expansion, then removes."
+   ],
+   "solution": "<p><code>a b c</code> + <code>d</code> + <code> e</code> = <code>a b cd e</code>; the two prepends give <code>y x a b cd e</code> (the last prepend ends up first); removing <code>b</code> keeps the spaces either side of it: <code>y x a  cd e</code>.</p>"
+  },
+  {
+   "id": "p3",
+   "level": 2,
+   "title": "Configuration, then the recipe",
+   "statement": "<p><code>local.conf</code> holds the first three lines; the image recipe, parsed after all configuration, holds the last.</p><pre>IMAGE_INSTALL += \"htop\"\nIMAGE_INSTALL:append = \" strace\"\nCORE_IMAGE_EXTRA_INSTALL += \"tree\"\nIMAGE_INSTALL = \"packagegroup-core-boot ${CORE_IMAGE_EXTRA_INSTALL}\"</pre>",
+   "parts": [
+    {
+     "id": "a",
+     "type": "single",
+     "prompt": "Which packages does the image install, beyond what packagegroup-core-boot pulls in?",
+     "options": [
+      "strace only",
+      "htop and strace",
+      "htop, tree and strace",
+      "tree and strace"
+     ],
+     "answer": 3,
+     "explanation": ""
+    },
+    {
+     "id": "b",
+     "type": "single",
+     "prompt": "The smallest change that gets htop in as well:",
+     "options": [
+      "Use <code>IMAGE_INSTALL ?= \"htop\"</code>",
+      "Change <code>IMAGE_INSTALL += \"htop\"</code> to <code>IMAGE_INSTALL:append = \" htop\"</code>",
+      "Move the <code>+=</code> line to the end of local.conf",
+      "Use <code>IMAGE_INSTALL .= \"htop\"</code>"
+     ],
+     "answer": 1,
+     "explanation": ""
+    }
+   ],
+   "hints": [
+    "The recipe's <code>=</code> comes after every configuration line."
+   ],
+   "solution": "<p>IMAGE_INSTALL ends up <code>packagegroup-core-boot  tree strace</code>: the recipe's <code>=</code> replaced the <code>+=</code>, the append survived because it is applied when the image reads the variable, and tree came in through CORE_IMAGE_EXTRA_INSTALL, which the recipe reads but doesn't assign. Moving the <code>+=</code> doesn't help: configuration is always parsed before recipes.</p>"
+  }
+ ]
+}
