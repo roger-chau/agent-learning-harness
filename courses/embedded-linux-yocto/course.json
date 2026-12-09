@@ -1243,7 +1243,6 @@
      "type": "milestone",
      "id": "capstone",
      "title": "Capstone: mini-BitBake",
-     "status": "planned",
      "project": "Capstone",
      "summary": "Meet a specification for BitBake's core exactly on hidden inputs: configuration, recipes, the task graph and what runs against a shared-state cache.",
      "coding": [
